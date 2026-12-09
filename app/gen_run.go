@@ -1,0 +1,120 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"radgin/jupyter"
+	"radgin/term"
+	"strings"
+)
+
+// ---------------------------------------------------------------- run the active file
+//
+// Ctrl+F5 in the general mode: the file is saved and run in the terminal
+// with the usual tool for its language.
+
+func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
+func cmdQuote(s string) string { return `"` + s + `"` }
+
+// termIsCmd tells whether the terminal commands go to runs cmd.exe.
+func (u *UI) termIsCmd() bool {
+	s := u.curTerm()
+	sh := term.DefaultShells()[0]
+	if s != nil {
+		sh = s.shell
+	}
+	return strings.EqualFold(filepath.Base(sh), "cmd.exe")
+}
+
+// runCommandFor gives the command line that runs path, or "" when the
+// language has no runner.
+func (u *UI) runCommandFor(path string, cmd bool) string {
+	q := psQuote
+	call := "& "
+	join := "; if ($?) { "
+	end := " }"
+	if cmd {
+		q, call, join, end = cmdQuote, "", " && ", ""
+	}
+	ext := strings.ToLower(filepath.Ext(path))
+	base := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	exe := filepath.Join(os.TempDir(), "radgin-run", base+".exe")
+	os.MkdirAll(filepath.Dir(exe), 0o755)
+	switch ext {
+	case ".py", ".pyw":
+		return call + q(u.pythonPath()) + " " + q(path)
+	case ".go":
+		return "go run " + q(path)
+	case ".c":
+		return "gcc -g " + q(path) + " -o " + q(exe) + join + call + q(exe) + end
+	case ".cpp", ".cc", ".cxx", ".c++":
+		return "g++ -std=c++20 -g " + q(path) + " -o " + q(exe) + join + call + q(exe) + end
+	case ".rs":
+		return "rustc " + q(path) + " -o " + q(exe) + join + call + q(exe) + end
+	case ".java":
+		return "java " + q(path)
+	case ".js", ".mjs", ".cjs":
+		return "node " + q(path)
+	case ".ts":
+		return "npx --yes tsx " + q(path)
+	case ".rb":
+		return "ruby " + q(path)
+	case ".php":
+		return "php " + q(path)
+	case ".lua":
+		return "lua " + q(path)
+	case ".pl":
+		return "perl " + q(path)
+	case ".r":
+		return "Rscript " + q(path)
+	case ".jl":
+		return "julia " + q(path)
+	case ".sh":
+		return "bash " + q(path)
+	case ".ps1":
+		if cmd {
+			return "powershell -ExecutionPolicy Bypass -File " + q(path)
+		}
+		return call + q(path)
+	case ".bat", ".cmd":
+		return call + q(path)
+	}
+	return ""
+}
+
+func (u *UI) runActiveFile() {
+	t := u.curTab()
+	if t == nil {
+		return
+	}
+	if t.path == "" || t.dirty() {
+		u.genSave(false)
+		if t.path == "" || t.dirty() {
+			return
+		}
+	}
+	c := u.runCommandFor(t.path, u.termIsCmd())
+	if c == "" {
+		u.status(filepath.Ext(t.path)+" のファイルの実行方法がわかりません", msgBad)
+		return
+	}
+	if strings.EqualFold(filepath.Ext(t.path), ".ipynb") {
+		return
+	}
+	u.runInTerminal(c)
+}
+
+// pythonPath is the interpreter used to run and debug Python: the one
+// chosen for notebooks, or the first found.
+func (u *UI) pythonPath() string {
+	if p := u.S.PyEnv; p != "" {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	if envs := jupyter.FindPythons(u.gen.root); len(envs) > 0 {
+		return envs[0].Path
+	}
+	return "python"
+}

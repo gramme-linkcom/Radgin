@@ -1,0 +1,449 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"unicode/utf8"
+
+	"gioui.org/layout"
+	"gioui.org/unit"
+	"gioui.org/x/explorer"
+
+	"radgin/core"
+	"radgin/dap"
+	"radgin/editor"
+)
+
+// ---------------------------------------------------------------- files
+
+// readTextFile reads a UTF-8 text file (without its BOM; the editor turns
+// \r\n into \n).
+func readTextFile(path string) (text []byte, crlf, bom bool, err error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return nil, false, false, err
+	}
+	if fi.IsDir() {
+		return nil, false, false, fmt.Errorf("%s はフォルダです", filepath.Base(path))
+	}
+	if fi.Size() > maxOpenBytes {
+		return nil, false, false, fmt.Errorf("%s は大きすぎます（%d MB まで）", filepath.Base(path), maxOpenBytes>>20)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false, false, err
+	}
+	if bytes.IndexByte(b[:min(len(b), 8000)], 0) >= 0 {
+		return nil, false, false, errBinary
+	}
+	if bytes.HasPrefix(b, []byte{0xEF, 0xBB, 0xBF}) {
+		b, bom = b[3:], true
+	}
+	if !utf8.Valid(b) {
+		return nil, false, false, fmt.Errorf("%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）", filepath.Base(path))
+	}
+	return b, bytes.Contains(b, []byte("\r\n")), bom, nil
+}
+
+func (u *UI) newTab(path string) *genTab {
+	e := editor.NewCodeEditor(u.f)
+	e.FontSize = unit.Sp(u.cfg.FontSize)
+	e.Lang = editor.LangFor(path)
+	e.NoBreakpoints = dap.Lang(path) == ""
+	e.NoLint = func() bool { return u.cfg.NoLiveCheck }
+	e.Snippets = func() []core.Snippet { return core.WithLibrary(u.cfg.Snippets) }
+	e.OnChange = func() { u.stateDirty = true }
+	e.OnEscape = func() {
+		if u.find.open {
+			u.closeFind()
+		}
+	}
+	t := &genTab{path: path, ed: e}
+	e.OnBreakpoint = func(int, bool) {
+		if s := u.gdbg.s; s != nil && t.path != "" {
+			s.SetBreakpoints(t.path, t.ed.Breakpoints())
+		}
+	}
+	return t
+}
+
+func (u *UI) loadTab(path string) (*genTab, error) {
+	if k, ok := dataKind(path); ok {
+		return u.openDataTab(path, k)
+	}
+	if isNotebook(path) {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		return u.loadNotebook(path, b)
+	}
+	text, crlf, bom, err := readTextFile(path)
+	if err != nil {
+		if err == errBinary {
+			return u.openHexTab(path)
+		}
+		return nil, err
+	}
+	t := u.newTab(path)
+	if len(text) > plainOverBytes {
+		t.ed.Lang = editor.LangPlain
+	}
+	t.ed.SetFileBytes(text)
+	t.saved = t.ed.Buf.Version
+	t.crlf, t.bom = crlf, bom
+	return t, nil
+}
+
+// openPath shows path in a tab, opening it when needed.
+func (u *UI) openPath(path string) {
+	g := &u.gen
+	path = filepath.Clean(path)
+	for i, t := range g.tabs {
+		if t.path != "" && strings.EqualFold(t.path, path) {
+			u.selectTab(i)
+			return
+		}
+	}
+	if k, ok := dataKind(path); ok {
+		if t, err := u.openDataTab(path, k); err == nil {
+			u.addTab(t)
+		} else {
+			u.status(err.Error(), msgBad)
+		}
+		return
+	}
+	if fileSize(path) > editor.HugeBytes {
+		if looksBinary(path) {
+			if t, err := u.openHexTab(path); err == nil {
+				u.addTab(t)
+			} else {
+				u.status(err.Error(), msgBad)
+			}
+			return
+		}
+		u.openBig(path)
+		return
+	}
+	t, err := u.loadTab(path)
+	if err != nil {
+		u.status(err.Error(), msgBad)
+		return
+	}
+	u.addTab(t)
+	u.status("開きました: "+path, msgNormal)
+}
+
+// addTab shows a newly opened tab.
+func (u *UI) addTab(t *genTab) {
+	g := &u.gen
+	// a fresh, untouched Untitled tab gives way to the opened file
+	if c := u.curTab(); c != nil && c.path == "" && !c.dirty() && c.ed.Buf.Len() == 0 {
+		g.tabs[g.cur] = t
+	} else {
+		g.tabs = append(g.tabs, t)
+		g.cur = len(g.tabs) - 1
+	}
+	u.selectTab(g.cur)
+}
+
+func fileSize(path string) int64 {
+	fi, err := os.Stat(path)
+	if err != nil || fi.IsDir() {
+		return -1
+	}
+	return fi.Size()
+}
+
+func (u *UI) selectTab(i int) {
+	g := &u.gen
+	if i < 0 || i >= len(g.tabs) {
+		return
+	}
+	old := u.cur()
+	g.cur = i
+	ed := u.cur()
+	if u.find.open && old != ed {
+		old.SetSearch("", false)
+		ed.SetSearch(u.find.query.Text(), u.find.matchCase)
+	}
+	ed.Focus()
+	if t := g.tabs[i]; t.hex != nil {
+		t.hex.focusNext = true
+	}
+	if t := g.tabs[i]; t.data != nil {
+		t.data.focus = true
+	}
+	u.stateDirty = true
+}
+
+func (u *UI) genNew() {
+	g := &u.gen
+	g.untitled++
+	t := u.newTab("")
+	t.untitled = g.untitled
+	t.saved = t.ed.Buf.Version
+	g.tabs = append(g.tabs, t)
+	u.selectTab(len(g.tabs) - 1)
+}
+
+func (u *UI) genOpenFile() {
+	go func() {
+		rc, err := u.expl.ChooseFile()
+		if err != nil {
+			if err != explorer.ErrUserDecline {
+				u.post(func() { u.status(err.Error(), msgBad) })
+			}
+			return
+		}
+		name := ""
+		if f, ok := rc.(*os.File); ok {
+			name = f.Name()
+		}
+		rc.Close()
+		u.post(func() {
+			if name == "" {
+				u.status("ファイルのパスを取得できませんでした", msgBad)
+				return
+			}
+			u.openPath(name)
+		})
+	}()
+}
+
+func (u *UI) genOpenFolder() {
+	hwnd := u.hwnd
+	go func() {
+		dir, err := pickFolder(hwnd, "フォルダを開く")
+		u.post(func() {
+			if err != nil {
+				if err != errCancelled {
+					u.status(err.Error(), msgBad)
+				}
+				return
+			}
+			u.setRoot(dir)
+		})
+	}()
+}
+
+func (u *UI) setRoot(dir string) {
+	g := &u.gen
+	g.root = filepath.Clean(dir)
+	g.children = map[string][]fnode{}
+	g.expanded = map[string]bool{}
+	g.treeList.Position = layout.Position{}
+	u.stateDirty = true
+	u.status("フォルダを開きました: "+g.root, msgNormal)
+}
+
+// genSave writes the current tab; asAs (or an untitled tab) asks for a name.
+func (u *UI) genSave(saveAs bool) {
+	t := u.curTab()
+	if t == nil {
+		return
+	}
+	if t.path != "" && !saveAs {
+		u.saveTab(t, false)
+		return
+	}
+	if t.nb != nil {
+		u.saveNotebook(t, false) // says how to give it a name
+		return
+	}
+	if t.hex != nil {
+		u.saveTab(t, false)
+		return
+	}
+	if t.data != nil {
+		return
+	}
+	u.saveTabAs(t)
+}
+
+// saveTab writes a tab that has a name; quiet (auto save) reports only errors.
+func (u *UI) saveTab(t *genTab, quiet bool) {
+	if t.data != nil { // a viewer: nothing to write
+		return
+	}
+	if t.hex != nil {
+		if err := t.hex.save(); err != nil {
+			u.status(err.Error(), msgBad)
+		} else if !quiet {
+			u.status("保存しました", msgNormal)
+		}
+		return
+	}
+	if t.nb != nil {
+		u.saveNotebook(t, quiet)
+		return
+	}
+	ver := t.ed.Buf.Version
+	snap := t.ed.Buf.Snapshot() // stays as it is while the text changes
+	crlf, bom := t.crlf, t.bom
+	path := t.path
+	big := t.ed.Buf.NBytes > 8<<20
+	if big {
+		u.status("保存しています…", msgNormal)
+	}
+	save := func() {
+		err := editor.SaveText(path, snap, crlf, bom)
+		u.post(func() {
+			if err != nil {
+				u.status(err.Error(), msgBad)
+				return
+			}
+			t.saved = ver
+			u.refreshDirOf(path)
+			u.stateDirty = true
+			if !quiet {
+				u.status("保存しました", msgNormal)
+			}
+		})
+	}
+	if big {
+		go save() // a large file takes a while: keep the window responsive
+	} else {
+		save()
+	}
+}
+
+// saveTabAs asks where to write the tab.
+func (u *UI) saveTabAs(t *genTab) {
+	ver := t.ed.Buf.Version
+	snap := t.ed.Buf.Snapshot()
+	crlf, bom := t.crlf, t.bom
+	suggest := t.name()
+	if t.path == "" {
+		suggest = "untitled.txt"
+	}
+	go func() {
+		wc, err := u.expl.CreateFile(suggest)
+		if err != nil {
+			if err != explorer.ErrUserDecline {
+				u.post(func() { u.status(err.Error(), msgBad) })
+			}
+			return
+		}
+		err = editor.WriteText(wc, snap, crlf, bom)
+		if cerr := wc.Close(); err == nil {
+			err = cerr
+		}
+		name := ""
+		if f, ok := wc.(*os.File); ok {
+			name = f.Name()
+		}
+		u.post(func() {
+			if err != nil {
+				u.status(err.Error(), msgBad)
+				return
+			}
+			t.path = name
+			t.saved = ver
+			t.ed.NoBreakpoints = dap.Lang(name) == ""
+			if t.ed.Buf.NBytes <= plainOverBytes {
+				t.ed.Lang = editor.LangFor(name)
+			}
+			t.ed.Relex()
+			u.refreshDirOf(name)
+			u.stateDirty = true
+			u.status("保存しました: "+name, msgNormal)
+		})
+	}()
+}
+
+func (u *UI) closeTab(i int) {
+	g := &u.gen
+	if i < 0 || i >= len(g.tabs) {
+		return
+	}
+	do := func() {
+		if i >= len(g.tabs) {
+			return
+		}
+		if u.find.open && g.cur == i {
+			u.closeFind()
+		}
+		if nb := g.tabs[i].nb; nb != nil {
+			nb.close()
+		}
+		if h := g.tabs[i].hex; h != nil {
+			h.close()
+		}
+		if d := g.tabs[i].data; d != nil {
+			d.close()
+		}
+		u.stopTabLint(g.tabs[i])
+		u.detachLSP(g.tabs[i])
+		g.tabs = append(g.tabs[:i], g.tabs[i+1:]...)
+		if g.cur > i || g.cur >= len(g.tabs) {
+			g.cur--
+		}
+		g.cur = max(g.cur, 0)
+		if len(g.tabs) > 0 {
+			u.selectTab(g.cur)
+		}
+		u.stateDirty = true
+	}
+	if g.tabs[i].dirty() {
+		u.askConfirm(g.tabs[i].name()+" は保存されていません。変更を破棄して閉じますか？", do)
+		return
+	}
+	do()
+}
+
+// ---------------------------------------------------------------- folder tree
+
+func (u *UI) listDir(dir string) []fnode {
+	g := &u.gen
+	if c, ok := g.children[dir]; ok {
+		return c
+	}
+	es, _ := os.ReadDir(dir)
+	var out []fnode
+	for _, e := range es {
+		n := e.Name()
+		if n == ".git" || n == "$RECYCLE.BIN" || n == "System Volume Information" {
+			continue
+		}
+		out = append(out, fnode{path: filepath.Join(dir, n), name: n, dir: e.IsDir()})
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].dir != out[j].dir {
+			return out[i].dir
+		}
+		return strings.ToLower(out[i].name) < strings.ToLower(out[j].name)
+	})
+	g.children[dir] = out
+	return out
+}
+
+func (u *UI) refreshDirOf(path string) { delete(u.gen.children, filepath.Dir(path)) }
+
+// treeRows flattens the expanded part of the tree.
+func (u *UI) treeRows() []fnode {
+	g := &u.gen
+	var rows []fnode
+	var walk func(dir string, depth int)
+	walk = func(dir string, depth int) {
+		for _, n := range u.listDir(dir) {
+			n.depth = depth
+			rows = append(rows, n)
+			if len(rows) > 20000 {
+				return
+			}
+			if n.dir && g.expanded[n.path] {
+				walk(n.path, depth+1)
+			}
+		}
+	}
+	if g.root != "" {
+		walk(g.root, 0)
+	}
+	return rows
+}

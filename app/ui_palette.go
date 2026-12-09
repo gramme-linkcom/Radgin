@@ -1,0 +1,472 @@
+package main
+
+import (
+	"image"
+	"io/fs"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"unicode"
+
+	"gioui.org/io/event"
+	"gioui.org/io/key"
+	"gioui.org/io/pointer"
+	"gioui.org/layout"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/widget"
+
+	"radgin/theme"
+)
+
+// ---------------------------------------------------------------- the command palette
+//
+// As in VS Code: Ctrl+Shift+P lists the commands (">"), Ctrl+P the folder's
+// files; "@" lists the open file's functions and classes, ":" goes to a line.
+
+type palItem struct {
+	label, detail, kbd string
+	run                func(gtx layout.Context)
+}
+
+type palette struct {
+	open    bool
+	ed      widget.Editor
+	sel     int
+	top     int
+	focus   bool
+	away    int
+	rows    [14]widget.Clickable
+	items   []palItem
+	lastQ   string
+	files   []string // relative to filesOf
+	filesOf string
+	walking bool
+	rename  string       // the name being renamed (F2), or ""
+	weak    bool         // listing the weak problems
+	askHint string       // askText: the question
+	askFn   func(string) // askText: what to do with the answer
+}
+
+const palRows = 14
+
+func (u *UI) openPalette(prefix string) {
+	p := &u.pal
+	p.rename = ""
+	p.weak = false
+	p.askFn, p.askHint = nil, ""
+	p.open, p.focus, p.sel, p.top, p.lastQ = true, true, 0, 0, "\x00"
+	p.ed.SingleLine, p.ed.Submit = true, true
+	p.ed.SetText(prefix)
+	p.ed.SetCaret(len(prefix), len(prefix))
+	if prefix == "" {
+		u.listFiles()
+	}
+}
+
+// listFiles gathers the folder's files once (in the background).
+func (u *UI) listFiles() {
+	p := &u.pal
+	root := u.gen.root
+	if root == "" || p.walking || p.filesOf == root {
+		return
+	}
+	p.walking = true
+	go func() {
+		var out []string
+		filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				if path != root && skipDir(d.Name()) {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if len(out) >= 50000 {
+				return filepath.SkipAll
+			}
+			if rel, err := filepath.Rel(root, path); err == nil {
+				out = append(out, rel)
+			}
+			return nil
+		})
+		u.post(func() {
+			p.files, p.filesOf, p.walking, p.lastQ = out, root, false, "\x00"
+		})
+	}()
+}
+
+// skipDir: folders no one searches (tools' caches, dependencies, builds).
+func skipDir(name string) bool {
+	switch name {
+	case ".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache",
+		".ruff_cache", ".idea", ".vscode", "target", "dist", "build", ".next", ".cache", "_backup":
+		return true
+	}
+	return false
+}
+
+// fuzzy scores how well q's letters appear in order in s (higher is
+// better); ok is false when they do not all appear.
+func fuzzy(s, q string) (int, bool) {
+	if q == "" {
+		return 0, true
+	}
+	ls, lq := []rune(strings.ToLower(s)), []rune(strings.ToLower(q))
+	score, j, last := 0, 0, -2
+	for i := 0; i < len(ls) && j < len(lq); i++ {
+		if ls[i] != lq[j] {
+			continue
+		}
+		switch {
+		case i == last+1:
+			score += 5 // runs of letters
+		case i == 0 || !unicode.IsLetter(ls[i-1]) && !unicode.IsDigit(ls[i-1]):
+			score += 4 // the start of a word
+		default:
+			score++
+		}
+		last = i
+		j++
+	}
+	if j < len(lq) {
+		return 0, false
+	}
+	return score*100 - len(ls), true
+}
+
+// palCommands: every menu command, and a few more.
+func (u *UI) palCommands() []palItem {
+	var out []palItem
+	for _, m := range u.barMenus() {
+		for _, it := range m.items {
+			if it.off {
+				continue
+			}
+			it := it
+			run := it.do
+			if run == nil {
+				c := it.c
+				run = func(gtx layout.Context) { u.clickAction(gtx, c) }
+			}
+			out = append(out, palItem{label: m.title + ": " + it.text, kbd: it.kbd, run: run})
+		}
+	}
+	out = append(out, u.extraCommands()...)
+	return out
+}
+
+// clickAction does what pressing a menu item that has no action of its own does.
+func (u *UI) clickAction(gtx layout.Context, c *widget.Clickable) {
+	g := &u.gen
+	gen := u.mode == modeGen
+	switch c {
+	case &u.bNew:
+		if gen {
+			u.genNew()
+		} else {
+			u.newFile()
+		}
+	case &u.bOpen:
+		if gen {
+			u.genOpenFile()
+		} else {
+			u.openFile()
+		}
+	case &u.bSave:
+		if gen {
+			u.genSave(false)
+		} else {
+			u.saveFile()
+		}
+	case &g.bOpenFolder:
+		u.genOpenFolder()
+	case &g.bSaveAs:
+		u.genSave(true)
+	case &g.bCloseTab:
+		u.closeTab(g.cur)
+	case &u.bSubmit:
+		u.copyForSubmit(gtx)
+	}
+}
+
+// extraCommands are commands with no menu item.
+func (u *UI) extraCommands() []palItem {
+	var out []palItem
+	add := func(label, kbd string, f func()) {
+		out = append(out, palItem{label: label, kbd: kbd, run: func(layout.Context) { f() }})
+	}
+	add("表示: 設定を開く", "", u.openSettings)
+	add("ファイル: ファイル名で開く", "Ctrl+P", func() { u.openPalette("") })
+	add("移動: 行へ移動", "Ctrl+G", func() { u.openPalette(":") })
+	add("移動: ファイル内の関数・クラスへ移動", "", func() { u.openPalette("@") })
+	add("表示: フォルダー内を検索", "Ctrl+Shift+F", u.openSearch)
+	add("表示: アウトライン", "", func() { u.showSide(sideOutline) })
+	add("表示: ソース管理", "", func() { u.showSide(sideGit) })
+	add("編集: 名前の変更", "F2", u.openRename)
+	add("ML: Python の環境チェック（バージョン・CUDA・GPU）", "", u.envCheck)
+	add("AtCoder: 苦手な問題の一覧", "", func() { u.openPalette(""); u.pal.weak = true; u.pal.lastQ = "\x00" })
+	out = append(out, u.sshCommands()...)
+	return out
+}
+
+// refreshPalette works out the items for the query when it changed.
+func (u *UI) refreshPalette() {
+	p := &u.pal
+	q := p.ed.Text()
+	if q == p.lastQ {
+		return
+	}
+	p.lastQ, p.sel, p.top = q, 0, 0
+	type scored struct {
+		it palItem
+		s  int
+	}
+	var all []scored
+	addAll := func(items []palItem, query string) {
+		for _, it := range items {
+			if s, ok := fuzzy(it.label, query); ok {
+				all = append(all, scored{it, s})
+			}
+		}
+	}
+	if p.rename != "" {
+		old, nw := p.rename, strings.TrimSpace(q)
+		if ed := u.cur(); ed != nil && nw != "" {
+			n := ed.RenameCount(old)
+			all = append(all, scored{palItem{label: "「" + old + "」を「" + nw + "」に変更（" + strconv.Itoa(n) + " か所）", run: func(layout.Context) { ed.Rename(old, nw) }}, 0})
+		}
+	}
+	if p.askFn != nil {
+		if s := strings.TrimSpace(q); s != "" {
+			fn := p.askFn
+			all = append(all, scored{palItem{label: "決定: " + s, run: func(layout.Context) { fn(s) }}, 0})
+		}
+	}
+	switch {
+	case p.rename != "":
+	case p.askFn != nil:
+	case p.weak:
+		addAll(u.weakItems(), strings.TrimSpace(q))
+	case strings.HasPrefix(q, ">"):
+		addAll(u.palCommands(), strings.TrimSpace(q[1:]))
+	case strings.HasPrefix(q, ":"):
+		n, err := strconv.Atoi(strings.TrimSpace(q[1:]))
+		if ed := u.cur(); ed != nil {
+			label := "行番号を入力してください"
+			if err == nil {
+				label = strconv.Itoa(n) + " 行目へ移動"
+			}
+			all = append(all, scored{palItem{label: label, run: func(layout.Context) {
+				if err == nil {
+					ed.JumpTo(n-1, 0)
+				}
+			}}, 0})
+		}
+	case strings.HasPrefix(q, "@"):
+		addAll(u.symbolItems(), strings.TrimSpace(q[1:]))
+	default:
+		u.listFiles()
+		root := p.filesOf
+		qq := strings.TrimSpace(q)
+		for _, f := range p.files {
+			// the name counts most; the folder helps
+			s, ok := fuzzy(filepath.Base(f), qq)
+			if !ok {
+				s2, ok2 := fuzzy(f, qq)
+				if !ok2 {
+					continue
+				}
+				s = s2 - 1000
+			}
+			f := f
+			all = append(all, scored{palItem{label: filepath.Base(f), detail: filepath.Dir(f), run: func(layout.Context) {
+				u.openPath(filepath.Join(root, f))
+			}}, s})
+			if qq == "" && len(all) >= 200 {
+				break
+			}
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].s > all[j].s })
+	if len(all) > 500 {
+		all = all[:500]
+	}
+	p.items = p.items[:0]
+	for _, a := range all {
+		p.items = append(p.items, a.it)
+	}
+}
+
+func (u *UI) runPalette(gtx layout.Context, i int) {
+	p := &u.pal
+	if i < 0 || i >= len(p.items) {
+		return
+	}
+	it := p.items[i]
+	p.open = false
+	if ed := u.cur(); ed != nil {
+		gtx.Execute(key.FocusCmd{Tag: ed})
+	}
+	it.run(gtx)
+}
+
+func (u *UI) paletteView(gtx layout.Context) {
+	p := &u.pal
+	closeOnAway(gtx, &p.away, &p.open)
+	if !p.open {
+		return
+	}
+	for {
+		ev, ok := gtx.Event(
+			key.Filter{Focus: &p.ed, Name: key.NameUpArrow},
+			key.Filter{Focus: &p.ed, Name: key.NameDownArrow},
+			key.Filter{Focus: &p.ed, Name: key.NamePageUp},
+			key.Filter{Focus: &p.ed, Name: key.NamePageDown},
+		)
+		if !ok {
+			break
+		}
+		if k, ok := ev.(key.Event); ok && k.State == key.Press {
+			switch k.Name {
+			case key.NameUpArrow:
+				p.sel--
+			case key.NameDownArrow:
+				p.sel++
+			case key.NamePageUp:
+				p.sel -= palRows
+			case key.NamePageDown:
+				p.sel += palRows
+			}
+		}
+	}
+	if _, submitted := editorChanged(gtx, &p.ed); submitted {
+		u.refreshPalette()
+		u.runPalette(gtx, p.sel)
+		return
+	}
+	u.refreshPalette()
+	p.sel = min(max(p.sel, 0), max(len(p.items)-1, 0))
+	if p.sel < p.top {
+		p.top = p.sel
+	} else if p.sel >= p.top+palRows {
+		p.top = p.sel - palRows + 1
+	}
+	for i := range p.rows {
+		if p.rows[i].Clicked(gtx) {
+			u.runPalette(gtx, p.top+i)
+			return
+		}
+	}
+	size := gtx.Constraints.Max
+	// presses outside close it
+	st := clip.Rect{Max: size}.Push(gtx.Ops)
+	eventArea(gtx, &p.away)
+	st.Pop()
+
+	w := min(gtx.Dp(620), size.X-gtx.Dp(40))
+	x := (size.X - w) / 2
+	y := u.bodyTop + gtx.Dp(6)
+	rowH := gtx.Dp(28)
+	n := min(len(p.items)-p.top, palRows)
+	h := gtx.Dp(44) + max(n, 1)*rowH + gtx.Dp(6)
+	defer op.Offset(image.Pt(x, y)).Push(gtx.Ops).Pop()
+	r := image.Rect(0, 0, w, h)
+	theme.FillRound(gtx, r.Add(image.Pt(0, gtx.Dp(2))), gtx.Dp(6), theme.Alpha(theme.RGB(0), 0x60))
+	theme.FillRound(gtx, r, gtx.Dp(6), theme.Bg2)
+	theme.StrokeRound(gtx, r, gtx.Dp(6), 1, theme.Line2)
+	// clicks inside stay inside
+	inner := clip.Rect(r).Push(gtx.Ops)
+	eventArea(gtx, p)
+	inner.Pop()
+	if p.focus {
+		p.focus = false
+		gtx.Execute(key.FocusCmd{Tag: &p.ed})
+	}
+	hint := "ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）"
+	if p.rename != "" {
+		hint = "新しい名前"
+	} else if p.askFn != nil {
+		hint = p.askHint
+	}
+	theme.At(gtx, gtx.Dp(8), gtx.Dp(7), func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints.Max.X = w - gtx.Dp(16)
+		return u.field(gtx, &p.ed, fieldOpt{size: 13, hint: hint})
+	})
+	if len(p.items) == 0 {
+		msg := "見つかりません"
+		if p.walking {
+			msg = "ファイルを集めています…"
+		} else if u.gen.root == "" && !strings.HasPrefix(p.ed.Text(), ">") && !strings.HasPrefix(p.ed.Text(), "@") && !strings.HasPrefix(p.ed.Text(), ":") {
+			msg = "フォルダーを開くと、ファイル名で探せます（> でコマンド）"
+		}
+		theme.At(gtx, gtx.Dp(14), gtx.Dp(44)+gtx.Dp(6), func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, msg)
+		})
+		return
+	}
+	for i := 0; i < n; i++ {
+		it := p.items[p.top+i]
+		ry := gtx.Dp(44) + i*rowH
+		row := image.Rect(gtx.Dp(4), ry, w-gtx.Dp(4), ry+rowH)
+		theme.At(gtx, row.Min.X, row.Min.Y, func(gtx layout.Context) layout.Dimensions {
+			return p.rows[i].Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				sz := row.Size()
+				if p.top+i == p.sel {
+					theme.FillRound(gtx, image.Rectangle{Max: sz}, gtx.Dp(4), theme.RGB(0x2c3446))
+				} else if p.rows[i].Hovered() {
+					theme.FillRound(gtx, image.Rectangle{Max: sz}, gtx.Dp(4), theme.Bg3)
+				}
+				d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, theme.Fg, it.label)
+				})
+				ty := (sz.Y - d.Size.Y) / 2
+				theme.At(gtx, gtx.Dp(10), ty, func(gtx layout.Context) layout.Dimensions {
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, theme.Fg, it.label)
+				})
+				if it.detail != "" && it.detail != "." {
+					theme.At(gtx, gtx.Dp(10)+d.Size.X+gtx.Dp(10), ty+gtx.Dp(1), func(gtx layout.Context) layout.Dimensions {
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, it.detail)
+					})
+				}
+				if it.kbd != "" {
+					kd := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
+						return theme.Label(gtx, u.f.Shaper, u.f.Mono, 11.5, theme.Fg3, it.kbd)
+					})
+					theme.At(gtx, sz.X-kd.Size.X-gtx.Dp(10), (sz.Y-kd.Size.Y)/2, func(gtx layout.Context) layout.Dimensions {
+						return theme.Label(gtx, u.f.Shaper, u.f.Mono, 11.5, theme.Fg3, it.kbd)
+					})
+				}
+				pointer.CursorPointer.Add(gtx.Ops)
+				return layout.Dimensions{Size: sz}
+			})
+		})
+	}
+}
+
+// eventArea makes the current clip area deliver pointer events to tag.
+func eventArea(gtx layout.Context, tag event.Tag) { event.Op(gtx.Ops, tag) }
+
+// openRename asks for a new name for the name at the caret (F2).
+func (u *UI) openRename() {
+	ed := u.cur()
+	if ed == nil {
+		return
+	}
+	name := ed.IdentAtCaret()
+	if name == "" {
+		return
+	}
+	u.openPalette(name)
+	u.pal.rename = name
+	u.pal.ed.SetCaret(len(name), 0)
+}
+
+// askText asks for a line of text in the palette's box.
+func (u *UI) askText(hint, initial string, fn func(string)) {
+	u.openPalette(initial)
+	u.pal.askHint, u.pal.askFn = hint, fn
+}
