@@ -32,6 +32,10 @@ type searchUI struct {
 	ed      widget.Editor
 	focus   bool
 	caseOn  widget.Bool
+	reOn    widget.Bool // regular expression
+	repl    widget.Editor
+	bRepl   widget.Clickable
+	err     string
 	list    layout.List
 	rows    []widget.Clickable
 	hits    []hit
@@ -65,9 +69,11 @@ func (u *UI) startSearch(q string, matchCase bool) {
 	}
 	s.running = true
 	root := s.root
-	needle := []byte(q)
-	if !matchCase {
-		needle = bytes.ToLower(needle)
+	re, err := searchRe(q, matchCase, s.reOn.Value)
+	s.err = ""
+	if err != nil {
+		s.err, s.running = "正規表現が正しくありません: "+err.Error(), false
+		return
 	}
 	go func() {
 		var batch []hit
@@ -112,11 +118,8 @@ func (u *UI) startSearch(q string, matchCase bool) {
 			sc.Buffer(make([]byte, 64<<10), 1<<20)
 			for ln := 0; sc.Scan(); ln++ {
 				line := sc.Bytes()
-				hay := line
-				if !matchCase {
-					hay = bytes.ToLower(line)
-				}
-				if i := bytes.Index(hay, needle); i >= 0 {
+				if loc := re.FindIndex(line); loc != nil {
+					i := loc[0]
 					t := strings.TrimSpace(string(line))
 					if len(t) > 200 {
 						t = t[:200]
@@ -153,8 +156,13 @@ func (u *UI) searchPanel(gtx layout.Context) {
 		gtx.Execute(key.FocusCmd{Tag: &s.ed})
 	}
 	changed, submitted := editorChanged(gtx, &s.ed)
-	if s.caseOn.Update(gtx) {
+	if s.caseOn.Update(gtx) || s.reOn.Update(gtx) {
 		changed = true
+	}
+	s.repl.SingleLine = true
+	editorChanged(gtx, &s.repl)
+	if s.bRepl.Clicked(gtx) {
+		u.confirmReplace()
 	}
 	if changed || submitted || s.root != u.gen.root && s.lastQ != "" {
 		u.startSearch(s.ed.Text(), s.caseOn.Value)
@@ -162,27 +170,26 @@ func (u *UI) searchPanel(gtx layout.Context) {
 	pad := gtx.Dp(10)
 	y := gtx.Dp(4)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
-		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(34)
+		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(62)
 		return u.field(gtx, &s.ed, fieldOpt{size: 12.5, hint: "検索"})
 	})
-	theme.At(gtx, size.X-pad-gtx.Dp(28), y+gtx.Dp(3), func(gtx layout.Context) layout.Dimensions {
-		return s.caseOn.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			r := image.Rect(0, 0, gtx.Dp(26), gtx.Dp(22))
-			if s.caseOn.Value {
-				theme.FillRound(gtx, r, gtx.Dp(3), theme.RGB(0x2c3446))
-			}
-			theme.At(gtx, gtx.Dp(4), gtx.Dp(3), func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, "Aa")
-			})
-			pointer.CursorPointer.Add(gtx.Ops)
-			return layout.Dimensions{Size: r.Max}
-		})
+	u.toggleBtn(gtx, &s.caseOn, "Aa", size.X-pad-gtx.Dp(56), y+gtx.Dp(3))
+	u.toggleBtn(gtx, &s.reOn, ".*", size.X-pad-gtx.Dp(28), y+gtx.Dp(3))
+	y += gtx.Dp(34)
+	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(62)
+		return u.field(gtx, &s.repl, fieldOpt{size: 12.5, hint: "置換（正規表現なら $1 が使えます）"})
+	})
+	theme.At(gtx, size.X-pad-gtx.Dp(56), y+gtx.Dp(2), func(gtx layout.Context) layout.Dimensions {
+		return u.button(gtx, &s.bRepl, btnOpt{text: "全置換", textSz: 11.5})
 	})
 	y += gtx.Dp(36)
 	msg := ""
 	switch {
 	case u.gen.root == "":
 		msg = "フォルダーを開くと、中のファイルをまとめて検索できます"
+	case s.err != "":
+		msg = s.err
 	case s.lastQ == "":
 	case s.running:
 		msg = "検索中… " + strconv.Itoa(len(s.hits)) + " 件"

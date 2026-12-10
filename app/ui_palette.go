@@ -200,6 +200,14 @@ func (u *UI) extraCommands() []palItem {
 		out = append(out, palItem{label: label, kbd: kbd, run: func(layout.Context) { f() }})
 	}
 	add("表示: 設定を開く", "", u.openSettings)
+	add("Radgin: 更新を確認", "", func() { u.checkUpdate(false) })
+	add("表示: エディターを左右に分割", "Ctrl+\\", u.toggleSplit)
+	add("比較: 現在のファイルを最後のコミットと比較", "", func() {
+		if t := u.curTab(); t != nil && t.path != "" {
+			u.diffWithHead(t.path)
+		}
+	})
+	add("比較: 現在のファイルを別のファイルと比較…", "", u.diffWithChosen)
 	add("ファイル: ファイル名で開く", "Ctrl+P", func() { u.openPalette("") })
 	add("移動: 行へ移動", "Ctrl+G", func() { u.openPalette(":") })
 	add("移動: ファイル内の関数・クラスへ移動", "", func() { u.openPalette("@") })

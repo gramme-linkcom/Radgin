@@ -110,7 +110,8 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 | 場所 | 中身 |
 |---|---|
 | `app/` | アプリ本体（`package main`）。ファイル名の接頭辞で役割が分かります（下表） |
-| `editor/` | コードエディタ部品：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`） |
+| `installer/` | インストーラ兼アンインストーラ（`installer/build.bat` で `bin/RadginSetup.exe` を作る） |
+| `editor/` | コードエディタ部品：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`）、ミニマップ（`minimap.go`） |
 | `theme/` | 色・描画ヘルパー・アイコン・フォント読み込み |
 | `core/` | コンパイル・判定・AtCoder・gdb/MI デバッガ・設定・ファイルのメモリマップ・外部チェッカーの表と実行・言語サーバー（LSP）のクライアントとサーバーの表・計算量の目安（`complexity.go`）・難易度と苦手記録（`problems.go`）・スニペット集（`snippetlib.go`） |
 | `cxx/` | C++ の補完・ホバー・シグネチャ用の解析 |
@@ -129,8 +130,8 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 | `main.go`, `ui.go`, `state.go`, `version.go` | 起動とメモリの解放（`RADGIN_MEMLOG=ファイル` で Go のメモリを記録）、ウィンドウ全体の描画とキー操作、保存される状態 |
 | `ui_*.go` | 共通 UI：タイトルバー、メニューバー、ダイアログ、設定画面（`ui_settings.go`）、コマンドパレット（`ui_palette.go`）、検索バー、clangd・構文チェックの連携 |
 | `cp_*.go` | 競プロモード：テスト・実行・デバッグパネル、問題取得、ストレステスト、提出、タイマー、可視化、難易度・解説・苦手記録・ACL 展開（`cp_extras.go`） |
-| `gen_*.go` | 汎用モード：タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`）、全体検索（`gen_search.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル、Jupyter Notebook、実行とデバッグ、外部チェッカーと言語サーバーの連携、Notebook の Markdown 表示（`gen_notebook_md.go`） |
-| `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示（`sys_gpu.go`）、SSH（`sys_ssh.go`）など |
+| `gen_*.go` | 汎用モード：タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル、Jupyter Notebook、実行とデバッグ、外部チェッカーと言語サーバーの連携、Notebook の Markdown 表示（`gen_notebook_md.go`） |
+| `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示と履歴グラフ（`sys_gpu.go`）、SSH（`sys_ssh.go`）など |
 | `assets/` | 埋め込むファイル（Seti アイコンフォント） |
 
 ### `third_party/gio` の変更点

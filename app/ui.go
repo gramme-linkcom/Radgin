@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"gioui.org/app"
 	"gioui.org/gesture"
@@ -188,12 +189,19 @@ type UI struct {
 	sDiscord                           widget.Bool
 	sGPU                               widget.Bool
 	pal                                palette
+	bGPU                               widget.Clickable
+	logc                               logChartUI
+	splitEd                            splitUI
+	gpuOpen                            atomic.Bool // the GPU history is shown (read by gpuLoop)
+	gpuAway                            int
 	outline                            outlineUI
 	srch                               searchUI
 	cpx                                cpExtras
 	git                                gitUI
 	sNotify                            widget.Bool
 	sACL                               widget.Bool
+	sMinimap                           widget.Bool
+	sUpdate                            widget.Bool
 	sAutoSave                          widget.Bool
 	cpAuto                             autoSaveMark // the competitive-programming file's auto save
 	bSWho                              widget.Clickable
@@ -290,7 +298,9 @@ func (u *UI) post(fn func()) {
 	u.qmu.Lock()
 	u.queue = append(u.queue, fn)
 	u.qmu.Unlock()
-	u.w.Invalidate()
+	if u.w != nil {
+		u.w.Invalidate()
+	}
 }
 
 func (u *UI) drain() {
@@ -413,6 +423,9 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	if u.pal.open {
 		u.paletteView(gtx)
 	}
+	if u.gpuOpen.Load() {
+		u.gpuPopup(gtx)
+	}
 	if u.confirm != nil {
 		u.confirmDialog(gtx)
 	}
@@ -425,6 +438,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: "O", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "N", Required: key.ModShortcut},
 		key.Filter{Name: "W", Required: key.ModShortcut},
+		key.Filter{Name: "\\", Required: key.ModShortcut},
 		key.Filter{Name: key.NameTab, Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "F", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "P", Required: key.ModShortcut, Optional: key.ModShift},
@@ -959,7 +973,13 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			if full {
 				c = theme.Amber
 			}
-			d := lbl(s, true, c)(gtx)
+			if u.bGPU.Clicked(gtx) {
+				u.gpuOpen.Store(!u.gpuOpen.Load())
+			}
+			d := u.bGPU.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				pointer.CursorPointer.Add(gtx.Ops)
+				return lbl(s+" ▴", true, c)(gtx)
+			})
 			d.Size.X += gtx.Dp(16)
 			return d
 		}),

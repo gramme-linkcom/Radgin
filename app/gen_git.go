@@ -25,7 +25,10 @@ type headText struct {
 	at   time.Time
 }
 
-type gitFile struct{ st, rel string }
+type gitFile struct {
+	st, rel string
+	staged  bool // in the index (the first status letter)
+}
 
 type gitUI struct {
 	files   []gitFile
@@ -39,6 +42,8 @@ type gitUI struct {
 	marksOf map[*genTab]int64 // the buffer version each tab's marks are for
 	marking bool
 	head    map[string]headText // the committed text of files, by path
+	graph   gitGraph            // gen_gitgraph.go
+	commit  gitCommitUI         // gen_gitcommit.go
 }
 
 func gitCmd(dir string, args ...string) ([]byte, error) {
@@ -184,10 +189,20 @@ func (u *UI) gitStatus() {
 				continue
 			}
 			if len(l) > 3 {
-				files = append(files, gitFile{strings.TrimSpace(l[:2]), strings.Trim(l[3:], "\"")})
+				files = append(files, gitFile{strings.TrimSpace(l[:2]), strings.Trim(l[3:], "\""), l[0] != ' ' && l[0] != '?'})
 			}
 		}
-		u.post(func() { gi.files, gi.branch, gi.err, gi.busy = files, branch, msg, false })
+		var rows []graphRow
+		if err == nil {
+			rows = gitLog(root)
+		}
+		u.post(func() {
+			gi.files, gi.branch, gi.err, gi.busy = files, branch, msg, false
+			if len(rows) != len(gi.graph.rows) || len(rows) > 0 && rows[0].hash != gi.graph.rows[0].hash {
+				gi.graph.sel = -1
+			}
+			gi.graph.rows = rows
+		})
 	}()
 }
 
@@ -237,13 +252,21 @@ func (u *UI) gitPanel(gtx layout.Context) {
 	gi.list.Axis = layout.Vertical
 	rowH := gtx.Dp(24)
 	y := gtx.Dp(30)
+	if gi.err == "" {
+		y += u.gitCommitBox(gtx, y) + gtx.Dp(6)
+	}
+	// the changes on top (up to 40% of the height), the history below
+	listH := min(len(gi.files)*rowH, (size.Y-y)*2/5)
+	if gi.err == "" {
+		u.graphView(gtx, &gi.graph, y+listH+gtx.Dp(4))
+	}
 	theme.At(gtx, 0, y, func(gtx layout.Context) layout.Dimensions {
-		gtx.Constraints = layout.Exact(image.Pt(size.X, max(size.Y-y, 0)))
+		gtx.Constraints = layout.Exact(image.Pt(size.X, listH))
 		return gi.list.Layout(gtx, len(gi.files), func(gtx layout.Context, i int) layout.Dimensions {
 			f := gi.files[i]
 			c := &gi.rows[i]
 			if c.Clicked(gtx) && !strings.Contains(f.st, "D") {
-				u.openPath(filepath.Join(u.gen.root, filepath.FromSlash(f.rel)))
+				u.diffWithHead(filepath.Join(u.gen.root, filepath.FromSlash(f.rel)))
 			}
 			return c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				r := image.Rect(0, 0, size.X, rowH)
@@ -252,12 +275,13 @@ func (u *UI) gitPanel(gtx layout.Context) {
 				}
 				mark, col := gitStateColor(f.st)
 				theme.At(gtx, pad, (rowH-gtx.Dp(16))/2, func(gtx layout.Context) layout.Dimensions {
-					gtx.Constraints.Max.X = size.X - pad*2 - gtx.Dp(16)
+					gtx.Constraints.Max.X = size.X - pad*2 - gtx.Dp(44)
 					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg, filepath.Base(f.rel)+"  ")
 				})
 				theme.At(gtx, size.X-pad-gtx.Dp(8), (rowH-gtx.Dp(16))/2, func(gtx layout.Context) layout.Dimensions {
 					return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12, col, mark)
 				})
+				u.stageBtn(gtx, i, f, size.X-pad-gtx.Dp(34), rowH)
 				pointer.CursorPointer.Add(gtx.Ops)
 				return layout.Dimensions{Size: r.Max}
 			})

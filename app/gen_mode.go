@@ -51,13 +51,18 @@ type genTab struct {
 	auto      autoSaveMark     // ui_autosave.go
 	btn       widget.Clickable
 	bClose    widget.Clickable
-	tabW      int     // its width in the tab strip when last drawn
-	tabX      int     // and where it began in the row (gen_tabstrip.go)
-	lint      tabLint // the external checkers (gen_lint.go)
-	lsp       tabLSP  // its language server (gen_lsp.go)
+	tabW      int      // its width in the tab strip when last drawn
+	tabX      int      // and where it began in the row (gen_tabstrip.go)
+	lint      tabLint  // the external checkers (gen_lint.go)
+	lsp       tabLSP   // its language server (gen_lsp.go)
+	diff      *diffTab // a comparison (gen_diffview.go)
+	diffTitle string
 }
 
 func (t *genTab) dirty() bool {
+	if t.diff != nil {
+		return false
+	}
 	if t.hex != nil {
 		return t.hex.dirty()
 	}
@@ -68,6 +73,9 @@ func (t *genTab) dirty() bool {
 }
 
 func (t *genTab) name() string {
+	if t.diff != nil {
+		return t.diffTitle
+	}
 	if t.path == "" {
 		return fmt.Sprintf("Untitled-%d", t.untitled)
 	}
@@ -258,6 +266,9 @@ func (u *UI) genSnapshot(final bool) (s *GenSave, pending bool) {
 	}
 	sort.Strings(s.Expanded)
 	for _, t := range g.tabs {
+		if t.diff != nil { // not kept
+			continue
+		}
 		ts := GenTabSave{Path: t.path, Untitled: t.untitled, Caret: t.ed.Caret(), CRLF: t.crlf, BOM: t.bom}
 		if t.hex != nil || t.data != nil { // reopened from the file; unsaved bytes are not kept
 			s.Tabs = append(s.Tabs, GenTabSave{Path: t.path})

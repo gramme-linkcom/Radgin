@@ -60,7 +60,7 @@ func (u *UI) genBody(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 					layout.Rigid(u.tabStrip),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) }),
-					layout.Flexed(1, u.editorArea),
+					layout.Flexed(1, u.splitArea),
 				)
 			})
 		}),
@@ -405,6 +405,8 @@ func (u *UI) genKey(k key.Event) {
 		u.genNew()
 	case "W":
 		u.closeTab(g.cur)
+	case "\\":
+		u.toggleSplit()
 	case key.NameTab:
 		if n := len(g.tabs); n > 1 {
 			d := 1

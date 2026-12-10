@@ -55,6 +55,10 @@ type Settings struct {
 	// ExpandACL puts the AtCoder Library headers into the code copied for
 	// submission (for judges without the library).
 	ExpandACL bool `json:"expandACL,omitempty"`
+	// NoUpdateCheck: do not look for a new version at start (installed copies).
+	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
+	// NoMinimap hides the minimap at the editor's right.
+	NoMinimap bool `json:"noMinimap,omitempty"`
 	// AutoSave writes a changed file that has a name a second after the last
 	// change (VS Code's "afterDelay").
 	AutoSave bool `json:"autoSave,omitempty"`

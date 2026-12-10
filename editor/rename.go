@@ -105,3 +105,17 @@ func (e *CodeEditor) Rename(old, new string) int {
 
 // Runes is the whole text as runes (a copy).
 func (b *Buffer) Runes() []rune { return b.slice(0, b.Len()) }
+
+// ReplaceAllText puts text in place of the whole buffer as one undo step
+// (the caret stays near where it was).
+func (e *CodeEditor) ReplaceAllText(text string) {
+	c := e.caret
+	e.pushUndo("other", 0)
+	e.lastKind = ""
+	e.apply(0, e.Buf.Len(), []rune(text))
+	e.caret = e.Buf.clamp(c)
+	e.anchor = e.caret
+	e.extra = nil
+	e.snip, e.comp = nil, nil
+	e.changed()
+}

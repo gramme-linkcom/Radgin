@@ -21,8 +21,10 @@ func (u *UI) sshHosts() []string {
 			out = append(out, h)
 		}
 	}
-	for _, h := range u.S.SSHHosts {
-		add(h)
+	if u.S != nil {
+		for _, h := range u.S.SSHHosts {
+			add(h)
+		}
 	}
 	home, _ := os.UserHomeDir()
 	if f, err := os.Open(filepath.Join(home, ".ssh", "config")); err == nil {

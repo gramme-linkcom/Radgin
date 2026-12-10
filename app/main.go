@@ -26,7 +26,11 @@ import (
 
 func main() {
 	hideOwnConsole()
+	args := cmdPaths()
 	if !claimSingleInstance() {
+		if len(args) > 0 {
+			passToRunning(args)
+		}
 		return // the running Radgin was brought to the front
 	}
 	go func() {
@@ -128,6 +132,11 @@ func run(w *app.Window) error {
 	s := eng.GetSettings()
 	u := newUI(w, eng, loadFonts(s.CodeFont, s.UIFont), explorer.NewExplorer(w))
 	go u.gpuLoop()
+	go u.watchOpenRequests()
+	go func() { time.Sleep(10 * time.Second); u.post(u.autoUpdateCheck) }()
+	if args := cmdPaths(); len(args) > 0 {
+		u.post(func() { u.openPaths(args) })
+	}
 	eng.Emit = func(name string, data interface{}) { u.post(func() { u.onEngineEvent(name, data) }) }
 	go eng.WarmPCH()
 	// RADGIN_TAB=n opens side tab n at start (for development screenshots)

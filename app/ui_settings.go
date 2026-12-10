@@ -139,6 +139,8 @@ func (u *UI) saveSettings() {
 	s.NoGPU = !u.sGPU.Value
 	s.NoNotify = !u.sNotify.Value
 	s.ExpandACL = u.sACL.Value
+	s.NoMinimap = !u.sMinimap.Value
+	s.NoUpdateCheck = !u.sUpdate.Value
 	s.AutoSave = u.sAutoSave.Value
 	s.Clangd = strings.TrimSpace(u.sEd["clangd"].Text())
 	if s.UseClangd && core.FindClangd(s.Clangd) == "" {
@@ -248,6 +250,8 @@ func (u *UI) openSettings() {
 	u.sGPU.Value = !u.cfg.NoGPU
 	u.sNotify.Value = !u.cfg.NoNotify
 	u.sACL.Value = u.cfg.ExpandACL
+	u.sMinimap.Value = !u.cfg.NoMinimap
+	u.sUpdate.Value = !u.cfg.NoUpdateCheck
 	u.sAutoSave.Value = u.cfg.AutoSave
 	set("clangd", u.cfg.Clangd, true)
 	u.sDef = u.eng.DefaultSettings()
@@ -447,6 +451,10 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: check(&u.sGPU, "GPU の状態をステータスバーに表示する"), changed: u.sGPU.Value == d.NoGPU},
 		{cat: 5, title: "終わったときの通知", desc: "ターミナルのコマンドや Notebook のセルが 10 秒以上かかって終わったとき、Radgin が前にないなら Windows の通知を出し、タスクバーを点滅させます。",
 			ctl: check(&u.sNotify, "長い処理が終わったら知らせる"), changed: u.sNotify.Value == d.NoNotify},
+		{cat: 0, title: "更新の確認", desc: "起動時に 1 日 1 回、新しい版がないか GitHub を確認します（インストーラで入れた場合）。",
+			ctl: check(&u.sUpdate, "新しい版を確認する"), changed: u.sUpdate.Value == d.NoUpdateCheck},
+		{cat: 2, title: "ミニマップ", desc: "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。",
+			ctl: check(&u.sMinimap, "ミニマップを表示する"), changed: u.sMinimap.Value == d.NoMinimap},
 		{cat: 4, title: "ACL の展開", desc: "提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。",
 			ctl: check(&u.sACL, "提出用コピーで ACL を展開する"), changed: u.sACL.Value != d.ExpandACL},
 	}
@@ -763,6 +771,8 @@ func (u *UI) loadDefaults() {
 	u.sGPU.Value = !d.NoGPU
 	u.sNotify.Value = !d.NoNotify
 	u.sACL.Value = d.ExpandACL
+	u.sMinimap.Value = !d.NoMinimap
+	u.sUpdate.Value = !d.NoUpdateCheck
 	u.sAutoSave.Value = d.AutoSave
 	u.sEd["clangd"].SetText(d.Clangd)
 	u.sErr = "初期値を読み込みました（保存するまで反映されません）"

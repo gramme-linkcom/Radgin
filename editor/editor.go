@@ -95,7 +95,10 @@ type CodeEditor struct {
 	scrollY       float64
 	scrollX       float32
 	sbar          scrollbar // the vertical scrollbar on the right
-	menu          editMenu  // the right-click menu
+	mm            minimap   // minimap.go
+	// Minimap shows the whole file in miniature at the right
+	Minimap bool
+	menu    editMenu // the right-click menu
 
 	f        *theme.Fonts
 	FontSize unit.Sp
@@ -651,7 +654,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		line := e.Buf.line(cl)
 		cx := float32(colOf(line, e.caret-e.Buf.lineStart(cl))) * e.charW
-		avail := float32(e.viewW - e.textX)
+		avail := float32(e.viewW - e.textX - e.minimapW(gtx))
 		if cx-e.scrollX < 0 {
 			e.scrollX = max(0, cx-e.charW*8)
 		} else if cx-e.scrollX > avail-e.charW*3 {
@@ -757,7 +760,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			})
 		}
 		if m, ok := e.GitMarks[i]; ok {
-			gx := bpW - gtx.Dp(1)
+			gx := e.gutterW - gtx.Dp(1) // between the numbers and the text, as in VS Code
 			switch m {
 			case 'a':
 				theme.Fill(gtx, image.Rect(gx, y, gx+gtx.Dp(3), y+e.lineH), theme.RGB(0x587c0c))
@@ -930,6 +933,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	e.layoutHover(gtx)
 	area.Pop()
+	e.layoutMinimap(gtx, size)
 	e.layoutScrollbar(gtx, size)
 	e.layoutMenu(gtx, size)
 	return layout.Dimensions{Size: size}

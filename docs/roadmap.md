@@ -24,7 +24,8 @@
 | 17〜19 | 難易度（AtCoder Problems）、解説リンク、苦手に記録（`core/problems.go`、`cp_extras.go`） | 他の人の AC へのリンク |
 | 20 | 既存のストレステスト（`cp_stress.go`）の雛形で足りるので追加なし | — |
 | 21〜23 | コマンドパレット（Ctrl+Shift+P / Ctrl+P / Ctrl+G / @）、アウトライン、パンくず、F2（`ui_palette.go`、`gen_outline.go`、`editor/outline.go`、`editor/rename.go`） | F2 はファイル内だけ（言語サーバーでの全体の名前変更はまだ） |
-| 別 | `.pt` / `.pth` / `.ckpt` / `.onnx` のテンソル一覧（`ml_models.go`） | 古い torch.save 形式、TorchScript |
+| 別 | `.pt` / `.pth` / `.ckpt` / `.onnx` のテンソル一覧（`ml_models.go`）、構造の図（`ml_graph.go`、`ml_graphview.go`） | 古い torch.save 形式、TorchScript |
+| 追加 | 分割エディター（Ctrl+\、`gen_split.go`）、全体検索の正規表現と置換（`gen_search_replace.go`）、Git のステージとコミット（`gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、ミニマップ（`editor/minimap.go`）、学習ログのグラフ（`ml_logchart.go`）、GPU の履歴（`sys_gpu.go`）、ONNX のノード詳細（`ml_graphview.go`） | 同じファイルを両側に出す分割、3 分割以上 |
 
 | 順 | 機能 | 作業量 | 主なファイル（予定） |
 |---|---|---|---|

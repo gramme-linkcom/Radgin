@@ -29,3 +29,6 @@ __pycache__/
 venv/
 
 CLAUDE.md
+# installer build inputs (installer/build.bat copies them in)
+/installer/payload/
+/installer/rsrc_windows_amd64.syso

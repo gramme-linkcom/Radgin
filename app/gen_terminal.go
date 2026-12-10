@@ -104,6 +104,7 @@ func (u *UI) newTerminal(shell string) *termSession {
 			n, err := p.Read(buf)
 			if n > 0 {
 				s.t.Write(buf[:n])
+				logM.feed(buf[:n])
 				if !s.wake.Swap(true) {
 					u.w.Invalidate()
 				}
@@ -216,6 +217,7 @@ func (u *UI) curTerm() *termSession {
 const (
 	bottomTerminal = iota
 	bottomDebug
+	bottomChart
 )
 
 // bottomSplitter is the bar above the panel; dragging it sets the height.
@@ -312,7 +314,7 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		tp.shellMenu = !tp.shellMenu
 	}
 	for u.bottomTabBtns == nil {
-		u.bottomTabBtns = make([]widget.Clickable, 2)
+		u.bottomTabBtns = make([]widget.Clickable, 3)
 	}
 	for i := range u.bottomTabBtns {
 		if u.bottomTabBtns[i].Clicked(gtx) {
@@ -336,6 +338,10 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomDebug], "デバッグ コンソール", u.bottomTab == bottomDebug)
+			}),
+			hspace(4),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomChart], "学習グラフ", u.bottomTab == bottomChart)
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
@@ -371,6 +377,8 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 	gtx.Constraints = layout.Exact(body.Size())
 	if u.bottomTab == bottomDebug {
 		u.debugConsole(gtx)
+	} else if u.bottomTab == bottomChart {
+		u.logChart(gtx)
 	} else {
 		u.terminalBody(gtx)
 	}

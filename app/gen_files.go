@@ -165,6 +165,9 @@ func (u *UI) selectTab(i int) {
 	if i < 0 || i >= len(g.tabs) {
 		return
 	}
+	if i != g.cur && g.cur < len(g.tabs) {
+		u.splitEd.prev = g.tabs[g.cur]
+	}
 	old := u.cur()
 	g.cur = i
 	ed := u.cur()

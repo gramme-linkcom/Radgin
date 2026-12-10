@@ -95,6 +95,7 @@ type dataView struct {
 	bText    widget.Clickable
 	focus    bool
 	stats    statsUI // gen_datastats.go
+	graph    graphUI // model files: the flowchart (ml_graphview.go)
 }
 
 func openData(path string, kind int) (*dataView, error) {
@@ -520,11 +521,13 @@ func (u *UI) dataView(gtx layout.Context, t *genTab) layout.Dimensions {
 	if d.stats.bTog.Clicked(gtx) {
 		d.stats.on = !d.stats.on
 	}
-	if d.kind != dataST {
+	if d.kind != dataST || len(d.tens) > 0 {
 		bw := gtx.Dp(110)
 		label := "統計・グラフ"
 		if d.stats.on {
 			label = "表に戻る"
+		} else if d.kind == dataST {
+			label = "構造（図）"
 		}
 		theme.At(gtx, size.X-bw-gtx.Dp(140)-pad, gtx.Dp(4), func(gtx layout.Context) layout.Dimensions {
 			return d.stats.bTog.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
@@ -543,6 +546,10 @@ func (u *UI) dataView(gtx layout.Context, t *genTab) layout.Dimensions {
 	}
 	if d.stats.on && d.kind != dataST {
 		u.statsView(gtx, d, headH)
+		return layout.Dimensions{Size: size}
+	}
+	if d.stats.on && d.kind == dataST {
+		u.modelChart(gtx, d, headH)
 		return layout.Dimensions{Size: size}
 	}
 	if d.kind != dataST && d.size <= maxOpenBytes {
