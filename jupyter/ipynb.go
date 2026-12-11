@@ -20,7 +20,8 @@ import (
 type Output struct {
 	Raw map[string]any
 	// decoded once for drawing
-	Text    string // stream text, text/plain, or the traceback
+	Text    string     // stream text, text/plain, or the traceback
+	Spans   []ANSISpan // the same text in colour, when it had escape sequences (ansi.go)
 	IsErr   bool
 	ImgSize image.Point // an image output (IsImage): its size in pixels
 	HTML    bool        // only HTML / other rich data that is not shown
@@ -134,7 +135,7 @@ func DecodeOutput(raw map[string]any) *Output {
 	o := &Output{Raw: raw}
 	switch raw["output_type"] {
 	case "stream":
-		o.Text = SourceText(raw["text"])
+		o.setText(SourceText(raw["text"]))
 		o.IsErr = raw["name"] == "stderr"
 	case "error":
 		var tb []string
@@ -145,7 +146,7 @@ func DecodeOutput(raw map[string]any) *Output {
 				}
 			}
 		}
-		o.Text = StripANSI(strings.Join(tb, "\n"))
+		o.setText(strings.Join(tb, "\n"))
 		if o.Text == "" {
 			en, _ := raw["ename"].(string)
 			ev, _ := raw["evalue"].(string)
@@ -160,7 +161,7 @@ func DecodeOutput(raw map[string]any) *Output {
 			}
 		}
 		if v, ok := data["text/plain"]; ok {
-			o.Text = StripANSI(SourceText(v))
+			o.setText(SourceText(v))
 		} else if v, ok := data["text/markdown"]; ok {
 			o.Text = SourceText(v)
 		} else if len(data) > 0 {

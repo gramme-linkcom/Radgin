@@ -2,11 +2,14 @@ package main
 
 import (
 	"image"
+	"image/color"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
 	"gioui.org/f32"
+	"gioui.org/font"
 	"gioui.org/gesture"
 	"gioui.org/io/clipboard"
 	"gioui.org/io/event"
@@ -16,8 +19,11 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
+	"gioui.org/unit"
 	"gioui.org/widget"
+
 	"radgin/jupyter"
+	"radgin/rich"
 	"radgin/theme"
 )
 
@@ -532,6 +538,9 @@ func (u *UI) nbOutputView(gtx layout.Context, o *jupyter.Output) layout.Dimensio
 	}
 	m := op.Record(gtx.Ops)
 	d := layout.Inset{Top: 3, Bottom: 3, Left: 6, Right: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		if len(o.Spans) > 0 && !o.HTML {
+			return rich.Text(u.f.Shaper, u.ansiSpans(o.Spans, col, 12.5)...).Layout(gtx, nil)
+		}
 		return theme.WrapLabel(gtx, u.f.Shaper, u.f.Mono, 12.5, col, txt)
 	})
 	call := m.Stop()
@@ -612,4 +621,60 @@ func nbScrollbar(gtx layout.Context, nb *notebook, n int) {
 	nb.sbar.AddDrag(gtx.Ops)
 	ic.Pop()
 	st.Pop()
+}
+
+// ansiSpans styles an output's coloured spans (jupyter/ansi.go) as the
+// terminal colours them, the rest in def; long outputs are cut like plain
+// ones.
+func (u *UI) ansiSpans(spans []jupyter.ANSISpan, def color.NRGBA, size unit.Sp) []rich.SpanStyle {
+	// a span starting with a line break makes the layout break twice: the
+	// break goes to the end of the span before instead
+	spans = slices.Clone(spans)
+	for i := 1; i < len(spans); i++ {
+		for strings.HasPrefix(spans[i].Text, "\n") {
+			spans[i].Text = spans[i].Text[1:]
+			spans[i-1].Text += "\n"
+		}
+	}
+	var out []rich.SpanStyle
+	lines := 0
+	total := 0
+	for _, sp := range spans {
+		total += strings.Count(sp.Text, "\n")
+	}
+	for i, sp := range spans {
+		t := sp.Text
+		if i == len(spans)-1 {
+			t = strings.TrimRight(t, "\n")
+		}
+		if n := strings.Count(t, "\n"); lines+n >= nbMaxOutLines {
+			ls := strings.SplitN(t, "\n", nbMaxOutLines-lines+1)
+			t = strings.Join(ls[:nbMaxOutLines-lines], "\n")
+			out = append(out, u.ansiSpan(t, sp, def, size),
+				rich.SpanStyle{Font: u.f.Mono, Size: size, Color: theme.Fg4,
+					Content: "\n… (" + strconv.Itoa(total+1-nbMaxOutLines) + " 行省略。右クリックで全体をコピー)"})
+			return out
+		} else {
+			lines += n
+		}
+		out = append(out, u.ansiSpan(t, sp, def, size))
+	}
+	return out
+}
+
+func (u *UI) ansiSpan(t string, sp jupyter.ANSISpan, def color.NRGBA, size unit.Sp) rich.SpanStyle {
+	col := def
+	switch {
+	case sp.FG >= 0 && sp.FG&jupyter.ANSIRGB != 0:
+		col = theme.RGB(uint32(sp.FG &^ jupyter.ANSIRGB))
+	case sp.FG == 0: // black on a dark background: a dim grey instead
+		col = theme.RGB(0x808080)
+	case sp.FG > 0 && sp.FG < 16:
+		col = theme.RGB(termPalette[sp.FG])
+	}
+	f := u.f.Mono
+	if sp.Bold {
+		f.Weight = font.Bold
+	}
+	return rich.SpanStyle{Font: f, Size: size, Color: col, Content: t}
 }

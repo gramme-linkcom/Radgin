@@ -9,6 +9,7 @@ import (
 	"gioui.org/layout"
 
 	"radgin/core"
+	"radgin/jupyter"
 )
 
 func dropUI() (*UI, *genTab, *genTab) {
@@ -98,4 +99,10 @@ func TestMissingModule(t *testing.T) {
 			t.Errorf("missingModule(%q) = %q, want %q", in, got, want)
 		}
 	}
+}
+
+func TestShotANSIOutput(t *testing.T) {
+	u, _, _ := dropUI()
+	o := jupyter.DecodeOutput(map[string]any{"output_type": "stream", "name": "stderr", "text": "\x1b[1m\x1b[31merror\x1b[39m\x1b[0m: Failed to inspect Python interpreter from first executable in the search path at `C:\\Users\\yugo0\\.local\\bin\\python3.10.exe`\n  \x1b[1m\x1b[31mCaused by\x1b[39m\x1b[0m: Querying Python failed with exit status exit code: 1\n\n\x1b[31m[stderr]\x1b[39m\nPython path configuration:\n  \x1b[32mPYTHONHOME\x1b[0m = (not set)\n"})
+	shot(t, "ansi_output", image.Pt(900, 200), func(gtx layout.Context) { u.nbOutputView(gtx, o) })
 }
