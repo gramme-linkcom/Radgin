@@ -381,21 +381,6 @@ func waitClosed(exe string) error {
 	}
 }
 
-// shortcut makes a .lnk with the Windows Script Host (no extra libraries).
-func shortcut(lnk, target string) error {
-	os.MkdirAll(filepath.Dir(lnk), 0o755)
-	q := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
-	script := "$s=(New-Object -ComObject WScript.Shell).CreateShortcut(" + q(lnk) + ");" +
-		"$s.TargetPath=" + q(target) + ";$s.WorkingDirectory=" + q(filepath.Dir(target)) + ";" +
-		"$s.IconLocation=" + q(target+",0") + ";$s.Save()"
-	c := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", script)
-	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
-	if out, err := c.CombinedOutput(); err != nil {
-		return fmt.Errorf("%v %s", err, out)
-	}
-	return nil
-}
-
 const (
 	mbOKCancel    = 0x1
 	mbYesNoCancel = 0x3
