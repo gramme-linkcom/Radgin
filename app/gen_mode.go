@@ -62,7 +62,7 @@ type genTab struct {
 }
 
 func (t *genTab) dirty() bool {
-	if t.diff != nil {
+	if t.diff != nil || t.data != nil || t.pdf != nil { // viewers: nothing to save
 		return false
 	}
 	if t.hex != nil {

@@ -76,9 +76,6 @@ func (u *UI) loadTab(path string) (*genTab, error) {
 	if isPDF(path) {
 		return u.openPDFTab(path), nil
 	}
-	if isPDF(path) {
-		return u.openPDFTab(path), nil
-	}
 	if k, ok := dataKind(path); ok {
 		return u.openDataTab(path, k)
 	}
@@ -118,10 +115,6 @@ func (u *UI) openPath(path string) {
 			u.selectTab(i)
 			return
 		}
-	}
-	if isPDF(path) {
-		u.addTab(u.openPDFTab(path))
-		return
 	}
 	if isPDF(path) {
 		u.addTab(u.openPDFTab(path))

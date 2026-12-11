@@ -185,6 +185,10 @@ func (e *CodeEditor) update(gtx layout.Context) {
 			e.focused = ev.Focus
 			e.composition = key.Range{Start: -1, End: -1}
 			e.imeSnip = key.Snippet{}
+			// the router forgets the selection when another widget takes
+			// the focus (a PDF, say): tell it again, or typed text goes
+			// where it thinks the caret is — the start of the file
+			e.imeSel, e.imeCaret = key.Range{Start: -1, End: -1}, key.Caret{}
 			if !ev.Focus {
 				e.closeComp()
 				e.dragging = false
