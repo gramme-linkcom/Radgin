@@ -63,12 +63,17 @@ func (u *UI) findStep(back bool) {
 func (u *UI) editorArea(gtx layout.Context) layout.Dimensions {
 	if ed := u.cur(); ed != nil {
 		ed.Minimap = !u.cfg.NoMinimap
+		ed.Wrap = u.cfg.WordWrap
+		ed.LiveMD = !u.cfg.NoLiveMarkdown
 	}
 	if t := u.curTab(); t != nil && t.hex != nil {
 		return u.hexView(gtx, t)
 	}
 	if t := u.curTab(); t != nil && t.data != nil {
 		return u.dataView(gtx, t)
+	}
+	if t := u.curTab(); t != nil && t.pdf != nil {
+		return u.pdfView(gtx, t)
 	}
 	if t := u.curTab(); t != nil && t.diff != nil {
 		return u.diffTabView(gtx, t)

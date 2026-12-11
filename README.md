@@ -31,12 +31,13 @@ Go + Gio で作った C++ 競プロ用デスクトップエディタ。UI は HT
     | Rust | rust-analyzer |
     | JavaScript / TypeScript | typescript-language-server → deno lsp |
     | C / C++ | clangd（バックグラウンドの索引なし。プロジェクト外のファイルは C++ なら設定のフラグの `-std` `-D` `-I` で解析） |
+    | Java | jdtls（Java 21 以上が必要。プロジェクトごとの作業フォルダはユーザーのキャッシュフォルダの `radgin\jdtls` に作る） |
 
     サーバーはファイルのプロジェクトのフォルダで動く（上へたどって `go.mod` `Cargo.toml` `pyproject.toml` `package.json` `compile_commands.json` などがあるフォルダ。なければファイルのフォルダ。ホームフォルダやドライブの直下は使わない）。設定の「言語サーバーの追加（JSON）」に書いたものは ON/OFF に関係なく使い、その拡張子は内蔵の表を使わない: `{"ext": ["lua"], "cmd": "lua-language-server"}` のように書く。ほかに `name`、`args`、`languageId`、`root`（プロジェクトの目印のファイル）、`initializationOptions`、`settings`（サーバーからの設定の問い合わせに答える内容）。`"cmd": ""` でその拡張子にはサーバーを使わない
   - タブはドラッグで並べ替え: 掴んだタブがマウスに付いてきて、入る場所が明るい枠で表示される。離すとそこへ移動、Esc で取りやめ。タブが多い時はホイールで横に送れ、端へ持っていくと自動でスクロール
   - 配列のメモリ見積もり（全言語）: 配列の変数にマウスを乗せると消費メモリを表示。Python（`[0] * N`・内包表記・numpy・bytearray）、Go（`make`・`[N]int`）、Rust（`vec![…; n]`・`[0u8; N]`）、Java・C#（`new long[n][m]`・`new int[n, m]`）、JavaScript・TypeScript（`new Array(n).fill(0)`・`Array.from`・型付き配列）、C / C++。ファイル内の定数（`N = 2 * 10**5 + 5` など）も計算し、入力で決まる大きさは式のまま表示。`[[0] * m] * n` のように全部の行が同じリストになる書き方は警告
   - エラーの波線にマウスを乗せると原因を表示。説明の上にマウスを置けば消えず、文字を選んで Ctrl+C か「コピー」ボタンでコピーできる（説明をクリックすると、コードをクリックするまで開いたまま）
-  - 改行コード（LF / CRLF）と BOM は開いたときのまま保存。UTF-8 以外・バイナリは開かない。50MB 超は色分けなし。64MB 超（8GB まで）は中身をメモリに読み込まずに開く（1GB のログで約 70MB、入力・保存・元に戻すも可。検索はカーソルの前後 5 万行）
+  - 改行コード（LF / CRLF）と BOM は開いたときのまま保存。文字コードは UTF-8（BOM あり・なし）と Shift_JIS。UTF-8 でないファイルは Shift_JIS として開き、そのまま Shift_JIS で保存する。今の文字コードはステータスバーに出て、「ファイル > 文字コード…」で別の文字コードで開き直す・保存できる（Shift_JIS にない文字があると保存しない。`gen_encoding.go`）。バイナリは開かない。50MB 超は色分けなし。64MB 超（8GB まで）は中身をメモリに読み込まずに開く（1GB のログで約 70MB、入力・保存・元に戻すも可。検索はカーソルの前後 5 万行）
   - 左端のアクティビティバー（VS Code と同じ）でサイドバーを「エクスプローラー」「実行とデバッグ」に切り替え。表示中のものをもう一度押すとサイドバーを隠す。下の歯車で設定
   - 自動保存（「ファイル」→「自動保存」、または設定）: 変更して 1 秒たつと保存。名前の付いたファイルのみ（8MB 超は Ctrl+S で）。競プロモードのコードも開いたファイルに保存
   - 未保存の変更は終了しても残る（次回起動時にそのまま復元）
@@ -101,6 +102,12 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 
 アイコンは `winres/genicon.go` が描いて、`app/rsrc_windows_amd64.syso` として exe に埋め込まれます（`go build` が自動で取り込む）。デザインを変えたら `go generate ./app` で作り直してください（`windres` が必要）。
 
+## リリース
+
+`app/version.go` の `appVersion`（と `winres/app.rc` の版。直したら `go generate ./app`）を上げて main に push すると、GitHub Actions（`.github/workflows/release.yml`）がテストとビルドをして、タグ `v<版>` と Release（`RadginSetup.exe` と `radgin.exe`）を作ります。版が変わっていない push ではビルドだけします。Radgin の更新確認（ヘルプ > 更新を確認）は、この Release の `RadginSetup.exe` を見ます。
+
+Windows 11 の右クリックメニューの最初の一覧に「Radgin で開く」を出す部品（`installer/shellext/`：DLL と署名付きの sparse パッケージ）は、自己署名の証明書 `CN=Radgin` で署名します。鍵は最初に一度だけ `installer\shellext\new-key.ps1` で作り、リポジトリの Secrets（`RADGIN_SIGN_PFX` と `RADGIN_SIGN_PASSWORD`）に入れます（`gh` が必要。PC には残りません）。鍵がないビルドでは、この部品は入らず、「その他のオプションを確認」の中だけに出ます。インストール時は、初回だけ証明書を信頼するための管理者の確認（UAC）が出ます。
+
 補完用の標準ライブラリ表 `cxx/stddb.json.gz` は `go run cxx/gen/gen.go` で作り直せます（このときだけ clangd が必要。ユーザー側には不要）。
 
 ## ソースの構成
@@ -110,15 +117,15 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 | 場所 | 中身 |
 |---|---|
 | `app/` | アプリ本体（`package main`）。ファイル名の接頭辞で役割が分かります（下表） |
-| `installer/` | インストーラ兼アンインストーラ（`installer/build.bat` で `bin/RadginSetup.exe` を作る） |
-| `editor/` | コードエディタ部品：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`）、ミニマップ（`minimap.go`） |
+| `installer/` | インストーラ兼アンインストーラ（GUI。`installer/build.bat` で `bin/RadginSetup.exe` を作る）。`shellext/` は Windows 11 の右クリックメニュー用の DLL とパッケージ |
+| `editor/` | コードエディタ部品：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`）、ミニマップ（`minimap.go`）、折り返し（`wrap.go`）、Markdown のライブ表示（`livemd.go`） |
 | `theme/` | 色・描画ヘルパー・アイコン・フォント読み込み |
 | `core/` | コンパイル・判定・AtCoder・gdb/MI デバッガ・設定・ファイルのメモリマップ・外部チェッカーの表と実行・言語サーバー（LSP）のクライアントとサーバーの表・計算量の目安（`complexity.go`）・難易度と苦手記録（`problems.go`）・スニペット集（`snippetlib.go`） |
 | `cxx/` | C++ の補完・ホバー・シグネチャ用の解析 |
 | `sense/` | C/C++ 以外の補完・ホバー・Lint：字句解析、スコープと定義の解析、型の推定、標準ライブラリの辞書、ホバーの情報（`hover.go`）、配列のメモリ見積もり |
 | `term/` | 統合ターミナル：VT エミュレータと ConPTY |
 | `jupyter/` | Jupyter カーネル（ZeroMQ）、`.ipynb` の読み書き、Python 環境の検出、リモートの Jupyter サーバー（`remote.go`、WebSocket は `ws.go`） |
-| `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） |
+| `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） / jdb（Java。`jdb.go` でテキスト→DAP 変換。javac -g でコンパイルし、JDWP で起動したプログラムに jdb を接続） |
 | `rich/` | テキスト描画まわり |
 | `third_party/` | 手を入れた外部ライブラリ（`go.mod` の `replace` で差し替え）：`typesetting`、`gio`（v0.10.3） |
 | `winres/` | exe のアイコンとバージョン情報 |
@@ -130,8 +137,8 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 | `main.go`, `ui.go`, `state.go`, `version.go` | 起動とメモリの解放（`RADGIN_MEMLOG=ファイル` で Go のメモリを記録）、ウィンドウ全体の描画とキー操作、保存される状態 |
 | `ui_*.go` | 共通 UI：タイトルバー、メニューバー、ダイアログ、設定画面（`ui_settings.go`）、コマンドパレット（`ui_palette.go`）、検索バー、clangd・構文チェックの連携 |
 | `cp_*.go` | 競プロモード：テスト・実行・デバッグパネル、問題取得、ストレステスト、提出、タイマー、可視化、難易度・解説・苦手記録・ACL 展開（`cp_extras.go`） |
-| `gen_*.go` | 汎用モード：タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル、Jupyter Notebook、実行とデバッグ、外部チェッカーと言語サーバーの連携、Notebook の Markdown 表示（`gen_notebook_md.go`） |
-| `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示と履歴グラフ（`sys_gpu.go`）、SSH（`sys_ssh.go`）など |
+| `gen_*.go` | 汎用モード：タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、PDF ビューア（`gen_pdf.go`、描画は Windows 標準の `Windows.Data.Pdf` を呼ぶ `sys_pdf_windows.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル、Jupyter Notebook、実行とデバッグ、外部チェッカーと言語サーバーの連携、Markdown の表示（`gen_notebook_md.go`、.md の横プレビューは `gen_mdpreview.go`） |
+| `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示と履歴グラフ（`sys_gpu.go`）、PDF の描画（`sys_pdf_windows.go`）、SSH（`sys_ssh.go`）など |
 | `assets/` | 埋め込むファイル（Seti アイコンフォント） |
 
 ### `third_party/gio` の変更点

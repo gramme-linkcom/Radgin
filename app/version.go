@@ -19,15 +19,15 @@ import (
 // ---------------------------------------------------------------- version
 
 // appVersion is the release number (also in winres/app.rc).
-const appVersion = "0.2.0"
+const appVersion = "0.3.1"
 
 // buildDate can be set with -ldflags "-X main.buildDate=2026-12-07";
 // otherwise the exe's modification time is shown.
 var buildDate = ""
 
 type aboutDlg struct {
-	open          bool
-	bClose, bCopy widget.Clickable
+	open                   bool
+	bClose, bCopy, bUpdate widget.Clickable
 }
 
 // versionLines are the rows of the version dialog: label, value.
@@ -63,6 +63,9 @@ func (u *UI) aboutDialog(gtx layout.Context) {
 	if a.bClose.Clicked(gtx) {
 		a.open = false
 		return
+	}
+	if a.bUpdate.Clicked(gtx) {
+		u.checkUpdateNow()
 	}
 	lines := versionLines()
 	if a.bCopy.Clicked(gtx) {
@@ -114,6 +117,10 @@ func (u *UI) aboutDialog(gtx layout.Context) {
 			}
 			rows = append(rows, vspace(24), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,
+					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+						return u.button(gtx, &a.bUpdate, btnOpt{text: "更新を確認", minW: 72})
+					}),
+					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						return u.button(gtx, &a.bCopy, btnOpt{text: "コピー", minW: 72})
 					}),

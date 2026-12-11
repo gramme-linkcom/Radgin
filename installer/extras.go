@@ -3,6 +3,7 @@
 package main
 
 import (
+	"embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"golang.org/x/sys/windows/registry"
@@ -168,4 +170,116 @@ func newer(tag, cur string) bool {
 		}
 	}
 	return false
+}
+
+// ---------------------------------------------------------------- "Radgin で開く" in Windows 11's first menu
+//
+// Windows 11 shows only packaged handlers in its short right-click menu. The
+// build (shellext/build.ps1) makes RadginMenu.dll and a signed sparse package
+// that registers it; the package is signed with Radgin's own (self-signed)
+// certificate, which has to be trusted once — with the administrator's OK
+// (UAC). A build without the signing key has none of it, and only the
+// classic menu above is used.
+
+//go:embed all:payload/menu
+var menuFS embed.FS
+
+const (
+	menuPkgName = "Radgin.ContextMenu"
+	menuDLL     = "RadginMenu.dll"
+)
+
+// notes are things worth telling the user at the end (not errors).
+var notes []string
+
+func menuFile(name string) []byte {
+	b, _ := menuFS.ReadFile("payload/menu/" + name)
+	return b
+}
+
+// hasModernMenu reports whether this build carries the signed package.
+func hasModernMenu() bool {
+	return len(menuFile("RadginMenu.msix")) > 0 && len(menuFile("Radgin.cer")) > 0
+}
+
+func psRun(script string) (string, error) {
+	c := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	out, err := c.CombinedOutput()
+	return strings.TrimSpace(string(out)), err
+}
+
+func psq(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
+// installModernMenu puts the DLL beside radgin.exe and registers the package.
+func installModernMenu(dir string) error {
+	// a DLL in use by Explorer cannot be overwritten, but it can be renamed
+	dll := filepath.Join(dir, menuDLL)
+	if _, err := os.Stat(dll); err == nil {
+		old := fmt.Sprintf("%s.old%d", dll, time.Now().UnixNano())
+		if err := os.Rename(dll, old); err != nil {
+			return err
+		}
+	}
+	if err := os.WriteFile(dll, menuFile(menuDLL), 0o644); err != nil {
+		return err
+	}
+	if m, _ := filepath.Glob(dll + ".old*"); len(m) > 0 {
+		for _, p := range m {
+			os.Remove(p) // the ones no longer loaded
+		}
+	}
+	tmp, err := os.MkdirTemp("", "radgin-menu")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	cer := filepath.Join(tmp, "Radgin.cer")
+	msix := filepath.Join(tmp, "RadginMenu.msix")
+	os.WriteFile(cer, menuFile("Radgin.cer"), 0o644)
+	os.WriteFile(msix, menuFile("RadginMenu.msix"), 0o644)
+
+	// trust the certificate once (LocalMachine\TrustedPeople needs UAC)
+	out, _ := psRun(`$c=New-Object Security.Cryptography.X509Certificates.X509Certificate2(` + psq(cer) + `);` +
+		`if(Test-Path ('Cert:\LocalMachine\TrustedPeople\'+$c.Thumbprint)){'yes'}else{'no'}`)
+	if out != "yes" {
+		if _, err := psRun(`$p=Start-Process certutil -ArgumentList '-addstore','TrustedPeople',` + psq(`"`+cer+`"`) +
+			` -Verb RunAs -Wait -WindowStyle Hidden -PassThru; exit $p.ExitCode`); err != nil {
+			return fmt.Errorf("証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）")
+		}
+	}
+	if out, err := psRun(`Add-AppxPackage -Path ` + psq(msix) + ` -ExternalLocation ` + psq(dir) +
+		` -ForceUpdateFromAnyVersion`); err != nil {
+		return fmt.Errorf("パッケージを登録できませんでした: %s", out)
+	}
+	return nil
+}
+
+// removeModernMenu unregisters the package (the DLL goes with the folder).
+func removeModernMenu() {
+	psRun(`Get-AppxPackage ` + menuPkgName + ` | Remove-AppxPackage`)
+}
+
+// modernMenuInstalled reports whether the package is registered for this user.
+func modernMenuInstalled() bool {
+	out, _ := psRun(`if(Get-AppxPackage ` + menuPkgName + `){'yes'}`)
+	return out == "yes"
+}
+
+// removeCert stops trusting Radgin's certificate (a full uninstall; UAC).
+func removeCert() {
+	cer := menuFile("Radgin.cer")
+	if len(cer) == 0 {
+		return
+	}
+	tmp, err := os.MkdirTemp("", "radgin-menu")
+	if err != nil {
+		return
+	}
+	defer os.RemoveAll(tmp)
+	p := filepath.Join(tmp, "Radgin.cer")
+	os.WriteFile(p, cer, 0o644)
+	psRun(`$c=New-Object Security.Cryptography.X509Certificates.X509Certificate2(` + psq(p) + `);` +
+		`if(Test-Path ('Cert:\LocalMachine\TrustedPeople\'+$c.Thumbprint)){` +
+		`Start-Process certutil -ArgumentList '-delstore','TrustedPeople',$c.Thumbprint -Verb RunAs -Wait -WindowStyle Hidden}`)
 }

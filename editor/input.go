@@ -3,6 +3,7 @@ package editor
 import (
 	"image"
 	"io"
+	"sort"
 	"strings"
 
 	"gioui.org/f32"
@@ -18,19 +19,46 @@ import (
 // ---------------------------------------------------------------- events
 
 func (e *CodeEditor) offsetAt(p image.Point) int {
-	l := int((float64(p.Y) + e.scrollY - float64(e.padTop())) / float64(e.lineH))
-	if l < 0 {
+	r := e.rowAtY(p.Y)
+	if r < 0 {
 		return 0
 	}
-	if l >= e.Buf.lineCount() {
+	if r >= e.totalRows() {
 		return e.Buf.Len()
 	}
-	col := (float32(p.X-e.textX) + e.scrollX) / e.charW
-	return e.Buf.lineStart(l) + idxAtCol(e.Buf.line(l), col)
+	return e.offsetAtRow(r, (float32(p.X-e.textX)+e.scrollX)/e.charW)
 }
 
+// rowAtY is the row at y (may be out of the text).
+func (e *CodeEditor) rowAtY(y int) int {
+	f := (float64(y) + e.scrollY - float64(e.padTop())) / float64(e.lineH)
+	if f < 0 {
+		return -1
+	}
+	return int(f)
+}
+
+// lineAtY is the line drawn at y: -1 above the text, lineCount() below it.
 func (e *CodeEditor) lineAtY(y int) int {
-	return int((float64(y) + e.scrollY - float64(e.padTop())) / float64(e.lineH))
+	r := e.rowAtY(y)
+	if r < 0 {
+		return -1
+	}
+	if r >= e.totalRows() {
+		return e.Buf.lineCount()
+	}
+	return e.lineOfRow(r)
+}
+
+// colAtX is the column of x within row r's line (wrapped rows start further in).
+func (e *CodeEditor) colAtX(y, x int) float32 {
+	col := (float32(x-e.textX) + e.scrollX) / e.charW
+	if r := e.rowAtY(y); r >= 0 && e.wrapping() {
+		l := e.lineOfRow(r)
+		b := e.brks(e.Buf.line(l))
+		col += float32(b[min(max(r-e.lineRow(l), 0), len(b)-1)])
+	}
+	return col
 }
 
 func (e *CodeEditor) padTop() int { return e.lineH / 2 }
@@ -38,7 +66,13 @@ func (e *CodeEditor) padTop() int { return e.lineH / 2 }
 // PointAt is the middle of the character at (line, col), 0-based, in the
 // editor's coordinates as last drawn.
 func (e *CodeEditor) PointAt(line, col int) (int, int) {
-	return e.textX + int((float32(col)+0.5)*e.charW-e.scrollX), line*e.lineH + e.padTop() - int(e.scrollY) + e.lineH/2
+	r := e.lineRow(line)
+	if line >= 0 && line < e.Buf.lineCount() && e.wrapping() {
+		b := e.brks(e.Buf.line(line))
+		k := sort.SearchInts(b, col+1) - 1
+		r, col = r+k, col-b[k]
+	}
+	return e.textX + int((float32(col)+0.5)*e.charW-e.scrollX), r*e.lineH + e.padTop() - int(e.scrollY) + e.lineH/2
 }
 
 func (e *CodeEditor) update(gtx layout.Context) {
@@ -100,7 +134,7 @@ func (e *CodeEditor) update(gtx layout.Context) {
 			e.dragging = false
 		}
 	}
-	total := float64(e.Buf.lineCount()*e.lineH + e.padTop())
+	total := float64(e.totalRows()*e.lineH + e.padTop())
 	maxScroll := max(0, total-float64(e.viewH)+float64(e.lineH)*4)
 	if e.Fit {
 		maxScroll, e.scrollY = 0, 0
@@ -185,6 +219,9 @@ func (e *CodeEditor) update(gtx layout.Context) {
 			e.sendSnippet(gtx, ev.Start, ev.End)
 		case key.SelectionEvent:
 			e.anchor, e.caret = e.Buf.clamp(ev.Start), e.Buf.clamp(ev.End)
+			if f := e.primaryField(); f != nil && (e.caret < f.start || e.caret > f.end) {
+				e.snip = nil // the caret was moved out of the field (the IME, say)
+			}
 		case key.CompositionEvent:
 			e.composition = key.Range(ev)
 		case transfer.DataEvent:
@@ -294,6 +331,9 @@ func (e *CodeEditor) command(gtx layout.Context, k key.Event) {
 	case key.NameF12:
 		e.goDefinition()
 	case key.NameReturn, key.NameEnter:
+		// a new line ends a snippet: mirrored into its other fields it would
+		// put a line break in each of them
+		e.snip = nil
 		e.newline()
 	case key.NameTab:
 		switch {
@@ -361,11 +401,10 @@ func (e *CodeEditor) command(gtx layout.Context, k key.Event) {
 			e.scrollY = max(0, e.scrollY+float64(dy))
 			return
 		}
-		l := e.Buf.lineOf(e.caret)
-		line := e.Buf.line(l)
-		col := vert
-		if col < 0 {
-			col = colOf(line, e.caret-e.Buf.lineStart(l))
+		// by rows, so a wrapped line is walked row by row
+		row, col := e.visRow(e.caret)
+		if vert >= 0 {
+			col = vert
 		}
 		step := 1
 		if k.Name == key.NamePageUp || k.Name == key.NamePageDown {
@@ -374,15 +413,15 @@ func (e *CodeEditor) command(gtx layout.Context, k key.Event) {
 		if k.Name == key.NameUpArrow || k.Name == key.NamePageUp {
 			step = -step
 		}
-		nl := min(max(l+step, 0), e.Buf.lineCount()-1)
-		if nl == l {
+		nr := min(max(row+step, 0), e.totalRows()-1)
+		if nr == row {
 			if step < 0 {
 				e.moveTo(0, shift)
 			} else {
 				e.moveTo(e.Buf.Len(), shift)
 			}
 		} else {
-			e.moveTo(e.Buf.lineStart(nl)+idxAtCol(e.Buf.line(nl), float32(col)), shift)
+			e.moveTo(e.offsetAtRow(nr, float32(col)), shift)
 		}
 		e.wantCol = col
 	case key.NameHome:

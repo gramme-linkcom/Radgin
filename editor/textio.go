@@ -24,6 +24,18 @@ func WriteText(w io.Writer, s *Snapshot, crlf, bom bool) error {
 	return bw.Flush()
 }
 
+// WriteTextEnc is WriteText through an encoder (nil: UTF-8).
+func WriteTextEnc(w io.Writer, s *Snapshot, crlf, bom bool, enc func(io.Writer) io.WriteCloser) error {
+	if enc == nil {
+		return WriteText(w, s, crlf, bom)
+	}
+	ew := enc(w)
+	if err := WriteText(ew, s, crlf, false); err != nil {
+		return err
+	}
+	return ew.Close()
+}
+
 type crlfWriter struct{ w *bufio.Writer }
 
 func (c crlfWriter) Write(p []byte) (int, error) {
@@ -46,6 +58,11 @@ func (c crlfWriter) Write(p []byte) (int, error) {
 // saveText writes path through a temporary file next to it, so a failed
 // write never leaves the file half written.
 func SaveText(path string, s *Snapshot, crlf, bom bool) error {
+	return SaveTextEnc(path, s, crlf, bom, nil)
+}
+
+// SaveTextEnc is SaveText through an encoder (nil: UTF-8).
+func SaveTextEnc(path string, s *Snapshot, crlf, bom bool, enc func(io.Writer) io.WriteCloser) error {
 	perm := os.FileMode(0o644)
 	if fi, err := os.Stat(path); err == nil {
 		perm = fi.Mode().Perm()
@@ -55,7 +72,7 @@ func SaveText(path string, s *Snapshot, crlf, bom bool) error {
 	if err != nil {
 		return err
 	}
-	if err := WriteText(f, s, crlf, bom); err != nil {
+	if err := WriteTextEnc(f, s, crlf, bom, enc); err != nil {
 		f.Close()
 		os.Remove(tmp)
 		return err

@@ -59,7 +59,12 @@ type Settings struct {
 	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
 	// NoMinimap hides the minimap at the editor's right.
 	NoMinimap bool `json:"noMinimap,omitempty"`
-	// AutoSave writes a changed file that has a name a second after the last
+	// WordWrap draws long lines on several rows, at the window's edge.
+	WordWrap bool `json:"wordWrap,omitempty"`
+	// NoLiveMarkdown shows Markdown as source on every line (off: the lines
+	// without the caret are drawn formatted).
+	NoLiveMarkdown bool `json:"noLiveMarkdown,omitempty"`
+	// AutoSave writes a changed file that has a name 0.1 s after the last
 	// change (VS Code's "afterDelay").
 	AutoSave bool `json:"autoSave,omitempty"`
 }

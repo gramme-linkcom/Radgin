@@ -407,6 +407,10 @@ func (u *UI) genKey(k key.Event) {
 		u.closeTab(g.cur)
 	case "\\":
 		u.toggleSplit()
+	case "V":
+		if shift {
+			u.toggleMDPreview()
+		}
 	case key.NameTab:
 		if n := len(g.tabs); n > 1 {
 			d := 1

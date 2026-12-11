@@ -61,6 +61,8 @@ func Lang(path string) string {
 		return "go"
 	case ".c", ".cpp", ".cc", ".cxx", ".c++":
 		return "cpp"
+	case ".java":
+		return "java"
 	}
 	return ""
 }
@@ -163,8 +165,11 @@ func Start(file, python string, bps map[string][]int, setup func(*Session)) (*Se
 		s.tmp = exe
 		rw = newGDBAdapter()
 		launch = map[string]any{"program": exe, "cwd": dir}
+	case "java":
+		rw = newJDBAdapter()
+		launch = map[string]any{"program": file, "cwd": dir}
 	default:
-		return nil, errors.New(filepath.Ext(file) + " のデバッグには対応していません（Python, Go, C/C++ のみ）")
+		return nil, errors.New(filepath.Ext(file) + " のデバッグには対応していません（Python, Go, C/C++, Java のみ）")
 	}
 	s.c = newDAP(rw)
 	s.c.onEvent = s.event

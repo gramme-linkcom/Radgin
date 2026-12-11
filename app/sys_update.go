@@ -1,9 +1,15 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"radgin/core"
@@ -61,4 +67,86 @@ func (u *UI) autoUpdateCheck() {
 	}
 	os.WriteFile(stamp, nil, 0o644)
 	u.checkUpdate(true)
+}
+
+// ---------------------------------------------------------------- a check by hand (ヘルプ > 更新を確認)
+
+const (
+	releaseAPI  = "https://api.github.com/repos/gramme-linkcom/Radgin/releases/latest"
+	releasePage = "https://github.com/gramme-linkcom/Radgin/releases/latest"
+)
+
+// latestTag asks GitHub for the newest release's tag ("" when there is none).
+func latestTag() (string, error) {
+	cl := &http.Client{Timeout: 15 * time.Second}
+	req, _ := http.NewRequest("GET", releaseAPI, nil)
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("User-Agent", "Radgin")
+	res, err := cl.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound {
+		return "", nil
+	}
+	if res.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("GitHub: %s", res.Status)
+	}
+	var r struct {
+		Tag string `json:"tag_name"`
+	}
+	if err := json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&r); err != nil {
+		return "", err
+	}
+	return r.Tag, nil
+}
+
+// newerVersion: tag (v1.2.3) is later than cur (1.2.0).
+func newerVersion(tag, cur string) bool {
+	parse := func(s string) []int {
+		var v []int
+		for _, p := range strings.Split(strings.TrimPrefix(strings.TrimSpace(s), "v"), ".") {
+			n, _ := strconv.Atoi(strings.TrimFunc(p, func(r rune) bool { return r < '0' || r > '9' }))
+			v = append(v, n)
+		}
+		return v
+	}
+	a, b := parse(tag), parse(cur)
+	for i := range max(len(a), len(b)) {
+		x, y := 0, 0
+		if i < len(a) {
+			x = a[i]
+		}
+		if i < len(b) {
+			y = b[i]
+		}
+		if x != y {
+			return x > y
+		}
+	}
+	return false
+}
+
+// checkUpdateNow asks GitHub and says what it found. A newer version is
+// installed through RadginSetup.exe when there is one, else its page opens.
+func (u *UI) checkUpdateNow() {
+	u.status("更新を確認しています…", msgNormal)
+	go func() {
+		tag, err := latestTag()
+		u.post(func() {
+			switch {
+			case err != nil:
+				u.status("更新を確認できませんでした: "+err.Error(), msgBad)
+			case tag == "" || !newerVersion(tag, appVersion):
+				u.status("最新の版です（v"+appVersion+"）", msgGood)
+			case setupExe() != "":
+				u.status("新しい版 "+tag+" があります。インストーラを起動します…", msgGood)
+				u.checkUpdate(false)
+			default:
+				u.status("新しい版 "+tag+" があります（今は v"+appVersion+"）。ダウンロードのページを開きました", msgGood)
+				openURL(releasePage)
+			}
+		})
+	}()
 }

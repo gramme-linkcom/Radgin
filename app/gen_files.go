@@ -45,7 +45,7 @@ func readTextFile(path string) (text []byte, crlf, bom bool, err error) {
 		b, bom = b[3:], true
 	}
 	if !utf8.Valid(b) {
-		return nil, false, false, fmt.Errorf("%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）", filepath.Base(path))
+		return nil, false, false, errNotUTF8
 	}
 	return b, bytes.Contains(b, []byte("\r\n")), bom, nil
 }
@@ -73,6 +73,12 @@ func (u *UI) newTab(path string) *genTab {
 }
 
 func (u *UI) loadTab(path string) (*genTab, error) {
+	if isPDF(path) {
+		return u.openPDFTab(path), nil
+	}
+	if isPDF(path) {
+		return u.openPDFTab(path), nil
+	}
 	if k, ok := dataKind(path); ok {
 		return u.openDataTab(path, k)
 	}
@@ -87,6 +93,9 @@ func (u *UI) loadTab(path string) (*genTab, error) {
 	if err != nil {
 		if err == errBinary {
 			return u.openHexTab(path)
+		}
+		if err == errNotUTF8 {
+			return u.loadSJISTab(path)
 		}
 		return nil, err
 	}
@@ -109,6 +118,14 @@ func (u *UI) openPath(path string) {
 			u.selectTab(i)
 			return
 		}
+	}
+	if isPDF(path) {
+		u.addTab(u.openPDFTab(path))
+		return
+	}
+	if isPDF(path) {
+		u.addTab(u.openPDFTab(path))
+		return
 	}
 	if k, ok := dataKind(path); ok {
 		if t, err := u.openDataTab(path, k); err == nil {
@@ -181,6 +198,9 @@ func (u *UI) selectTab(i int) {
 	}
 	if t := g.tabs[i]; t.data != nil {
 		t.data.focus = true
+	}
+	if t := g.tabs[i]; t.pdf != nil {
+		t.pdf.focus = true
 	}
 	u.stateDirty = true
 }
@@ -263,7 +283,7 @@ func (u *UI) genSave(saveAs bool) {
 		u.saveTab(t, false)
 		return
 	}
-	if t.data != nil {
+	if t.data != nil || t.pdf != nil {
 		return
 	}
 	u.saveTabAs(t)
@@ -271,7 +291,7 @@ func (u *UI) genSave(saveAs bool) {
 
 // saveTab writes a tab that has a name; quiet (auto save) reports only errors.
 func (u *UI) saveTab(t *genTab, quiet bool) {
-	if t.data != nil { // a viewer: nothing to write
+	if t.data != nil || t.pdf != nil { // a viewer: nothing to write
 		return
 	}
 	if t.hex != nil {
@@ -288,14 +308,14 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 	}
 	ver := t.ed.Buf.Version
 	snap := t.ed.Buf.Snapshot() // stays as it is while the text changes
-	crlf, bom := t.crlf, t.bom
+	crlf, bom, sjis := t.crlf, t.bom, t.sjis
 	path := t.path
 	big := t.ed.Buf.NBytes > 8<<20
 	if big {
 		u.status("保存しています…", msgNormal)
 	}
 	save := func() {
-		err := editor.SaveText(path, snap, crlf, bom)
+		err := editor.SaveTextEnc(path, snap, crlf, bom, encoderFor(sjis))
 		u.post(func() {
 			if err != nil {
 				u.status(err.Error(), msgBad)
@@ -320,7 +340,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 func (u *UI) saveTabAs(t *genTab) {
 	ver := t.ed.Buf.Version
 	snap := t.ed.Buf.Snapshot()
-	crlf, bom := t.crlf, t.bom
+	crlf, bom, sjis := t.crlf, t.bom, t.sjis
 	suggest := t.name()
 	if t.path == "" {
 		suggest = "untitled.txt"
@@ -333,7 +353,7 @@ func (u *UI) saveTabAs(t *genTab) {
 			}
 			return
 		}
-		err = editor.WriteText(wc, snap, crlf, bom)
+		err = editor.WriteTextEnc(wc, snap, crlf, bom, encoderFor(sjis))
 		if cerr := wc.Close(); err == nil {
 			err = cerr
 		}
@@ -380,6 +400,9 @@ func (u *UI) closeTab(i int) {
 		}
 		if d := g.tabs[i].data; d != nil {
 			d.close()
+		}
+		if p := g.tabs[i].pdf; p != nil {
+			p.close()
 		}
 		u.stopTabLint(g.tabs[i])
 		u.detachLSP(g.tabs[i])

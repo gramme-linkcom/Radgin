@@ -213,6 +213,9 @@ func (c *LSPClient) call(method string, params any, timeout time.Duration) (json
 	select {
 	case m, ok := <-ch:
 		if !ok {
+			if c.Name == "jdtls" {
+				return nil, fmt.Errorf("jdtls が終了しました（Java 21 以上が必要です。JAVA_HOME を確認してください）")
+			}
 			return nil, fmt.Errorf("%s が終了しました", c.Name)
 		}
 		if m.Error != nil {

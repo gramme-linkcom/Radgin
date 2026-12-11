@@ -40,6 +40,7 @@ type genTab struct {
 	saved    int  // buffer version when last loaded or saved
 	crlf     bool // the file used \r\n
 	bom      bool // the file started with a UTF-8 BOM
+	sjis     bool // the file is Shift_JIS (gen_encoding.go)
 	// a large tab's unsaved text is kept in a file of its own, not in state.json
 	backup    string
 	backupVer int
@@ -48,6 +49,7 @@ type genTab struct {
 	nb        *notebook        // a Jupyter notebook (gen_notebook.go)
 	hex       *hexView         // a binary file (gen_hex.go)
 	data      *dataView        // a data file: jsonl, csv, safetensors (gen_dataview.go)
+	pdf       *pdfView         // a PDF (gen_pdf.go)
 	auto      autoSaveMark     // ui_autosave.go
 	btn       widget.Clickable
 	bClose    widget.Clickable
@@ -153,6 +155,7 @@ type GenTabSave struct {
 	Backup   string  `json:"backup,omitempty"`
 	CRLF     bool    `json:"crlf,omitempty"`
 	BOM      bool    `json:"bom,omitempty"`
+	SJIS     bool    `json:"sjis,omitempty"`
 	Caret    int     `json:"caret,omitempty"`
 	// a huge file: its mapped copy in bigDir and the original it was made
 	// from; with unsaved edits, Backup holds the added text and Pieces the
@@ -235,6 +238,7 @@ func (u *UI) initGen() {
 			t.ed.SetFileBytes(unsaved)
 			t.saved = -1 // unsaved changes
 			t.crlf, t.bom = ts.CRLF, ts.BOM
+			t.sjis = ts.SJIS
 			if ts.Backup != "" {
 				t.backup, t.backupVer = filepath.Base(ts.Backup), t.ed.Buf.Version
 			}
@@ -269,8 +273,8 @@ func (u *UI) genSnapshot(final bool) (s *GenSave, pending bool) {
 		if t.diff != nil { // not kept
 			continue
 		}
-		ts := GenTabSave{Path: t.path, Untitled: t.untitled, Caret: t.ed.Caret(), CRLF: t.crlf, BOM: t.bom}
-		if t.hex != nil || t.data != nil { // reopened from the file; unsaved bytes are not kept
+		ts := GenTabSave{Path: t.path, Untitled: t.untitled, Caret: t.ed.Caret(), CRLF: t.crlf, BOM: t.bom, SJIS: t.sjis}
+		if t.hex != nil || t.data != nil || t.pdf != nil { // reopened from the file; unsaved bytes are not kept
 			s.Tabs = append(s.Tabs, GenTabSave{Path: t.path})
 			continue
 		}

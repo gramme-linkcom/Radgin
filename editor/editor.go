@@ -98,7 +98,15 @@ type CodeEditor struct {
 	mm            minimap   // minimap.go
 	// Minimap shows the whole file in miniature at the right
 	Minimap bool
-	menu    editMenu // the right-click menu
+	// Wrap draws long lines on several rows (wrap.go)
+	Wrap bool
+	// LiveMD draws a Markdown file formatted, but for the caret's line (livemd.go)
+	LiveMD   bool
+	wrapCols int
+	wrap     wrapCache
+	brkBuf   []int
+	drawBrk  []int
+	menu     editMenu // the right-click menu
 
 	f        *theme.Fonts
 	FontSize unit.Sp
@@ -627,23 +635,33 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 	bpW := gtx.Dp(18)
 	e.gutterW = bpW + int(float32(digits)*e.charW) + gtx.Dp(14)
 	e.textX = e.gutterW + gtx.Dp(10)
+	e.wrapCols = 0
+	if e.Wrap {
+		avail := float32(e.viewW - e.textX - e.minimapW(gtx) - gtx.Dp(16))
+		e.wrapCols = max(8, int(avail/e.charW))
+		e.scrollX = 0
+	}
+	wrap := e.wrapping()
+	liveOn := e.liveMD()
 
 	// scrolling
-	total := float64(n*e.lineH + e.padTop())
+	total := float64(e.totalRows()*e.lineH + e.padTop())
 	maxScroll := max(0, total-float64(e.viewH)+float64(e.lineH)*4)
 	if e.Fit {
 		maxScroll = 0
 	}
 	cl := e.Buf.lineOf(e.caret)
 	if e.centerLine >= 0 {
-		target := float64(e.centerLine*e.lineH) - float64(e.viewH)/2 + float64(e.lineH)
-		top, bottom := float64(e.centerLine*e.lineH), float64((e.centerLine+1)*e.lineH+e.padTop())
+		cr := e.lineRow(e.centerLine)
+		target := float64(cr*e.lineH) - float64(e.viewH)/2 + float64(e.lineH)
+		top, bottom := float64(cr*e.lineH), float64((cr+1)*e.lineH+e.padTop())
 		if top < e.scrollY || bottom > e.scrollY+float64(e.viewH) {
 			e.scrollY = target
 		}
 		e.centerLine = -1
 	} else if e.scrollCaret {
-		top := float64(cl*e.lineH + e.padTop())
+		crow, _ := e.visRow(e.caret)
+		top := float64(crow*e.lineH + e.padTop())
 		bottom := top + float64(e.lineH)
 		margin := float64(e.lineH * 2)
 		if top-margin < e.scrollY {
@@ -655,7 +673,9 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		line := e.Buf.line(cl)
 		cx := float32(colOf(line, e.caret-e.Buf.lineStart(cl))) * e.charW
 		avail := float32(e.viewW - e.textX - e.minimapW(gtx))
-		if cx-e.scrollX < 0 {
+		if wrap {
+			// nothing to scroll sideways
+		} else if cx-e.scrollX < 0 {
 			e.scrollX = max(0, cx-e.charW*8)
 		} else if cx-e.scrollX > avail-e.charW*3 {
 			e.scrollX = cx - avail + e.charW*8
@@ -683,15 +703,25 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		st.Pop()
 	}
 
-	first := max(0, int(e.scrollY)/e.lineH-1)
-	last := min(n-1, int(e.scrollY+float64(e.viewH))/e.lineH+1)
+	first := e.lineOfRow(int(e.scrollY)/e.lineH - 1)
+	last := min(n-1, e.lineOfRow(int(e.scrollY+float64(e.viewH))/e.lineH+1))
 	e.ensureLex(last)
 	selA, selB := e.Selection()
 	bmA, bmB := e.bracketMatch()
 	found, qn := e.matches(), len(e.srch.query)
-	lineY := func(i int) int { return i*e.lineH + e.padTop() - int(e.scrollY) }
-	xOf := func(col int) int { return e.textX + int(float32(col)*e.charW-e.scrollX) }
+	lineY := func(i int) int { return e.lineRow(i)*e.lineH + e.padTop() - int(e.scrollY) }
 	textOff := (e.lineH - e.textH) / 2
+	// where a Latin run's baseline falls below its top: Japanese (from
+	// another face, with another ascent) is set on the same baseline
+	refTop := 0
+	{
+		g := gtx
+		g.Constraints.Max.X = 1 << 20
+		m := op.Record(g.Ops)
+		d := theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize, theme.Fg, "Mg")
+		m.Stop()
+		refTop = d.Size.Y - d.Baseline
+	}
 
 	// one mark per line: the compiler's, else the external checkers', else
 	// the lint's; within a layer an error before a warning
@@ -733,12 +763,37 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			c += runeCols(r, c)
 		}
 		cols[len(line)] = c
+		// the line's rows: brk[k] is the column row k starts at
+		brk := append(e.drawBrk[:0], e.brks(line)...)
+		e.drawBrk = brk
+		rowsN := len(brk)
+		h := rowsN * e.lineH
+		pt := func(col int) (int, int) {
+			k := sort.SearchInts(brk, col+1) - 1
+			return e.textX + int(float32(col-brk[k])*e.charW-e.scrollX), y + k*e.lineH
+		}
+		// fillCols fills columns [a, b) on each row they cross
+		fillCols := func(a, b, top, bot int, c color.NRGBA) {
+			for k := range rowsN {
+				s, t := max(a, brk[k]), b
+				if k+1 < rowsN {
+					t = min(b, brk[k+1])
+				}
+				if s >= t {
+					continue
+				}
+				yy := y + k*e.lineH
+				x0 := e.textX + int(float32(s-brk[k])*e.charW-e.scrollX)
+				x1 := e.textX + int(float32(t-brk[k])*e.charW-e.scrollX)
+				theme.Fill(gtx, image.Rect(x0, yy+top, x1, yy+e.lineH-bot), c)
+			}
+		}
 
-		rowRect := image.Rect(0, y, size.X, y+e.lineH)
+		rowRect := image.Rect(0, y, size.X, y+h)
 		switch {
 		case i == e.debugLine:
 			theme.Fill(gtx, rowRect, theme.Alpha(theme.Amber, 0x26))
-			theme.Fill(gtx, image.Rect(e.gutterW, y, e.gutterW+gtx.Dp(2), y+e.lineH), theme.Amber)
+			theme.Fill(gtx, image.Rect(e.gutterW, y, e.gutterW+gtx.Dp(2), y+h), theme.Amber)
 		case i == cl && !e.hasSel():
 			theme.Fill(gtx, rowRect, color.NRGBA{R: 255, G: 255, B: 255, A: 6})
 		}
@@ -763,9 +818,9 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			gx := e.gutterW - gtx.Dp(1) // between the numbers and the text, as in VS Code
 			switch m {
 			case 'a':
-				theme.Fill(gtx, image.Rect(gx, y, gx+gtx.Dp(3), y+e.lineH), theme.RGB(0x587c0c))
+				theme.Fill(gtx, image.Rect(gx, y, gx+gtx.Dp(3), y+h), theme.RGB(0x587c0c))
 			case 'm':
-				theme.Fill(gtx, image.Rect(gx, y, gx+gtx.Dp(3), y+e.lineH), theme.RGB(0x1b81a8))
+				theme.Fill(gtx, image.Rect(gx, y, gx+gtx.Dp(3), y+h), theme.RGB(0x1b81a8))
 			case 'd':
 				theme.Fill(gtx, image.Rect(gx, y+e.lineH-gtx.Dp(2), gx+gtx.Dp(8), y+e.lineH+gtx.Dp(2)), theme.RGB(0x94151b))
 			}
@@ -793,35 +848,42 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		for k := sort.SearchInts(found, ls-qn+1); k < len(found) && found[k] <= le; k++ {
 			a, b := max(found[k], ls)-ls, min(found[k]+qn, le)-ls
 			if a < b {
-				theme.Fill(gtx, image.Rect(xOf(cols[a]), y+gtx.Dp(2), xOf(cols[b]), y+e.lineH-gtx.Dp(2)), theme.Alpha(theme.Amber, 0x38))
+				fillCols(cols[a], cols[b], gtx.Dp(2), gtx.Dp(2), theme.Alpha(theme.Amber, 0x38))
 			}
 		}
 		if selA < selB && selA <= le && selB >= ls {
 			a, b := max(selA, ls)-ls, min(selB, le)-ls
-			x0, x1 := xOf(cols[a]), xOf(cols[b])
+			selCol := theme.RGB(0x35342f)
+			fillCols(cols[a], cols[b], 0, 0, selCol)
 			if selB > le {
-				x1 += int(e.charW * 0.6)
+				x, yy := pt(cols[b])
+				theme.Fill(gtx, image.Rect(x, yy, x+int(e.charW*0.6), yy+e.lineH), selCol)
 			}
-			theme.Fill(gtx, image.Rect(x0, y, x1, y+e.lineH), theme.RGB(0x35342f))
 			if qn > 0 && selB-selA == qn && selA >= ls && selB <= le {
-				if k := sort.SearchInts(found, selA); k < len(found) && found[k] == selA {
-					theme.StrokeRound(gtx, image.Rect(x0, y+gtx.Dp(1), x1, y+e.lineH-gtx.Dp(1)), gtx.Dp(2), 1, theme.Amber)
+				x0, y0 := pt(cols[a])
+				x1, y1 := pt(cols[b])
+				if k := sort.SearchInts(found, selA); k < len(found) && found[k] == selA && y0 == y1 {
+					theme.StrokeRound(gtx, image.Rect(x0, y0+gtx.Dp(1), x1, y0+e.lineH-gtx.Dp(1)), gtx.Dp(2), 1, theme.Amber)
 				}
 			}
+		}
+		// a box around columns [a, b) when they are on one row
+		box := func(a, b int, c color.NRGBA) {
+			x0, y0 := pt(a)
+			x1 := x0 + int(float32(b-a)*e.charW)
+			theme.StrokeRound(gtx, image.Rect(x0-1, y0+1, x1+1, y0+e.lineH-1), gtx.Dp(2), 1, c)
 		}
 		if e.snip != nil {
 			for _, f := range e.snip.fields {
 				if f.start >= ls && f.end <= le {
-					r := image.Rect(xOf(cols[f.start-ls])-1, y+1, xOf(cols[f.end-ls])+1, y+e.lineH-1)
-					theme.StrokeRound(gtx, r, gtx.Dp(2), 1, theme.Alpha(theme.Amber, 0x70))
+					box(cols[f.start-ls], cols[f.end-ls], theme.Alpha(theme.Amber, 0x70))
 				}
 			}
 		}
 		for _, bm := range []int{bmA, bmB} {
 			if bm >= ls && bm < le {
 				k := bm - ls
-				r := image.Rect(xOf(cols[k]), y+1, xOf(cols[k+1]), y+e.lineH-1)
-				theme.StrokeRound(gtx, r, gtx.Dp(2), 1, theme.Fg3)
+				box(cols[k], cols[k+1], theme.Fg3)
 			}
 		}
 		lst := lsNormal
@@ -829,6 +891,25 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			lst = e.lineStates[i]
 		}
 		spans, _ := e.lexAny(line, lst)
+		if liveOn && i != cl && !(selA < selB && selA <= le && selB >= ls) {
+			// formatted, unless something on it is marked by column
+			plain := true
+			if k := sort.SearchInts(found, ls-qn+1); qn > 0 && k < len(found) && found[k] <= le {
+				plain = false
+			}
+			for _, s := range e.extra {
+				if max(s.caret, s.anchor) >= ls && min(s.caret, s.anchor) <= le {
+					plain = false
+				}
+			}
+			w := 0
+			if wrap {
+				w = int(float32(e.wrapCols) * e.charW)
+			}
+			if plain && e.drawLiveMD(gtx, line, lst, y, h, w) {
+				spans = nil
+			}
+		}
 		e.spansBuf = spans
 		for _, sp := range spans {
 			if sp.kind == tkSpace {
@@ -842,16 +923,57 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 				}
 				k := j + 1
 				if !isWide(line[j]) {
-					for k < sp.end && !isWide(line[k]) && line[k] != '\t' {
+					// a run of narrow runes, cut where a row ends
+					end := 1 << 30
+					if r := sort.SearchInts(brk, cols[j]+1); r < rowsN {
+						end = brk[r]
+					}
+					for k < sp.end && !isWide(line[k]) && line[k] != '\t' && cols[k] < end {
 						k++
 					}
 				}
-				x := xOf(cols[j])
+				x, y := pt(cols[j])
 				if x > size.X {
+					if wrap {
+						j = k
+						continue
+					}
 					break
 				}
-				if xOf(cols[k]) >= e.gutterW {
+				if x+int(float32(cols[k]-cols[j])*e.charW) >= e.gutterW {
 					seg := string(line[j:k])
+					if isWide(line[j]) {
+						// a wide glyph is narrower than its two cells:
+						// centre it, so Japanese reads evenly spaced
+						g := gtx
+						g.Constraints.Max.X = 1 << 20
+						m := op.Record(g.Ops)
+						d := theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize, col, seg)
+						call := m.Stop()
+						cell := int(float32(cols[k]-cols[j]) * e.charW)
+						dy := 0
+						if d.Size.X > 0 && d.Size.X < cell*94/100 {
+							// two cells of a Latin code font are wider than
+							// a kanji: draw it a little larger to fill them
+							// (as HackGen does), its baseline kept
+							s := min(float32(cell)*0.96/float32(d.Size.X), 1.2)
+							m := op.Record(g.Ops)
+							d = theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize*unit.Sp(s), col, seg)
+							call = m.Stop()
+						}
+						dy = refTop - (d.Size.Y - d.Baseline)
+						dx := max(0, (cell-d.Size.X)/2)
+						if strings.ContainsRune("「『（［｛〈《【〔“‘", line[j]) {
+							dx = max(0, cell-d.Size.X) // opening marks hug the text after them
+						} else if strings.ContainsRune("」』）］｝〉》】〕”’、。，．：；！？", line[j]) {
+							dx = 0 // closing marks and punctuation hug the text before them
+						}
+						st := op.Offset(image.Pt(x+dx, y+textOff+dy)).Push(gtx.Ops)
+						call.Add(gtx.Ops)
+						st.Pop()
+						j = k
+						continue
+					}
 					theme.At(gtx, x, y+textOff, func(gtx layout.Context) layout.Dimensions {
 						gtx.Constraints.Max.X = 1 << 20
 						return theme.Label(gtx, e.f.Shaper, e.f.Mono, e.FontSize, col, seg)
@@ -870,47 +992,59 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			if d.sev != "error" {
 				mc = theme.TLE
 			}
-			x0, x1 := float32(xOf(cols[from])), float32(xOf(cols[max(from, to)]))
-			if x1-x0 < e.charW {
-				x1 = x0 + e.charW
-			}
-			by := float32(y + e.lineH - gtx.Dp(4))
+			ca, cb := cols[from], max(cols[max(from, to)], cols[from]+1)
 			amp := float32(gtx.Dp(1)) * 1.3
-			theme.StrokePath(gtx, mc, float32(gtx.Dp(1)), func(p *clip.Path) {
-				p.MoveTo(f32.Pt(x0, by))
-				up := true
-				for x := x0; x < x1; x += amp * 2 {
-					yy := by - amp
-					if !up {
-						yy = by + amp
-					}
-					p.LineTo(f32.Pt(min(x+amp*2, x1), yy))
-					up = !up
+			for k := range rowsN {
+				s, t := max(ca, brk[k]), cb
+				if k+1 < rowsN {
+					t = min(cb, brk[k+1])
 				}
-			})
+				if s >= t {
+					continue
+				}
+				x0 := float32(e.textX) + float32(s-brk[k])*e.charW - e.scrollX
+				x1 := float32(e.textX) + float32(t-brk[k])*e.charW - e.scrollX
+				by := float32(y + k*e.lineH + e.lineH - gtx.Dp(4))
+				theme.StrokePath(gtx, mc, float32(gtx.Dp(1)), func(p *clip.Path) {
+					p.MoveTo(f32.Pt(x0, by))
+					up := true
+					for x := x0; x < x1; x += amp * 2 {
+						yy := by - amp
+						if !up {
+							yy = by + amp
+						}
+						p.LineTo(f32.Pt(min(x+amp*2, x1), yy))
+						up = !up
+					}
+				})
+			}
 		}
 		if e.composition.Start >= 0 {
 			a, b := max(e.composition.Start, ls), min(e.composition.End, le)
 			if a < b {
-				theme.Fill(gtx, image.Rect(xOf(cols[a-ls]), y+e.lineH-gtx.Dp(3), xOf(cols[b-ls]), y+e.lineH-gtx.Dp(2)), theme.Fg)
+				fillCols(cols[a-ls], cols[b-ls], e.lineH-gtx.Dp(3), gtx.Dp(2), theme.Fg)
 			}
+		}
+		caretBar := func(col int) (int, int) {
+			cx, cy := pt(col)
+			theme.Fill(gtx, image.Rect(cx, cy+gtx.Dp(3), cx+gtx.Dp(2), cy+e.lineH-gtx.Dp(3)), theme.Amber)
+			return cx, cy
 		}
 		for _, s := range e.extra {
 			sa, sb := min(s.caret, s.anchor), max(s.caret, s.anchor)
 			if sa < sb && sa <= le && sb >= ls {
-				theme.Fill(gtx, image.Rect(xOf(cols[max(sa, ls)-ls]), y, xOf(cols[min(sb, le)-ls]), y+e.lineH), theme.Alpha(theme.Amber, 0x30))
+				fillCols(cols[max(sa, ls)-ls], cols[min(sb, le)-ls], 0, 0, theme.Alpha(theme.Amber, 0x30))
 			}
 			if s.caret >= ls && s.caret <= le && e.focused {
-				cx := xOf(cols[s.caret-ls])
-				theme.Fill(gtx, image.Rect(cx, y+gtx.Dp(3), cx+gtx.Dp(2), y+e.lineH-gtx.Dp(3)), theme.Amber)
+				caretBar(cols[s.caret-ls])
 			}
 		}
 		if i == cl {
-			cx := xOf(cols[e.caret-ls])
-			caretPos = f32.Pt(float32(cx), float32(y+textOff)+float32(e.textH)*0.8)
+			cx, cy := pt(cols[e.caret-ls])
+			caretPos = f32.Pt(float32(cx), float32(cy+textOff)+float32(e.textH)*0.8)
 			blinkOn := (gtx.Now.Sub(e.blinkStart)/(530*time.Millisecond))%2 == 0
 			if e.focused && blinkOn {
-				theme.Fill(gtx, image.Rect(cx, y+gtx.Dp(3), cx+gtx.Dp(2), y+e.lineH-gtx.Dp(3)), theme.Amber)
+				caretBar(cols[e.caret-ls])
 			}
 		}
 		st.Pop()
@@ -942,7 +1076,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 // FitHeight is the height a Fit editor needs for its text.
 func (e *CodeEditor) FitHeight(gtx layout.Context) int {
 	e.ensureMetrics(gtx)
-	return e.Buf.lineCount()*e.lineH + e.padTop()*2
+	return e.totalRows()*e.lineH + e.padTop()*2
 }
 
 // Caret is the caret's rune offset.

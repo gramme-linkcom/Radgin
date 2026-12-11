@@ -140,6 +140,8 @@ func (u *UI) saveSettings() {
 	s.NoNotify = !u.sNotify.Value
 	s.ExpandACL = u.sACL.Value
 	s.NoMinimap = !u.sMinimap.Value
+	s.WordWrap = u.sWrap.Value
+	s.NoLiveMarkdown = !u.sLiveMD.Value
 	s.NoUpdateCheck = !u.sUpdate.Value
 	s.AutoSave = u.sAutoSave.Value
 	s.Clangd = strings.TrimSpace(u.sEd["clangd"].Text())
@@ -251,6 +253,8 @@ func (u *UI) openSettings() {
 	u.sNotify.Value = !u.cfg.NoNotify
 	u.sACL.Value = u.cfg.ExpandACL
 	u.sMinimap.Value = !u.cfg.NoMinimap
+	u.sWrap.Value = u.cfg.WordWrap
+	u.sLiveMD.Value = !u.cfg.NoLiveMarkdown
 	u.sUpdate.Value = !u.cfg.NoUpdateCheck
 	u.sAutoSave.Value = u.cfg.AutoSave
 	set("clangd", u.cfg.Clangd, true)
@@ -425,7 +429,7 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 		{cat: 2, title: "UI のフォント", desc: "メニューやボタンの文字のフォントです。空なら自動で選びます。",
 			ctl: u.fontPicker(gtx, "uiFont", 1, "自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）"), changed: txt("uiFont") != d.UIFont},
 		{cat: 2, common: true, title: "自動保存", desc: "名前の付いたファイルだけが対象です。",
-			ctl: check(&u.sAutoSave, "変更して 1 秒たつと自動で保存する"), changed: u.sAutoSave.Value != d.AutoSave},
+			ctl: check(&u.sAutoSave, "変更するとすぐ自動で保存する"), changed: u.sAutoSave.Value != d.AutoSave},
 		{cat: 2, title: "スニペット（JSON）", desc: "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。",
 			ctl: big("snippets", 6, ""), changed: txt("snippets") != snippetsJSON(d.Snippets)},
 
@@ -455,6 +459,10 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: check(&u.sUpdate, "新しい版を確認する"), changed: u.sUpdate.Value == d.NoUpdateCheck},
 		{cat: 2, title: "ミニマップ", desc: "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。",
 			ctl: check(&u.sMinimap, "ミニマップを表示する"), changed: u.sMinimap.Value == d.NoMinimap},
+		{cat: 2, title: "折り返し", desc: "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。",
+			ctl: check(&u.sWrap, "長い行をウィンドウ内で折り返す"), changed: u.sWrap.Value != d.WordWrap},
+		{cat: 2, title: "Markdown のライブ表示", desc: "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。",
+			ctl: check(&u.sLiveMD, "Markdown を書いたそばから整形して表示する"), changed: u.sLiveMD.Value == d.NoLiveMarkdown},
 		{cat: 4, title: "ACL の展開", desc: "提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。",
 			ctl: check(&u.sACL, "提出用コピーで ACL を展開する"), changed: u.sACL.Value != d.ExpandACL},
 	}
@@ -772,6 +780,8 @@ func (u *UI) loadDefaults() {
 	u.sNotify.Value = !d.NoNotify
 	u.sACL.Value = d.ExpandACL
 	u.sMinimap.Value = !d.NoMinimap
+	u.sWrap.Value = d.WordWrap
+	u.sLiveMD.Value = !d.NoLiveMarkdown
 	u.sUpdate.Value = !d.NoUpdateCheck
 	u.sAutoSave.Value = d.AutoSave
 	u.sEd["clangd"].SetText(d.Clangd)

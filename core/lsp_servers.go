@@ -1,6 +1,8 @@
 package core
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -31,6 +33,7 @@ type LSPServer struct {
 	group string                 // built-in: its language (LSPLangs)
 	find  func(a *Engine) string // built-in: where the program is
 	clang bool                   // clangd: loose files get the compile flags from the settings
+	data  bool                   // jdtls: -data <a workspace folder per project>
 	exe   string                 // the program found
 }
 
@@ -43,6 +46,7 @@ var LSPLangs = []LSPLang{
 	{"rust", "Rust"},
 	{"js", "JavaScript / TypeScript"},
 	{"cpp", "C / C++"},
+	{"java", "Java"},
 }
 
 // pyExt and jsExt are lint.go's
@@ -69,6 +73,10 @@ var builtinLSPServers = []*LSPServer{
 		Args:  []string{"--background-index=false", "--header-insertion=never", "--pch-storage=disk", "-j=1", "--limit-results=80", "--log=error"},
 		find:  func(a *Engine) string { return FindClangd(a.cfg().Clangd) },
 		clang: true},
+	// jdtls needs Java 21 or newer to run
+	{group: "java", Name: "jdtls", Cmd: "jdtls", Ext: []string{"java"},
+		Root: []string{"pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", ".project", ".classpath"},
+		data: true},
 }
 
 func (s *LSPServer) program(a *Engine) string {
@@ -112,7 +120,11 @@ func (a *Engine) LSPFor(path string) (*LSPServer, string) {
 		if exe := s.program(a); exe != "" {
 			c := *s
 			c.exe = exe
-			return &c, lspRoot(path, s.Root)
+			root := lspRoot(path, s.Root)
+			if s.data {
+				c.Args = append(slices.Clone(s.Args), "-data", jdtlsData(root))
+			}
+			return &c, root
 		}
 	}
 	return nil, ""
@@ -223,4 +235,15 @@ func CheckLSPServers(ss []LSPServer) error {
 		}
 	}
 	return nil
+}
+
+// jdtlsData is jdtls's workspace folder for the project root: one per
+// project, in the user's cache folder.
+func jdtlsData(root string) string {
+	base, err := os.UserCacheDir()
+	if err != nil {
+		base = os.TempDir()
+	}
+	h := sha256.Sum256([]byte(pathKey(root)))
+	return filepath.Join(base, "radgin", "jdtls", hex.EncodeToString(h[:8]))
 }

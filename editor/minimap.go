@@ -40,7 +40,7 @@ func (e *CodeEditor) layoutMinimap(gtx layout.Context, size image.Point) {
 	ph := max(gtx.Dp(2), 2)
 	total := n * ph
 	maxOff := max(total-size.Y, 0)
-	maxScroll := max(0, float64(n*e.lineH+e.padTop())-float64(e.viewH)+float64(e.lineH)*4)
+	maxScroll := max(0, float64(e.totalRows()*e.lineH+e.padTop())-float64(e.viewH)+float64(e.lineH)*4)
 	frac := 0.0
 	if maxScroll > 0 {
 		frac = e.scrollY / maxScroll
@@ -65,7 +65,7 @@ func (e *CodeEditor) layoutMinimap(gtx layout.Context, size image.Point) {
 		case pointer.Drag:
 			if mm.drag {
 				line := (int(pe.Position.Y) + off) / ph
-				e.scrollY = min(max(float64(line*e.lineH)-float64(e.viewH)/2, 0), maxScroll)
+				e.scrollY = min(max(float64(e.lineRow(line)*e.lineH)-float64(e.viewH)/2, 0), maxScroll)
 				e.closeComp()
 				e.hov.reset()
 				gtx.Execute(op.InvalidateCmd{})
@@ -84,8 +84,11 @@ func (e *CodeEditor) layoutMinimap(gtx layout.Context, size image.Point) {
 	theme.Fill(gtx, image.Rect(0, 0, 1, size.Y), theme.Alpha(theme.Line, 0x80))
 
 	// the visible part of the text
-	vy := int(e.scrollY)*ph/max(e.lineH, 1) - off
-	vh := max(e.viewH*ph/max(e.lineH, 1), gtx.Dp(8))
+	// (lines, not rows: the minimap does not wrap)
+	topL := e.lineOfRow(int(e.scrollY) / max(e.lineH, 1))
+	botL := e.lineOfRow((int(e.scrollY) + e.viewH) / max(e.lineH, 1))
+	vy := topL*ph - off
+	vh := max((botL-topL+1)*ph, gtx.Dp(8))
 	theme.Fill(gtx, image.Rect(0, vy, w, vy+vh), theme.Alpha(theme.Fg, 0x14))
 
 	cw := float32(w-gtx.Dp(8)) / 100 // a hundred columns fit

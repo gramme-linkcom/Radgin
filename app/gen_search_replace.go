@@ -109,7 +109,7 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 // tabOfPath is the open text tab of a file, if any.
 func (u *UI) tabOfPath(p string) *genTab {
 	for _, t := range u.gen.tabs {
-		if t.nb == nil && t.hex == nil && t.data == nil && t.path != "" && sameFile(t.path, p) {
+		if t.nb == nil && t.hex == nil && t.data == nil && t.pdf == nil && t.path != "" && sameFile(t.path, p) {
 			return t
 		}
 	}

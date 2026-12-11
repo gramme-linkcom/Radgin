@@ -170,6 +170,9 @@ func run(w *app.Window) error {
 				if t.data != nil {
 					t.data.close()
 				}
+				if t.pdf != nil {
+					t.pdf.close()
+				}
 			}
 			eng.Close()
 			return e.Err

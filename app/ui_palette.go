@@ -47,6 +47,7 @@ type palette struct {
 	weak    bool         // listing the weak problems
 	askHint string       // askText: the question
 	askFn   func(string) // askText: what to do with the answer
+	choices []palItem    // pickFrom: the choices
 }
 
 const palRows = 14
@@ -56,6 +57,7 @@ func (u *UI) openPalette(prefix string) {
 	p.rename = ""
 	p.weak = false
 	p.askFn, p.askHint = nil, ""
+	p.choices = nil
 	p.open, p.focus, p.sel, p.top, p.lastQ = true, true, 0, 0, "\x00"
 	p.ed.SingleLine, p.ed.Submit = true, true
 	p.ed.SetText(prefix)
@@ -200,8 +202,12 @@ func (u *UI) extraCommands() []palItem {
 		out = append(out, palItem{label: label, kbd: kbd, run: func(layout.Context) { f() }})
 	}
 	add("表示: 設定を開く", "", u.openSettings)
-	add("Radgin: 更新を確認", "", func() { u.checkUpdate(false) })
+	add("Radgin: 更新を確認", "", u.checkUpdateNow)
 	add("表示: エディターを左右に分割", "Ctrl+\\", u.toggleSplit)
+	add("Markdown: プレビューを横に表示", "Ctrl+Shift+V", u.toggleMDPreview)
+	add("表示: 折り返しの切り替え", "", u.toggleWrap)
+	add("ファイル: 文字コードを指定して開き直す・保存", "", u.chooseEncoding)
+	add("表示: Markdown のライブ表示の切り替え", "", u.toggleLiveMD)
 	add("比較: 現在のファイルを最後のコミットと比較", "", func() {
 		if t := u.curTab(); t != nil && t.path != "" {
 			u.diffWithHead(t.path)
@@ -257,6 +263,8 @@ func (u *UI) refreshPalette() {
 	switch {
 	case p.rename != "":
 	case p.askFn != nil:
+	case p.choices != nil:
+		addAll(p.choices, strings.TrimSpace(q))
 	case p.weak:
 		addAll(u.weakItems(), strings.TrimSpace(q))
 	case strings.HasPrefix(q, ">"):
@@ -397,7 +405,7 @@ func (u *UI) paletteView(gtx layout.Context) {
 	hint := "ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）"
 	if p.rename != "" {
 		hint = "新しい名前"
-	} else if p.askFn != nil {
+	} else if p.askFn != nil || p.choices != nil {
 		hint = p.askHint
 	}
 	theme.At(gtx, gtx.Dp(8), gtx.Dp(7), func(gtx layout.Context) layout.Dimensions {
@@ -477,4 +485,10 @@ func (u *UI) openRename() {
 func (u *UI) askText(hint, initial string, fn func(string)) {
 	u.openPalette(initial)
 	u.pal.askHint, u.pal.askFn = hint, fn
+}
+
+// pickFrom shows a list of choices in the palette.
+func (u *UI) pickFrom(hint string, items []palItem) {
+	u.openPalette("")
+	u.pal.askHint, u.pal.choices = hint, items
 }

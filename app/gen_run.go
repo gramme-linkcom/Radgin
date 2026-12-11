@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"radgin/dap"
 	"radgin/jupyter"
 	"radgin/term"
 	"strings"
+	"unicode/utf8"
 )
 
 // ---------------------------------------------------------------- run the active file
@@ -53,7 +56,11 @@ func (u *UI) runCommandFor(path string, cmd bool) string {
 	case ".rs":
 		return "rustc " + q(path) + " -o " + q(exe) + join + call + q(exe) + end
 	case ".java":
-		return "java " + q(path)
+		// javac + java rather than "java File.java", which needs Java 11
+		out := filepath.Join(os.TempDir(), "radgin-run", "java-"+base)
+		os.MkdirAll(out, 0o755) // the JDK 8 javac does not make it
+		return "javac -encoding " + javaSrcEncoding(path) + " -d " + q(out) + " -sourcepath " + q(filepath.Dir(path)) + " " + q(path) +
+			join + "java -cp " + q(out) + " " + dap.JavaClass(path) + end
 	case ".js", ".mjs", ".cjs":
 		return "node " + q(path)
 	case ".ts":
@@ -117,4 +124,13 @@ func (u *UI) pythonPath() string {
 		return envs[0].Path
 	}
 	return "python"
+}
+
+// javaSrcEncoding is what javac is told the file is in: UTF-8, or MS932
+// (Shift_JIS) when it is not UTF-8.
+func javaSrcEncoding(path string) string {
+	if b, err := os.ReadFile(path); err == nil && !utf8.Valid(bytes.TrimPrefix(b, []byte{0xEF, 0xBB, 0xBF})) {
+		return "MS932"
+	}
+	return "UTF-8"
 }

@@ -1,5 +1,5 @@
 // Package dap drives debuggers through the Debug Adapter Protocol: debugpy
-// (Python), Delve (Go) and gdb (C/C++, through a built-in MI-to-DAP adapter).
+// (Python), Delve (Go) gdb (C/C++, through a built-in MI-to-DAP adapter) and jdb (Java, likewise).
 package dap
 
 import (

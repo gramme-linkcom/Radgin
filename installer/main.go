@@ -27,6 +27,7 @@ import (
 	"time"
 	"unsafe"
 
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -84,25 +85,77 @@ func installDir() string {
 	return filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", appName)
 }
 
+// knownFolder asks Windows where a folder really is: the desktop may have
+// been moved (to OneDrive, or a localized "デスクトップ" folder), and
+// %USERPROFILE%\Desktop is then not what the user sees.
+func knownFolder(id *windows.KNOWNFOLDERID, fallback string) string {
+	if p, err := windows.KnownFolderPath(id, 0); err == nil && p != "" {
+		return p
+	}
+	return fallback
+}
+
 func startMenuLink() string {
-	return filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Start Menu\Programs`, appName+".lnk")
+	return filepath.Join(knownFolder(windows.FOLDERID_Programs,
+		filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Start Menu\Programs`)), appName+".lnk")
 }
 
 func desktopLink() string {
+	home, _ := os.UserHomeDir()
+	return filepath.Join(knownFolder(windows.FOLDERID_Desktop, filepath.Join(home, "Desktop")), appName+".lnk")
+}
+
+// oldDesktopLink is where versions before 0.3.0 put the desktop shortcut.
+func oldDesktopLink() string {
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, "Desktop", appName+".lnk")
 }
 
 // ---------------------------------------------------------------- install
 
-func doInstall() error {
-	dir := installDir()
-	if !silent && ask(appName+" "+version+" をインストールします。\n\n場所: "+dir+"\n（管理者の権限は要りません）", mbOKCancel) != idOK {
-		return nil
+// installOpts are the choices on the first page of the setup.
+type installOpts struct {
+	desktop bool // a shortcut on the desktop
+	menu    bool // "Radgin で開く" in Explorer's right-click menu
+}
+
+// lastOpts is what the installed copy was set up with, kept by an update.
+func lastOpts() installOpts {
+	_, err := os.Stat(desktopLink())
+	k, kerr := registry.OpenKey(registry.CURRENT_USER, menuKeys[0].key, registry.QUERY_VALUE)
+	if kerr == nil {
+		k.Close()
 	}
+	return installOpts{desktop: err == nil, menu: kerr == nil}
+}
+
+// doInstall is the setup without its window (/silent: an update).
+func doInstall() error {
+	if !silent {
+		return runGUI(false)
+	}
+	o := lastOpts()
+	if _, err := os.Stat(filepath.Join(installDir(), exeName)); err != nil {
+		o.menu = true // a first silent install: as the window's defaults
+	}
+	if err := install(o, func(string, float32) {}); err != nil {
+		return err
+	}
+	if launch {
+		startApp()
+	}
+	selfDelete(selfPath()) // a downloaded update removes itself
+	return nil
+}
+
+// install puts the app in place; step reports each part as it starts.
+func install(o installOpts, step func(what string, frac float32)) error {
+	dir := installDir()
+	step("起動中の Radgin を確認しています", 0.05)
 	if err := waitClosed(filepath.Join(dir, exeName)); err != nil {
 		return err
 	}
+	step("ファイルをコピーしています", 0.15)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -118,25 +171,48 @@ func doInstall() error {
 		return err
 	}
 	os.Remove(filepath.Join(dir, "uninstall.exe")) // the name before 0.2.1
-	if err := contextMenu(exe); err != nil {
-		return fmt.Errorf("右クリックメニュー: %w", err)
+	step("右クリックメニューを設定しています", 0.45)
+	removeContextMenu()
+	if o.menu {
+		if err := contextMenu(exe); err != nil {
+			return fmt.Errorf("右クリックメニュー: %w", err)
+		}
 	}
+	switch {
+	case !o.menu:
+		removeModernMenu()
+	case hasModernMenu() && (!silent || modernMenuInstalled()): // an update asks no UAC
+		step("Windows 11 の右クリックメニューに登録しています", 0.5)
+		if err := installModernMenu(dir); err != nil {
+			notes = append(notes, "右クリックメニューの最初の一覧には出せませんでした（「その他のオプションを確認」の中には出ます）: "+err.Error())
+		}
+	}
+	step("ショートカットを作っています", 0.6)
 	if err := shortcut(startMenuLink(), exe); err != nil {
 		return fmt.Errorf("スタートメニューのショートカット: %w", err)
 	}
-	if !silent && ask("デスクトップにショートカットを作りますか？", mbYesNo) == idYes {
-		shortcut(desktopLink(), exe)
+	if old := oldDesktopLink(); old != desktopLink() {
+		os.Remove(old) // made in the wrong place by an older version
 	}
+	if o.desktop {
+		if err := shortcut(desktopLink(), exe); err != nil {
+			return fmt.Errorf("デスクトップのショートカット: %w", err)
+		}
+	} else {
+		os.Remove(desktopLink())
+	}
+	step("「インストールされているアプリ」に登録しています", 0.85)
 	if err := register(dir, len(payload)+len(self)); err != nil {
 		return fmt.Errorf("「インストールされているアプリ」への登録: %w", err)
 	}
-	if launch || !silent && ask("インストールしました。\n今すぐ "+appName+" を起動しますか？", mbYesNo) == idYes {
-		c := exec.Command(exe)
-		c.Dir = dir
-		c.Start()
-	}
-	selfDelete(selfPath()) // a downloaded update removes itself
+	step("完了しました", 1)
 	return nil
+}
+
+func startApp() {
+	c := exec.Command(filepath.Join(installDir(), exeName))
+	c.Dir = installDir()
+	c.Start()
 }
 
 // register lists the app in Settings → Apps → Installed apps.
@@ -188,47 +264,51 @@ func doUninstall() error {
 		}
 		return exec.Command(tmp, args...).Start()
 	}
-	keepData := false
 	if !silent {
-		switch ask(appName+" をアンインストールします。\n\n設定・保存した問題・履歴などのデータも消しますか？\n\n「はい」: すべて消す（完全アンインストール）\n「いいえ」: データは残す", mbYesNoCancel) {
-		case idYes:
-		case idNo:
-			keepData = true
-		default:
-			selfDelete(self)
-			return nil
-		}
-	}
-	if err := waitClosed(filepath.Join(dir, exeName)); err != nil {
+		err := runGUI(true)
 		selfDelete(self)
 		return err
 	}
-	var failed []string
+	_, err := uninstall(true, func(string, float32) {})
+	selfDelete(self)
+	return err
+}
+
+// uninstall removes the app (and its data when wipe); failed lists what was
+// in use and could not be removed.
+func uninstall(wipe bool, step func(what string, frac float32)) (failed []string, err error) {
+	dir := installDir()
+	step("起動中の Radgin を確認しています", 0.05)
+	if err := waitClosed(filepath.Join(dir, exeName)); err != nil {
+		return nil, err
+	}
 	rm := func(p string) {
 		if err := os.RemoveAll(p); err != nil {
 			failed = append(failed, p)
 		}
 	}
+	step("右クリックメニューを外しています", 0.15)
+	removeModernMenu()
+	step("アプリを削除しています", 0.25)
 	rm(dir)
 	os.Remove(filepath.Dir(dir)) // Programs, only when empty
+	step("ショートカットと右クリックメニューを削除しています", 0.55)
 	rm(startMenuLink())
 	rm(desktopLink())
+	os.Remove(oldDesktopLink())
 	registry.DeleteKey(registry.CURRENT_USER, uninKey)
 	removeContextMenu()
-	if !keepData {
+	if wipe {
+		step("設定とデータを削除しています", 0.75)
+		if !silent {
+			removeCert()
+		}
 		for _, p := range dataPaths() {
 			rm(p)
 		}
 	}
-	if !silent {
-		text := "アンインストールしました。"
-		if len(failed) > 0 {
-			text += "\n\n次のものは使用中で消せませんでした（再起動後に手で消してください）:\n" + strings.Join(failed, "\n")
-		}
-		msg(appName, text, mbIconInfo)
-	}
-	selfDelete(self)
-	return nil
+	step("完了しました", 1)
+	return failed, nil
 }
 
 // dataPaths is everything the app itself writes outside its folder.
@@ -337,4 +417,6 @@ func msg(title, text string, flags uintptr) int {
 	return int(r)
 }
 
-func ask(text string, flags uintptr) int { return msg(appName+" セットアップ", text, flags|mbIconQues) }
+func ask(text string, flags uintptr) int {
+	return msg(appName+" セットアップ", text, flags|mbIconQues)
+}

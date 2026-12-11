@@ -129,7 +129,7 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	st := clip.Rect{Max: size}.Push(gtx.Ops)
 	event.Op(gtx.Ops, &u.gpuAway)
 	st.Pop()
-	w, h := min(gtx.Dp(460), size.X-gtx.Dp(20)), gtx.Dp(210)
+	w, h := min(gtx.Dp(460), size.X-gtx.Dp(20)), gtx.Dp(240)
 	x, y := size.X-w-gtx.Dp(10), size.Y-h-gtx.Dp(30)
 	defer op.Offset(image.Pt(x, y)).Push(gtx.Ops).Pop()
 	r := image.Rect(0, 0, w, h)
@@ -139,14 +139,38 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	event.Op(gtx.Ops, &u.bGPU) // presses inside stay inside
 	in.Pop()
 	pad := gtx.Dp(12)
-	title := "GPU（直近 10 分）"
+	title := "GPU"
 	if len(hist) > 0 {
-		title = hist[len(hist)-1].name + "（直近 10 分）"
+		title = hist[len(hist)-1].name
 	}
-	theme.At(gtx, pad, gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-		return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Fg, title)
-	})
-	g := image.Rect(pad+gtx.Dp(30), gtx.Dp(34), w-pad, h-gtx.Dp(40))
+	// the legend at the right, measured; the title gets what is left
+	legend := func(gtx layout.Context) layout.Dimensions {
+		return layout.Flex{}.Layout(gtx,
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0x4fc1ff), "━ 使用率  ")
+			}),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0xf0a04b), "━ メモリ")
+			}),
+		)
+	}
+	lm := op.Record(gtx.Ops)
+	lg := gtx
+	lg.Constraints.Min = image.Point{}
+	ld := legend(lg)
+	lcall := lm.Stop()
+	lx := w - pad - ld.Size.X
+	func() {
+		defer op.Offset(image.Pt(lx, gtx.Dp(9))).Push(gtx.Ops).Pop()
+		lcall.Add(gtx.Ops)
+	}()
+	func() {
+		defer clip.Rect{Max: image.Pt(max(lx-gtx.Dp(12), 0), gtx.Dp(30))}.Push(gtx.Ops).Pop()
+		theme.At(gtx, pad, gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Fg, title)
+		})
+	}()
+	g := image.Rect(pad+gtx.Dp(30), gtx.Dp(34), w-pad, h-gtx.Dp(66))
 	theme.StrokeRound(gtx, g, 0, 1, theme.Line)
 	for _, p := range []int{0, 50, 100} {
 		yy := g.Max.Y - g.Dy()*p/100
@@ -157,8 +181,8 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 		})
 	}
 	// the memory limit's warning line
-	warn := g.Max.Y - g.Dy()*90/100
-	theme.Fill(gtx, image.Rect(g.Min.X, warn, g.Max.X, warn+1), theme.Alpha(theme.WA, 0x90))
+	warnY := g.Max.Y - g.Dy()*90/100
+	theme.Fill(gtx, image.Rect(g.Min.X, warnY, g.Max.X, warnY+1), theme.Alpha(theme.WA, 0x90))
 	line := func(col color.NRGBA, val func(s gpuStat) float64) {
 		if len(hist) < 2 {
 			return
@@ -180,7 +204,7 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	line(theme.RGB(0x4fc1ff), util)
 	line(theme.RGB(0xf0a04b), mem)
 	// the legend and a warning before memory runs out
-	foot := "● 使用率　● メモリ（赤線 90%）"
+	var foot, warn string
 	if len(hist) == 0 {
 		foot = "まだデータがありません（3 秒ごとに記録します）"
 	} else {
@@ -192,26 +216,26 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 			rate := (b.memUsed - a.memUsed) / 27 // MiB per second (9 steps of 3 s)
 			if rate > 1 && b.memUsed < b.memAll {
 				if sec := (b.memAll - b.memUsed) / rate; sec < 600 {
-					foot += fmt.Sprintf("　⚠ このままだと約 %.0f 秒で VRAM が一杯", sec)
+					warn = fmt.Sprintf("注意: このままだと約 %.0f 秒で VRAM が一杯", sec)
 				}
 			}
 		}
 		if mem(last) >= 90 {
-			foot += "　⚠ VRAM が 90% 超（OOM 注意）"
+			warn = "注意: VRAM が 90% を超えています（OOM に注意）"
 		}
 	}
-	theme.At(gtx, pad, h-gtx.Dp(30), func(gtx layout.Context) layout.Dimensions {
+	theme.At(gtx, pad, h-gtx.Dp(46), func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints.Max.X = w - 2*pad
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, foot)
 	})
-	theme.At(gtx, w-pad-gtx.Dp(150), gtx.Dp(9), func(gtx layout.Context) layout.Dimensions {
-		return layout.Flex{}.Layout(gtx,
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0x4fc1ff), "━ 使用率  ")
-			}),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0xf0a04b), "━ メモリ")
-			}),
-		)
+	if warn != "" {
+		theme.At(gtx, pad, h-gtx.Dp(26), func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Max.X = w - 2*pad
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.WA, warn)
+		})
+	}
+	// the time axis
+	theme.At(gtx, g.Max.X-gtx.Dp(52), g.Max.Y+gtx.Dp(2), func(gtx layout.Context) layout.Dimensions {
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 10, theme.Fg4, "直近 10 分")
 	})
 }

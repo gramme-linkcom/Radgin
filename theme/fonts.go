@@ -25,6 +25,8 @@ import (
 var (
 	DefaultMono = []string{"HackGen35 Console", "HackGen Console", "UDEV Gothic 35", "Cascadia Mono", "Consolas"}
 	DefaultUI   = []string{"BIZ UDPGothic", "Yu Gothic UI", "Meiryo UI"}
+	// DefaultMonoCJK: the fixed-width Japanese faces for code (in Windows 10+)
+	DefaultMonoCJK = []string{"BIZ UDGothic", "MS Gothic"}
 )
 
 type Fonts struct {
@@ -197,6 +199,11 @@ func LoadFonts(monoName, uiName string, extra ...font.FontFace) *Fonts {
 		coll = append(coll, gofont.Collection()...)
 		f.Mono = font.Font{Typeface: "Go Mono"}
 	}
+	// Japanese in code: a fixed-width CJK face, tried before the UI font
+	// (a proportional one) when the code font has no such glyphs, so every
+	// kanji and kana is the same width and fills its two cells evenly.
+	// (A font already holding them, as HackGen does, is used as it is.)
+	load(DefaultMonoCJK, fontapi.WeightNormal)
 	if f.UI, ok = load(append([]string{uiName}, DefaultUI...), fontapi.WeightNormal); !ok {
 		f.UI = font.Font{Typeface: "Go"}
 	}

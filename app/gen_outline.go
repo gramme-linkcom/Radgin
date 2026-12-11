@@ -28,7 +28,7 @@ type outlineUI struct {
 // or data file).
 func (u *UI) textTab() *genTab {
 	t := u.curTab()
-	if t == nil || t.nb != nil || t.hex != nil || t.data != nil {
+	if t == nil || t.nb != nil || t.hex != nil || t.data != nil || t.pdf != nil {
 		return nil
 	}
 	return t

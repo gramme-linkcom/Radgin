@@ -192,6 +192,7 @@ type UI struct {
 	bGPU                               widget.Clickable
 	logc                               logChartUI
 	splitEd                            splitUI
+	mdPrev                             mdPreviewUI
 	gpuOpen                            atomic.Bool // the GPU history is shown (read by gpuLoop)
 	gpuAway                            int
 	outline                            outlineUI
@@ -201,6 +202,8 @@ type UI struct {
 	sNotify                            widget.Bool
 	sACL                               widget.Bool
 	sMinimap                           widget.Bool
+	sWrap                              widget.Bool
+	sLiveMD                            widget.Bool
 	sUpdate                            widget.Bool
 	sAutoSave                          widget.Bool
 	cpAuto                             autoSaveMark // the competitive-programming file's auto save
@@ -439,6 +442,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: "N", Required: key.ModShortcut},
 		key.Filter{Name: "W", Required: key.ModShortcut},
 		key.Filter{Name: "\\", Required: key.ModShortcut},
+		key.Filter{Name: "V", Required: key.ModShortcut | key.ModShift},
 		key.Filter{Name: key.NameTab, Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "F", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "P", Required: key.ModShortcut, Optional: key.ModShift},
@@ -927,9 +931,9 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			if t.crlf {
 				eol = "CRLF"
 			}
-			right = t.ed.Language().Name + "   UTF-8   " + eol
+			right = t.ed.Language().Name + "   " + encName(t) + "   " + eol
 			if s := u.lspState(t); s != "" {
-				right = t.ed.Language().Name + "   " + s + "   UTF-8   " + eol
+				right = t.ed.Language().Name + "   " + s + "   " + encName(t) + "   " + eol
 			}
 		}
 	}

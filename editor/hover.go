@@ -74,7 +74,7 @@ func (e *CodeEditor) wordUnder(p image.Point) (int, bool) {
 		return 0, false
 	}
 	line := e.Buf.line(l)
-	col := (float32(p.X-e.textX) + e.scrollX) / e.charW
+	col := e.colAtX(p.Y, p.X)
 	c := 0
 	for i, r := range line {
 		w := runeCols(r, c)
@@ -142,7 +142,7 @@ func (e *CodeEditor) problemsUnder(p image.Point) ([]diagLine, int) {
 	if from >= len(line) {
 		cf = c
 	}
-	col := (float32(p.X-e.textX) + e.scrollX) / e.charW
+	col := e.colAtX(p.Y, p.X)
 	if col < float32(cf) || col >= float32(max(ct, cf+1)) {
 		return nil, -1
 	}
@@ -377,9 +377,9 @@ func (e *CodeEditor) drawHover(gtx layout.Context) {
 	hgt := y + pad - gtx.Dp(3)
 
 	// below the hovered line, or above it when there is no room
-	l := e.Buf.lineOf(at)
-	lineTop := l*e.lineH + e.padTop() - int(e.scrollY)
-	bx := e.textX + int(float32(colOf(e.Buf.line(l), at-e.Buf.lineStart(l)))*e.charW-e.scrollX) - gtx.Dp(12)
+	row, col := e.visRow(at)
+	lineTop := row*e.lineH + e.padTop() - int(e.scrollY)
+	bx := e.textX + int(float32(col)*e.charW-e.scrollX) - gtx.Dp(12)
 	by := lineTop + e.lineH + gtx.Dp(2)
 	if by+hgt > e.viewH && lineTop-hgt-gtx.Dp(2) >= 0 {
 		by = lineTop - hgt - gtx.Dp(2)

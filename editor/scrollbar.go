@@ -25,7 +25,7 @@ func (e *CodeEditor) layoutScrollbar(gtx layout.Context, size image.Point) {
 		return
 	}
 	s := &e.sbar
-	total := float64(e.Buf.lineCount()*e.lineH + e.padTop())
+	total := float64(e.totalRows()*e.lineH + e.padTop())
 	maxScroll := max(0, total-float64(e.viewH)+float64(e.lineH)*4)
 	if maxScroll <= 0 || size.Y <= 0 {
 		s.drag = false

@@ -68,6 +68,9 @@ func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
 		s.on = s.other != nil
 	}
 	if !s.on {
+		if u.mdPrev.on && isMDTab(u.curTab()) {
+			return u.mdPreviewArea(gtx)
+		}
 		return u.editorArea(gtx)
 	}
 	size := gtx.Constraints.Max
@@ -110,7 +113,9 @@ func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
 			defer op.Offset(image.Pt(0, head)).Push(gtx.Ops).Pop()
 			gtx := gtx
 			gtx.Constraints = layout.Exact(image.Pt(sz.X, sz.Y-head))
-			if t.ed != nil && t.nb == nil && t.hex == nil && t.data == nil && t.diff == nil {
+			if t.ed != nil && t.nb == nil && t.hex == nil && t.data == nil && t.pdf == nil && t.diff == nil {
+				t.ed.Wrap = u.cfg.WordWrap
+				t.ed.LiveMD = !u.cfg.NoLiveMarkdown
 				t.ed.Layout(gtx)
 			} else {
 				theme.At(gtx, gtx.Dp(14), gtx.Dp(14), func(gtx layout.Context) layout.Dimensions {

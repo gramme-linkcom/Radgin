@@ -79,6 +79,10 @@ func (u *UI) barMenus() []barMenu {
 	quit.do = func(layout.Context) { u.w.Perform(system.ActionClose) }
 	autoSave := item("f", "自動保存", "", false, u.toggleAutoSave)
 	autoSave.check = u.cfg.AutoSave
+	wrapItem := item("v", "折り返し", "", true, u.toggleWrap)
+	wrapItem.check = u.cfg.WordWrap
+	liveItem := item("v", "Markdown のライブ表示", "", false, u.toggleLiveMD)
+	liveItem.check = !u.cfg.NoLiveMarkdown
 
 	var file []menuItem
 	if u.mode == modeGen {
@@ -90,6 +94,7 @@ func (u *UI) barMenus() []barMenu {
 			{c: &g.bOpenFolder, text: "フォルダーを開く…", kbd: "Ctrl+Shift+O"},
 			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
 			{c: &g.bSaveAs, text: "名前を付けて保存…", kbd: "Ctrl+Shift+S"},
+			item("f", "文字コード…", "", false, u.chooseEncoding),
 			autoSave,
 			{c: &g.bCloseTab, text: "エディターを閉じる", kbd: "Ctrl+W", sep: true},
 			item("f", "設定", "", true, u.openSettings),
@@ -126,6 +131,8 @@ func (u *UI) barMenus() []barMenu {
 			item("v", "検索", "Ctrl+F", false, func() { u.openFind(false) }),
 			item("v", "競プロモード", "", true, func() { u.setMode(modeCP) }),
 			item("v", "汎用モード", "", false, func() { u.setMode(modeGen) }),
+			wrapItem,
+			liveItem,
 		}},
 	}
 	menus[3].items[1].check = u.mode == modeCP
@@ -184,6 +191,7 @@ func (u *UI) barMenus() []barMenu {
 		{c: u.btn("tアクティブなファイルの実行"), text: "アクティブなファイルの実行", kbd: "Ctrl+F5", sep: true, off: u.mode != modeGen || u.curTab() == nil, do: func(layout.Context) { u.runActiveFile() }},
 	}})
 	menus = append(menus, barMenu{"ヘルプ", []menuItem{
+		item("h", "更新を確認…", "", false, u.checkUpdateNow),
 		item("h", "バージョン情報", "", false, func() { u.about.open = true }),
 	}})
 	return menus

@@ -16,14 +16,14 @@ func TestAutoSaveMarkWaitsForTheTextToSettle(t *testing.T) {
 	if m.due(at(0), 5) {
 		t.Fatal("saved at once")
 	}
-	if m.due(at(800*time.Millisecond), 6) { // typed again
+	if m.due(at(80*time.Millisecond), 6) { // typed again
 		t.Fatal("saved while typing")
 	}
-	if m.due(at(1500*time.Millisecond), 6) {
-		t.Fatal("saved 0.7 s after the last change")
+	if m.due(at(150*time.Millisecond), 6) {
+		t.Fatal("saved 0.07 s after the last change")
 	}
-	if !m.due(at(1900*time.Millisecond), 6) {
-		t.Fatal("not saved a second after the last change")
+	if !m.due(at(190*time.Millisecond), 6) {
+		t.Fatal("not saved 0.1 s after the last change")
 	}
 	if m.due(at(3*time.Second), 6) {
 		t.Fatal("the same version written twice (a failed write retried)")

@@ -8,11 +8,11 @@ import (
 )
 
 // Auto save (ファイル > 自動保存, or the settings), as VS Code's "afterDelay":
-// a file that has a name is written a second after its last change. Untitled
+// a file that has a name is written 0.1 s after its last change (as good as at once, yet a burst of typing is one write). Untitled
 // tabs keep asking for a name, and huge files are left to Ctrl+S (writing
 // them takes a while).
 
-const autoSaveDelay = time.Second
+const autoSaveDelay = 100 * time.Millisecond
 
 // autoSaveMark follows one file's version while it waits to be saved.
 type autoSaveMark struct {
@@ -44,7 +44,7 @@ func (u *UI) toggleAutoSave() {
 		u.status(err.Error(), msgBad)
 	}
 	if u.cfg.AutoSave {
-		u.status("自動保存: オン（変更して 1 秒たつと保存）", msgNormal)
+		u.status("自動保存: オン（変更するとすぐ保存）", msgNormal)
 	} else {
 		u.status("自動保存: オフ", msgNormal)
 	}
@@ -62,7 +62,7 @@ func (u *UI) autoSave(gtx layout.Context) {
 		return
 	}
 	for _, t := range u.gen.tabs {
-		if t.path == "" || !t.dirty() || t.big != nil || t.hex != nil || t.data != nil {
+		if t.path == "" || !t.dirty() || t.big != nil || t.hex != nil || t.data != nil || t.pdf != nil {
 			continue
 		}
 		ver := t.ed.Buf.Version

@@ -26,6 +26,8 @@
 | 21〜23 | コマンドパレット（Ctrl+Shift+P / Ctrl+P / Ctrl+G / @）、アウトライン、パンくず、F2（`ui_palette.go`、`gen_outline.go`、`editor/outline.go`、`editor/rename.go`） | F2 はファイル内だけ（言語サーバーでの全体の名前変更はまだ） |
 | 別 | `.pt` / `.pth` / `.ckpt` / `.onnx` のテンソル一覧（`ml_models.go`）、構造の図（`ml_graph.go`、`ml_graphview.go`） | 古い torch.save 形式、TorchScript |
 | 追加 | 分割エディター（Ctrl+\、`gen_split.go`）、全体検索の正規表現と置換（`gen_search_replace.go`）、Git のステージとコミット（`gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、ミニマップ（`editor/minimap.go`）、学習ログのグラフ（`ml_logchart.go`）、GPU の履歴（`sys_gpu.go`）、ONNX のノード詳細（`ml_graphview.go`） | 同じファイルを両側に出す分割、3 分割以上 |
+| 追加 (0.3.0) | Markdown プレビュー（Ctrl+Shift+V、`gen_mdpreview.go`）、Markdown のライブ表示（`editor/livemd.go`）、手動の更新確認、GitHub Actions のリリース、折り返し（表示 > 折り返し、`editor/wrap.go`）、日本語の字間の調整、自動保存を 0.1 秒に、Java の言語サーバー（jdtls）とデバッガー（jdb、`dap/jdb.go`）、文字コードの切り替え（UTF-8・Shift_JIS、`gen_encoding.go`）、Java の実行を javac＋java に（JDK 8 でも動く） | プレビューの画像表示とスクロール同期 |
+| 追加 (PDF) | PDF ビューア（`gen_pdf.go`、`sys_pdf_windows.go`）：Windows 標準の Windows.Data.Pdf で、見えているページと前後 1 ページだけを表示幅で描画。縦スクロール、Ctrl+ホイール・Ctrl+= / - / 0 で拡大縮小、「3 / 12」のページ表示 | テキストの選択とコピー（Windows.Data.Pdf に文字を取り出す API がないため、純 Go のテキスト抽出が要る）、ページへの移動、検索、パスワード付き PDF、Windows 以外 |
 
 | 順 | 機能 | 作業量 | 主なファイル（予定） |
 |---|---|---|---|

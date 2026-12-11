@@ -21,7 +21,7 @@ import (
 
 // ---------------------------------------------------------------- debugging in the general mode
 //
-// F5 runs the current Python, Go or C/C++ file under its debugger
+// F5 runs the current Python, Go, C/C++ or Java file under its debugger
 // (debugger.go); the side panel shows variables and the call stack, the
 // bottom panel's debug console the output and an expression prompt.
 
@@ -105,7 +105,7 @@ func (u *UI) startGenDebug() {
 	}
 	t := u.curTab()
 	if t == nil || t.nb != nil {
-		u.status("デバッグするファイルを開いてください（Python, Go, C/C++）", msgNormal)
+		u.status("デバッグするファイルを開いてください（Python, Go, C/C++, Java）", msgNormal)
 		return
 	}
 	lang := dap.Lang(t.path)
@@ -113,7 +113,7 @@ func (u *UI) startGenDebug() {
 		if t.path == "" {
 			u.status("先にファイルを保存してください", msgBad)
 		} else {
-			u.status(filepath.Ext(t.path)+" のデバッグには対応していません（Python, Go, C/C++）", msgBad)
+			u.status(filepath.Ext(t.path)+" のデバッグには対応していません（Python, Go, C/C++, Java）", msgBad)
 		}
 		return
 	}
@@ -410,7 +410,7 @@ func (u *UI) genDebugPanel(gtx layout.Context) layout.Dimensions {
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						s := d.status
 						if s == "" {
-							s = "Python・Go・C/C++ のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。"
+							s = "Python・Go・C/C++・Java のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。"
 						}
 						return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, s)
 					}),

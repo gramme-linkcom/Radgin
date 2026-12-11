@@ -4,10 +4,12 @@ import (
 	"image"
 	"strings"
 
+	"gioui.org/f32"
 	"gioui.org/font"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
+	"gioui.org/op/paint"
 	"gioui.org/text"
 	"gioui.org/unit"
 
@@ -63,6 +65,20 @@ func (u *UI) mdSpans(s string, size unit.Sp, bold bool) []rich.SpanStyle {
 			j := strings.IndexByte(s[i+1:], '*')
 			b.WriteString(s[i+1 : i+1+j])
 			i += j + 1
+		case c == '~' && i+1 < len(s) && s[i+1] == '~':
+			// strikethrough: the marks go (no strike face)
+			i++
+		case c == '!' && i+1 < len(s) && s[i+1] == '[':
+			// an image: its alt text, as a link
+			if j := strings.Index(s[i:], "]("); j > 0 {
+				if k := strings.IndexByte(s[i+j:], ')'); k > 0 {
+					flush()
+					out = append(out, rich.SpanStyle{Font: style().Font, Size: size, Color: mdLink, Content: "[画像: " + s[i+2:i+j] + "]"})
+					i += j + k
+					continue
+				}
+			}
+			b.WriteByte(c)
 		case c == '`':
 			if j := strings.IndexByte(s[i+1:], '`'); j >= 0 {
 				flush()
@@ -158,7 +174,14 @@ func (u *UI) renderMarkdown(gtx layout.Context, src string) layout.Dimensions {
 			add(10, 10, func(gtx layout.Context) layout.Dimensions {
 				tt := rich.Text(u.f.Shaper, u.mdSpans(t, sz, false)...)
 				tt.LineHeightScale = 1.3
-				return mdText(gtx, &tt)
+				d := mdText(gtx, &tt)
+				if n <= 2 {
+					// H1 and H2 are underlined, as on GitHub
+					y := d.Size.Y + gtx.Dp(6)
+					theme.Fill(gtx, image.Rect(0, y, gtx.Constraints.Max.X, y+gtx.Dp(1)), theme.Line2)
+					d.Size.Y = y + gtx.Dp(1)
+				}
+				return d
 			})
 		case tl == "":
 			flush()
@@ -180,10 +203,21 @@ func (u *UI) renderMarkdown(gtx layout.Context, src string) layout.Dimensions {
 				j := strings.IndexAny(tl, ".)")
 				mark, body = tl[:j+1], strings.TrimSpace(tl[j+1:])
 			}
+			// a task: - [ ] / - [x]
+			if len(body) >= 3 && body[0] == '[' && body[2] == ']' && strings.IndexByte(" xX", body[1]) >= 0 {
+				mark = "[ ]"
+				if body[1] != ' ' {
+					mark = "[x]"
+				}
+				body = strings.TrimSpace(body[3:])
+			}
 			add(0, 4, func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Left: unit.Dp(12 + indent*8)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{}.Layout(gtx,
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							if mark == "[ ]" || mark == "[x]" {
+								return mdCheck(gtx, mark == "[x]")
+							}
 							d := theme.Label(gtx, u.f.Shaper, u.f.UI, mdSize, theme.Fg2, mark)
 							d.Size.X = max(d.Size.X+gtx.Dp(8), gtx.Dp(20))
 							return d
@@ -420,4 +454,22 @@ func (u *UI) mdTable(gtx layout.Context, t mdTable) layout.Dimensions {
 		ch = append(ch, layout.Rigid(func(gtx layout.Context) layout.Dimensions { return row(gtx, r, false, k%2 == 0) }))
 	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
+}
+
+// mdCheck draws a task's box, ticked when done (the UI font has no ☐ ☑).
+func mdCheck(gtx layout.Context, done bool) layout.Dimensions {
+	s, y := gtx.Dp(13), gtx.Dp(6)
+	r := image.Rect(0, y, s, y+s)
+	if done {
+		theme.FillRound(gtx, r, gtx.Dp(3), mdLink)
+		var p clip.Path
+		p.Begin(gtx.Ops)
+		p.MoveTo(f32.Pt(float32(s)*0.22, float32(y)+float32(s)*0.52))
+		p.LineTo(f32.Pt(float32(s)*0.43, float32(y)+float32(s)*0.74))
+		p.LineTo(f32.Pt(float32(s)*0.8, float32(y)+float32(s)*0.28))
+		paint.FillShape(gtx.Ops, theme.Bg1, clip.Stroke{Path: p.End(), Width: float32(gtx.Dp(2))}.Op())
+	} else {
+		theme.StrokeRound(gtx, r, gtx.Dp(3), float32(gtx.Dp(1)), theme.Fg3)
+	}
+	return layout.Dimensions{Size: image.Pt(s+gtx.Dp(8), y+s)}
 }
