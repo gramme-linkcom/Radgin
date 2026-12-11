@@ -357,18 +357,37 @@ func writeAtomic(path string, b []byte) error {
 	if err := os.WriteFile(tmp, b, 0o755); err != nil {
 		return err
 	}
-	return os.Rename(tmp, path)
+	// the antivirus may hold either file for a moment after it is written:
+	// try again for a while before giving up
+	var err error
+	for i := 0; i < 40; i++ {
+		if err = os.Rename(tmp, path); err == nil {
+			return nil
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	return err
+}
+
+// inUse reports whether exe is running (or otherwise open). A running exe
+// can be renamed on Windows, but not opened for writing.
+func inUse(exe string) bool {
+	f, err := os.OpenFile(exe, os.O_RDWR, 0)
+	if err != nil {
+		return !os.IsNotExist(err)
+	}
+	f.Close()
+	return false
 }
 
 // waitClosed asks the user to close Radgin while its exe is in use (a
-// running exe cannot be renamed).
+// running exe cannot be replaced).
 func waitClosed(exe string) error {
 	for {
 		if _, err := os.Stat(exe); err != nil {
 			return nil
 		}
-		if os.Rename(exe, exe+".chk") == nil {
-			os.Rename(exe+".chk", exe)
+		if !inUse(exe) {
 			return nil
 		}
 		if launch { // an update: wait for Radgin to be closed
