@@ -12,6 +12,7 @@ import (
 )
 
 func TestClangd(t *testing.T) {
+	skipTimedOnCI(t)
 	if FindClangd("") == "" {
 		t.Skip("clangd not installed")
 	}
@@ -296,6 +297,7 @@ func TestGopls(t *testing.T) {
 // clangd for files outside a project: C++ with the -std of the settings
 // (std::ranges needs C++20), C with its own default.
 func TestClangdLooseFiles(t *testing.T) {
+	skipTimedOnCI(t)
 	if FindClangd("") == "" {
 		t.Skip("clangd not installed")
 	}

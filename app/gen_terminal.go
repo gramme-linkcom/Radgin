@@ -556,6 +556,15 @@ func (u *UI) terminalBody(gtx layout.Context) {
 		}
 		return true
 	}
+	// the height of a Latin run's line: Japanese (from another face) is
+	// centred on it
+	refH := 0
+	{
+		m := op.Record(gtx.Ops)
+		d := theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, "Mg")
+		m.Stop()
+		refH = d.Size.Y
+	}
 	for y := 0; y < t.Rows; y++ {
 		row := first + y
 		l := t.LineAt(row)
@@ -625,9 +634,13 @@ func (u *UI) terminalBody(gtx layout.Context) {
 					f.Style = font.Italic
 				}
 				txt := strings.TrimRight(sb.String(), " ")
-				theme.At(gtx, r.Min.X, py, func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, txt)
-				})
+				if term.RuneWidth(c.R) == 2 {
+					u.termWide(gtx, f, fg, txt, r, refH)
+				} else {
+					theme.At(gtx, r.Min.X, py, func(gtx layout.Context) layout.Dimensions {
+						return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, txt)
+					})
+				}
 			}
 			if c.At&term.AtUnder != 0 {
 				theme.Fill(gtx, image.Rect(r.Min.X, r.Max.Y-gtx.Dp(1), r.Max.X, r.Max.Y), fg)
@@ -1087,4 +1100,21 @@ func (u *UI) dropOnTerminal(paths []string, x, y int) bool {
 	s.focusNext = true
 	u.status("パスをターミナルに入力しました", msgNormal)
 	return true
+}
+
+// termWide draws a wide character (Japanese) in its two cells r, centred
+// on the line of the Latin text (refH high) as the editor does (editor.go):
+// on the same baseline its em box stands higher, and it seems to float.
+func (u *UI) termWide(gtx layout.Context, f font.Font, fg color.NRGBA, txt string, r image.Rectangle, refH int) {
+	g := gtx
+	g.Constraints = layout.Exact(image.Pt(1<<20, 1<<20))
+	g.Constraints.Min = image.Point{}
+	m := op.Record(g.Ops)
+	d := theme.Label(g, u.f.Shaper, f, termFontSize, fg, txt)
+	call := m.Stop()
+	dy := (refH - d.Size.Y) / 2
+	dx := max(0, (r.Dx()-d.Size.X)/2)
+	st := op.Offset(image.Pt(r.Min.X+dx, r.Min.Y+dy)).Push(gtx.Ops)
+	call.Add(gtx.Ops)
+	st.Pop()
 }

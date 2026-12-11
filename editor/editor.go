@@ -711,16 +711,16 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 	found, qn := e.matches(), len(e.srch.query)
 	lineY := func(i int) int { return e.lineRow(i)*e.lineH + e.padTop() - int(e.scrollY) }
 	textOff := (e.lineH - e.textH) / 2
-	// where a Latin run's baseline falls below its top: Japanese (from
-	// another face, with another ascent) is set on the same baseline
-	refTop := 0
+	// the height of a Latin run's line: Japanese (from
+	// another face) is centred on it
+	refH := 0
 	{
 		g := gtx
 		g.Constraints.Max.X = 1 << 20
 		m := op.Record(g.Ops)
 		d := theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize, theme.Fg, "Mg")
 		m.Stop()
-		refTop = d.Size.Y - d.Baseline
+		refH = d.Size.Y
 	}
 
 	// one mark per line: the compiler's, else the external checkers', else
@@ -951,17 +951,19 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 						d := theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize, col, seg)
 						call := m.Stop()
 						cell := int(float32(cols[k]-cols[j]) * e.charW)
-						dy := 0
 						if d.Size.X > 0 && d.Size.X < cell*94/100 {
 							// two cells of a Latin code font are wider than
 							// a kanji: draw it a little larger to fill them
-							// (as HackGen does), its baseline kept
-							s := min(float32(cell)*0.96/float32(d.Size.X), 1.2)
+							// (as HackGen does)
+							s := min(float32(cell)*0.96/float32(d.Size.X), 1.06)
 							m := op.Record(g.Ops)
 							d = theme.Label(g, e.f.Shaper, e.f.Mono, e.FontSize*unit.Sp(s), col, seg)
 							call = m.Stop()
 						}
-						dy = refTop - (d.Size.Y - d.Baseline)
+						// centred on the Latin text's line: a Japanese face's
+						// em box stands higher above the baseline than Latin
+						// capitals do, so on the same baseline it seems to float
+						dy := (refH - d.Size.Y) / 2
 						dx := max(0, (cell-d.Size.X)/2)
 						if strings.ContainsRune("「『（［｛〈《【〔“‘", line[j]) {
 							dx = max(0, cell-d.Size.X) // opening marks hug the text after them

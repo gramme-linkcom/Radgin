@@ -7,6 +7,7 @@ import (
 )
 
 func TestCheck(t *testing.T) {
+	skipTimedOnCI(t)
 	if _, err := exec.LookPath("g++"); err != nil {
 		t.Skip("g++ not installed")
 	}

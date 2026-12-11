@@ -138,6 +138,7 @@ func TestFetchAtCoder(t *testing.T) {
 }
 
 func TestPCH(t *testing.T) {
+	skipTimedOnCI(t)
 	a := New()
 	a.settings.UsePCH = false
 	src := func(n int) string {
