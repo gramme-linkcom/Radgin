@@ -18,6 +18,7 @@ package gpu
 
 import (
 	"image"
+	"sync/atomic"
 
 	"gioui.org/gpu/internal/driver"
 )
@@ -28,6 +29,15 @@ const (
 	cacheMaxPages = 4
 	cacheMaxDim   = 512 // larger paths are drawn every frame, as before
 )
+
+// PathStats counts, since the start, every clip path that was to be drawn
+// (total), those found in the cache (hit), those entered into it (added)
+// and those too large or not paths at all (skipped).
+var pathTotal, pathHit, pathAdded, pathSkipped atomic.Uint64
+
+func PathStats() (total, hit, added, skipped uint64) {
+	return pathTotal.Load(), pathHit.Load(), pathAdded.Load(), pathSkipped.Load()
+}
 
 type stencilKey struct {
 	key    opKey
@@ -59,11 +69,14 @@ func (c *stencilCache) place(p *pathOp) bool {
 		c.now = map[stencilKey]struct{}{}
 		c.pack.maxDims = image.Pt(cachePageSize, cachePageSize)
 	}
+	pathTotal.Add(1)
 	if !p.path || p.clip.Dx() > cacheMaxDim || p.clip.Dy() > cacheMaxDim {
+		pathSkipped.Add(1)
 		return false
 	}
 	k := stencilKeyOf(p)
 	if pl, ok := c.entries[k]; ok {
+		pathHit.Add(1)
 		p.place = pl
 		return true
 	}
@@ -81,6 +94,7 @@ func (c *stencilCache) place(p *pathOp) bool {
 	}
 	pl.Idx += cacheBase
 	c.entries[k] = pl
+	pathAdded.Add(1)
 	p.place = pl
 	c.draw = append(c.draw, p)
 	return true

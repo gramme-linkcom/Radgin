@@ -100,6 +100,12 @@ type Window struct {
 	// coalesced tracks the most recent events waiting to be delivered
 	// to the client.
 	coalesced eventSummary
+	// shown is what the last frame drawn on the screen amounted to, and
+	// shownSize and the size of the surface it was drawn to: a frame equal to
+	// it is neither drawn nor presented again.
+	shown     ops.Fingerprint
+	shownSize image.Point
+	now       ops.Fingerprint
 	// frame tracks the most recent frame event.
 	lastFrame struct {
 		sync bool
@@ -179,6 +185,22 @@ func (w *Window) validateAndProcess(size image.Point, sync bool, frame *op.Ops, 
 			}
 			w.gpu = gpu
 		}
+		if w.gpu != nil && !keepAllFrames.Load() {
+			// the same picture as the one on the screen: draw nothing, present
+			// nothing (the client still gets its frame, and the input is routed)
+			w.now.Take(&frame.Internal)
+			if !sync && size == w.shownSize && w.now.Equal(&w.shown) {
+				w.ctx.Unlock()
+				w.queue.Frame(frame)
+				signal()
+				framesSkipped.Add(1)
+				lastSkipped.Store(true)
+				return nil
+			}
+		} else {
+			w.now.Clear()
+		}
+		w.shown.Clear() // until this frame is on the screen
 		if w.gpu != nil {
 			if err := w.frame(frame, size); err != nil {
 				w.ctx.Unlock()
@@ -202,6 +224,12 @@ func (w *Window) validateAndProcess(size image.Point, sync bool, frame *op.Ops, 
 		if w.gpu != nil {
 			err = w.ctx.Present()
 			w.ctx.Unlock()
+			if err == nil && !w.now.IsClear() {
+				w.shown, w.now = w.now, w.shown
+				w.shownSize = size
+			}
+			framesDrawn.Add(1)
+			lastSkipped.Store(false)
 		}
 		return err
 	}
@@ -506,6 +534,7 @@ func (c *callbacks) ActionAt(p f32.Point) (system.Action, bool) {
 }
 
 func (w *Window) destroyGPU() {
+	w.shown.Clear()
 	if w.gpu != nil {
 		w.ctx.Lock()
 		w.gpu.Release()

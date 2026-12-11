@@ -71,6 +71,11 @@ func run(w *app.Window) error {
 	if p := os.Getenv("RADGIN_MEMLOG"); p != "" {
 		go memLog(p)
 	}
+	// RADGIN_DRAWALL=1: draw every frame, even one equal to the last (to
+	// compare the GPU use)
+	if os.Getenv("RADGIN_DRAWALL") != "" {
+		app.DrawEveryFrame(true)
+	}
 	// The Go runtime keeps freed heap pages for reuse, and returns them only
 	// slowly. Opening or editing a large file can leave many behind, so hand
 	// them back as soon as noticeably more is held than in use.
@@ -186,9 +191,11 @@ func run(w *app.Window) error {
 				away.Store(time.Now().UnixNano())
 			}
 		case app.FrameEvent:
-			if !u.cfg.SmoothFrames {
+			if !u.cfg.SmoothFrames || app.LastFrameSkipped() {
 				// at most 60 frames a second: a 144 Hz display would otherwise
-				// redraw the whole window 144 times a second while anything moves
+				// redraw the whole window 144 times a second while anything moves.
+				// A frame that was left out as equal to the one on the screen is
+				// not held back by the display either, so the pace is kept here.
 				if wait := frameGap - time.Since(time.Unix(0, frameBegan)); wait > 0 && wait < frameGap {
 					time.Sleep(wait)
 				}
@@ -232,9 +239,11 @@ func memLog(path string) {
 		var m runtime.MemStats
 		runtime.ReadMemStats(&m)
 		mb := func(v uint64) float64 { return float64(v) / (1 << 20) }
-		line := fmt.Sprintf("%2.0fs heapAlloc=%.1f heapInuse=%.1f heapIdle-released=%.1f stack=%.1f other(sys-heap-stack)=%.1f sys=%.1f\n",
+		drawn, skipped := app.FrameStats()
+		pt, ph, pa, ps := app.PathStats()
+		line := fmt.Sprintf("%2.0fs heapAlloc=%.1f heapInuse=%.1f heapIdle-released=%.1f stack=%.1f other(sys-heap-stack)=%.1f sys=%.1f framesDrawn=%d framesSkipped=%d paths=%d hit=%d added=%d skip=%d\n",
 			time.Since(start).Seconds(), mb(m.HeapAlloc), mb(m.HeapInuse), mb(m.HeapIdle-m.HeapReleased), mb(m.StackSys),
-			mb(m.Sys-m.HeapSys-m.StackSys), mb(m.Sys))
+			mb(m.Sys-m.HeapSys-m.StackSys), mb(m.Sys), drawn, skipped, pt, ph, pa, ps)
 		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 			f.WriteString(line)
 			f.Close()
