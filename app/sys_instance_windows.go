@@ -67,7 +67,7 @@ func focusInstance(pid uint32) {
 			if r, _, _ := user32.NewProc("IsIconic").Call(w); r != 0 {
 				user32.NewProc("ShowWindow").Call(w, 9) // SW_RESTORE
 			}
-			user32.NewProc("SetForegroundWindow").Call(w)
+			raiseWindow(w)
 			return
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -84,7 +84,7 @@ func findWindowOf(owner uint32) uintptr {
 		}
 		var buf [256]uint16
 		n, _, _ := user32.NewProc("GetWindowTextW").Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
-		if n > 0 && strings.HasSuffix(syscall.UTF16ToString(buf[:n]), titleSuffix) {
+		if t := syscall.UTF16ToString(buf[:n]); t == "Radgin" || strings.HasSuffix(t, titleSuffix) {
 			found = hwnd
 			return 0 // stop
 		}
@@ -92,4 +92,24 @@ func findWindowOf(owner uint32) uintptr {
 	})
 	user32.NewProc("EnumWindows").Call(cb, 0)
 	return found
+}
+
+// raiseWindow brings w to the front. Windows refuses SetForegroundWindow
+// from a process that is not in front itself, so the input of the current
+// foreground thread is borrowed for the call.
+func raiseWindow(w uintptr) {
+	fg, _, _ := user32.NewProc("GetForegroundWindow").Call()
+	if fg == w {
+		return
+	}
+	self, _, _ := kernel32.NewProc("GetCurrentThreadId").Call()
+	other, _, _ := user32.NewProc("GetWindowThreadProcessId").Call(fg, 0)
+	attach := user32.NewProc("AttachThreadInput")
+	if other != 0 && other != self {
+		attach.Call(self, other, 1)
+		defer attach.Call(self, other, 0)
+	}
+	user32.NewProc("ShowWindow").Call(w, 5) // SW_SHOW
+	user32.NewProc("BringWindowToTop").Call(w)
+	user32.NewProc("SetForegroundWindow").Call(w)
 }

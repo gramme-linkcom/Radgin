@@ -218,6 +218,7 @@ const (
 	bottomTerminal = iota
 	bottomDebug
 	bottomChart
+	bottomLog
 )
 
 // bottomSplitter is the bar above the panel; dragging it sets the height.
@@ -314,7 +315,7 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		tp.shellMenu = !tp.shellMenu
 	}
 	for u.bottomTabBtns == nil {
-		u.bottomTabBtns = make([]widget.Clickable, 3)
+		u.bottomTabBtns = make([]widget.Clickable, 4)
 	}
 	for i := range u.bottomTabBtns {
 		if u.bottomTabBtns[i].Clicked(gtx) {
@@ -343,8 +344,22 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomChart], "学習グラフ", u.bottomTab == bottomChart)
 			}),
+			hspace(4),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				t := "ログ"
+				if u.logs.unseen && u.bottomTab != bottomLog {
+					t = "ログ ●" // something new
+				}
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomLog], t, u.bottomTab == bottomLog)
+			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
+			}),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				if u.bottomTab != bottomLog || len(u.logs.lines) == 0 {
+					return layout.Dimensions{}
+				}
+				return u.button(gtx, &u.logs.bClear, btnOpt{kind: bkIcon, icon: theme.IconTrash, h: 22, minW: 22, iconPx: 14, color: theme.Fg3})
 			}),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				if u.bottomTab != bottomTerminal {
@@ -379,6 +394,8 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		u.debugConsole(gtx)
 	} else if u.bottomTab == bottomChart {
 		u.logChart(gtx)
+	} else if u.bottomTab == bottomLog {
+		u.logBody(gtx)
 	} else {
 		u.terminalBody(gtx)
 	}

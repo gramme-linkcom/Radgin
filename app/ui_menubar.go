@@ -138,6 +138,13 @@ func (u *UI) barMenus() []barMenu {
 	menus[3].items[1].check = u.mode == modeCP
 	menus[3].items[2].check = u.mode == modeGen
 	if u.mode == modeGen {
+		lr := item("v", "エディターを左右に分割", "Ctrl+\\", true, func() { u.splitAs(false) })
+		lr.check = u.splitEd.on && !u.S.SplitVert
+		tb := item("v", "エディターを上下に分割", "", false, func() { u.splitAs(true) })
+		tb.check = u.splitEd.on && u.S.SplitVert
+		menus[3].items = append(menus[3].items, lr, tb, item("v", "ログ", "", true, u.showLog))
+	}
+	if u.mode == modeGen {
 		gd := u.gdbg.active
 		gp := gd && u.gdbg.paused
 		run := []menuItem{

@@ -2,6 +2,7 @@ package jupyter
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -53,6 +54,7 @@ var pyCache struct {
 	specs    []KernelSpec
 	scanning bool
 	done     bool
+	manual   []string // interpreters set by hand (SetManual)
 }
 
 func exeName(n string) string {
@@ -93,9 +95,12 @@ print(int(u.find_spec("ipykernel") is not None), int(u.find_spec("debugpy") is n
 
 // scanPythons looks for interpreters: the folder's virtual environments,
 // the py launcher's list, conda and PATH.
-func scanPythons(root string) []PyEnv {
+func scanPythons(root string, manual []string) []PyEnv {
 	type cand struct{ path, where string }
 	var cands []cand
+	for _, p := range manual {
+		cands = append(cands, cand{p, "手動"})
+	}
 	if root != "" {
 		for _, d := range []string{".venv", "venv", "env", ".env"} {
 			if p := venvPython(filepath.Join(root, d)); isFile(p) {
@@ -248,8 +253,9 @@ func Scan(root string, force bool, then func()) ([]PyEnv, []KernelSpec, bool) {
 	if (force || pyCache.root != root || !pyCache.done) && !pyCache.scanning {
 		pyCache.scanning = true
 		pyCache.root = root
+		manual := pyCache.manual
 		go func() {
-			envs := scanPythons(root)
+			envs := scanPythons(root, manual)
 			specs := scanKernelSpecs(envs)
 			pyCache.Lock()
 			pyCache.envs, pyCache.specs, pyCache.scanning, pyCache.done = envs, specs, false, true
@@ -272,4 +278,32 @@ func FindPythons(root string) []PyEnv {
 func isFile(path string) bool {
 	fi, err := os.Stat(path)
 	return err == nil && !fi.IsDir() && fi.Size() > 0
+}
+
+// SetManual sets the interpreters chosen by hand; they are listed first
+// from the next scan on.
+func SetManual(paths []string) {
+	pyCache.Lock()
+	pyCache.manual = append([]string(nil), paths...)
+	pyCache.Unlock()
+}
+
+// Probe checks that path is a Python interpreter, with the reason when it
+// is not (for the log).
+func Probe(path string) (PyEnv, error) {
+	if !isFile(path) {
+		return PyEnv{}, fmt.Errorf("ファイルがありません: %s", path)
+	}
+	if e, ok := probePython(path); ok {
+		e.Where = "手動"
+		return e, nil
+	}
+	c := exec.Command(path, "--version")
+	core.HideWindow(c)
+	out, err := c.CombinedOutput()
+	msg := strings.TrimSpace(string(out))
+	if err != nil {
+		msg = strings.TrimSpace(msg + " " + err.Error())
+	}
+	return PyEnv{}, fmt.Errorf("Python として起動できません: %s\n%s", path, msg)
 }

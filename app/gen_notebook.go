@@ -276,15 +276,14 @@ func (u *UI) kernelChoices() ([]kernelChoice, bool) {
 		out = append(out, kernelChoice{key: "spec:" + s.Dir, label: s.Display, detail: s.Dir, argv: s.Argv,
 			env: s.Env, intMode: s.IntMode, lang: s.Lang})
 	}
-	for i := range envs {
-		e := envs[i]
-		out = append(out, kernelChoice{key: "py:" + e.Path, label: e.Label(), detail: e.Path,
-			argv: []string{e.Path, "-m", "ipykernel_launcher", "-f", "{connection_file}"}, lang: "python", py: &e})
+	for _, e := range envs {
+		out = append(out, pyChoice(e))
 	}
 	for _, s := range u.S.Remotes {
 		out = append(out, remoteChoice(s))
 	}
 	out = append(out, kernelChoice{key: "remote-new", label: "リモートの Jupyter サーバーに接続…", detail: "http://ホスト:8888/?token=… の URL で", lang: "python"})
+	out = append(out, kernelChoice{key: "py-manual", label: "Python のパスを指定…", detail: "python.exe を選んで環境に加えます", lang: "python"})
 	return out, done
 }
 
@@ -315,6 +314,10 @@ func (nb *notebook) autoChooseKernel() {
 
 func (u *UI) chooseKernel(nb *notebook, c kernelChoice) {
 	nb.kMenu = false
+	if c.key == "py-manual" {
+		u.pickPythonPath(func(e jupyter.PyEnv) { u.chooseKernel(nb, pyChoice(e)) })
+		return
+	}
 	if c.key == "remote-new" {
 		u.askText("Jupyter サーバーの URL（例: http://192.168.0.10:8888/lab?token=…）", "", func(s string) {
 			if _, _, err := jupyter.ParseServer(s); err != nil {
@@ -390,6 +393,7 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 	}
 	nb.starting, nb.kState = true, "起動中"
 	argv, env, im, dir := c.argv, c.env, c.intMode, filepath.Dir(nb.path)
+	label := c.label
 	server, isRemote := strings.CutPrefix(c.key, "remote:")
 	go func() {
 		var k *jupyter.Kernel
@@ -408,7 +412,15 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 					x.state = cellIdle
 				}
 				nb.pending = nil
-				u.status("カーネルを起動できません: "+err.Error(), msgBad)
+				detail := "カーネルを起動できません: " + label
+				if isRemote {
+					detail += "\nサーバー: " + serverBase(server)
+				} else {
+					detail += "\nコマンド: " + strings.Join(argv, " ")
+				}
+				u.appLog("Jupyter", detail+"\n"+err.Error())
+				u.showLog()
+				u.status("カーネルを起動できません（詳しくは「ログ」タブ）", msgBad)
 				return
 			}
 			nb.k = k
@@ -436,6 +448,7 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 					for _, x := range nb.cells {
 						x.state = cellIdle
 					}
+					u.appLog("Jupyter", "カーネルが停止しました: "+nb.kLabel+"\n"+strings.TrimSpace(err.Error()))
 					u.status("カーネルが停止しました: "+strings.TrimSpace(err.Error()), msgBad)
 				})
 			}

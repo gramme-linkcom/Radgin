@@ -17,6 +17,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/widget"
 
+	"radgin/jupyter"
 	"radgin/theme"
 )
 
@@ -203,7 +204,16 @@ func (u *UI) extraCommands() []palItem {
 	}
 	add("表示: 設定を開く", "", u.openSettings)
 	add("Radgin: 更新を確認", "", u.checkUpdateNow)
-	add("表示: エディターを左右に分割", "Ctrl+\\", u.toggleSplit)
+	add("表示: エディターを左右に分割", "Ctrl+\\", func() { u.splitAs(false) })
+	add("表示: エディターを上下に分割", "", func() { u.splitAs(true) })
+	add("表示: ログを表示", "", u.showLog)
+	add("Python: インタープリターのパスを指定…", "", func() {
+		u.pickPythonPath(func(e jupyter.PyEnv) {
+			u.S.PyEnv, u.stateDirty = e.Path, true
+			u.status("実行とデバッグに使う Python: "+e.Label(), msgNormal)
+		})
+	})
+	add("Python: 手動で追加したパスを消す", "", u.clearPyPaths)
 	add("Markdown: プレビューを横に表示", "Ctrl+Shift+V", u.toggleMDPreview)
 	add("表示: 折り返しの切り替え", "", u.toggleWrap)
 	add("ファイル: 文字コードを指定して開き直す・保存", "", u.chooseEncoding)

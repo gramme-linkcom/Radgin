@@ -193,6 +193,7 @@ type UI struct {
 	logc                               logChartUI
 	splitEd                            splitUI
 	mdPrev                             mdPreviewUI
+	logs                               appLogPanel
 	gpuOpen                            atomic.Bool // the GPU history is shown (read by gpuLoop)
 	gpuAway                            int
 	outline                            outlineUI
@@ -238,6 +239,7 @@ type debugState struct {
 
 func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explorer) *UI {
 	u := &UI{w: w, f: f, eng: eng, expl: ex, S: loadState(), cfg: eng.GetSettings()}
+	u.syncPyPaths(false) // before the first scan
 	u.ed = editor.NewCodeEditor(f)
 	u.ed.FontSize = unit.Sp(u.cfg.FontSize)
 	u.ed.Snippets = func() []core.Snippet { return core.WithLibrary(u.cfg.Snippets) }

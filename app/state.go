@@ -35,10 +35,13 @@ type State struct {
 	StressCount int               `json:"stressCount"`
 	Mode        int               `json:"mode,omitempty"` // modeCP / modeGen
 	Gen         *GenSave          `json:"gen,omitempty"`
-	PyEnv       string            `json:"pyEnv,omitempty"`     // the Python chosen last (run, debug)
-	NbKernels   map[string]string `json:"nbKernels,omitempty"` // notebook path -> kernel choice key
-	Remotes     []string          `json:"remotes,omitempty"`   // Jupyter servers used (URLs with their tokens)
-	SSHHosts    []string          `json:"sshHosts,omitempty"`  // hosts connected to by SSH, newest first
+	PyEnv       string            `json:"pyEnv,omitempty"`      // the Python chosen last (run, debug)
+	NbKernels   map[string]string `json:"nbKernels,omitempty"`  // notebook path -> kernel choice key
+	Remotes     []string          `json:"remotes,omitempty"`    // Jupyter servers used (URLs with their tokens)
+	PyPaths     []string          `json:"pyPaths,omitempty"`    // Python interpreters added by hand
+	SplitVert   bool              `json:"splitVert,omitempty"`  // the split editor is top and bottom
+	SplitRatio  float32           `json:"splitRatio,omitempty"` // where its divider is (0: the middle)
+	SSHHosts    []string          `json:"sshHosts,omitempty"`   // hosts connected to by SSH, newest first
 }
 
 func statePath() string { return filepath.Join(core.ConfigDir(), "state.json") }

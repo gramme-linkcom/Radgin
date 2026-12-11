@@ -10,6 +10,16 @@ import (
 // pickFolder shows Windows' "Select Folder" dialog (IFileOpenDialog with
 // FOS_PICKFOLDERS). It blocks, so call it from its own goroutine.
 func pickFolder(owner uintptr, title string) (string, error) {
+	return pickPath(owner, title, true, "", "")
+}
+
+// pickFile shows the "Open" dialog for one existing file; filter is a
+// pattern such as "*.exe" (shown as filterName), or empty for any file.
+func pickFile(owner uintptr, title, filterName, filter string) (string, error) {
+	return pickPath(owner, title, false, filterName, filter)
+}
+
+func pickPath(owner uintptr, title string, folder bool, filterName, filter string) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	ole32 := syscall.NewLazyDLL("ole32.dll")
@@ -22,13 +32,23 @@ func pickFolder(owner uintptr, title string) (string, error) {
 	hr, _, _ := ole32.NewProc("CoCreateInstance").Call(uintptr(unsafe.Pointer(&clsid)), 0, 1, // CLSCTX_INPROC_SERVER
 		uintptr(unsafe.Pointer(&iid)), uintptr(unsafe.Pointer(&dlg)))
 	if hr != 0 || dlg == nil {
-		return "", errors.New("フォルダ選択ダイアログを開けません")
+		return "", errors.New("選択ダイアログを開けません")
 	}
 	defer comCall(dlg, 2) // Release
 
 	var opts uint32
 	comCall(dlg, 10, uintptr(unsafe.Pointer(&opts))) // GetOptions
-	comCall(dlg, 9, uintptr(opts|0x20|0x40))         // SetOptions: FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM
+	if folder {
+		comCall(dlg, 9, uintptr(opts|0x20|0x40)) // SetOptions: FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM
+	} else {
+		comCall(dlg, 9, uintptr(opts|0x40|0x1000)) // FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST
+		if filter != "" {
+			n, _ := syscall.UTF16PtrFromString(filterName)
+			p, _ := syscall.UTF16PtrFromString(filter)
+			spec := [2]*uint16{n, p}                           // COMDLG_FILTERSPEC
+			comCall(dlg, 4, 1, uintptr(unsafe.Pointer(&spec))) // SetFileTypes
+		}
+	}
 	if t, err := syscall.UTF16PtrFromString(title); err == nil {
 		comCall(dlg, 17, uintptr(unsafe.Pointer(t))) // SetTitle
 	}
@@ -42,7 +62,7 @@ func pickFolder(owner uintptr, title string) (string, error) {
 	defer comCall(item, 2)
 	var str *uint16
 	if comCall(item, 5, 0x80058000, uintptr(unsafe.Pointer(&str))) != 0 || str == nil { // GetDisplayName(SIGDN_FILESYSPATH)
-		return "", errors.New("フォルダのパスを取得できません")
+		return "", errors.New("パスを取得できません")
 	}
 	path := syscall.UTF16ToString(unsafe.Slice(str, 32768))
 	ole32.NewProc("CoTaskMemFree").Call(uintptr(unsafe.Pointer(str)))

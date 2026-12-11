@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 
+	"gioui.org/gesture"
 	"gioui.org/io/event"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
@@ -13,9 +14,11 @@ import (
 	"radgin/theme"
 )
 
-// ---------------------------------------------------------------- the split editor: two tabs side by side
+// ---------------------------------------------------------------- the split editor: two tabs side by side (or one above the other)
 //
-// Ctrl+\ (or the palette) splits: the current tab stays where it is and the
+// Ctrl+\, 表示 > エディターを左右/上下に分割 or the palette splits; the
+// divider can be dragged, and its place and direction are kept in state.json.
+// The current tab stays where it is and the
 // tab used before it shows in the other pane. A press in the other pane
 // makes its tab the current one (the panes keep their places). Each tab has
 // its own editor, so the two panes never share a cursor; one file in both
@@ -23,10 +26,11 @@ import (
 
 type splitUI struct {
 	on    bool
-	other *genTab // the tab in the pane without the focus
-	right bool    // the other pane is on the right
-	tag   int     // presses in the other pane
-	prev  *genTab // the tab used before the current one
+	other *genTab      // the tab in the pane without the focus
+	right bool         // the other pane is on the right
+	tag   int          // presses in the other pane
+	drag  gesture.Drag // the divider
+	prev  *genTab      // the tab used before the current one
 }
 
 func (u *UI) toggleSplit() {
@@ -74,8 +78,36 @@ func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
 		return u.editorArea(gtx)
 	}
 	size := gtx.Constraints.Max
-	half := size.X / 2
-	cur, other := image.Rect(0, 0, half, size.Y), image.Rect(half+1, 0, size.X, size.Y)
+	vert := u.S.SplitVert
+	total := size.X
+	axis := gesture.Horizontal
+	if vert {
+		total, axis = size.Y, gesture.Vertical
+	}
+	// dragging the divider moves it (positions are in this area's space)
+	for {
+		ev, ok := s.drag.Update(gtx.Metric, gtx.Source, axis)
+		if !ok {
+			break
+		}
+		if ev.Kind == pointer.Drag && total > 0 {
+			p := ev.Position.X
+			if vert {
+				p = ev.Position.Y
+			}
+			u.S.SplitRatio, u.stateDirty = p/float32(total), true
+		}
+	}
+	cut := splitCut(total, u.S.SplitRatio, gtx.Dp(120))
+	first, second := image.Rect(0, 0, cut, size.Y), image.Rect(cut+1, 0, size.X, size.Y)
+	bar := image.Rect(cut, 0, cut+1, size.Y)
+	hit := image.Rect(cut-gtx.Dp(3), 0, cut+gtx.Dp(4), size.Y)
+	if vert {
+		first, second = image.Rect(0, 0, size.X, cut), image.Rect(0, cut+1, size.X, size.Y)
+		bar = image.Rect(0, cut, size.X, cut+1)
+		hit = image.Rect(0, cut-gtx.Dp(3), size.X, cut+gtx.Dp(4))
+	}
+	cur, other := first, second
 	if !s.right {
 		cur, other = other, cur
 	}
@@ -129,7 +161,45 @@ func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
 		event.Op(gtx.Ops, &s.tag)
 		return layout.Dimensions{Size: sz}
 	})
-	x := half
-	theme.Fill(gtx, image.Rect(x, 0, x+1, size.Y), theme.Line)
+	c := theme.Line
+	if s.drag.Dragging() {
+		c = theme.Amber
+	}
+	theme.Fill(gtx, bar, c)
+	// the grip is a little wider than the line, on top of both panes
+	st := clip.Rect(hit).Push(gtx.Ops)
+	s.drag.Add(gtx.Ops)
+	if vert {
+		pointer.CursorRowResize.Add(gtx.Ops)
+	} else {
+		pointer.CursorColResize.Add(gtx.Ops)
+	}
+	st.Pop()
 	return layout.Dimensions{Size: size}
+}
+
+// splitCut is where the divider goes in total pixels: ratio of the way
+// (the middle when unset), leaving each pane at least least pixels.
+func splitCut(total int, ratio float32, least int) int {
+	if ratio <= 0 || ratio >= 1 {
+		ratio = 0.5
+	}
+	cut := int(float32(total)*ratio + 0.5)
+	if total < 2*least {
+		return total / 2
+	}
+	return max(least, min(cut, total-least))
+}
+
+// splitAs turns the split on in the given direction, or off when it is
+// already shown that way.
+func (u *UI) splitAs(vert bool) {
+	if u.splitEd.on && u.S.SplitVert == vert {
+		u.toggleSplit()
+		return
+	}
+	u.S.SplitVert, u.stateDirty = vert, true
+	if !u.splitEd.on {
+		u.toggleSplit()
+	}
 }
