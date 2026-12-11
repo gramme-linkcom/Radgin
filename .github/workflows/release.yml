@@ -44,7 +44,8 @@ jobs:
           Write-Host "appVersion: $v"
 
       - name: Test
-        run: go test ./...
+        # the installer embeds what the build makes: it is tested after the build
+        run: go test (go list ./... | Where-Object { $_ -notlike "*/installer" })
 
       - name: Build
         shell: cmd
@@ -53,6 +54,9 @@ jobs:
           RADGIN_SIGN_PFX: ${{ secrets.RADGIN_SIGN_PFX }}
           RADGIN_SIGN_PASSWORD: ${{ secrets.RADGIN_SIGN_PASSWORD }}
         run: installer\build.bat
+
+      - name: Test installer
+        run: go test ./installer
 
       - uses: actions/upload-artifact@v4
         with:
