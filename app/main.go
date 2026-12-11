@@ -91,6 +91,7 @@ func run(w *app.Window) error {
 	// needs almost nothing in RAM: trim once a few seconds after it leaves.
 	var away atomic.Int64      // unix nanos when the window went to the background; 0 while in use
 	var lastFrame atomic.Int64 // unix nanos when the last frame was drawn
+	var frameBegan int64       // unix nanos when the last frame began (the 60 fps cap)
 	go func() {
 		trimmed := int64(0)
 		start, startTrimmed, earlyTrimmed, idleTrimmed := time.Now(), false, false, int64(0)
@@ -185,6 +186,14 @@ func run(w *app.Window) error {
 				away.Store(time.Now().UnixNano())
 			}
 		case app.FrameEvent:
+			if !u.cfg.SmoothFrames {
+				// at most 60 frames a second: a 144 Hz display would otherwise
+				// redraw the whole window 144 times a second while anything moves
+				if wait := frameGap - time.Since(time.Unix(0, frameBegan)); wait > 0 && wait < frameGap {
+					time.Sleep(wait)
+				}
+			}
+			frameBegan = time.Now().UnixNano()
 			frameStart.Store(time.Now().UnixNano())
 			gtx := app.NewContext(&ops, e)
 			u.Layout(gtx)
@@ -232,3 +241,7 @@ func memLog(path string) {
 		}
 	}
 }
+
+// frameGap is the shortest time between two frames (60 a second) unless
+// 設定 > 滑らかな描画 is on.
+const frameGap = time.Second / 60

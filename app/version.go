@@ -19,7 +19,7 @@ import (
 // ---------------------------------------------------------------- version
 
 // appVersion is the release number (also in winres/app.rc).
-const appVersion = "0.4.0"
+const appVersion = "0.4.1"
 
 // buildDate can be set with -ldflags "-X main.buildDate=2026-12-07";
 // otherwise the exe's modification time is shown.

@@ -67,6 +67,9 @@ type Settings struct {
 	// AutoSave writes a changed file that has a name 0.1 s after the last
 	// change (VS Code's "afterDelay").
 	AutoSave bool `json:"autoSave,omitempty"`
+	// SmoothFrames draws as often as the display refreshes (off: at most 60
+	// frames a second, which halves the GPU's work on a 120–144 Hz display).
+	SmoothFrames bool `json:"smoothFrames,omitempty"`
 }
 
 const defaultTemplate = `#include <bits/stdc++.h>

@@ -3,6 +3,7 @@ package main
 import (
 	"image"
 	"image/color"
+	"time"
 
 	"gioui.org/gesture"
 	"gioui.org/io/event"
@@ -25,12 +26,15 @@ import (
 // panes is not supported (the other pane then shows the previous tab).
 
 type splitUI struct {
-	on    bool
-	other *genTab      // the tab in the pane without the focus
-	right bool         // the other pane is on the right
-	tag   int          // presses in the other pane
-	drag  gesture.Drag // the divider
-	prev  *genTab      // the tab used before the current one
+	on       bool
+	other    *genTab      // the tab in the pane without the focus
+	right    bool         // the other pane is on the right
+	tag      int          // presses in the other pane
+	drag     gesture.Drag // the divider
+	areaSz   image.Point  // the editor area, last frame (for tab drops)
+	hintZone int          // the drop hint shown, and since when (it grows in)
+	hintAt   time.Time
+	prev     *genTab // the tab used before the current one
 }
 
 func (u *UI) toggleSplit() {
@@ -60,8 +64,16 @@ func (u *UI) tabIndex(t *genTab) int {
 	return -1
 }
 
-// splitArea is the editor area, split when on.
+// splitArea is the editor area, split when on, with the hint for a tab
+// dragged over it.
 func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
+	u.splitEd.areaSz = gtx.Constraints.Max
+	d := u.splitPanes(gtx)
+	u.tabDropHint(gtx)
+	return d
+}
+
+func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 	s := &u.splitEd
 	if s.on && (s.other == nil || u.tabIndex(s.other) < 0 || s.other == u.curTab()) {
 		// the other tab was closed, or became the current one elsewhere

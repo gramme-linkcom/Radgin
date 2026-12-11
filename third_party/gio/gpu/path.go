@@ -73,6 +73,7 @@ type stenciler struct {
 	}
 	fbos          fboSet
 	intersections fboSet
+	cache         fboSet // Radgin: pages of the stencil cache
 	indexBuf      driver.Buffer
 }
 
@@ -298,6 +299,7 @@ func (s *fboSet) delete(ctx driver.Device, idx int) {
 
 func (s *stenciler) release() {
 	s.fbos.delete(s.ctx, 0)
+	s.cache.delete(s.ctx, 0)
 	s.intersections.delete(s.ctx, 0)
 	s.pipeline.pipeline.Release()
 	s.ipipeline.pipeline.Release()
@@ -348,6 +350,9 @@ func (s *stenciler) beginIntersect(sizes []image.Point) {
 }
 
 func (s *stenciler) cover(idx int) FBO {
+	if idx >= cacheBase {
+		return s.cache.fbos[idx-cacheBase]
+	}
 	return s.fbos.fbos[idx]
 }
 

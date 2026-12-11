@@ -421,6 +421,9 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 				u.appLog("Jupyter", detail+"\n"+err.Error())
 				u.showLog()
 				u.status("カーネルを起動できません（詳しくは「ログ」タブ）", msgBad)
+				if mod := missingModule(err.Error()); mod != "" && !isRemote && len(argv) > 0 {
+					u.offerModule(argv[0], mod)
+				}
 				return
 			}
 			nb.k = k

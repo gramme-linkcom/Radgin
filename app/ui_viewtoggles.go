@@ -29,3 +29,17 @@ func (u *UI) toggleLiveMD() {
 		u.status("Markdown のライブ表示: オン", msgNormal)
 	}
 }
+
+// toggleSmoothFrames switches between drawing at most 60 frames a second
+// (the default, lighter on the GPU) and at the display's own rate.
+func (u *UI) toggleSmoothFrames() {
+	u.cfg.SmoothFrames = !u.cfg.SmoothFrames
+	if err := u.eng.SaveSettings(u.cfg); err != nil {
+		u.status(err.Error(), msgBad)
+	}
+	if u.cfg.SmoothFrames {
+		u.status("滑らかな描画: オン（ディスプレイと同じ回数だけ描き直します）", msgNormal)
+	} else {
+		u.status("滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）", msgNormal)
+	}
+}

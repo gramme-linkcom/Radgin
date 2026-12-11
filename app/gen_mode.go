@@ -103,6 +103,7 @@ type genState struct {
 	treeList  layout.List
 	tabDrag   tabDrag // a tab being dragged to a new place (gen_tabstrip.go)
 	tabScroll int     // how far the tab strip is scrolled, in pixels
+	tabStripH int     // the strip and its line: where the editor area starts
 	tabShown  *genTab // the current tab when the strip was last drawn
 	treeW     int
 	split     gesture.Drag

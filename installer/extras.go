@@ -76,73 +76,128 @@ type release struct {
 	} `json:"assets"`
 }
 
-func doUpdate() error {
+// relInfo is the latest release's installer.
+type relInfo struct {
+	tag, url string
+	size     int64
+}
+
+// latestRelease asks GitHub for the latest release; nil when none is
+// published yet.
+func latestRelease() (*relInfo, error) {
 	cl := &http.Client{Timeout: 20 * time.Second}
 	req, _ := http.NewRequest("GET", releaseAPI, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "Radgin-updater")
 	resp, err := cl.Do(req)
 	if err != nil {
-		return fmt.Errorf("更新を確認できません（ネットにつながっていますか？）: %w", err)
+		return nil, fmt.Errorf("更新を確認できません（ネットにつながっていますか？）: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == 404 {
-		if !silent && !auto {
-			msg(appName, "公開されているリリースがまだありません。", mbIconInfo)
-		}
-		return nil
+		return nil, nil
 	}
 	if resp.StatusCode != 200 {
-		return fmt.Errorf("GitHub から %s が返りました", resp.Status)
+		return nil, fmt.Errorf("GitHub から %s が返りました", resp.Status)
 	}
 	var r release
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
-		return err
+		return nil, err
 	}
-	url, size := "", int64(0)
+	info := &relInfo{tag: r.Tag}
 	for _, a := range r.Assets {
 		if strings.EqualFold(a.Name, setupName) {
-			url, size = a.URL, a.Size
+			info.url, info.size = a.URL, a.Size
 		}
 	}
-	if !newer(r.Tag, version) || url == "" {
-		if !silent && !auto {
-			msg(appName, "最新です（"+version+"）。", mbIconInfo)
-		}
-		return nil
-	}
-	if !silent && ask(fmt.Sprintf("新しい版 %s があります（今は %s）。\n\n更新しますか？（%.1f MB をダウンロードします。Radgin は更新のあと自動で起動し直します）", r.Tag, version, float64(size)/1e6), mbYesNo) != idYes {
-		return nil
-	}
+	return info, nil
+}
+
+// download saves the installer to a temporary file; progress (may be nil)
+// is told the bytes received so far.
+func download(url string, size int64, progress func(int64)) (string, error) {
 	dl := &http.Client{Timeout: 10 * time.Minute}
 	res, err := dl.Get(url)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return fmt.Errorf("ダウンロードに失敗しました: %s", res.Status)
+		return "", fmt.Errorf("ダウンロードに失敗しました: %s", res.Status)
 	}
 	tmp := filepath.Join(os.TempDir(), fmt.Sprintf("radgin-update-%d.exe", os.Getpid()))
 	f, err := os.Create(tmp)
 	if err != nil {
-		return err
+		return "", err
 	}
-	n, err := io.Copy(f, res.Body)
+	var n int64
+	buf := make([]byte, 64<<10)
+	for {
+		k, rerr := res.Body.Read(buf)
+		if k > 0 {
+			if _, werr := f.Write(buf[:k]); werr != nil {
+				err = werr
+				break
+			}
+			n += int64(k)
+			if progress != nil {
+				progress(n)
+			}
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			err = rerr
+			break
+		}
+	}
 	f.Close()
 	if err == nil && size > 0 && n != size {
 		err = fmt.Errorf("ダウンロードが途中で切れました")
 	}
 	if err != nil {
 		os.Remove(tmp)
-		return err
+		return "", err
 	}
-	// the new setup replaces the app (waiting until Radgin is closed)
+	return tmp, nil
+}
+
+// startUpdate runs the downloaded setup: it waits for Radgin to close,
+// replaces it and starts it again. This copy is deleted afterwards.
+func startUpdate(tmp string) error {
 	selfDelete(selfPath())
-	if !silent {
-		msg(appName, "ダウンロードしました。Radgin を終了すると更新が始まります。", mbIconInfo)
-	}
 	return exec.Command(tmp, "/silent", "/launch").Start()
+}
+
+func doUpdate() error {
+	info, err := latestRelease()
+	has := err == nil && info != nil && info.url != "" && newer(info.tag, version)
+	if silent {
+		if !has {
+			return err
+		}
+		tmp, err := download(info.url, info.size, nil)
+		if err != nil {
+			return err
+		}
+		return startUpdate(tmp)
+	}
+	if auto && !has {
+		return nil // from the app at startup: nothing to say
+	}
+	u := &updState{}
+	switch {
+	case err != nil:
+		u.err = err
+	case info == nil:
+		u.note = "公開されているリリースがまだありません。"
+	case !has:
+		u.note = "お使いの " + appName + " は最新の版です（" + version + "）。"
+	default:
+		u.tag, u.url, u.size = info.tag, info.url, info.size
+	}
+	return runUpdateGUI(u)
 }
 
 // newer reports whether tag (v1.2.3) is a later version than cur.

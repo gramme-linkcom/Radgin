@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"strings"
 
 	"radgin/jupyter"
@@ -92,7 +93,12 @@ func (u *UI) clearPyPaths() {
 func (u *UI) syncPyPaths(rescan bool) {
 	jupyter.SetManual(u.S.PyPaths)
 	if rescan {
-		jupyter.Scan(u.gen.root, true, func() { u.w.Invalidate() })
+		w := u.w
+		jupyter.Scan(u.gen.root, true, func() {
+			if w != nil {
+				w.Invalidate()
+			}
+		})
 	}
 }
 
@@ -102,4 +108,45 @@ func serverBase(s string) string {
 		return base
 	}
 	return "(URL)"
+}
+
+var reNoModule = regexp.MustCompile(`No module named '([A-Za-z0-9_.]+)'`)
+
+// missingModule is the package a Python error says is missing ("psutil"
+// for "No module named 'psutil'", "a" for "a.b"), or "".
+func missingModule(s string) string {
+	m := reNoModule.FindAllStringSubmatch(s, -1)
+	if len(m) == 0 {
+		return ""
+	}
+	mod, _, _ := strings.Cut(m[len(m)-1][1], ".")
+	return pipName(mod)
+}
+
+// pipName is the package that provides import name mod, where they differ.
+func pipName(mod string) string {
+	switch mod {
+	case "zmq":
+		return "pyzmq"
+	case "yaml":
+		return "pyyaml"
+	case "PIL":
+		return "pillow"
+	case "sklearn":
+		return "scikit-learn"
+	case "cv2":
+		return "opencv-python"
+	case "dateutil":
+		return "python-dateutil"
+	}
+	return mod
+}
+
+// offerModule offers to install a package the kernel could not import,
+// in the terminal (where pip's output shows).
+func (u *UI) offerModule(py, pkg string) {
+	u.askConfirm("カーネルの起動に必要な "+pkg+" が入っていません。ターミナルでインストールしますか？（pip install "+pkg+"）", func() {
+		u.runInTerminal(u.runCommandPip(py, pkg))
+		u.status("インストールが終わったら、もう一度セルを実行してください", msgNormal)
+	})
 }

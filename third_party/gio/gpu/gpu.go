@@ -66,6 +66,7 @@ type renderer struct {
 	intersections packer
 	layers        packer
 	layerFBOs     fboSet
+	scache        stencilCache // Radgin: coverage kept across frames (stencilcache.go)
 }
 
 type drawOps struct {
@@ -665,12 +666,16 @@ func createColorPrograms(b driver.Device, vsSrc shader.Sources, fsSrc [3]shader.
 }
 
 func (r *renderer) stencilClips(pathCache *opCache, ops []*pathOp) {
+	r.renderStencilCache(pathCache)
 	if len(r.packer.sizes) == 0 {
 		return
 	}
 	fbo := -1
 	r.pather.begin(r.packer.sizes)
 	for _, p := range ops {
+		if p.place.Idx >= cacheBase {
+			continue // in the cache
+		}
 		if fbo != p.place.Idx {
 			if fbo != -1 {
 				r.ctx.EndRenderPass()
@@ -787,6 +792,7 @@ func (r *renderer) packIntersections(ops []imageOp) {
 
 func (r *renderer) packStencils(pops *[]*pathOp) {
 	r.packer.clear()
+	r.scache.begin()
 	ops := *pops
 	// Allocate atlas space for cover textures.
 	var i int
@@ -795,6 +801,10 @@ func (r *renderer) packStencils(pops *[]*pathOp) {
 		if p.clip.Empty() {
 			ops[i] = ops[len(ops)-1]
 			ops = ops[:len(ops)-1]
+			continue
+		}
+		if r.scache.place(p) {
+			i++
 			continue
 		}
 		place, ok := r.packer.add(p.clip.Size())

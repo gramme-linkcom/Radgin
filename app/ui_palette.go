@@ -218,6 +218,7 @@ func (u *UI) extraCommands() []palItem {
 	add("表示: 折り返しの切り替え", "", u.toggleWrap)
 	add("ファイル: 文字コードを指定して開き直す・保存", "", u.chooseEncoding)
 	add("表示: Markdown のライブ表示の切り替え", "", u.toggleLiveMD)
+	add("表示: 滑らかな描画（ディスプレイと同じ fps）の切り替え", "", u.toggleSmoothFrames)
 	add("比較: 現在のファイルを最後のコミットと比較", "", func() {
 		if t := u.curTab(); t != nil && t.path != "" {
 			u.diffWithHead(t.path)

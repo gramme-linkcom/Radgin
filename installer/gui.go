@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -57,6 +58,17 @@ type wizard struct {
 
 	logo  paint.ImageOp
 	logoN int
+
+	upd *updState // set when the window is the updater
+}
+
+// updState is what the updater shows: a newer release (tag set), or only
+// a note or an error on the last page.
+type updState struct {
+	tag, url string
+	size     int64
+	note     string
+	err      error
 }
 
 // runGUI shows the setup (or the uninstaller) and returns when it closes.
@@ -68,6 +80,24 @@ func runGUI(uninstall bool) error {
 			g.desktop.Value, g.menu.Value = o.desktop, o.menu // an update keeps the earlier choices
 		}
 	}
+	title := appName + " セットアップ"
+	if uninstall {
+		title = appName + " のアンインストール"
+	}
+	return g.run(title, image.Pt(560, 400))
+}
+
+// runUpdateGUI shows the updater: the new version and a button to get it,
+// or (u.note / u.err) only the result.
+func runUpdateGUI(u *updState) error {
+	g := &wizard{upd: u}
+	if u.tag == "" {
+		g.page, g.err = pgDone, u.err
+	}
+	return g.run(appName+" の更新", image.Pt(520, 330))
+}
+
+func (g *wizard) run(title string, sz image.Point) error {
 	if m, err := png.Decode(bytes.NewReader(logoPNG)); err == nil {
 		g.logo = paint.NewImageOp(m)
 		g.logo.Filter = paint.FilterLinear
@@ -78,11 +108,6 @@ func runGUI(uninstall bool) error {
 	go func() {
 		defer close(done)
 		g.w = new(app.Window)
-		title := appName + " セットアップ"
-		if uninstall {
-			title = appName + " のアンインストール"
-		}
-		sz := image.Pt(560, 400)
 		g.w.Option(app.Title(title), app.Size(unit.Dp(sz.X), unit.Dp(sz.Y)),
 			app.MinSize(unit.Dp(sz.X), unit.Dp(sz.Y)), app.MaxSize(unit.Dp(sz.X), unit.Dp(sz.Y)))
 		var ops op.Ops
@@ -115,6 +140,23 @@ func (g *wizard) set(f func()) {
 func (g *wizard) start() {
 	g.set(func() { g.page, g.step, g.frac = pgWork, "準備しています", 0 })
 	step := func(s string, frac float32) { g.set(func() { g.step, g.frac = s, frac }) }
+	if u := g.upd; u != nil {
+		go func() {
+			mb := func(n int64) string { return fmt.Sprintf("%.1f", float64(n)/1e6) }
+			tmp, err := download(u.url, u.size, func(n int64) {
+				f := float32(0)
+				if u.size > 0 {
+					f = float32(n) / float32(u.size)
+				}
+				step(mb(n)+" / "+mb(u.size)+" MB", f)
+			})
+			if err == nil {
+				err = startUpdate(tmp)
+			}
+			g.set(func() { g.page, g.err = pgDone, err })
+		}()
+		return
+	}
 	go func() {
 		var err error
 		var failed []string
@@ -139,7 +181,7 @@ func (g *wizard) layout(gtx layout.Context) {
 		case pgStart:
 			g.start()
 		case pgDone:
-			if !g.uninstall && err == nil && g.launchNow.Value {
+			if g.upd == nil && !g.uninstall && err == nil && g.launchNow.Value {
 				startApp()
 			}
 			os.Exit(0)
@@ -169,6 +211,10 @@ func (g *wizard) layout(gtx layout.Context) {
 		title = appName + " のアンインストール"
 		sub = "このパソコンから " + appName + " を取り除きます"
 	}
+	if g.upd != nil {
+		title = appName + " の更新"
+		sub = "今の版 " + version
+	}
 	tx := pad + gtx.Dp(58)
 	theme.At(gtx, tx, gtx.Dp(20), func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 18, theme.Fg, title)
@@ -183,12 +229,16 @@ func (g *wizard) layout(gtx layout.Context) {
 		defer op.Offset(body.Min).Push(gtx.Ops).Pop()
 		gtx := gtx
 		gtx.Constraints = layout.Constraints{Max: body.Size()}
-		switch page {
-		case pgStart:
+		switch {
+		case page == pgStart && g.upd != nil:
+			g.updAskPage(gtx)
+		case page == pgStart:
 			g.startPage(gtx)
-		case pgWork:
+		case page == pgWork:
 			g.workPage(gtx, step, frac)
-		case pgDone:
+		case page == pgDone && g.upd != nil:
+			g.updDonePage(gtx, err)
+		case page == pgDone:
 			g.donePage(gtx, err, failed)
 		}
 	}()
@@ -200,6 +250,10 @@ func (g *wizard) layout(gtx layout.Context) {
 	switch {
 	case page == pgStart && g.uninstall:
 		label = "アンインストール"
+	case page == pgStart && g.upd != nil:
+		label = "更新する"
+	case page == pgDone && g.upd != nil && err == nil:
+		label = "OK"
 	case page == pgWork:
 		label = "お待ちください…"
 	case page == pgDone:
@@ -213,8 +267,44 @@ func (g *wizard) layout(gtx layout.Context) {
 	x := size.X - pad
 	x -= g.button(gtx, &g.bMain, label, true, page == pgWork, x, by)
 	if page == pgStart {
-		g.button(gtx, &g.bCancel, "キャンセル", false, false, x-gtx.Dp(10), by)
+		cancel := "キャンセル"
+		if g.upd != nil {
+			cancel = "あとで"
+		}
+		g.button(gtx, &g.bCancel, cancel, false, false, x-gtx.Dp(10), by)
 	}
+}
+
+func (g *wizard) updAskPage(gtx layout.Context) {
+	u := g.upd
+	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 16, theme.Fg, "新しい版 "+u.tag+" があります")
+		}),
+		layout.Rigid(layout.Spacer{Height: 12}.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.text(gtx, fmt.Sprintf("%.1f MB をダウンロードします。%s を閉じると更新が始まり、終わると自動で起動し直します。",
+				float64(u.size)/1e6, appName), theme.Fg2)
+		}),
+	)
+}
+
+func (g *wizard) updDonePage(gtx layout.Context, err error) {
+	head, col, text := "ダウンロードしました", theme.AC,
+		appName+" を閉じると更新が始まります。終わると自動で起動し直します。"
+	switch {
+	case err != nil:
+		head, col, text = "うまくいきませんでした", theme.WA, err.Error()
+	case g.upd.note != "":
+		head, col, text = "更新はありません", theme.AC, g.upd.note
+	}
+	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, col, head)
+		}),
+		layout.Rigid(layout.Spacer{Height: 12}.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return g.text(gtx, text, theme.Fg2) }),
+	)
 }
 
 // button draws a button ending at x (right edge); its width is returned.
@@ -338,6 +428,9 @@ func (g *wizard) workPage(gtx layout.Context, step string, frac float32) {
 	what := "インストールしています…"
 	if g.uninstall {
 		what = "アンインストールしています…"
+	}
+	if g.upd != nil {
+		what = "ダウンロードしています…"
 	}
 	theme.At(gtx, 0, gtx.Dp(10), func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.Fg, what)

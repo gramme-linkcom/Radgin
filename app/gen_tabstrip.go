@@ -25,13 +25,14 @@ import (
 // where it was. Near the ends of a long row the row scrolls by itself.
 
 type tabDrag struct {
-	t     *genTab   // the pressed tab
-	grab  f32.Point // where in the tab it was pressed
-	at    f32.Point // the pointer, in the strip
-	moved bool      // past the threshold: a drag, not a click
-	slot  int       // where it lands, counted among the other tabs
-	last  time.Time // the last frame, for scrolling at the ends
-	rest  float32   // scrolling not yet applied (less than a pixel)
+	t      *genTab   // the pressed tab
+	grab   f32.Point // where in the tab it was pressed
+	at     f32.Point // the pointer, in the strip
+	moved  bool      // past the threshold: a drag, not a click
+	slot   int       // where it lands, counted among the other tabs
+	last   time.Time // the last frame, for scrolling at the ends
+	rest   float32   // scrolling not yet applied (less than a pixel)
+	before *genTab   // the tab shown before the drag (the other pane when split by a drop)
 }
 
 func (d *tabDrag) active(t *genTab) bool { return d.t == t && d.moved }
@@ -45,6 +46,7 @@ func (u *UI) tabStrip(gtx layout.Context) layout.Dimensions {
 	g := &u.gen
 	h := gtx.Dp(34)
 	sz := image.Pt(gtx.Constraints.Max.X, h)
+	g.tabStripH = h + 1 // and the line below it: the editor area starts there
 	for i, t := range g.tabs {
 		if t.bClose.Clicked(gtx) {
 			u.closeTab(i)
@@ -254,6 +256,7 @@ func (u *UI) tabStripInput(gtx layout.Context, width, total int) {
 					*d = tabDrag{}
 					break
 				}
+				d.before = u.curTab()
 				d.moved, d.last = true, gtx.Now
 				u.selectTab(i) // the tab being moved is the one shown, as in VS Code
 			}
@@ -261,7 +264,11 @@ func (u *UI) tabStripInput(gtx layout.Context, width, total int) {
 			d.slot = u.dropSlot()
 		case pointer.Release:
 			if d.moved {
-				u.dropTab()
+				if z := u.tabDropZone(); z != zoneNone {
+					u.dropTabSplit(z)
+				} else {
+					u.dropTab()
+				}
 			}
 			*d = tabDrag{}
 		case pointer.Cancel:
@@ -330,7 +337,7 @@ func (u *UI) tabOrder() []*genTab {
 	g := &u.gen
 	d := &g.tabDrag
 	i := slices.Index(g.tabs, d.t)
-	if !d.moved || i < 0 {
+	if !d.moved || i < 0 || u.tabDropZone() != zoneNone {
 		return g.tabs
 	}
 	others := slices.Delete(slices.Clone(g.tabs), i, i+1)

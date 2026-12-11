@@ -359,7 +359,15 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 				if u.bottomTab != bottomLog || len(u.logs.lines) == 0 {
 					return layout.Dimensions{}
 				}
-				return u.button(gtx, &u.logs.bClear, btnOpt{kind: bkIcon, icon: theme.IconTrash, h: 22, minW: 22, iconPx: 14, color: theme.Fg3})
+				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+						return u.button(gtx, &u.logs.bCopy, btnOpt{kind: bkGhost, text: "すべてコピー", h: 22, textSz: 11.5, color: theme.Fg3})
+					}),
+					hspace(2),
+					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+						return u.button(gtx, &u.logs.bClear, btnOpt{kind: bkIcon, icon: theme.IconTrash, h: 22, minW: 22, iconPx: 14, color: theme.Fg3})
+					}),
+				)
 			}),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				if u.bottomTab != bottomTerminal {
