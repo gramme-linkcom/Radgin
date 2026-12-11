@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"gioui.org/gesture"
 	"gioui.org/layout"
 	"gioui.org/widget"
 
@@ -106,8 +105,7 @@ type genState struct {
 	tabStripH int     // the strip and its line: where the editor area starts
 	tabShown  *genTab // the current tab when the strip was last drawn
 	treeW     int
-	split     gesture.Drag
-	splitX    float32 // while dragging the bar: where in it the press landed (see treeSplitter)
+	bar       resizeBar // between the file tree and the editor
 	treeShown int
 	treeMin   int
 	treeMax   int

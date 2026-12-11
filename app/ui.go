@@ -14,7 +14,6 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
-	"gioui.org/op/clip"
 	"gioui.org/unit"
 	"gioui.org/widget"
 	"gioui.org/x/explorer"
@@ -115,8 +114,7 @@ type UI struct {
 	viz       vizState
 	tab       int
 	sideW     int
-	split     gesture.Drag
-	splitX    float32
+	bar       resizeBar // between the editor and the side panel
 	sideShown int
 	sideMin   int
 	sideMax   int
@@ -796,31 +794,11 @@ func (u *UI) body(gtx layout.Context) layout.Dimensions {
 }
 
 func (u *UI) splitter(gtx layout.Context) layout.Dimensions {
-	h := gtx.Constraints.Max.Y
-	for {
-		ev, ok := u.split.Update(gtx.Metric, gtx.Source, gesture.Horizontal)
-		if !ok {
-			break
-		}
-		switch ev.Kind {
-		case pointer.Press:
-			u.splitX = ev.Position.X
-			u.sideW = u.sideShown
-		case pointer.Drag:
-			u.sideW = min(max(u.sideShown-int(ev.Position.X-u.splitX), u.sideMin), u.sideMax)
-			u.stateDirty = true
-		}
+	if w, ok := u.bar.Update(gtx, gesture.Horizontal, u.sideShown, true, u.sideMin, u.sideMax); ok {
+		u.sideW = w
+		u.stateDirty = true
 	}
-	c := theme.Line
-	if u.split.Dragging() {
-		c = theme.Amber
-	}
-	theme.Fill(gtx, image.Rect(0, 0, 1, h), c)
-	st := clip.Rect(image.Rect(-gtx.Dp(3), 0, gtx.Dp(4), h)).Push(gtx.Ops)
-	u.split.Add(gtx.Ops)
-	pointer.CursorColResize.Add(gtx.Ops)
-	st.Pop()
-	return layout.Dimensions{Size: image.Pt(1, h)}
+	return u.bar.Layout(gtx, gesture.Horizontal, gtx.Constraints.Max.Y, u.sideShown, true)
 }
 
 func (u *UI) side(gtx layout.Context) layout.Dimensions {

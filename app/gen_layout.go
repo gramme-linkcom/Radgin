@@ -69,37 +69,11 @@ func (u *UI) genBody(gtx layout.Context) layout.Dimensions {
 
 func (u *UI) treeSplitter(gtx layout.Context) layout.Dimensions {
 	g := &u.gen
-	h := gtx.Constraints.Max.Y
-	for {
-		ev, ok := g.split.Update(gtx.Metric, gtx.Source, gesture.Horizontal)
-		if !ok {
-			break
-		}
-		switch ev.Kind {
-		case pointer.Press:
-			// positions are measured from the panel's left edge, which does
-			// not move while the width changes: grab is where in the bar the
-			// press landed
-			g.splitX = ev.Position.X - float32(g.treeShown)
-			g.treeW = g.treeShown
-		case pointer.Drag:
-			g.treeW = min(max(int(ev.Position.X-g.splitX), g.treeMin), g.treeMax)
-			u.stateDirty = true
-		}
+	if w, ok := g.bar.Update(gtx, gesture.Horizontal, g.treeShown, false, g.treeMin, g.treeMax); ok {
+		g.treeW = w
+		u.stateDirty = true
 	}
-	c := theme.Line
-	if g.split.Dragging() {
-		c = theme.Amber
-	}
-	theme.Fill(gtx, image.Rect(0, 0, 1, h), c)
-	x := g.treeShown
-	of := op.Offset(image.Pt(-x, 0)).Push(gtx.Ops)
-	st := clip.Rect(image.Rect(x-gtx.Dp(3), 0, x+gtx.Dp(4), h)).Push(gtx.Ops)
-	g.split.Add(gtx.Ops)
-	pointer.CursorColResize.Add(gtx.Ops)
-	st.Pop()
-	of.Pop()
-	return layout.Dimensions{Size: image.Pt(1, h)}
+	return g.bar.Layout(gtx, gesture.Horizontal, gtx.Constraints.Max.Y, g.treeShown, false)
 }
 
 func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {

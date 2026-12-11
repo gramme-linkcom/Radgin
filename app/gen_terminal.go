@@ -62,8 +62,7 @@ type termPanel struct {
 	shownH    int
 	sessions  []*termSession
 	cur       int
-	split     gesture.Drag
-	splitY    float32 // while dragging the bar: the press, measured up from the panel's bottom
+	bar       resizeBar // above the panel
 	wheel     gesture.Scroll
 	bNew      widget.Clickable
 	bKill     widget.Clickable
@@ -224,36 +223,11 @@ const (
 // bottomSplitter is the bar above the panel; dragging it sets the height.
 func (u *UI) bottomSplitter(gtx layout.Context, avail int) layout.Dimensions {
 	tp := &u.term
-	w := gtx.Constraints.Max.X
-	for {
-		ev, ok := tp.split.Update(gtx.Metric, gtx.Source, gesture.Vertical)
-		if !ok {
-			break
-		}
-		switch ev.Kind {
-		case pointer.Press:
-			// positions are measured from the panel's bottom edge, which does
-			// not move while the height changes
-			tp.splitY = ev.Position.Y + float32(tp.shownH)
-			tp.h = tp.shownH
-		case pointer.Drag:
-			tp.h = min(max(int(tp.splitY-ev.Position.Y), gtx.Dp(80)), avail-gtx.Dp(80))
-			u.stateDirty = true
-		}
+	if h, ok := tp.bar.Update(gtx, gesture.Vertical, tp.shownH, true, gtx.Dp(80), avail-gtx.Dp(80)); ok {
+		tp.h = h
+		u.stateDirty = true
 	}
-	c := theme.Line
-	if tp.split.Dragging() {
-		c = theme.Amber
-	}
-	theme.Fill(gtx, image.Rect(0, 0, w, 1), c)
-	y := -tp.shownH
-	of := op.Offset(image.Pt(0, tp.shownH)).Push(gtx.Ops)
-	st := clip.Rect(image.Rect(0, y-gtx.Dp(3), w, y+gtx.Dp(4))).Push(gtx.Ops)
-	tp.split.Add(gtx.Ops)
-	pointer.CursorRowResize.Add(gtx.Ops)
-	st.Pop()
-	of.Pop()
-	return layout.Dimensions{Size: image.Pt(w, 1)}
+	return tp.bar.Layout(gtx, gesture.Vertical, gtx.Constraints.Max.X, tp.shownH, true)
 }
 
 // withBottomPanel lays out main above the bottom panel when it is open.
