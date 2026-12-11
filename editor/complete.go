@@ -452,9 +452,15 @@ func (e *CodeEditor) snippetItems(prefix string) []CompItem {
 		return nil
 	}
 	id := e.Language().ID()
+	// where the caret is (in a class, in a function ...), for the snippets
+	// that belong to one place: "main" among a class's members is the method
+	kind := ""
+	if r := e.senseResult(); r != nil {
+		kind = r.ScopeKind(e.caret - len([]rune(prefix)))
+	}
 	var items []CompItem
 	for _, s := range e.Snippets() {
-		if strings.HasPrefix(s.Prefix, prefix) && s.ForLang(id) {
+		if strings.HasPrefix(s.Prefix, prefix) && s.ForLang(id) && s.ForScope(kind) {
 			items = append(items, CompItem{Label: s.Prefix, Detail: s.Description, Body: s.Body, Kind: CompSnippet})
 		}
 	}

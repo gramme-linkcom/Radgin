@@ -759,6 +759,7 @@ func (a *an) cDecl(i int) int {
 			return -1 // "enum class": the class follows
 		}
 		cs := a.newScope(sc, scClass, x.pos)
+		cs.name = n.s
 		y := a.define(sc, n.s, KClass, n.pos)
 		y.scope = cs
 		a.pending, a.pendAt = cs, a.depth
@@ -795,6 +796,9 @@ func (a *an) cDecl(i int) int {
 			}
 			return m
 		}
+	case x.k == tIdent && sc.kind == scClass && sc.name == x.s && a.next(i+1).is("(") && (i == 0 || !t[i-1].is(".") && !t[i-1].is("new")):
+		// a constructor: its parameters are its own, not the class's members
+		return a.function(nil, i+1)
 	case x.k == tIdent && i > 0 && cTypePrev(t[i-1]) && !(i > 1 && t[i-2].is(".")):
 		n := a.next(i + 1)
 		switch {
@@ -813,7 +817,12 @@ func (a *an) cDecl(i int) int {
 				if sc.kind == scClass {
 					kind = KMethod
 				}
-				return a.function(a.define(sc, x.s, kind, x.pos), i+1)
+				y := a.define(sc, x.s, kind, x.pos)
+				k := a.function(y, i+1)
+				if r := t[i-1]; (r.k == tIdent || r.k == tKw) && !r.is("new") && !r.is("return") {
+					y.Detail += " -> " + r.s // what it returns, so "()" is not all there is to read
+				}
+				return k
 			}
 		}
 	}

@@ -47,6 +47,7 @@ const (
 type Scope struct {
 	parent  *Scope
 	kind    int
+	name    string // a class's name (its constructors are named so)
 	start   int
 	end     int
 	syms    map[string]*Sym
@@ -330,3 +331,16 @@ func render(t []tok) string {
 // guard turns a bug in the analysis into an empty answer instead of a crash
 // of the editor (the tests turn it off to see the bug).
 var guard = true
+
+// ScopeKind says where pos is: "file" (outside any class or function),
+// "class" (in a class body, among its members) or "block" (in a function or
+// a block).
+func (r *Result) ScopeKind(pos int) string {
+	switch r.scopeAt(pos).kind {
+	case scModule:
+		return "file"
+	case scClass:
+		return "class"
+	}
+	return "block"
+}

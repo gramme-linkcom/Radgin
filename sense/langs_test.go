@@ -185,3 +185,46 @@ func TestDictReadOnDemand(t *testing.T) {
 		t.Errorf("read %d of %d java sections", n, spans)
 	}
 }
+
+// A constructor's parameters are not members of the class (they were listed
+// after "c."), and a method shows what it returns, not just "()".
+func TestJavaConstructor(t *testing.T) {
+	src := `class Animal {
+	String name;
+	Animal(String name) { this.name = name; }
+}
+
+class Cat extends Animal {
+	public Cat(String n) {
+		super(n);
+	}
+	public void speak() {}
+	int count(int a, int b) { return a + b; }
+}
+
+class Main {
+	public static void main(String[] args) {
+		Cat c = new Cat("Tama");
+		c.
+	}
+}
+`
+	r := Analyze(For("Java"), []rune(src))
+	items, ok := r.Members([]rune(src), at(src, "c.", 1)-1, "")
+	if !ok {
+		t.Fatal("no members")
+	}
+	got := map[string]string{}
+	for _, it := range items {
+		got[it.Label] = it.Detail
+	}
+	if _, bad := got["n"]; bad {
+		t.Errorf("the constructor's parameter n is a member: %v", got)
+	}
+	if got["speak"] != "() -> void" || got["count"] != "(int a, int b) -> int" {
+		t.Errorf("details: %q %q", got["speak"], got["count"])
+	}
+	if _, ok := got["Cat"]; ok {
+		t.Errorf("the constructor is a member: %v", got)
+	}
+}
