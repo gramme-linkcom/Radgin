@@ -45,7 +45,7 @@ jobs:
 
       - name: Test
         # the installer embeds what the build makes: it is tested after the build
-        run: go test (go list ./... | Where-Object { $_ -notlike "*/installer" })
+        run: go test (go list -e ./... | Where-Object { $_ -notlike "*/installer" })
 
       - name: Build
         shell: cmd
