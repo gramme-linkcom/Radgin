@@ -45,8 +45,9 @@ func (u *UI) checkUpdate(auto bool) {
 	if auto {
 		args = append(args, "/auto")
 	}
+	// not core.HideWindow: the setup has a window of its own (gui.go), and
+	// starting it hidden would hide that window too
 	c := exec.Command(p, args...)
-	core.HideWindow(c)
 	if err := c.Start(); err != nil {
 		u.status(err.Error(), msgBad)
 		return
