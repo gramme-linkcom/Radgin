@@ -107,6 +107,11 @@ func StartKernel(argv []string, env map[string]string, intMode, dir string) (*Ke
 	c := exec.Command(args[0], args[1:]...)
 	c.Dir = dir
 	c.Env = os.Environ()
+	// as if the environment were activated (activate.go); the kernel's own
+	// env (kernel.json) comes after, so it wins
+	for kk, v := range ActivationEnv(args[0]) {
+		c.Env = append(c.Env, kk+"="+v)
+	}
 	for kk, v := range env {
 		c.Env = append(c.Env, kk+"="+v)
 	}
