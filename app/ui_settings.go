@@ -430,7 +430,7 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: u.fontPicker(gtx, "uiFont", 1, "自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）"), changed: txt("uiFont") != d.UIFont},
 		{cat: 2, common: true, title: "自動保存", desc: "名前の付いたファイルだけが対象です。",
 			ctl: check(&u.sAutoSave, "変更するとすぐ自動で保存する"), changed: u.sAutoSave.Value != d.AutoSave},
-		{cat: 2, title: "スニペット（JSON）", desc: "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。",
+		{cat: 2, title: "スニペット（JSON）", desc: "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。",
 			ctl: big("snippets", 6, ""), changed: txt("snippets") != snippetsJSON(d.Snippets)},
 
 		{cat: 3, common: true, title: "入力中のエラー表示", desc: "Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。",

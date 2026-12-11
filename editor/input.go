@@ -260,7 +260,7 @@ func (e *CodeEditor) onEdit(ev key.EditEvent) {
 		e.closeComp()
 	case isIdent(rs[len(rs)-1]):
 		e.refreshCompletion(false)
-	case rs[len(rs)-1] == '.' || rs[len(rs)-1] == '>' && e.at(e.caret-2) == '-':
+	case rs[len(rs)-1] == '.' || rs[len(rs)-1] == '>' && e.at(e.caret-2) == '-' || rs[len(rs)-1] == ':' && e.at(e.caret-2) == ':':
 		e.refreshCompletion(false) // member access
 	default:
 		e.closeComp()

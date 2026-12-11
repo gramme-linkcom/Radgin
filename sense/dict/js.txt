@@ -1,0 +1,71 @@
+@js global
+parseInt(string, radix) -> Number; parseFloat(string) -> Number; isNaN(value); isFinite(value); setTimeout(callback, ms)
+setInterval(callback, ms); clearTimeout(id); clearInterval(id); queueMicrotask(callback); structuredClone(value)
+encodeURIComponent(s) -> String; decodeURIComponent(s) -> String; require(id); fetch(resource, options) -> Promise
+^Array(length); ^Object(value); ^String(value) -> String; ^Number(value) -> Number; ^Boolean(value); ^Map(iterable); ^Set(iterable)
+^WeakMap(); ^WeakSet(); ^Promise(executor); ^Date(value); ^RegExp(pattern, flags); ^Error(message); ^TypeError(message)
+^RangeError(message); ^Symbol(description); ^BigInt(value); ^Uint8Array(length); ^Int32Array(length); ^Float64Array(length)
+^BigInt64Array(length); Math; JSON; console; process; module; exports; globalThis; window; document; undefined; NaN; Infinity
+@ts global
+string; number; boolean; any; unknown; never; void; object; bigint; symbol; Record; Partial; Required; Readonly; Pick; Omit
+Exclude; Extract; NonNullable; ReturnType; Parameters; Awaited; Array; ReadonlyArray
+@js static Math
+abs(x) -> Number; ceil(x) -> Number; floor(x) -> Number; round(x) -> Number; trunc(x) -> Number; sign(x) -> Number; sqrt(x) -> Number
+cbrt(x) -> Number; pow(x, y) -> Number; exp(x) -> Number; log(x) -> Number; log2(x) -> Number; log10(x) -> Number
+max(...values) -> Number; min(...values) -> Number; random() -> Number; hypot(...values) -> Number; sin(x) -> Number
+cos(x) -> Number; tan(x) -> Number; atan2(y, x) -> Number; PI: Number; E: Number
+@js static JSON
+parse(text, reviver); stringify(value, replacer, space) -> String
+@js static console
+log(...data); error(...data); warn(...data); info(...data); debug(...data); table(data); dir(item); time(label); timeEnd(label)
+assert(condition, ...data)
+@js static Object
+keys(obj) -> Array; values(obj) -> Array; entries(obj) -> Array; assign(target, ...sources); freeze(obj); fromEntries(entries)
+create(proto); defineProperty(obj, prop, descriptor); getPrototypeOf(obj)
+@js static Array
+from(arrayLike, mapFn) -> Array; isArray(value); of(...items) -> Array
+@js static Number
+isInteger(value); isSafeInteger(value); parseInt(string, radix) -> Number; parseFloat(string) -> Number; MAX_SAFE_INTEGER: Number
+MIN_SAFE_INTEGER: Number; EPSILON: Number; MAX_VALUE: Number
+@js static String
+fromCharCode(...codes) -> String; raw(strings, ...subs) -> String
+@js static Promise
+all(iterable) -> Promise; allSettled(iterable) -> Promise; race(iterable) -> Promise; any(iterable) -> Promise
+resolve(value) -> Promise; reject(reason) -> Promise
+@js static process
+argv: Array; env; exit(code); stdin; stdout; hrtime(); cwd() -> String
+@js static fs
+readFileSync(path, options) -> String; writeFileSync(file, data); existsSync(path); readdirSync(path) -> Array; mkdirSync(path)
+@js static path
+join(...paths) -> String; resolve(...paths) -> String; basename(path) -> String; dirname(path) -> String; extname(path) -> String
+@js type Array
+length: Number; push(...items); pop(); shift(); unshift(...items); slice(start, end) -> Array; splice(start, deleteCount, ...items) -> Array
+concat(...items) -> Array; join(separator) -> String; reverse() -> Array; sort(compareFn) -> Array; indexOf(item) -> Number
+lastIndexOf(item) -> Number; includes(item); find(predicate); findIndex(predicate) -> Number; findLast(predicate)
+findLastIndex(predicate) -> Number; filter(predicate) -> Array; map(callbackfn) -> Array; forEach(callbackfn); reduce(callbackfn, initialValue)
+reduceRight(callbackfn, initialValue); some(predicate); every(predicate); fill(value, start, end) -> Array; flat(depth) -> Array
+flatMap(callback) -> Array; keys(); values(); entries(); at(index); toSorted(compareFn) -> Array; toReversed() -> Array
+with(index, value) -> Array
+@js type String
+length: Number; split(separator, limit) -> Array; trim() -> String; trimStart() -> String; trimEnd() -> String
+toUpperCase() -> String; toLowerCase() -> String; replace(pattern, replacement) -> String; replaceAll(pattern, replacement) -> String
+slice(start, end) -> String; substring(start, end) -> String; indexOf(search) -> Number; lastIndexOf(search) -> Number
+includes(search); startsWith(search); endsWith(search); charAt(index) -> String; charCodeAt(index) -> Number
+codePointAt(index) -> Number; padStart(length, fill) -> String; padEnd(length, fill) -> String; repeat(count) -> String
+at(index) -> String; match(regexp) -> Array; matchAll(regexp); search(regexp) -> Number; localeCompare(that) -> Number
+normalize(form) -> String; concat(...strings) -> String
+@js type Number
+toFixed(digits) -> String; toString(radix) -> String; toPrecision(precision) -> String
+@js type Map
+size: Number; get(key); set(key, value); has(key); delete(key); clear(); keys(); values(); entries(); forEach(callbackfn)
+@js type Set
+size: Number; add(value); has(value); delete(value); clear(); keys(); values(); entries(); forEach(callbackfn)
+@js type Promise
+then(onfulfilled, onrejected) -> Promise; catch(onrejected) -> Promise; finally(onfinally) -> Promise
+@js type Date
+getTime() -> Number; getFullYear() -> Number; getMonth() -> Number; getDate() -> Number; getDay() -> Number; getHours() -> Number
+getMinutes() -> Number; getSeconds() -> Number; toISOString() -> String; toLocaleString() -> String
+@js type RegExp
+test(string); exec(string) -> Array; source: String; flags: String; lastIndex: Number
+@js type Object
+hasOwnProperty(key); toString() -> String; valueOf()

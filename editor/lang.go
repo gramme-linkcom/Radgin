@@ -567,3 +567,16 @@ func lexMarkdown(line []rune, st uint8, out []span) ([]span, uint8) {
 	}
 	return out, lsNormal
 }
+
+// ID is the language's short name, as snippets name it (core.Snippet.Lang).
+func (L *LangDef) ID() string {
+	switch L {
+	case LangCpp:
+		return "cpp"
+	case LangCS:
+		return "csharp"
+	case LangPlain:
+		return "plain"
+	}
+	return strings.ToLower(L.Name)
+}

@@ -1,0 +1,161 @@
+@java global
+^String(value); ^StringBuilder(capacity); ^Scanner(source); ^ArrayList(capacity); ^LinkedList(); ^HashMap(); ^TreeMap(); ^LinkedHashMap()
+^HashSet(); ^TreeSet(); ^LinkedHashSet(); ^ArrayDeque(); ^PriorityQueue(comparator); ^Stack(); ^BufferedReader(in); ^InputStreamReader(in)
+^PrintWriter(out); ^BufferedWriter(out); ^OutputStreamWriter(out); ^StringTokenizer(str, delim); ^Random(seed); ^BigInteger(val); ^BigDecimal(val)
+^Integer(value); ^Long(value); ^Double(value); ^Character(value); ^Boolean(value); ^Object(); ^Thread(target); ^Exception(message)
+^RuntimeException(message); ^IllegalArgumentException(message); ^IOException(message); ^AtomicInteger(value); ^AtomicLong(value)
+System; Math; Arrays; Collections; Objects; List; Map; Set; Comparator; Optional; IntStream; Stream; Collectors
+@java static System
+out: PrintStream; err: PrintStream; in: InputStream; currentTimeMillis() -> long; nanoTime() -> long; exit(status)
+arraycopy(src, srcPos, dest, destPos, length); getProperty(key) -> String; getenv(name) -> String; lineSeparator() -> String
+identityHashCode(x) -> int; gc()
+@java static Math
+abs(a); max(a, b); min(a, b); pow(a, b) -> double; sqrt(a) -> double; cbrt(a) -> double; floor(a) -> double; ceil(a) -> double
+round(a) -> long; floorDiv(x, y); floorMod(x, y); hypot(x, y) -> double; log(a) -> double; log10(a) -> double; exp(a) -> double
+sin(a) -> double; cos(a) -> double; tan(a) -> double; atan2(y, x) -> double; random() -> double; signum(d) -> double
+addExact(x, y); multiplyExact(x, y); toIntExact(value) -> int; PI: double; E: double
+@java static Integer
+parseInt(s, radix) -> int; valueOf(s) -> Integer; toString(i, radix) -> String; toBinaryString(i) -> String; toHexString(i) -> String
+bitCount(i) -> int; highestOneBit(i) -> int; numberOfTrailingZeros(i) -> int; numberOfLeadingZeros(i) -> int; reverse(i) -> int
+compare(x, y) -> int; sum(a, b) -> int; max(a, b) -> int; min(a, b) -> int; MAX_VALUE: int; MIN_VALUE: int
+@java static Long
+parseLong(s, radix) -> long; valueOf(s) -> Long; toString(i, radix) -> String; toBinaryString(i) -> String; bitCount(i) -> int
+numberOfTrailingZeros(i) -> int; numberOfLeadingZeros(i) -> int; compare(x, y) -> int; MAX_VALUE: long; MIN_VALUE: long
+@java static Double
+parseDouble(s) -> double; valueOf(s) -> Double; toString(d) -> String; compare(a, b) -> int; isNaN(v); MAX_VALUE: double
+MIN_VALUE: double; POSITIVE_INFINITY: double; NEGATIVE_INFINITY: double
+@java static Character
+isDigit(ch); isLetter(ch); isLetterOrDigit(ch); isUpperCase(ch); isLowerCase(ch); isWhitespace(ch); toUpperCase(ch) -> char
+toLowerCase(ch) -> char; getNumericValue(ch) -> int
+@java static Boolean
+parseBoolean(s); valueOf(b) -> Boolean; TRUE: Boolean; FALSE: Boolean
+@java static String
+valueOf(x) -> String; format(format, ...args) -> String; join(delimiter, elements) -> String; copyValueOf(data) -> String
+@java static Arrays
+sort(a); sort(a, fromIndex, toIndex); fill(a, val); asList(...a) -> List; toString(a) -> String; deepToString(a) -> String
+copyOf(original, newLength) -> array; copyOfRange(original, from, to) -> array; equals(a, b); binarySearch(a, key) -> int
+stream(array) -> Stream; setAll(array, generator); hashCode(a) -> int
+@java static Collections
+sort(list); sort(list, c); reverse(list); shuffle(list); max(coll); min(coll); swap(list, i, j); frequency(c, o) -> int
+nCopies(n, o) -> List; emptyList() -> List; unmodifiableList(list) -> List; reverseOrder() -> Comparator; binarySearch(list, key) -> int
+addAll(c, ...elements); fill(list, obj)
+@java static Objects
+equals(a, b); hash(...values) -> int; hashCode(o) -> int; requireNonNull(obj); isNull(obj); nonNull(obj); toString(o) -> String
+@java static List
+of(...elements) -> List; copyOf(coll) -> List
+@java static Map
+of(...kv) -> Map; entry(k, v) -> Map.Entry; copyOf(map) -> Map
+@java static Set
+of(...elements) -> Set; copyOf(coll) -> Set
+@java static Comparator
+comparing(keyExtractor) -> Comparator; comparingInt(keyExtractor) -> Comparator; comparingLong(keyExtractor) -> Comparator
+naturalOrder() -> Comparator; reverseOrder() -> Comparator
+@java static IntStream
+range(start, end) -> IntStream; rangeClosed(start, end) -> IntStream; of(...values) -> IntStream
+@java static Stream
+of(...values) -> Stream; iterate(seed, f) -> Stream; generate(s) -> Stream
+@java static Collectors
+toList() -> Collector; toSet() -> Collector; joining(delimiter) -> Collector; groupingBy(classifier) -> Collector; counting() -> Collector
+toMap(keyMapper, valueMapper) -> Collector
+@java static BigInteger
+valueOf(val) -> BigInteger; ONE: BigInteger; ZERO: BigInteger; TWO: BigInteger; TEN: BigInteger
+@java static Optional
+of(value) -> Optional; ofNullable(value) -> Optional; empty() -> Optional
+
+@java type Object
+equals(obj); hashCode() -> int; toString() -> String; getClass()
+@java type PrintStream < Object
+println(x); print(x); printf(format, ...args) -> PrintStream; format(format, ...args) -> PrintStream; flush(); close(); write(b)
+@java type PrintWriter < Object
+println(x); print(x); printf(format, ...args) -> PrintWriter; format(format, ...args) -> PrintWriter; flush(); close(); write(s)
+@java type BufferedWriter < Object
+write(s); newLine(); flush(); close()
+@java type InputStream < Object
+read() -> int; available() -> int; close()
+@java type String < Object
+length() -> int; charAt(index) -> char; substring(begin, end) -> String; indexOf(str) -> int; lastIndexOf(str) -> int
+contains(s); startsWith(prefix); endsWith(suffix); equals(obj); equalsIgnoreCase(s); compareTo(s) -> int; isEmpty(); isBlank()
+split(regex) -> array; trim() -> String; strip() -> String; toUpperCase() -> String; toLowerCase() -> String; replace(target, replacement) -> String
+replaceAll(regex, replacement) -> String; toCharArray() -> array; chars() -> IntStream; repeat(count) -> String; concat(str) -> String
+matches(regex); hashCode() -> int; format(...args) -> String; lines() -> Stream
+@java type StringBuilder < Object
+append(x) -> StringBuilder; insert(offset, x) -> StringBuilder; reverse() -> StringBuilder; toString() -> String; length() -> int
+charAt(index) -> char; setCharAt(index, ch); deleteCharAt(index) -> StringBuilder; delete(start, end) -> StringBuilder
+setLength(newLength); indexOf(str) -> int; replace(start, end, str) -> StringBuilder; substring(start, end) -> String
+@java type Scanner < Object
+nextInt() -> int; nextLong() -> long; nextDouble() -> double; next() -> String; nextLine() -> String; nextBoolean()
+hasNext(); hasNextInt(); hasNextLine(); hasNextLong(); close()
+@java type BufferedReader < Object
+readLine() -> String; read() -> int; ready(); lines() -> Stream; close()
+@java type StringTokenizer < Object
+nextToken() -> String; hasMoreTokens(); countTokens() -> int
+@java type Iterable < Object
+forEach(action); iterator()
+@java type Collection < Iterable
+size() -> int; isEmpty(); contains(o); add(e); remove(o); addAll(c); removeAll(c); retainAll(c); clear(); stream() -> Stream
+toArray() -> array; removeIf(filter)
+@java type List < Collection
+get(index); set(index, element); add(index, element); remove(index); indexOf(o) -> int; lastIndexOf(o) -> int
+subList(from, to) -> List; sort(c); contains(o); getFirst(); getLast(); reversed() -> List; replaceAll(operator)
+@java type ArrayList < List
+ensureCapacity(minCapacity); trimToSize()
+@java type LinkedList < List
+addFirst(e); addLast(e); pollFirst(); pollLast(); peekFirst(); peekLast(); removeFirst(); removeLast(); push(e); pop()
+@java type Set < Collection
+@java type HashSet < Set
+@java type LinkedHashSet < Set
+@java type TreeSet < Set
+first(); last(); floor(e); ceiling(e); lower(e); higher(e); pollFirst(); pollLast(); headSet(to) -> TreeSet; tailSet(from) -> TreeSet
+subSet(from, to) -> TreeSet; descendingSet() -> TreeSet
+@java type Queue < Collection
+offer(e); poll(); peek(); element()
+@java type Deque < Queue
+addFirst(e); addLast(e); offerFirst(e); offerLast(e); pollFirst(); pollLast(); peekFirst(); peekLast(); removeFirst(); removeLast()
+push(e); pop()
+@java type ArrayDeque < Deque
+@java type PriorityQueue < Queue
+comparator() -> Comparator
+@java type Stack < List
+push(item); pop(); peek(); empty(); search(o) -> int
+@java type Map < Object
+get(key); put(key, value); getOrDefault(key, defaultValue); containsKey(key); containsValue(value); remove(key); size() -> int
+isEmpty(); clear(); keySet() -> Set; values() -> Collection; entrySet() -> Set; putIfAbsent(key, value); merge(key, value, f)
+computeIfAbsent(key, f); compute(key, f); forEach(action); putAll(m)
+@java type HashMap < Map
+@java type LinkedHashMap < Map
+@java type TreeMap < Map
+firstKey(); lastKey(); floorKey(key); ceilingKey(key); lowerKey(key); higherKey(key); firstEntry() -> Map.Entry
+lastEntry() -> Map.Entry; floorEntry(key) -> Map.Entry; ceilingEntry(key) -> Map.Entry; pollFirstEntry() -> Map.Entry
+pollLastEntry() -> Map.Entry; headMap(to) -> TreeMap; tailMap(from) -> TreeMap; descendingMap() -> TreeMap
+@java type Map.Entry < Object
+getKey(); getValue(); setValue(value)
+@java type Integer < Object
+intValue() -> int; longValue() -> long; doubleValue() -> double; compareTo(other) -> int
+@java type Long < Object
+intValue() -> int; longValue() -> long; doubleValue() -> double; compareTo(other) -> int
+@java type Double < Object
+intValue() -> int; doubleValue() -> double; compareTo(other) -> int; isNaN()
+@java type BigInteger < Object
+add(val) -> BigInteger; subtract(val) -> BigInteger; multiply(val) -> BigInteger; divide(val) -> BigInteger; mod(m) -> BigInteger
+remainder(val) -> BigInteger; pow(exponent) -> BigInteger; modPow(exponent, m) -> BigInteger; modInverse(m) -> BigInteger
+gcd(val) -> BigInteger; abs() -> BigInteger; negate() -> BigInteger; compareTo(val) -> int; signum() -> int; intValue() -> int
+longValue() -> long; toString(radix) -> String; bitLength() -> int; sqrt() -> BigInteger
+@java type Random < Object
+nextInt(bound) -> int; nextLong() -> long; nextDouble() -> double; nextBoolean()
+@java type Stream < Object
+filter(predicate) -> Stream; map(mapper) -> Stream; mapToInt(mapper) -> IntStream; sorted() -> Stream; distinct() -> Stream
+limit(n) -> Stream; skip(n) -> Stream; forEach(action); collect(collector); toList() -> List; count() -> long; anyMatch(p)
+allMatch(p); noneMatch(p); findFirst() -> Optional; reduce(identity, accumulator); max(comparator) -> Optional; min(comparator) -> Optional
+@java type IntStream < Object
+sum() -> int; max(); min(); average(); count() -> long; map(mapper) -> IntStream; filter(predicate) -> IntStream; boxed() -> Stream
+toArray() -> array; forEach(action); sorted() -> IntStream; distinct() -> IntStream; mapToObj(mapper) -> Stream
+@java type Optional < Object
+isPresent(); isEmpty(); get(); orElse(other); orElseThrow(); ifPresent(action); map(mapper) -> Optional
+@java type Comparator < Object
+compare(a, b) -> int; reversed() -> Comparator; thenComparing(other) -> Comparator; thenComparingInt(keyExtractor) -> Comparator
+@java type AtomicInteger < Object
+get() -> int; set(newValue); incrementAndGet() -> int; getAndIncrement() -> int; addAndGet(delta) -> int
+@java type AtomicLong < Object
+get() -> long; set(newValue); incrementAndGet() -> long; getAndIncrement() -> long; addAndGet(delta) -> long
+@java type array
+length: int; clone() -> array

@@ -1,0 +1,58 @@
+@go global
+len(v) -> int; cap(v) -> int; append(slice, ...elems); make(t, size); new(Type); copy(dst, src) -> int; delete(m, key); min(x, ...y)
+max(x, ...y); clear(t); panic(v); recover(); print(...args); println(...args); close(c)
+int; int64; int32; uint; uint64; float64; string; bool; byte; rune; error; any; true; false; nil; iota
+
+@go mod fmt
+Println(...a); Printf(format, ...a); Print(...a); Sprintf(format, ...a) -> string; Sprint(...a) -> string; Sprintln(...a) -> string
+Fprintln(w, ...a); Fprintf(w, format, ...a); Fprint(w, ...a); Scan(...a); Scanln(...a); Scanf(format, ...a); Fscan(r, ...a)
+Fscanln(r, ...a); Fscanf(r, format, ...a); Sscan(str, ...a); Sscanf(str, format, ...a); Errorf(format, ...a) -> error
+@go mod bufio
+NewReader(rd) -> bufio.Reader; NewWriter(w) -> bufio.Writer; NewScanner(r) -> bufio.Scanner; NewReaderSize(rd, size) -> bufio.Reader
+NewWriterSize(w, size) -> bufio.Writer; ScanWords; ScanLines; ScanRunes; MaxScanTokenSize: int
+@go mod os
+Stdin: os.File; Stdout: os.File; Stderr: os.File; Args; Exit(code); ReadFile(name); WriteFile(name, data, perm) -> error; Open(name)
+Create(name); Getenv(key) -> string
+@go mod strings
+Split(s, sep); Fields(s); Join(elems, sep) -> string; Contains(s, substr) -> bool; HasPrefix(s, prefix) -> bool; HasSuffix(s, suffix) -> bool
+Index(s, substr) -> int; LastIndex(s, substr) -> int; Repeat(s, count) -> string; Replace(s, old, new, n) -> string
+ReplaceAll(s, old, new) -> string; ToUpper(s) -> string; ToLower(s) -> string; TrimSpace(s) -> string; Trim(s, cutset) -> string
+TrimPrefix(s, prefix) -> string; TrimSuffix(s, suffix) -> string; Count(s, substr) -> int; EqualFold(s, t) -> bool; Cut(s, sep)
+NewReader(s) -> strings.Reader; Builder: strings.Builder
+@go mod strconv
+Atoi(s); Itoa(i) -> string; ParseInt(s, base, bitSize); ParseFloat(s, bitSize); FormatInt(i, base) -> string; Quote(s) -> string
+ParseBool(str); FormatFloat(f, fmt, prec, bitSize) -> string
+@go mod sort
+Ints(x); Strings(x); Float64s(x); Slice(x, less); SliceStable(x, less); Search(n, f) -> int; SearchInts(a, x) -> int; Sort(data)
+@go mod slices
+Sort(x); SortFunc(x, cmp); Contains(s, v) -> bool; Index(s, v) -> int; Reverse(s); Max(x); Min(x); BinarySearch(x, target)
+Equal(s1, s2) -> bool; Clone(s); Compact(s); Insert(s, i, ...v); Delete(s, i, j)
+@go mod maps
+Keys(m); Values(m); Clone(m); Copy(dst, src); DeleteFunc(m, del)
+@go mod math
+Abs(x) -> float64; Sqrt(x) -> float64; Pow(x, y) -> float64; Floor(x) -> float64; Ceil(x) -> float64; Round(x) -> float64; Max(x, y) -> float64
+Min(x, y) -> float64; Log(x) -> float64; Log2(x) -> float64; Log10(x) -> float64; Exp(x) -> float64; Sin(x) -> float64; Cos(x) -> float64
+Hypot(p, q) -> float64; Inf(sign) -> float64; MaxInt: int; MinInt: int; MaxInt64: int64; MinInt64: int64; MaxInt32: int32; Pi: float64
+@go mod math/bits
+OnesCount(x) -> int; Len(x) -> int; TrailingZeros(x) -> int; LeadingZeros(x) -> int; Reverse(x)
+@go mod container/heap
+Init(h); Push(h, x); Pop(h); Fix(h, i); Remove(h, i)
+@go mod time
+Now() -> time.Time; Since(t) -> time.Duration; Sleep(d); Second: time.Duration; Millisecond: time.Duration
+@go mod errors
+New(text) -> error; Is(err, target) -> bool; As(err, target) -> bool
+
+@go type bufio.Scanner
+Scan() -> bool; Text() -> string; Bytes(); Buffer(buf, max); Split(split); Err() -> error
+@go type bufio.Reader
+ReadString(delim); ReadLine(); ReadRune(); ReadByte(); Read(p)
+@go type bufio.Writer
+WriteString(s); Write(p); WriteByte(c); WriteRune(r); Flush() -> error
+@go type strings.Builder
+WriteString(s); WriteByte(c); WriteRune(r); String() -> string; Len() -> int; Reset(); Grow(n)
+@go type os.File
+Close() -> error; Read(b); Write(b); WriteString(s); Name() -> string
+@go type time.Time
+Sub(u) -> time.Duration; Unix(); Format(layout) -> string; Year() -> int
+@go type time.Duration
+Seconds() -> float64; Milliseconds(); String() -> string

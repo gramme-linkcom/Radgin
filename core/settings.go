@@ -13,6 +13,9 @@ type Snippet struct {
 	Prefix      string `json:"prefix"`
 	Description string `json:"description"`
 	Body        string `json:"body"`
+	// Lang limits it to languages: "java", or several as "javascript,typescript"
+	// (ids: core.SnippetLangs); empty for every language
+	Lang string `json:"lang,omitempty"`
 }
 
 type Settings struct {
@@ -95,16 +98,16 @@ func defaultSettings() Settings {
 		UsePCH:      true,
 		Template:    defaultTemplate,
 		Snippets: []Snippet{
-			{"rep", "for i in [0, n)", "for (int ${i} = 0; ${i} < ${n}; ${i}++) {\n\t${}\n}"},
-			{"rrep", "for i in (n, 0]", "for (int ${i} = ${n} - 1; ${i} >= 0; ${i}--) {\n\t${}\n}"},
-			{"all", "v.begin(), v.end()", "${v}.begin(), ${v}.end()"},
-			{"vin", "read vector", "vector<${ll}> ${a}(${n});\nfor (auto &x : ${a}) cin >> x;\n${}"},
-			{"yn", "Yes / No", "cout << (${cond} ? \"Yes\" : \"No\") << '\\n';"},
-			{"chmin", "chmin/chmax", "template <class T> bool chmin(T &a, const T &b) { return b < a ? (a = b, true) : false; }\ntemplate <class T> bool chmax(T &a, const T &b) { return a < b ? (a = b, true) : false; }\n"},
-			{"dfs", "recursive lambda", "auto ${dfs} = [&](auto self, int v, int p) -> void {\n\tfor (int to : ${g}[v]) {\n\t\tif (to == p) continue;\n\t\tself(self, to, v);\n\t}\n\t${}\n};"},
-			{"uf", "Union-Find", "struct UnionFind {\n\tvector<int> p;\n\tUnionFind(int n) : p(n, -1) {}\n\tint find(int x) { return p[x] < 0 ? x : p[x] = find(p[x]); }\n\tbool unite(int a, int b) {\n\t\ta = find(a), b = find(b);\n\t\tif (a == b) return false;\n\t\tif (p[a] > p[b]) swap(a, b);\n\t\tp[a] += p[b], p[b] = a;\n\t\treturn true;\n\t}\n\tbool same(int a, int b) { return find(a) == find(b); }\n\tint size(int x) { return -p[find(x)]; }\n};\n"},
-			{"graph", "read undirected graph", "vector<vector<int>> ${g}(${n});\nfor (int i = 0; i < ${m}; i++) {\n\tint a, b;\n\tcin >> a >> b;\n\ta--, b--;\n\t${g}[a].push_back(b);\n\t${g}[b].push_back(a);\n}\n${}"},
-			{"modpow", "a^b mod m", "long long modpow(long long a, long long b, long long m) {\n\tlong long r = 1;\n\ta %= m;\n\twhile (b) {\n\t\tif (b & 1) r = r * a % m;\n\t\ta = a * a % m;\n\t\tb >>= 1;\n\t}\n\treturn r;\n}\n"},
+			{"rep", "for i in [0, n)", "for (int ${i} = 0; ${i} < ${n}; ${i}++) {\n\t${}\n}", "cpp"},
+			{"rrep", "for i in (n, 0]", "for (int ${i} = ${n} - 1; ${i} >= 0; ${i}--) {\n\t${}\n}", "cpp"},
+			{"all", "v.begin(), v.end()", "${v}.begin(), ${v}.end()", "cpp"},
+			{"vin", "read vector", "vector<${ll}> ${a}(${n});\nfor (auto &x : ${a}) cin >> x;\n${}", "cpp"},
+			{"yn", "Yes / No", "cout << (${cond} ? \"Yes\" : \"No\") << '\\n';", "cpp"},
+			{"chmin", "chmin/chmax", "template <class T> bool chmin(T &a, const T &b) { return b < a ? (a = b, true) : false; }\ntemplate <class T> bool chmax(T &a, const T &b) { return a < b ? (a = b, true) : false; }\n", "cpp"},
+			{"dfs", "recursive lambda", "auto ${dfs} = [&](auto self, int v, int p) -> void {\n\tfor (int to : ${g}[v]) {\n\t\tif (to == p) continue;\n\t\tself(self, to, v);\n\t}\n\t${}\n};", "cpp"},
+			{"uf", "Union-Find", "struct UnionFind {\n\tvector<int> p;\n\tUnionFind(int n) : p(n, -1) {}\n\tint find(int x) { return p[x] < 0 ? x : p[x] = find(p[x]); }\n\tbool unite(int a, int b) {\n\t\ta = find(a), b = find(b);\n\t\tif (a == b) return false;\n\t\tif (p[a] > p[b]) swap(a, b);\n\t\tp[a] += p[b], p[b] = a;\n\t\treturn true;\n\t}\n\tbool same(int a, int b) { return find(a) == find(b); }\n\tint size(int x) { return -p[find(x)]; }\n};\n", "cpp"},
+			{"graph", "read undirected graph", "vector<vector<int>> ${g}(${n});\nfor (int i = 0; i < ${m}; i++) {\n\tint a, b;\n\tcin >> a >> b;\n\ta--, b--;\n\t${g}[a].push_back(b);\n\t${g}[b].push_back(a);\n}\n${}", "cpp"},
+			{"modpow", "a^b mod m", "long long modpow(long long a, long long b, long long m) {\n\tlong long r = 1;\n\ta %= m;\n\twhile (b) {\n\t\tif (b & 1) r = r * a % m;\n\t\ta = a * a % m;\n\t\tb >>= 1;\n\t}\n\treturn r;\n}\n", "cpp"},
 		},
 	}
 }
@@ -167,6 +170,7 @@ func loadSettings() Settings {
 	if err == nil {
 		json.Unmarshal(b, &s)
 	}
+	tagOldSnippets(s.Snippets)
 	if s.TimeLimitMs <= 0 {
 		s.TimeLimitMs = 2000
 	}
@@ -201,4 +205,22 @@ func (a *Engine) UseSettings(s Settings) {
 	a.mu.Lock()
 	a.settings = s
 	a.mu.Unlock()
+}
+
+// tagOldSnippets: settings saved before snippets had languages hold the
+// default C++ snippets without one; give them back "cpp" so that "rep" or
+// "all" are not offered in a Java or Python file. A snippet the user wrote
+// or changed is left as it is.
+func tagOldSnippets(ss []Snippet) {
+	def := map[string]string{}
+	for _, d := range defaultSettings().Snippets {
+		def[d.Prefix+"\x00"+d.Body] = d.Lang
+	}
+	for i := range ss {
+		if ss[i].Lang == "" {
+			if l, ok := def[ss[i].Prefix+"\x00"+ss[i].Body]; ok {
+				ss[i].Lang = l
+			}
+		}
+	}
 }

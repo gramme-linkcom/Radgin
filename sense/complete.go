@@ -126,12 +126,9 @@ func (r *Result) importItems(src []rune, start int, c *collector) ([]Item, bool)
 }
 
 func sectionsWithPrefix(p string) map[string]bool {
-	dictOnce.Do(loadDict)
 	m := map[string]bool{}
-	for name := range sections {
-		if strings.HasPrefix(name, p) {
-			m[strings.TrimPrefix(name, p)] = true
-		}
+	for _, name := range sectionNames(p) {
+		m[strings.TrimPrefix(name, p)] = true
 	}
 	return m
 }
@@ -233,7 +230,7 @@ func primaryStart(t []tok) int {
 			}
 			return i
 		case x.k == tIdent || x.k == tStr || x.k == tNum || x.is("this") || x.is("self"):
-			if i > 0 && (t[i-1].is(".") || t[i-1].is("?.")) {
+			if i > 0 && (t[i-1].is(".") || t[i-1].is("?.") || t[i-1].is("::")) {
 				i -= 2
 				continue
 			}

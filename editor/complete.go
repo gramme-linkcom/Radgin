@@ -158,13 +158,7 @@ func (e *CodeEditor) wordItems(prefix string) []CompItem {
 		}
 		return e.plainWordItems(prefix)
 	}
-	if e.Snippets != nil {
-		for _, s := range e.Snippets() {
-			if strings.HasPrefix(s.Prefix, prefix) {
-				items = append(items, CompItem{Label: s.Prefix, Detail: s.Description, Body: s.Body, Kind: CompSnippet})
-			}
-		}
-	}
+	items = append(items, e.snippetItems(prefix)...)
 	if e.identsVer != e.Buf.Version || e.idents == nil {
 		e.identsVer = e.Buf.Version
 		e.idents = cxx.Idents(e.Buf.runes(), e.caret)
@@ -423,8 +417,11 @@ func (e *CodeEditor) plainWordItems(prefix string) []CompItem {
 	if prefix == "" {
 		return nil
 	}
-	var items []CompItem
+	items := e.snippetItems(prefix)
 	seen := map[string]bool{prefix: true}
+	for _, it := range items {
+		seen[it.Label] = true
+	}
 	L := e.Language()
 	var kw []string
 	for w := range L.keywords {
@@ -444,6 +441,21 @@ func (e *CodeEditor) plainWordItems(prefix string) []CompItem {
 		if !seen[w] && strings.HasPrefix(w, prefix) {
 			seen[w] = true
 			items = append(items, CompItem{Label: w, Kind: CompKeyword})
+		}
+	}
+	return items
+}
+
+// snippetItems: the snippets for this file's language starting with prefix.
+func (e *CodeEditor) snippetItems(prefix string) []CompItem {
+	if e.Snippets == nil {
+		return nil
+	}
+	id := e.Language().ID()
+	var items []CompItem
+	for _, s := range e.Snippets() {
+		if strings.HasPrefix(s.Prefix, prefix) && s.ForLang(id) {
+			items = append(items, CompItem{Label: s.Prefix, Detail: s.Description, Body: s.Body, Kind: CompSnippet})
 		}
 	}
 	return items

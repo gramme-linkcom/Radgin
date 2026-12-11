@@ -58,13 +58,17 @@ var specs = map[string]*Spec{
 		keywords: set(jsReserved + " enum implements interface"),
 		dict:     []string{"js", "ts"}, unused: true},
 	"Go": {Name: "Go", fam: famGo, lineComments: []string{"//"}, blockStart: "/*", blockEnd: "*/", quotes: "\"'`", rawBacktick: true,
-		keywords: set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var")},
+		keywords: set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var"),
+		dict:     []string{"go"}},
 	"Rust": {Name: "Rust", fam: famRust, lineComments: []string{"//"}, blockStart: "/*", blockEnd: "*/", quotes: "\"'", rawStr: true, lifetimes: true,
-		keywords: set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while")},
+		keywords: set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while"),
+		dict:     []string{"rs"}},
 	"Java": {Name: "Java", fam: famC, lineComments: []string{"//"}, blockStart: "/*", blockEnd: "*/", quotes: "\"'", triple: true,
-		keywords: set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null fun val object when is in")},
+		keywords: set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null fun val object when is in"),
+		dict:     []string{"java"}},
 	"C#": {Name: "C#", fam: famC, lineComments: []string{"//"}, blockStart: "/*", blockEnd: "*/", quotes: "\"'", verbatim: true,
-		keywords: set("abstract as base break case catch checked class const continue default delegate do else enum event explicit extern false finally fixed for foreach goto if implicit in interface internal is lock namespace new null operator out override params private protected public readonly ref return sealed sizeof stackalloc static struct switch this throw true try typeof unchecked unsafe using virtual volatile while")},
+		keywords: set("abstract as base break case catch checked class const continue default delegate do else enum event explicit extern false finally fixed for foreach goto if implicit in interface internal is lock namespace new null operator out override params private protected public readonly ref return sealed sizeof stackalloc static struct switch this throw true try typeof unchecked unsafe using virtual volatile while"),
+		dict:     []string{"cs"}},
 }
 
 // For returns the description of the language with the given name (the

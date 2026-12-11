@@ -108,7 +108,8 @@ func compItems(items []sense.Item) []CompItem {
 
 // senseMember: the caret follows "something." in a language sense knows.
 func (e *CodeEditor) senseMember(start int) bool {
-	return start > 0 && e.at(start-1) == '.' && !unicode.IsDigit(e.at(start-2))
+	return start > 0 && e.at(start-1) == '.' && !unicode.IsDigit(e.at(start-2)) ||
+		start > 1 && e.at(start-1) == ':' && e.at(start-2) == ':' // Rust Vec::new
 }
 
 // senseWords: the names for prefix, then the other words in the document.
@@ -117,6 +118,7 @@ func (e *CodeEditor) senseWords(r *sense.Result, prefix string) []CompItem {
 	if prefix == "" {
 		return items
 	}
+	items = append(e.snippetItems(prefix), items...)
 	seen := map[string]bool{prefix: true}
 	for _, it := range items {
 		seen[it.Label] = true
@@ -132,7 +134,11 @@ func (e *CodeEditor) senseWords(r *sense.Result, prefix string) []CompItem {
 
 // senseMembers: what may follow the '.' before start.
 func (e *CodeEditor) senseMembers(r *sense.Result, start int, prefix string) []CompItem {
-	items, _ := r.Members(e.Buf.runes(), start-1, prefix)
+	dot := start - 1
+	if e.at(dot) == ':' {
+		dot-- // ::
+	}
+	items, _ := r.Members(e.Buf.runes(), dot, prefix)
 	return compItems(items)
 }
 

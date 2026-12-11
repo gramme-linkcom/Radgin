@@ -44,7 +44,7 @@ func primaryEnd(t []tok) int {
 	}
 	for i < len(t) {
 		switch {
-		case (t[i].is(".") || t[i].is("?.")) && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].k == tKw):
+		case (t[i].is(".") || t[i].is("?.") || t[i].is("::")) && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].k == tKw):
 			i += 2
 		case t[i].is("(") || t[i].is("["):
 			i = match(t, i) + 1
@@ -87,7 +87,22 @@ func (r *Result) symType(y *Sym, depth int) (string, *Scope) {
 	if y.Kind == KClass && y.scope != nil {
 		return "", y.scope
 	}
+	if y.cls == nil && strings.HasPrefix(y.typ, "t:") {
+		if c := r.classNamed(y.typ[2:]); c != nil {
+			return y.typ, c // "Point p": a class of this file
+		}
+	}
 	return y.typ, y.cls
+}
+
+// classNamed: the body of the class of this file with the name, if any.
+func (r *Result) classNamed(name string) *Scope {
+	for _, s := range append([]*Scope{r.root}, r.scopes...) {
+		if y := s.syms[name]; y != nil && y.Kind == KClass && y.scope != nil {
+			return y.scope
+		}
+	}
+	return nil
 }
 
 func (r *Result) ty(py, js string) string {
@@ -167,7 +182,7 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 	}
 	for i < len(t) {
 		switch {
-		case (t[i].is(".") || t[i].is("?.")) && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].k == tKw):
+		case (t[i].is(".") || t[i].is("?.") || t[i].is("::")) && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].k == tKw):
 			m := t[i+1].s
 			i += 2
 			call := i < len(t) && t[i].is("(")
@@ -196,7 +211,11 @@ func (r *Result) name(x tok, sc *Scope, depth int) (string, *Scope) {
 		return "", r.classOf(sc)
 	}
 	if y := r.lookup(x.s, sc); y != nil {
-		return r.symType(y, depth)
+		typ, cls := r.symType(y, depth)
+		if typ != "" || cls != nil || y.Kind != KModule {
+			return typ, cls
+		}
+		// "use std::io;": a module the dictionary knows as a static section
 	}
 	if sec := r.sp.dict; len(sec) > 0 && hasSec(sec[0]+" static "+x.s) {
 		return "s:" + x.s, nil

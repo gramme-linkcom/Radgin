@@ -1,0 +1,87 @@
+@cs global
+^List(capacity); ^Dictionary(); ^HashSet(); ^SortedSet(); ^SortedDictionary(); ^Queue(); ^Stack(); ^PriorityQueue(); ^LinkedList()
+^StringBuilder(value); ^Random(seed); ^StreamReader(stream); ^StreamWriter(stream); ^Exception(message); ^BigInteger(value)
+Console; Math; String; Convert; Array; Enumerable; Int32; Int64; Double; Char
+@cs static Console
+WriteLine(value); Write(value); ReadLine() -> String; Read() -> int; ReadKey(); Clear(); SetOut(writer); OpenStandardInput() -> Stream
+OpenStandardOutput() -> Stream; Out: TextWriter; In: TextReader; Error: TextWriter
+@cs static Math
+Abs(value); Max(a, b); Min(a, b); Pow(x, y) -> double; Sqrt(d) -> double; Floor(d) -> double; Ceiling(d) -> double; Round(d) -> double
+Log(d) -> double; Log10(d) -> double; Log2(d) -> double; Exp(d) -> double; Sin(a) -> double; Cos(a) -> double; Atan2(y, x) -> double
+Sign(value) -> int; Clamp(value, min, max); BigMul(a, b) -> long; DivRem(a, b); PI: double; E: double
+@cs static String
+Join(separator, values) -> String; Concat(...values) -> String; Format(format, ...args) -> String; IsNullOrEmpty(value)
+IsNullOrWhiteSpace(value); Compare(a, b) -> int; Empty: String
+@cs static string
+Join(separator, values) -> String; Concat(...values) -> String; Format(format, ...args) -> String; IsNullOrEmpty(value)
+IsNullOrWhiteSpace(value); Compare(a, b) -> int; Empty: String
+@cs static Convert
+ToInt32(value) -> int; ToInt64(value) -> long; ToDouble(value) -> double; ToString(value) -> String; ToChar(value) -> char
+ToBoolean(value)
+@cs static int
+Parse(s) -> int; TryParse(s, result); MaxValue: int; MinValue: int
+@cs static long
+Parse(s) -> long; TryParse(s, result); MaxValue: long; MinValue: long
+@cs static double
+Parse(s) -> double; TryParse(s, result); MaxValue: double; MinValue: double; PositiveInfinity: double
+@cs static Int32
+Parse(s) -> int; TryParse(s, result); MaxValue: int; MinValue: int
+@cs static Int64
+Parse(s) -> long; TryParse(s, result); MaxValue: long; MinValue: long
+@cs static char
+IsDigit(c); IsLetter(c); IsUpper(c); IsLower(c); IsWhiteSpace(c); ToUpper(c) -> char; ToLower(c) -> char
+@cs static Array
+Sort(array); Reverse(array); Fill(array, value); IndexOf(array, value) -> int; BinarySearch(array, value) -> int; Resize(array, newSize)
+Copy(source, dest, length); Clear(array); Empty() -> array
+@cs static Enumerable
+Range(start, count) -> IEnumerable; Repeat(element, count) -> IEnumerable; Empty() -> IEnumerable
+
+@cs type Object
+Equals(obj); GetHashCode() -> int; ToString() -> String; GetType()
+@cs type String < Object
+Length: int; Substring(start, length) -> String; IndexOf(value) -> int; LastIndexOf(value) -> int; Contains(value); StartsWith(value)
+EndsWith(value); Split(...separator) -> array; Trim() -> String; TrimStart() -> String; TrimEnd() -> String; ToUpper() -> String
+ToLower() -> String; Replace(old, new) -> String; ToCharArray() -> array; PadLeft(width, c) -> String; PadRight(width, c) -> String
+Insert(index, value) -> String; Remove(start, count) -> String; CompareTo(value) -> int
+@cs type StringBuilder < Object
+Append(value) -> StringBuilder; AppendLine(value) -> StringBuilder; Insert(index, value) -> StringBuilder; Remove(start, length) -> StringBuilder
+Replace(old, new) -> StringBuilder; Clear() -> StringBuilder; ToString() -> String; Length: int
+@cs type TextWriter < Object
+WriteLine(value); Write(value); Flush()
+@cs type TextReader < Object
+ReadLine() -> String; ReadToEnd() -> String; Read() -> int
+@cs type StreamReader < TextReader
+@cs type StreamWriter < TextWriter
+AutoFlush: bool
+@cs type IEnumerable < Object
+Select(selector) -> IEnumerable; Where(predicate) -> IEnumerable; OrderBy(keySelector) -> IEnumerable; OrderByDescending(keySelector) -> IEnumerable
+ThenBy(keySelector) -> IEnumerable; Sum(); Max(); Min(); Average(); Count() -> int; Any(predicate); All(predicate); First(); FirstOrDefault()
+Last(); LastOrDefault(); Distinct() -> IEnumerable; Skip(count) -> IEnumerable; Take(count) -> IEnumerable; Reverse() -> IEnumerable
+ToList() -> List; ToArray() -> array; ToDictionary(keySelector) -> Dictionary; ToHashSet() -> HashSet; GroupBy(keySelector) -> IEnumerable
+Aggregate(func); Contains(value); Zip(second) -> IEnumerable; Concat(second) -> IEnumerable
+@cs type array < IEnumerable
+Length: int; Clone()
+@cs type List < IEnumerable
+Count: int; Add(item); AddRange(items); Insert(index, item); Remove(item); RemoveAt(index); RemoveAll(match) -> int; Clear(); Contains(item)
+IndexOf(item) -> int; Sort(); Reverse(); BinarySearch(item) -> int; Find(match); FindIndex(match) -> int; Exists(match); ForEach(action)
+GetRange(index, count) -> List
+@cs type Dictionary < IEnumerable
+Count: int; Add(key, value); Remove(key); ContainsKey(key); ContainsValue(value); TryGetValue(key, value); TryAdd(key, value); Clear()
+GetValueOrDefault(key, defaultValue); Keys: IEnumerable; Values: IEnumerable
+@cs type SortedDictionary < Dictionary
+@cs type HashSet < IEnumerable
+Count: int; Add(item); Remove(item); Contains(item); Clear(); UnionWith(other); IntersectWith(other); ExceptWith(other)
+@cs type SortedSet < HashSet
+Min; Max; GetViewBetween(lower, upper) -> SortedSet
+@cs type Queue < IEnumerable
+Count: int; Enqueue(item); Dequeue(); Peek(); TryDequeue(result); Clear()
+@cs type Stack < IEnumerable
+Count: int; Push(item); Pop(); Peek(); TryPop(result); Clear()
+@cs type PriorityQueue < Object
+Count: int; Enqueue(element, priority); Dequeue(); Peek(); TryDequeue(element, priority); Clear()
+@cs type LinkedList < IEnumerable
+Count: int; AddFirst(value); AddLast(value); RemoveFirst(); RemoveLast(); First; Last
+@cs type Random < Object
+Next(min, max) -> int; NextDouble() -> double; NextInt64(min, max) -> long
+@cs type BigInteger < Object
+IsZero; IsOne; Sign: int

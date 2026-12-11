@@ -206,7 +206,14 @@ func (a *an) params(t []tok, fs, outer *Scope) {
 			}
 		}
 		if name.s != "" && name.s != "_" {
-			a.define(fs, name.s, KParam, name.pos)
+			y := a.define(fs, name.s, KParam, name.pos)
+			if a.sp.fam == famC {
+				for k := range it {
+					if it[k].pos == name.pos {
+						y.typ = declType(it, k)
+					}
+				}
+			}
 		}
 	}
 }
@@ -547,8 +554,11 @@ func (a *an) goDecl(i int) int {
 		}
 		j := i + 1
 		for ; j < len(t) && t[j].k == tIdent; j += 2 {
-			a.define(sc, t[j].s, k, t[j].pos)
+			y := a.define(sc, t[j].s, k, t[j].pos)
 			if !a.next(j + 1).is(",") {
+				if k == KVar && j == i+1 {
+					a.goVarType(y, j+1, sc)
+				}
 				return j
 			}
 		}
@@ -640,6 +650,7 @@ func (a *an) rustDecl(i int) int {
 			}
 		}
 		a.rustPattern(t[j:k], sc)
+		a.rustLetType(t[j:k], k, sc)
 		return k - 1
 	case x.is("struct") || x.is("enum") || x.is("trait") || x.is("type") || x.is("mod") ||
 		x.k == tIdent && x.s == "union" && a.next(i+1).k == tIdent:
@@ -789,7 +800,9 @@ func (a *an) cDecl(i int) int {
 		switch {
 		case n.is("=") || n.is(";") || n.is(",") || n.is(")") || n.is(":"):
 			y := a.define(sc, x.s, KVar, x.pos)
-			if n.is("=") && y.val == nil {
+			if typ := declType(t, i); typ != "" {
+				y.typ = typ // the written type: the value (null, a subtype) says less
+			} else if n.is("=") && y.val == nil {
 				a.setVal(y, t[i+2:], sc)
 			}
 			return i
@@ -805,4 +818,96 @@ func (a *an) cDecl(i int) int {
 		}
 	}
 	return -1
+}
+
+// declType: the type written before the name at t[i] ("List<Integer> a",
+// "String[] s", "Scanner sc"), as a typ ("t:List", "t:array"); "" for var,
+// val or a type it cannot read.
+func declType(t []tok, i int) string {
+	j := i - 1
+	if j < 0 {
+		return ""
+	}
+	if t[j].is("?") { // C# int?
+		j--
+	}
+	if j >= 0 && t[j].is("]") {
+		return "t:array"
+	}
+	if j >= 0 && (t[j].is(">") || t[j].is(">>")) { // generics: the name before '<'
+		d := 0
+		for ; j >= 0; j-- {
+			switch {
+			case t[j].is(">"):
+				d++
+			case t[j].is(">>"):
+				d += 2
+			case t[j].is("<"):
+				d--
+			}
+			if d <= 0 && t[j].is("<") {
+				break
+			}
+		}
+		j--
+	}
+	if j < 0 || t[j].k != tIdent && t[j].k != tKw {
+		return ""
+	}
+	name := t[j].s
+	switch name {
+	case "var", "val", "dynamic", "auto":
+		return ""
+	case "string":
+		name = "String"
+	}
+	return "t:" + name
+}
+
+// rustLetType: "let v: Vec<i32>" or "let v = Vec::new()" for a single name
+// (pat); k is the ':' or '=' after it.
+func (a *an) rustLetType(pat []tok, k int, sc *Scope) {
+	t := a.t
+	if len(pat) > 0 && pat[0].is("mut") {
+		pat = pat[1:]
+	}
+	if len(pat) != 1 || pat[0].k != tIdent || sc.syms == nil {
+		return
+	}
+	y := sc.syms[pat[0].s]
+	if y == nil || y.Pos != pat[0].pos {
+		return
+	}
+	switch n := a.next(k); {
+	case n.is(":"):
+		m := k + 1
+		for m < len(t) && (t[m].is("&") || t[m].is("&&") || t[m].is("mut")) {
+			m++
+		}
+		if m < len(t) && t[m].k == tIdent {
+			y.typ = "t:" + t[m].s
+		}
+	case n.is("=") && y.val == nil:
+		a.setVal(y, t[k+1:], sc)
+	}
+}
+
+// goVarType: "var x T" or "var x = v" for one name; k is after the name.
+func (a *an) goVarType(y *Sym, k int, sc *Scope) {
+	t := a.t
+	if a.next(k).is("=") {
+		a.setVal(y, t[k+1:], sc)
+		return
+	}
+	for k < len(t) && t[k].is("*") {
+		k++
+	}
+	if k >= len(t) || t[k].k != tIdent {
+		return
+	}
+	name := t[k].s
+	if a.next(k+1).is(".") && a.next(k+2).k == tIdent {
+		name += "." + t[k+2].s // strings.Builder
+	}
+	y.typ = "t:" + name
 }
