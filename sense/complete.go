@@ -162,12 +162,23 @@ func (r *Result) Members(src []rune, dot int, prefix string) (items []Item, ok b
 	c := newCollector(prefix)
 	switch {
 	case cls != nil:
-		for _, y := range cls.order {
-			c.add(Item{y.Name, y.Detail, y.Kind})
+		for _, y := range r.members(cls) {
+			d := y.Detail
+			if d == "" && y.Kind == KField && y.typ != "" {
+				d = typeLabel(y.typ) // not kept for every field: made when shown
+			}
+			c.add(Item{y.Name, d, y.Kind})
+		}
+		if cls.classForm() == "enum" { // name(), ordinal(), values() ...
+			for _, s := range r.sections("t:Enum") {
+				c.section(s)
+			}
 		}
 		var attrs []*Sym
-		for _, y := range cls.attrs {
-			attrs = append(attrs, y)
+		for _, k := range r.chain(cls) {
+			for _, y := range k.attrs {
+				attrs = append(attrs, y)
+			}
 		}
 		sort.Slice(attrs, func(i, j int) bool { return attrs[i].Pos < attrs[j].Pos })
 		for _, y := range attrs {
@@ -209,6 +220,9 @@ func primaryStart(t []tok) int {
 	for i >= 0 {
 		x := t[i]
 		switch {
+		case x.is("!") && i > 0 && (isClose(t[i-1]) || t[i-1].k == tIdent): // TypeScript: st.pop()!.
+			i--
+			continue
 		case isClose(x):
 			d, j := 0, i
 			for ; j >= 0; j-- {

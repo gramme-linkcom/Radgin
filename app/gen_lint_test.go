@@ -123,8 +123,13 @@ func TestCheckersOfTheCurrentTab(t *testing.T) {
 		t.Fatalf("line 2 after the pause: %q", m)
 	}
 
-	tab.saved = tab.ed.Buf.Version // saved: now the file is checked again
+	tab.saved = tab.ed.Buf.Version // saved: the file is checked again, once typing has paused
 	frame(0)
+	time.Sleep(200 * time.Millisecond)
+	if pending() != 0 {
+		t.Fatal("the file was checked at once: the autosave saves it again and again while typing")
+	}
+	frame(genLintFileDelay)
 	answers(1)
 	if r := tab.lint.runs[1]; r.doneVer != tab.saved {
 		t.Fatalf("the file checker did not run after the save: %d, %d", r.doneVer, tab.saved)

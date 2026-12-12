@@ -34,11 +34,25 @@ func primaryEnd(t []tok) int {
 	if i >= len(t) {
 		return 0
 	}
+	for i < len(t) && (t[i].is("&") || t[i].is("*") && i == 0) { // Go: &Cat{}
+		i++
+	}
+	if i < len(t) && (t[i].is("[") || t[i].is("map")) { // []*Cat{...}, map[string]Cat{...}
+		if k := goTypeEnd(t, i); k > i+1 && k < len(t) && (t[k].is("{") || t[k].is("(")) {
+			return match(t, k) + 1
+		}
+		if t[i].is("map") && i+1 < len(t) && t[i+1].is("[") {
+			return 0 // map[string]int that is no literal
+		}
+	}
 	switch x := t[i]; {
 	case isOpen(x):
 		i = match(t, i) + 1
 	case x.k == tIdent || x.k == tStr || x.k == tNum || x.is("this") || x.is("self"):
 		i++
+		if x.k == tIdent && i < len(t) && t[i].is("{") && structLit(t, i) { // Cat{...}, Cat { age: 1 }
+			i = match(t, i) + 1
+		}
 	default:
 		return 0
 	}
@@ -48,9 +62,19 @@ func primaryEnd(t []tok) int {
 			i += 2
 		case t[i].is("(") || t[i].is("["):
 			i = match(t, i) + 1
+		case t[i].is("!") && i+1 < len(t) && isOpen(t[i+1]) && t[i-1].k == tIdent: // vec![1, 2], println!(..)
+			i = match(t, i+1) + 1
+		case t[i].is("::") && i+1 < len(t) && t[i+1].is("<"): // parse::<i64>()
+			if k := angleEnd(t, i+1); k > i+1 {
+				i = k
+				continue
+			}
+			return i
+		case t[i].is("?") && (i+1 == len(t) || t[i+1].k == tNL || t[i+1].is(";") || t[i+1].is(".") || t[i+1].is(")") || t[i+1].is(",")): // Rust: x?
+			i++
 		case t[i].is("<") && t[0].is("new"): // new Map<string, number>()
-			if k := skipType(t, i+1); k < len(t) && t[k].is(">") {
-				i = k + 1
+			if k := angleEnd(t, i); k > i {
+				i = k
 				continue
 			}
 			return i
@@ -80,37 +104,90 @@ func compactCopy(t []tok) []tok {
 
 func (r *Result) symType(y *Sym, depth int) (string, *Scope) {
 	if y.val != nil && depth < 6 {
-		v, sc := y.val, y.valSc
-		y.val = nil // a = b; b = a: no loop
+		v, sc, loop := y.val, y.valSc, y.loop
+		y.val, y.loop = nil, false // a = b; b = a: no loop
 		y.typ, y.cls = r.infer(v, sc, depth+1)
+		if loop {
+			t, c := y.typ, y.cls
+			y.typ, y.cls = r.element(t, c, depth+1, y.value)
+			if y.part > 0 { // for i, x in enumerate(a): the parts of the pair
+				y.typ, y.cls = r.resolveTyp(typArg(y.typ, int(y.part)-1))
+			}
+		}
 	}
 	if y.Kind == KClass && y.scope != nil {
 		return "", y.scope
 	}
-	if y.cls == nil && strings.HasPrefix(y.typ, "t:") {
-		if c := r.classNamed(y.typ[2:]); c != nil {
-			return y.typ, c // "Point p": a class of this file
+	if y.Kind == KType && y.scope != nil && y.typ == "" {
+		return "", y.scope // a Go or Rust type: Cat::new, Cat{}
+	}
+	if y.cls == nil {
+		if t, c := r.resolveTyp(y.typ); c != nil {
+			return t, c // "Point p": a class of this file
 		}
 	}
 	return y.typ, y.cls
 }
 
-// classNamed: the body of the class of this file with the name, if any.
-func (r *Result) classNamed(name string) *Scope {
-	for _, s := range append([]*Scope{r.root}, r.scopes...) {
-		if y := s.syms[name]; y != nil && y.Kind == KClass && y.scope != nil {
-			return y.scope
-		}
+// element: what one step of a loop over something of the type gives.
+func (r *Result) element(typ string, cls *Scope, depth int, value bool) (string, *Scope) {
+	if cls != nil || typ == "" {
+		return "", nil
 	}
-	return nil
+	e, ok := r.memberEntry(typ, "[value]")
+	if !value || !ok {
+		e, ok = r.memberEntry(typ, "[each]")
+	}
+	if !ok {
+		return "", nil
+	}
+	return r.resolveTyp(typFromEntry(e, typ))
+}
+
+// index: what x[i] gives for x of the type.
+func (r *Result) index(typ string, cls *Scope) (string, *Scope) {
+	if cls != nil || typ == "" {
+		return "", nil
+	}
+	if typ == "t:str" || typ == "t:String" {
+		return typ, nil
+	}
+	e, ok := r.memberEntry(typ, "[]")
+	if !ok {
+		return "", nil
+	}
+	return r.resolveTyp(typFromEntry(e, typ))
+}
+
+// typFromEntry: the type an entry of the dictionary gives for a receiver of
+// the type recv ("get(i) -> $0" on "t:List<t:Cat>" gives "t:Cat").
+func typFromEntry(e entry, recv string) string {
+	switch e.ret {
+	case "":
+		return ""
+	case "$":
+		return recv // abs(), min(other): the same type
+	}
+	return fromPlain(e.ret, typArgs(recv))
 }
 
 func (r *Result) ty(py, js string) string {
-	if r.sp.fam == famPy {
+	switch r.sp.fam {
+	case famPy:
 		return "t:" + py
-	}
-	if r.sp.fam == famJS {
+	case famJS:
 		return "t:" + js
+	case famRust:
+		switch py {
+		case "str":
+			return "t:str"
+		case "int":
+			return "t:i32"
+		}
+	case famC:
+		if py == "str" {
+			return "t:String" // Java, C#, Kotlin
+		}
 	}
 	return ""
 }
@@ -127,6 +204,42 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 	var cls *Scope
 	i := 0
 	switch x := t[0]; {
+	case r.sp.fam == famRust && x.k == tIdent && len(t) > 2 && t[1].is("!") && isOpen(t[2]): // vec![..], format!(..)
+		k := match(t, 2)
+		switch x.s {
+		case "vec":
+			if k > 3 {
+				item := splitBrackets(t[3:k])[0]
+				if c := indexTop(item, ";"); c > 0 { // vec![0; n]
+					item = item[:c]
+				}
+				typ = mkTyp("Vec", r.firstType(item, sc, depth))
+			} else {
+				typ = "t:Vec"
+			}
+		case "format":
+			typ = "t:String"
+		}
+		i = k + 1
+	case x.is("&") && len(t) > 1 && r.sp.fam != famJS && r.sp.fam != famPy:
+		return r.infer(t[1:], sc, depth+1) // a pointer is what it points at
+	case r.sp.fam == famGo && (x.is("[") || x.is("map") && len(t) > 1 && t[1].is("[")):
+		typ, i = typeAt(famGo, t, 0, "")
+		if i < len(t) && (t[i].is("{") || t[i].is("(")) {
+			i = match(t, i) + 1
+		}
+	case r.sp.fam == famGo && (x.is("make") || x.is("new")) && len(t) > 2 && t[1].is("("):
+		k := match(t, 1)
+		if items := splitBrackets(t[2:k]); len(items) > 0 {
+			typ, _ = typeAt(famGo, items[0], 0, "")
+		}
+		i = k + 1
+	case x.k == tIdent && len(t) > 1 && t[1].is("{") && structLit(t, 1) && r.sp.fam != famJS && r.sp.fam != famPy:
+		typ, cls = r.call(x, nil, sc, depth) // Cat { age: 1 }: an instance of Cat
+		if typ == "" && cls == nil {
+			typ = mkTyp(x.s)
+		}
+		i = match(t, 1) + 1
 	case x.k == tStr:
 		typ = r.ty("str", "String")
 		if x.s == "/re/" {
@@ -138,15 +251,27 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 		if py && strings.ContainsAny(x.s, ".eE") && !strings.HasPrefix(strings.ToLower(x.s), "0x") {
 			typ = "t:float"
 		}
+		if r.sp.fam == famRust {
+			typ = rustNum(x.s)
+		}
 		i = 1
 	case x.is("["):
 		typ = r.ty("list", "Array")
-		i = match(t, 0) + 1
+		k := match(t, 0)
+		if typ != "" && k > 1 {
+			typ = mkTyp(typ[2:], r.firstType(t[1:k], sc, depth)) // [1, 2]: a list of int
+		}
+		i = k + 1
 	case x.is("{"):
 		k := match(t, 0)
 		typ = r.ty("dict", "Object")
 		if py && k > 1 && !hasTop(t[1:k], ":") {
-			typ = "t:set"
+			typ = mkTyp("set", r.firstType(t[1:k], sc, depth))
+		} else if py && k > 1 {
+			item := splitBrackets(t[1:k])[0]
+			if c := indexTop(item, ":"); c > 0 {
+				typ = mkTyp("dict", r.firstType(item[:c], sc, depth), r.firstType(item[c+1:], sc, depth))
+			}
 		}
 		i = k + 1
 	case x.is("("):
@@ -158,17 +283,25 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 		}
 		i = k + 1
 	case x.is("new") && len(t) > 1 && t[1].k == tIdent:
-		typ, cls = r.call(t[1], nil, sc, depth)
-		i = 2 // past the name
-		if i < len(t) && t[i].is("<") {
-			if k := skipType(t, i+1); k < len(t) && t[k].is(">") {
-				i = k + 1
+		nf := famC
+		if r.sp.fam == famJS {
+			nf = famJS
+		}
+		nt, k := typeAt(nf, t, 1, "") // new System.Text.StringBuilder(), new HashMap<String, List<Integer>>()
+		if b := typBase(nt); len(b) > 2 && k < len(t) && (t[k].is("(") || t[k].is("{")) {
+			typ, cls = r.call(tok{k: tIdent, s: b[2:], pos: t[1].pos}, nil, sc, depth)
+			if len(typArgs(nt)) > 0 {
+				typ = nt // new ArrayList<String>(): a list of String; new Stack<Point>() of the file's own class too
 			}
+			i = k
+		} else {
+			typ, cls = r.call(t[1], nil, sc, depth)
+			i = 2 // past the name
 		}
 		if i < len(t) && t[i].is("(") {
 			i = match(t, i) + 1
 		}
-	case x.k == tIdent || x.is("this") || x.is("self"):
+	case x.k == tIdent || x.is("this") || x.is("self") || x.is("super"):
 		i = 1
 		if i < len(t) && t[i].is("(") {
 			k := match(t, i)
@@ -185,16 +318,58 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 		case (t[i].is(".") || t[i].is("?.") || t[i].is("::")) && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].k == tKw):
 			m := t[i+1].s
 			i += 2
+			turbo := ""
+			if i+1 < len(t) && t[i].is("::") && t[i+1].is("<") { // parse::<i64>()
+				nt, k := typeAt(famRust, t, i+2, "")
+				turbo = nt
+				if k < len(t) && (t[k].is(">") || t[k].is(">>")) {
+					k++
+				}
+				i = k
+			}
 			call := i < len(t) && t[i].is("(")
+			var args []tok
 			if call {
-				i = match(t, i) + 1
+				k := match(t, i)
+				args = t[i+1 : k]
+				i = k + 1
 			}
 			typ, cls = r.member(typ, cls, m, call, depth)
+			if turbo != "" {
+				switch m {
+				case "parse":
+					typ, cls = r.resolveTyp(mkTyp("Result", turbo))
+				case "collect", "sum", "product", "into":
+					typ, cls = r.resolveTyp(turbo)
+				}
+			}
+			if call && r.sp.fam == famJS && (m == "map" || m == "flatMap") && cls == nil { // a.map(Number): numbers
+				if len(args) == 1 && args[0].k == tIdent {
+					switch args[0].s {
+					case "Number", "String", "Boolean", "parseInt", "parseFloat":
+						e := args[0].s
+						if e == "parseInt" || e == "parseFloat" {
+							e = "Number"
+						}
+						typ = mkTyp("Array", "t:"+e)
+					}
+				}
+			}
 		case t[i].is("["):
-			i = match(t, i) + 1
-			if typ != "t:str" && typ != "t:String" {
+			k := match(t, i)
+			if !hasTop(t[i+1:k], ":") || r.sp.fam != famPy { // a[1:3] is a piece of a: the same type
+				typ, cls = r.index(typ, cls)
+			}
+			i = k + 1
+		case t[i].is("!") && r.sp.fam == famJS: // TypeScript: x! is not null
+			i++
+		case t[i].is("?") && r.sp.fam == famRust: // x?: what is inside the Option or Result
+			if b := typBase(typ); b == "t:Option" || b == "t:Result" {
+				typ, cls = r.resolveTyp(typArg(typ, 0))
+			} else {
 				typ, cls = "", nil
 			}
+			i++
 		case t[i].is("("):
 			i = match(t, i) + 1
 			typ, cls = "", nil
@@ -209,6 +384,14 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 func (r *Result) name(x tok, sc *Scope, depth int) (string, *Scope) {
 	if x.is("this") {
 		return "", r.classOf(sc)
+	}
+	if x.is("super") {
+		if c := r.classOf(sc); c != nil {
+			if ch := r.chain(c); len(ch) > 1 {
+				return "", ch[1]
+			}
+		}
+		return "", nil
 	}
 	if y := r.lookup(x.s, sc); y != nil {
 		typ, cls := r.symType(y, depth)
@@ -232,7 +415,16 @@ func callResult(typ string) string {
 
 // call: what calling the name returns.
 func (r *Result) call(x tok, args []tok, sc *Scope, depth int) (string, *Scope) {
-	if y := r.lookup(x.s, sc); y != nil {
+	y := r.lookup(x.s, sc)
+	if r.sp.fam == famPy && (y == nil || y.imp) { // sorted(a), defaultdict(list): by what they are given
+		if t := r.pyCall(x.s, args, sc, depth); t != "" {
+			return t, nil
+		}
+	}
+	if y != nil {
+		if (y.Kind == KFunc || y.Kind == KMethod) && y.ret != "" {
+			return r.resolveTyp(y.ret)
+		}
 		typ, cls := r.symType(y, depth)
 		if y.Kind == KClass {
 			return callResult(typ), cls
@@ -263,18 +455,24 @@ func globalSec(sp *Spec) string {
 
 // member: what .m (called when call) of something of the type holds.
 func (r *Result) member(typ string, cls *Scope, m string, call bool, depth int) (string, *Scope) {
+	if cls == nil {
+		typ, cls = r.resolveTyp(typ)
+	}
 	if cls != nil {
-		var y *Sym
-		if cls.attrs != nil {
-			y = cls.attrs[m]
-		}
+		y := r.findMember(cls, m)
 		if y == nil {
-			y = cls.syms[m]
+			return "", nil
 		}
-		if y == nil || y.Kind == KMethod || y.Kind == KFunc {
+		if y.Kind == KMethod || y.Kind == KFunc {
+			if call {
+				return r.resolveTyp(r.substParams(y.ret, cls, typ))
+			}
 			return "", nil
 		}
 		t2, c2 := r.symType(y, depth+1)
+		if t2 = r.substParams(t2, cls, typ); c2 == nil {
+			t2, c2 = r.resolveTyp(t2)
+		}
 		if call {
 			return callResult(t2), nil
 		}
@@ -284,11 +482,17 @@ func (r *Result) member(typ string, cls *Scope, m string, call bool, depth int) 
 	if !ok {
 		return "", nil
 	}
+	if (e.kind == KFunc || e.kind == KMethod) && call {
+		return r.resolveTyp(typFromEntry(e, typ))
+	}
+	if strings.ContainsAny(e.ret, "$<") {
+		e.ret = substRet(e.ret, typ)
+	}
 	et := e.typ()
 	if call {
-		return callResult(et), nil
+		return r.resolveTyp(callResult(et))
 	}
-	return et, nil // a method not called ("input = sys.stdin.readline") keeps what it returns
+	return r.resolveTyp(et) // a method not called ("input = sys.stdin.readline") keeps what it returns
 }
 
 // sections: the dictionary sections holding the members of the type.
@@ -301,9 +505,9 @@ func (r *Result) sections(typ string) []string {
 	case strings.HasPrefix(typ, "mod:"):
 		return []string{lang + " mod " + typ[4:]}
 	case strings.HasPrefix(typ, "t:") || strings.HasPrefix(typ, "k:"):
-		return typeChain(lang + " type " + typ[2:])
+		return typeChain(lang + " type " + typBase(typ)[2:])
 	case strings.HasPrefix(typ, "s:"):
-		return []string{lang + " static " + typ[2:]}
+		return []string{lang + " static " + typBase(typ)[2:]}
 	}
 	return nil
 }

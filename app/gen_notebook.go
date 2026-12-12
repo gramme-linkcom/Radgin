@@ -350,6 +350,7 @@ func (u *UI) chooseKernel(nb *notebook, c kernelChoice) {
 	u.S.NbKernels[nb.path] = c.key
 	if c.py != nil {
 		u.S.PyEnv = c.py.Path
+		u.lintGen++ // the Python syntax check follows it
 	}
 	u.stateDirty = true
 	// record it in the notebook, as Jupyter and VS Code do

@@ -39,27 +39,27 @@ readFileSync(path, options) -> String; writeFileSync(file, data); existsSync(pat
 @js static path
 join(...paths) -> String; resolve(...paths) -> String; basename(path) -> String; dirname(path) -> String; extname(path) -> String
 @js type Array
-length: Number; push(...items); pop(); shift(); unshift(...items); slice(start, end) -> Array; splice(start, deleteCount, ...items) -> Array
-concat(...items) -> Array; join(separator) -> String; reverse() -> Array; sort(compareFn) -> Array; indexOf(item) -> Number
-lastIndexOf(item) -> Number; includes(item); find(predicate); findIndex(predicate) -> Number; findLast(predicate)
-findLastIndex(predicate) -> Number; filter(predicate) -> Array; map(callbackfn) -> Array; forEach(callbackfn); reduce(callbackfn, initialValue)
-reduceRight(callbackfn, initialValue); some(predicate); every(predicate); fill(value, start, end) -> Array; flat(depth) -> Array
-flatMap(callback) -> Array; keys(); values(); entries(); at(index); toSorted(compareFn) -> Array; toReversed() -> Array
+length: Number; push(...items); pop() -> $0; shift() -> $0; unshift(...items); slice(start, end) -> Array<$0>; splice(start, deleteCount, ...items) -> Array<$0>; [each]() -> $0; [](i) -> $0
+concat(...items) -> Array<$0>; join(separator) -> String; reverse() -> Array<$0>; sort(compareFn) -> Array<$0>; indexOf(item) -> Number
+lastIndexOf(item) -> Number; includes(item); find(predicate) -> $0; findIndex(predicate) -> Number; findLast(predicate) -> $0
+findLastIndex(predicate) -> Number; filter(predicate) -> Array<$0>; map(callbackfn) -> Array; forEach(callbackfn); reduce(callbackfn, initialValue)
+reduceRight(callbackfn, initialValue); some(predicate); every(predicate); fill(value, start, end) -> Array<$0>; flat(depth) -> Array
+flatMap(callback) -> Array; keys() -> Array<Number>; values() -> Array<$0>; entries(); at(index) -> $0; toSorted(compareFn) -> Array<$0>; toReversed() -> Array<$0>
 with(index, value) -> Array
 @js type String
-length: Number; split(separator, limit) -> Array; trim() -> String; trimStart() -> String; trimEnd() -> String
+length: Number; split(separator, limit) -> Array<String>; trim() -> String; trimStart() -> String; trimEnd() -> String
 toUpperCase() -> String; toLowerCase() -> String; replace(pattern, replacement) -> String; replaceAll(pattern, replacement) -> String
 slice(start, end) -> String; substring(start, end) -> String; indexOf(search) -> Number; lastIndexOf(search) -> Number
 includes(search); startsWith(search); endsWith(search); charAt(index) -> String; charCodeAt(index) -> Number
 codePointAt(index) -> Number; padStart(length, fill) -> String; padEnd(length, fill) -> String; repeat(count) -> String
-at(index) -> String; match(regexp) -> Array; matchAll(regexp); search(regexp) -> Number; localeCompare(that) -> Number
+at(index) -> String; match(regexp) -> Array<String>; matchAll(regexp); search(regexp) -> Number; localeCompare(that) -> Number
 normalize(form) -> String; concat(...strings) -> String
 @js type Number
 toFixed(digits) -> String; toString(radix) -> String; toPrecision(precision) -> String
 @js type Map
-size: Number; get(key); set(key, value); has(key); delete(key); clear(); keys(); values(); entries(); forEach(callbackfn)
+[each]() -> Array<$0,$1>; size: Number; get(key) -> $1; set(key, value) -> Map<$0,$1>; has(key); delete(key); clear(); keys() -> Array<$0>; values() -> Array<$1>; entries(); forEach(callbackfn)
 @js type Set
-size: Number; add(value); has(value); delete(value); clear(); keys(); values(); entries(); forEach(callbackfn)
+size: Number; add(value) -> Set<$0>; has(value); delete(value); clear(); keys() -> Array<$0>; values() -> Array<$0>; entries(); forEach(callbackfn); [each]() -> $0
 @js type Promise
 then(onfulfilled, onrejected) -> Promise; catch(onrejected) -> Promise; finally(onfinally) -> Promise
 @js type Date

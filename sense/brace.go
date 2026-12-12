@@ -97,8 +97,8 @@ func (a *an) bracePunct(i int) int {
 			a.decl = -1
 		}
 	case "(":
-		if a.sp.fam == famJS {
-			if k := match(t, i); a.next(k + 1).is("=>") {
+		if a.sp.fam == famJS || a.sp.fam == famC {
+			if k := match(t, i); a.next(k+1).is("=>") || a.sp.fam == famC && a.next(k+1).is("->") {
 				return a.arrowParams(i, k, k+1)
 			}
 		}
@@ -169,7 +169,8 @@ func (a *an) params(t []tok, fs, outer *Scope) {
 		return
 	}
 	items := splitAngle(t)
-	named := false // Go: either every parameter has a name or none has
+	var pend []*Sym // Go: "a, b int" gives a the type of b
+	named := false  // Go: either every parameter has a name or none has
 	if a.sp.fam == famGo {
 		for _, it := range items {
 			if len(it) >= 2 && it[0].k == tIdent && !it[1].is(".") {
@@ -207,11 +208,28 @@ func (a *an) params(t []tok, fs, outer *Scope) {
 		}
 		if name.s != "" && name.s != "_" {
 			y := a.define(fs, name.s, KParam, name.pos)
-			if a.sp.fam == famC {
+			switch a.sp.fam {
+			case famC:
 				for k := range it {
 					if it[k].pos == name.pos {
 						y.typ = declType(it, k)
 					}
+				}
+			case famGo:
+				if named && len(it) == 1 {
+					pend = append(pend, y)
+				} else if named {
+					y.typ = goParamType(it[1:])
+					for _, q := range pend {
+						q.typ = y.typ
+					}
+					pend = nil
+				}
+			case famRust:
+				if c := indexTop(it, ":"); c > 0 {
+					y.typ, _ = typeAt(famRust, it, c+1, a.selfName(outer))
+				} else if name.s == "self" && outer.kind == scClass && outer.className() != "" {
+					y.typ = mkTyp(outer.className())
 				}
 			}
 		}
@@ -285,17 +303,22 @@ func (a *an) jsDecl(i int) int {
 			j = skipType(t, j+1) + 1 // generics
 		}
 		if a.next(j).is("(") {
-			return a.function(y, j)
+			k := a.function(y, j)
+			a.tsRet(y, k)
+			return k
 		}
 		return j - 1
 	case x.is("class"):
 		cs := a.newScope(sc, scClass, x.pos)
 		j := i + 1
-		if n := a.next(j); n.k == tIdent {
+		if n := a.next(j); n.k == tIdent && !n.is("extends") && !n.is("implements") {
 			y := a.define(sc, n.s, KClass, n.pos)
 			y.scope = cs
+			cs.class().name = n.s
+			cs.class().tparams = tparamNames(t, j+1)
 			j++
 		}
+		a.jsBases(cs, j)
 		a.pending, a.pendAt = cs, a.depth
 		return j - 1
 	case x.is("const") || x.is("let") || x.is("var"):
@@ -315,7 +338,13 @@ func (a *an) jsDecl(i int) int {
 	case x.is("interface") || x.is("enum") ||
 		x.k == tIdent && (x.s == "namespace" || x.s == "type" && (a.next(i+2).is("=") || a.next(i+2).is("<"))) && a.next(i+1).k == tIdent:
 		if n := a.next(i + 1); n.k == tIdent {
-			a.define(sc, n.s, KType, n.pos)
+			y := a.define(sc, n.s, KType, n.pos)
+			if x.is("interface") && y.scope == nil { // interface Point { x: number }: its body is a class
+				cs := a.newScope(sc, scClass, x.pos)
+				cs.class().name, cs.class().tparams, y.scope = n.s, tparamNames(t, i+2), cs
+				a.jsBases(cs, i+2)
+				a.pending, a.pendAt = cs, a.depth
+			}
 			return i + 1
 		}
 		return i
@@ -337,10 +366,73 @@ func (a *an) jsDecl(i int) int {
 			if sc.kind == scClass {
 				kind = KMethod
 			}
-			return a.function(a.define(sc, x.s, kind, x.pos), i+1)
+			y := a.define(sc, x.s, kind, x.pos)
+			k2 := a.function(y, i+1)
+			a.tsRet(y, k2)
+			return k2
 		}
+	case sc.kind == scClass && x.k == tIdent && (a.lineStart(i) || i > 0 && (tsModifier[t[i-1].s] || t[i-1].is("}"))) &&
+		(a.next(i+1).is(":") || (a.next(i+1).is("?") || a.next(i+1).is("!")) && a.next(i+2).is(":") || a.next(i+1).is("=")):
+		// a field of a class: name: Type = value;
+		y := a.define(sc, x.s, KField, x.pos)
+		j := i + 1
+		if a.next(j).is("?") || a.next(j).is("!") {
+			j++
+		}
+		if a.next(j).is(":") {
+			k := skipType(t, j+1)
+			y.typ, _ = typeAt(famJS, t[:k], j+1, "")
+			a.exprUses(t[j+1:k], sc)
+			return k - 1
+		}
+		if y.val == nil {
+			a.setVal(y, t[j+1:], sc)
+		}
+		return i
 	}
 	return -1
+}
+
+// tsRet reads ": Type" after the parameters of the function y that close at
+// t[k] (TypeScript).
+func (a *an) tsRet(y *Sym, k int) {
+	if y == nil || !a.next(k+1).is(":") {
+		return
+	}
+	e := skipType(a.t, k+2)
+	y.ret, _ = typeAt(famJS, a.t[:e], k+2, "")
+	if lbl := typeLabel(y.ret); lbl != "" {
+		y.Detail += ": " + lbl
+	}
+}
+
+// jsBases reads "extends A<T> implements B" after a class's name.
+func (a *an) jsBases(cs *Scope, j int) {
+	t := a.t
+	for ; j < len(t) && !t[j].is("{") && !t[j].is(";") && t[j].k != tNL; j++ {
+		switch {
+		case t[j].is("<"):
+			j = skipAngle(t, j) - 1
+		case t[j].is("extends") || t[j].is("implements"):
+			j++
+			for j < len(t) {
+				typ, k := typeAt(famJS, t, j, "")
+				if b := typBase(typ); len(b) > 2 {
+					cs.addBase(b[2:])
+				}
+				j = k
+				if j < len(t) && t[j].is("(") {
+					j = match(t, j) + 1
+				}
+				if j < len(t) && t[j].is(",") {
+					j++
+					continue
+				}
+				break
+			}
+			j--
+		}
+	}
 }
 
 // binding defines the name or destructuring pattern at j (after let, const,
@@ -369,11 +461,17 @@ func (a *an) binding(j int, sc *Scope) int {
 	}
 	if a.next(j).is(":") { // TypeScript
 		k := skipType(t, j+1)
+		if y != nil {
+			y.typ, _ = typeAt(famJS, t[:k], j+1, "")
+		}
 		a.exprUses(t[j+1:k], sc)
 		j = k
 	}
 	if y != nil && a.next(j).is("=") && y.val == nil && y.typ == "" {
 		a.setVal(y, t[j+1:], sc)
+	}
+	if y != nil && a.next(j).s == "of" && !y.loop && y.typ == "" { // for (const k of nums)
+		a.setIter(y, t[j+1:], sc)
 	}
 	return j
 }
@@ -401,6 +499,7 @@ func (a *an) pattern(t []tok, sc *Scope, k SymKind, local bool) {
 
 func (a *an) jsParams(t []tok, fs, outer *Scope) {
 	expect := true
+	var last *Sym
 	for i := 0; i < len(t); i++ {
 		x := t[i]
 		switch {
@@ -409,16 +508,19 @@ func (a *an) jsParams(t []tok, fs, outer *Scope) {
 		case x.is("...") || x.is("?"):
 		case expect && x.k == tIdent && tsModifier[x.s] && i+1 < len(t) && (t[i+1].k == tIdent || t[i+1].is("{") || t[i+1].is("[")):
 		case expect && x.k == tIdent:
-			a.define(fs, x.s, KParam, x.pos)
+			last = a.define(fs, x.s, KParam, x.pos)
 			expect = false
 		case expect && x.is("this"):
 			expect = false
 		case expect && (x.is("{") || x.is("[")):
 			k := match(t, i)
 			a.pattern(t[i+1:k], fs, KParam, false)
-			i, expect = k, false
+			i, expect, last = k, false, nil
 		case x.is(":"):
 			k := skipType(t, i+1)
+			if last != nil {
+				last.typ, _ = typeAt(famJS, t[:k], i+1, "") // name: Cat
+			}
 			a.exprUses(t[i+1:k], outer)
 			i = k - 1
 		case x.is("="):
@@ -441,9 +543,12 @@ func (a *an) arrowParams(from, to, arrow int) int {
 		a.pending, a.pendAt = fs, a.depth
 	}
 	if t[from].is("(") {
-		a.jsParams(t[from+1:to], fs, outer)
+		a.params(t[from+1:to], fs, outer)
+		if items := splitAngle(t[from+1 : to]); len(items) == 1 && len(items[0]) == 1 && items[0][0].k == tIdent {
+			a.typeLambda(fs.syms[items[0][0].s], from, outer)
+		}
 	} else {
-		a.define(fs, t[from].s, KParam, t[from].pos)
+		a.typeLambda(a.define(fs, t[from].s, KParam, t[from].pos), from, outer)
 	}
 	return arrow
 }
@@ -488,20 +593,27 @@ func (a *an) goDecl(i int) int {
 	case x.is("func"):
 		j := i + 1
 		var fs *Scope
+		recv := ""
 		if a.next(j).is("(") {
 			if k := match(t, j); a.next(k+1).k == tIdent && (a.next(k+2).is("(") || a.next(k+2).is("[")) {
 				fs = a.newScope(sc, scFunc, x.pos) // the receiver
 				a.params(t[j+1:k], fs, sc)
+				recv = a.goRecv(t[j+1 : k])
 				j = k + 1
 			}
 		}
 		var y *Sym
 		if n := a.next(j); n.k == tIdent {
-			kind := KFunc
-			if fs != nil {
-				kind = KMethod
+			if recv != "" { // func (c *Cat) Purr(): a member of Cat, written apart
+				y = &Sym{Name: n.s, Kind: KMethod, Pos: n.pos}
+				a.apart = append(a.apart, &apartMethods{recv: recv, syms: []*Sym{y}})
+			} else {
+				kind := KFunc
+				if fs != nil {
+					kind = KMethod
+				}
+				y = a.define(sc, n.s, kind, n.pos)
 			}
-			y = a.define(sc, n.s, kind, n.pos)
 			j++
 		}
 		if a.next(j).is("[") { // type parameters
@@ -517,6 +629,10 @@ func (a *an) goDecl(i int) int {
 			if y != nil {
 				y.scope = fs
 				y.Detail = render(t[j : m+1])
+				if typ := a.goResult(m + 1); typ != "" {
+					y.ret = typ
+					y.Detail += " " + typeLabel(typ)
+				}
 			}
 			a.params(t[j+1:m], fs, sc)
 			a.pending, a.pendAt = fs, a.depth
@@ -553,6 +669,13 @@ func (a *an) goDecl(i int) int {
 			return m
 		}
 		j := i + 1
+		if k == KType && a.next(j).k == tIdent && (a.next(j+1).is("struct") || a.next(j+1).is("interface")) && a.next(j+2).is("{") {
+			y := a.define(sc, t[j].s, KType, t[j].pos) // the body is its class
+			cs := a.newScope(sc, scClass, t[j+2].pos)
+			cs.class().name, y.scope = t[j].s, cs
+			a.pending, a.pendAt = cs, a.depth
+			return j + 1
+		}
 		for ; j < len(t) && t[j].k == tIdent; j += 2 {
 			y := a.define(sc, t[j].s, k, t[j].pos)
 			if !a.next(j + 1).is(",") {
@@ -583,6 +706,8 @@ func (a *an) goDecl(i int) int {
 			}
 		}
 		return end
+	case sc.kind == scClass && (x.k == tIdent || x.is("*")) && a.lineStart(i):
+		return a.goField(i, sc)
 	case x.k == tIdent && !(i > 0 && t[i-1].is(".")):
 		// a, b := ...
 		var names []tok
@@ -597,11 +722,16 @@ func (a *an) goDecl(i int) int {
 			break
 		}
 		if a.next(j).is(":=") {
-			for _, n := range names {
+			rng := a.next(j + 1).is("range") // for i, v := range xs
+			for k, n := range names {
 				if n.s != "_" {
 					y := a.define(sc, n.s, KVar, n.pos)
-					if len(names) == 1 && y.val == nil {
-						a.setVal(y, t[j+1:], sc)
+					switch {
+					case rng && !y.loop:
+						a.setIter(y, t[min(j+2, len(t)):], sc)
+						y.value = k == 1
+					case (len(names) == 1 || k == 0) && y.val == nil:
+						a.setVal(y, t[j+1:], sc) // x, err := f(): x is the first thing f gives
 					}
 				}
 			}
@@ -629,7 +759,14 @@ func (a *an) rustDecl(i int) int {
 			j++ // generics
 		}
 		if a.next(j).is("(") {
-			return a.function(y, j)
+			k := a.function(y, j)
+			if y != nil && a.next(k+1).is("->") {
+				y.ret, _ = typeAt(famRust, t, k+2, a.selfName(sc))
+				if lbl := typeLabel(y.ret); lbl != "" {
+					y.Detail += " -> " + lbl
+				}
+			}
+			return k
 		}
 		return j - 1
 	case x.is("let") || x.is("for"):
@@ -652,11 +789,27 @@ func (a *an) rustDecl(i int) int {
 		a.rustPattern(t[j:k], sc)
 		a.rustLetType(t[j:k], k, sc)
 		return k - 1
+	case x.is("impl"):
+		if k := a.rustImpl(i); k >= 0 {
+			return k
+		}
 	case x.is("struct") || x.is("enum") || x.is("trait") || x.is("type") || x.is("mod") ||
 		x.k == tIdent && x.s == "union" && a.next(i+1).k == tIdent:
 		if n := a.next(i + 1); n.k == tIdent {
-			a.define(sc, n.s, KType, n.pos)
+			y := a.define(sc, n.s, KType, n.pos)
+			if x.is("struct") || x.is("enum") || x.is("trait") {
+				if b := a.rustBody(i + 2); b >= 0 { // its fields, variants or methods
+					cs := a.newScope(sc, scClass, t[b].pos)
+					cs.class().name, cs.class().form, y.scope = n.s, x.s, cs
+					a.pending, a.pendAt = cs, a.depth
+					return b - 1
+				}
+			}
 			return i + 1
+		}
+	case sc.kind == scClass && (sc.classForm() == "struct" || sc.classForm() == "enum") && x.k == tIdent && a.rustItemStart(i):
+		if k := a.rustMember(i, sc); k >= 0 {
+			return k
 		}
 	case x.is("const") || x.is("static"):
 		j := i + 1
@@ -708,7 +861,11 @@ func (a *an) rustPattern(t []tok, sc *Scope) {
 		case unicode.IsUpper([]rune(x.s)[0]):
 			a.use(x, sc) // None, a constant or an enum's variant
 		default:
-			a.define(sc, x.s, KVar, x.pos)
+			if y := a.define(sc, x.s, KVar, x.pos); y.Pos != x.pos { // let x again: a new variable that shadows
+				ny := &Sym{Name: x.s, Kind: KVar, Pos: x.pos}
+				sc.syms[x.s] = ny
+				sc.order = append(sc.order, ny)
+			}
 		}
 	}
 }
@@ -730,6 +887,9 @@ func (a *an) closure(i int) int {
 		return -1
 	}
 	a.params(t[i+1:k], a.cur(), a.cur())
+	if items := splitAngle(t[i+1 : k]); len(items) == 1 && len(items[0]) == 1 && items[0][0].k == tIdent {
+		a.typeLambda(a.cur().syms[items[0][0].s], i, a.cur())
+	}
 	return k
 }
 
@@ -742,7 +902,7 @@ func cTypePrev(p tok) bool {
 	case tKw:
 		return cTypeKw[p.s]
 	case tPunct:
-		return p.s == ">" || p.s == "]" || p.s == "?"
+		return p.s == ">" || p.s == ">>" || p.s == "]" || p.s == "?"
 	}
 	return false
 }
@@ -759,11 +919,32 @@ func (a *an) cDecl(i int) int {
 			return -1 // "enum class": the class follows
 		}
 		cs := a.newScope(sc, scClass, x.pos)
-		cs.name = n.s
+		cs.class().name = n.s
 		y := a.define(sc, n.s, KClass, n.pos)
 		y.scope = cs
+		a.cBases(cs, i+2)
+		cs.class().tparams = tparamNames(t, i+2)
+		if x.is("enum") {
+			cs.class().form, cs.class().consts = "enum", enumConstEnd(t, i+2)
+		}
+		if x.s == "record" && a.next(i+2).is("(") { // record Point(int x, int y): its components
+			m := match(t, i+2)
+			a.recordParts(cs, t[i+3:m])
+			a.pending, a.pendAt = cs, a.depth
+			return m
+		}
 		a.pending, a.pendAt = cs, a.depth
 		return i + 1
+	case sc.kind == scClass && sc.classForm() == "enum" && x.k == tIdent && i < sc.info.consts && i > 0 && (t[i-1].is("{") || t[i-1].is(",") || t[i-1].k == tNL && i > 1 && (t[i-2].is("{") || t[i-2].is(","))):
+		// RED, GREEN(1), BLUE { ... }: the constants of an enum
+		y := a.define(sc, x.s, KConst, x.pos)
+		y.typ = mkTyp(sc.className())
+		if n := a.next(i + 1); n.is("(") || n.is("{") {
+			return match(t, i+1)
+		}
+		return i
+	case x.k == tIdent && (a.next(i+1).is("->") || a.next(i+1).is("=>")) && i > 0 && lambdaPrev(t[i-1]):
+		return a.arrowParams(i, i, i+1) // Java x -> ..., C# x => ...
 	case x.is("fun"):
 		j := i + 1
 		for j < len(t) && !t[j].is("(") && t[j].k != tNL {
@@ -782,8 +963,13 @@ func (a *an) cDecl(i int) int {
 		n := a.next(i + 1)
 		if n.k == tIdent {
 			y := a.define(sc, n.s, KVar, n.pos)
-			if e := i + 2; a.next(e).is("=") && y.val == nil {
+			switch e := i + 2; {
+			case a.next(e).is("=") && y.val == nil:
 				a.setVal(y, t[e+1:], sc)
+			case a.next(e).is("in") || a.next(e).is(":") && i > 0 && t[i-1].is("("):
+				a.setIter(y, t[min(e+1, len(t)):], sc) // for (var k : list), foreach (var k in list)
+			case a.next(e).is(":"): // Kotlin: val x: List<Cat>
+				y.typ, _ = typeAt(famC, t, e+1, "")
 			}
 			return i + 1
 		}
@@ -796,18 +982,25 @@ func (a *an) cDecl(i int) int {
 			}
 			return m
 		}
-	case x.k == tIdent && sc.kind == scClass && sc.name == x.s && a.next(i+1).is("(") && (i == 0 || !t[i-1].is(".") && !t[i-1].is("new")):
+	case x.k == tIdent && sc.kind == scClass && sc.className() == x.s && a.next(i+1).is("(") && (i == 0 || !t[i-1].is(".") && !t[i-1].is("new")):
 		// a constructor: its parameters are its own, not the class's members
 		return a.function(nil, i+1)
-	case x.k == tIdent && i > 0 && cTypePrev(t[i-1]) && !(i > 1 && t[i-2].is(".")):
+	case x.k == tIdent && i > 0 && cTypePrev(t[i-1]) && qualTypeOK(t, i):
 		n := a.next(i + 1)
 		switch {
-		case n.is("=") || n.is(";") || n.is(",") || n.is(")") || n.is(":"):
+		case sc.kind == scClass && (n.is("=>") || n.is("{") && propBody(t, i+2)):
+			// public string Name { get; set; } and public int Area => w * h;: a property
+			y := a.define(sc, x.s, KField, x.pos)
+			y.typ = declType(t, i)
+			return i
+		case n.is("=") || n.is(";") || n.is(",") || n.is(")") || n.is(":") || n.is("in"):
 			y := a.define(sc, x.s, KVar, x.pos)
 			if typ := declType(t, i); typ != "" {
 				y.typ = typ // the written type: the value (null, a subtype) says less
 			} else if n.is("=") && y.val == nil {
 				a.setVal(y, t[i+2:], sc)
+			} else if (n.is(":") || n.is("in")) && !y.loop {
+				a.setIter(y, t[min(i+2, len(t)):], sc) // for (var k : list) / foreach (var k in list)
 			}
 			return i
 		case n.is("("):
@@ -819,8 +1012,13 @@ func (a *an) cDecl(i int) int {
 				}
 				y := a.define(sc, x.s, kind, x.pos)
 				k := a.function(y, i+1)
-				if r := t[i-1]; (r.k == tIdent || r.k == tKw) && !r.is("new") && !r.is("return") {
-					y.Detail += " -> " + r.s // what it returns, so "()" is not all there is to read
+				if r := t[i-1]; (r.k == tIdent || r.k == tKw) && !r.is("new") && !r.is("return") || r.is(">") || r.is("]") {
+					y.ret = declType(t, i)
+					if lbl := typeLabel(y.ret); lbl != "" {
+						y.Detail += " -> " + lbl // what it returns, so "()" is not all there is to read
+					} else if r.s == "void" {
+						y.Detail += " -> void"
+					}
 				}
 				return k
 			}
@@ -829,56 +1027,36 @@ func (a *an) cDecl(i int) int {
 	return -1
 }
 
-// declType: the type written before the name at t[i] ("List<Integer> a",
-// "String[] s", "Scanner sc"), as a typ ("t:List", "t:array"); "" for var,
-// val or a type it cannot read.
-func declType(t []tok, i int) string {
-	j := i - 1
-	if j < 0 {
-		return ""
-	}
-	if t[j].is("?") { // C# int?
-		j--
-	}
-	if j >= 0 && t[j].is("]") {
-		return "t:array"
-	}
-	if j >= 0 && (t[j].is(">") || t[j].is(">>")) { // generics: the name before '<'
-		d := 0
-		for ; j >= 0; j-- {
-			switch {
-			case t[j].is(">"):
-				d++
-			case t[j].is(">>"):
-				d += 2
-			case t[j].is("<"):
-				d--
-			}
-			if d <= 0 && t[j].is("<") {
-				break
-			}
-		}
-		j--
-	}
-	if j < 0 || t[j].k != tIdent && t[j].k != tKw {
-		return ""
-	}
-	name := t[j].s
-	switch name {
-	case "var", "val", "dynamic", "auto":
-		return ""
-	case "string":
-		name = "String"
-	}
-	return "t:" + name
-}
-
 // rustLetType: "let v: Vec<i32>" or "let v = Vec::new()" for a single name
 // (pat); k is the ':' or '=' after it.
 func (a *an) rustLetType(pat []tok, k int, sc *Scope) {
 	t := a.t
 	if len(pat) > 0 && pat[0].is("mut") {
 		pat = pat[1:]
+	}
+	if len(pat) == 4 && pat[0].k == tIdent && (pat[0].s == "Some" || pat[0].s == "Ok") && pat[1].is("(") && pat[2].k == tIdent && a.next(k).is("=") && sc.syms != nil {
+		if y := sc.syms[pat[2].s]; y != nil && y.Pos == pat[2].pos && !y.loop { // if let Some(x) = opt
+			a.setIter(y, t[k+1:], sc)
+		}
+		return
+	}
+	if len(pat) >= 5 && pat[0].is("(") && a.next(k).is("in") && sc.syms != nil { // for (i, x) in pairs
+		n := 0
+		for _, p := range pat[1 : len(pat)-1] {
+			if p.k != tIdent {
+				continue
+			}
+			n++
+			if y := sc.syms[p.s]; y != nil && y.Pos == p.pos && !y.loop && p.s != "_" {
+				m := k + 1
+				for m < len(t) && (t[m].is("&") || t[m].is("&&") || t[m].is("mut")) {
+					m++
+				}
+				a.setIter(y, t[min(m, len(t)):], sc)
+				y.part = int8(n)
+			}
+		}
+		return
 	}
 	if len(pat) != 1 || pat[0].k != tIdent || sc.syms == nil {
 		return
@@ -889,15 +1067,15 @@ func (a *an) rustLetType(pat []tok, k int, sc *Scope) {
 	}
 	switch n := a.next(k); {
 	case n.is(":"):
+		y.typ, _ = typeAt(famRust, t, k+1, a.selfName(sc)) // let v: Vec<Cat> = ...
+	case n.is("=") && y.val == nil:
+		a.setVal(y, t[k+1:], sc)
+	case n.is("in") && !y.loop: // for k in &v
 		m := k + 1
 		for m < len(t) && (t[m].is("&") || t[m].is("&&") || t[m].is("mut")) {
 			m++
 		}
-		if m < len(t) && t[m].k == tIdent {
-			y.typ = "t:" + t[m].s
-		}
-	case n.is("=") && y.val == nil:
-		a.setVal(y, t[k+1:], sc)
+		a.setIter(y, t[min(m, len(t)):], sc)
 	}
 }
 
@@ -908,15 +1086,5 @@ func (a *an) goVarType(y *Sym, k int, sc *Scope) {
 		a.setVal(y, t[k+1:], sc)
 		return
 	}
-	for k < len(t) && t[k].is("*") {
-		k++
-	}
-	if k >= len(t) || t[k].k != tIdent {
-		return
-	}
-	name := t[k].s
-	if a.next(k+1).is(".") && a.next(k+2).k == tIdent {
-		name += "." + t[k+2].s // strings.Builder
-	}
-	y.typ = "t:" + name
+	y.typ, _ = typeAt(famGo, t, k, "") // var xs []*Dog, var sb strings.Builder
 }

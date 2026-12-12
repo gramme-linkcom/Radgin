@@ -16,6 +16,10 @@ type Engine struct {
 	// Emit receives asynchronous events ("debug:stopped", "debug:exited",
 	// "debug:running", "debug:log", "pch:status"). It is called from background goroutines.
 	Emit func(name string, data interface{})
+
+	// PythonHint, if set, gives the Python the user chose; the Python
+	// syntax check uses it before looking on PATH.
+	PythonHint func() string
 }
 
 func New() *Engine {

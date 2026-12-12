@@ -34,12 +34,15 @@ type LintTool struct {
 	Names    bool     `json:"names,omitempty"`    // it reports unused and undefined names, so the built-in warnings step aside
 
 	// built-in checkers only
+	internal      bool                                                       // it needs no program: it is always there
+	pyFind        bool                                                       // the program is a Python found by Engine.pythonExe
 	group         string                                                     // the first installed checker of a group runs
 	plan          func(a *Engine, t *LintTool, path string) (*LintRun, bool) // how to run it on path
 	patterns      []*regexp.Regexp
 	sevOf         func(msg string) (sev, clean string) // the severity a message implies
 	byteCols      bool                                 // its columns count bytes (Go)
 	missingOnFail bool                                 // a failed run means it is not really installed (python)
+	ignore        *regexp.Regexp                       // messages that are no mistake of the code
 }
 
 // LintRun is a checker ready to run on one file.
@@ -50,7 +53,8 @@ type LintRun struct {
 	tool    *LintTool
 	exe     string
 	args    []string
-	argsFor func(src string) []string // arguments that depend on the text
+	argsFor func(src string) []string     // arguments that depend on the text
+	fn      func(src string) []Diagnostic // a check done here, with no program (exe is empty)
 	dir     string
 	file    string
 	key     string
@@ -101,14 +105,15 @@ for w in ws:
     print('<stdin>:%d: warning: %s' % (w.lineno, w.message))
 `
 
+// lintInternalMax is the largest text the editor's own checkers read.
+const lintInternalMax = 2 << 20
+
 // builtinLintTools: of each group, the first one installed runs.
 var builtinLintTools = []*LintTool{
 	// Python: Ruff, otherwise Python itself for the syntax
 	{Name: "Ruff", Ext: pyExt, Cmd: "ruff", group: "py", Stdin: true, Names: true, sevOf: ruffSeverity,
 		Args: []string{"check", "--output-format=concise", "--no-fix", "--quiet", "--stdin-filename", "${file}", "-"}},
-	{Name: "Python", Ext: pyExt, Cmd: "python", group: "py", Stdin: true, missingOnFail: true, Args: []string{"-c", pyCompile}},
-	{Name: "Python", Ext: pyExt, Cmd: "python3", group: "py", Stdin: true, missingOnFail: true, Args: []string{"-c", pyCompile}},
-	{Name: "Python", Ext: pyExt, Cmd: "py", group: "py", Stdin: true, missingOnFail: true, Args: []string{"-3", "-c", pyCompile}},
+	{Name: "Python", Ext: pyExt, group: "py", Stdin: true, missingOnFail: true, plan: pythonPlan, pyFind: true, Args: []string{"-c", pyCompile}},
 	// Go: gofmt for the syntax while typing, go build for the rest after a save
 	{Name: "gofmt", Ext: []string{"go"}, Cmd: "gofmt", group: "go-syntax", Stdin: true, Severity: "error", byteCols: true,
 		Args: []string{"-e", "-l"}},
@@ -132,10 +137,26 @@ var builtinLintTools = []*LintTool{
 		patterns: []*regexp.Regexp{
 			regexp.MustCompile(`(?m)^(?P<file>.+):(?P<line>\d+)\r?\n.*\r?\n(?P<caret>[ \t]*)\^.*\r?\n(?:[ \t]*\r?\n)?(?P<msg>\w*Error: .+?)\r?$`),
 		}},
-	// shell scripts
+	// Java: javac on the saved file
+	{Name: "javac", Ext: []string{"java"}, Cmd: "javac", group: "java", plan: javacPlan, patterns: []*regexp.Regexp{javacPattern}, ignore: javacIgnore},
+	// JSON: checked in the editor, with no program
+	{Name: "JSON", Ext: []string{"json"}, group: "json", Stdin: true, plan: jsonPlan, internal: true},
+	// shell scripts: ShellCheck if it is installed, else the structure only
 	{Name: "ShellCheck", Ext: []string{"sh", "bash"}, Cmd: "shellcheck", group: "sh", Stdin: true,
 		Args: []string{"-f", "gcc", "-S", "warning", "-e", "SC2148", "-"}},
+	{Name: "シェル構文", Ext: []string{"sh", "bash"}, group: "sh", Stdin: true, plan: internalPlan(lintShell), internal: true},
+	// the rest are checked in the editor, with no program (lint_*.go)
+	{Name: "TOML", Ext: []string{"toml"}, group: "toml", Stdin: true, plan: internalPlan(lintTOML), internal: true},
+	{Name: "YAML", Ext: []string{"yaml", "yml"}, group: "yaml", Stdin: true, plan: internalPlan(lintYAML), internal: true},
+	{Name: "XML", Ext: xmlExt, group: "xml", Stdin: true, plan: internalPlan(lintXML), internal: true},
+	{Name: "HTML", Ext: []string{"html", "htm", "xhtml"}, group: "html", Stdin: true, plan: internalPlan(lintHTML), internal: true},
+	{Name: "CSS", Ext: []string{"css"}, group: "css", Stdin: true, plan: internalPlan(lintCSS), internal: true},
+	{Name: "PowerShell", Ext: []string{"ps1", "psm1", "psd1"}, group: "ps", Stdin: true, plan: internalPlan(lintPowerShell), internal: true},
+	{Name: "SQL", Ext: []string{"sql"}, group: "sql", Stdin: true, plan: internalPlan(lintSQL), internal: true},
 }
+
+// xmlExt: the files that are XML, with their usual extensions.
+var xmlExt = []string{"xml", "svg", "csproj", "vbproj", "fsproj", "props", "targets", "xaml", "axaml", "plist", "xsd", "xsl", "xslt", "resx", "nuspec", "rss", "atom", "gpx", "kml", "wsdl", "storyboard", "xib"}
 
 func ruffSeverity(msg string) (string, string) {
 	msg = strings.Replace(msg, " [*] ", " ", 1) // "fixable"
@@ -421,11 +442,19 @@ func (a *Engine) LintToolsFound() []string {
 		if seen[t.Name] {
 			continue
 		}
+		if t.internal {
+			seen[t.Name] = true
+			out = append(out, t.Name)
+			continue
+		}
 		cmd := t.Cmd
 		if cmd == "" {
 			cmd = compiler
 		}
 		exe := lookTool(cmd)
+		if t.pyFind {
+			exe, _ = a.pythonExe()
+		}
 		if exe == "" || isBroken(t.Name+"\x00"+exe) {
 			continue
 		}
@@ -481,7 +510,20 @@ func (c *capped) Write(p []byte) (int, error) {
 
 // Run checks the file; src is its text (what the checker reads when it
 // takes standard input). Cancelling ctx ends the checker and what it started.
-func (r *LintRun) Run(ctx context.Context, src string) ([]Diagnostic, error) {
+func (r *LintRun) Run(ctx context.Context, src string) (ds []Diagnostic, err error) {
+	if r.fn != nil {
+		// a checker of the editor's own: a huge text (a dump, a bundle) is
+		// left alone, and a mistake in it must not take the editor down
+		if len(src) > lintInternalMax {
+			return []Diagnostic{}, nil
+		}
+		defer func() {
+			if recover() != nil {
+				ds, err = []Diagnostic{}, nil
+			}
+		}()
+		return r.fn(src), nil
+	}
 	args := r.args
 	if r.argsFor != nil {
 		args = r.argsFor(src)
@@ -504,9 +546,9 @@ func (r *LintRun) Run(ctx context.Context, src string) ([]Diagnostic, error) {
 	job := killWithUs(cmd.Process) // what it starts ends with it (go build's compilers ...)
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
-	var err error
+	var werr error
 	select {
-	case err = <-done:
+	case werr = <-done:
 		job.close()
 	case <-tctx.Done():
 		job.close()
@@ -519,10 +561,10 @@ func (r *LintRun) Run(ctx context.Context, src string) ([]Diagnostic, error) {
 	}
 	text := strings.ToValidUTF8(out.buf.String(), "?")
 	ds, matched := r.tool.parse(text, r.file, r.Stdin, src)
-	if err != nil && !matched {
+	if werr != nil && !matched {
 		var ee *exec.ExitError
-		if !errors.As(err, &ee) {
-			return nil, &LintError{Name: r.Name, Output: err.Error()}
+		if !errors.As(werr, &ee) {
+			return nil, &LintError{Name: r.Name, Output: werr.Error()}
 		}
 		if r.tool.missingOnFail || ee.ExitCode() == 9009 || strings.Contains(text, "Microsoft Store") {
 			markBroken(r.key) // the Store's python stand-in, a py launcher without Python ...
@@ -593,7 +635,7 @@ func (t *LintTool) parse(out, file string, stdin bool, src string) (ds []Diagnos
 					msg = strings.TrimSpace(m[i])
 				}
 			}
-			if line <= 0 || msg == "" || !lintFileMatches(f, file, stdin) {
+			if line <= 0 || msg == "" || !lintFileMatches(f, file, stdin) || t.ignore != nil && t.ignore.MatchString(msg) {
 				continue
 			}
 			switch sev {

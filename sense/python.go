@@ -152,6 +152,9 @@ func (a *an) pyStmt(t []tok, sc *Scope) *Scope {
 		}
 		return nil
 	case x.is("@"):
+		if len(t) > i+1 && t[i+1].k == tIdent && (t[i+1].s == "property" || t[i+1].s == "cached_property") {
+			a.prop = true // what follows is read like an attribute: q.size
+		}
 		a.pyExpr(t[i+1:], sc)
 		return nil
 	case x.k == tIdent && x.s == "type" && len(t) > 2 && t[1].k == tIdent && (t[2].is("=") || t[2].is("[")):
@@ -270,8 +273,10 @@ loop:
 // pyTarget defines the names assigned in seg ("a", "a, b", "x: int"); the
 // rest of it (a.b, a[i]) only uses names.
 func (a *an) pyTarget(seg []tok, sc *Scope, value []tok, single bool) {
+	annot := ""
 	if k := topColon(seg, 0); k < len(seg) {
 		a.pyExpr(seg[k+1:], sc)
+		annot, _ = typeAt(famPy, seg, k+1, "") // x: list[int] = ...
 		seg = seg[:k]
 	}
 	var defs []tok
@@ -290,7 +295,9 @@ func (a *an) pyTarget(seg []tok, sc *Scope, value []tok, single bool) {
 			if seg[i+1].is(".") && i+2 < len(seg) && seg[i+2].k == tIdent && (i+3 == len(seg) || seg[i+3].is(",")) {
 				if cls := a.selfClass(x.s, sc); cls != nil {
 					y := a.attrDef(cls, seg[i+2])
-					if single && len(seg) == 3 && y.val == nil && y.typ == "" {
+					if annot != "" && y.typ == "" {
+						y.typ = annot // self.m: Dict[str, P] = {}
+					} else if single && len(seg) == 3 && y.val == nil && y.typ == "" {
 						a.setVal(y, value, sc)
 					}
 				}
@@ -311,7 +318,9 @@ func (a *an) pyTarget(seg []tok, sc *Scope, value []tok, single bool) {
 		}
 		y := a.define(sc, x.s, k, x.pos)
 		if len(defs) == 1 && single && len(seg) == 1 {
-			if y.val == nil && y.typ == "" {
+			if annot != "" {
+				y.typ = annot // what it is written to hold says more than its first value
+			} else if y.val == nil && y.typ == "" {
 				a.setVal(y, value, sc)
 			}
 			if sc.kind == scFunc && y.Kind == KVar {
@@ -402,6 +411,7 @@ func (a *an) pyExpr(t []tok, sc *Scope) {
 // pyFor defines the targets of "for ... in" and returns the index of "in".
 func (a *an) pyFor(t []tok, j int, sc *Scope) int {
 	d := 0
+	var defs []*Sym
 	for ; j < len(t); j++ {
 		x := t[j]
 		switch {
@@ -413,9 +423,17 @@ func (a *an) pyFor(t []tok, j int, sc *Scope) int {
 				return j - 1
 			}
 		case d == 0 && x.is("in"):
+			for k, d := range defs { // for k in nums: k is what nums holds
+				if !d.loop {
+					a.setIter(d, t[j+1:], sc)
+					if len(defs) > 1 {
+						d.part = int8(k + 1) // for i, x in pairs
+					}
+				}
+			}
 			return j
 		case x.k == tIdent && !t[j-1].is("."):
-			a.define(sc, x.s, KLoop, x.pos)
+			defs = append(defs, a.define(sc, x.s, KLoop, x.pos))
 		}
 	}
 	return j
@@ -454,6 +472,8 @@ func (a *an) pyDef(t []tok, sc *Scope) *Scope {
 		k = KMethod
 	}
 	y := a.define(sc, t[1].s, k, t[1].pos)
+	prop := a.prop && sc.kind == scClass
+	a.prop = false
 	fs := a.newScope(sc, scFunc, t[0].pos)
 	y.scope = fs
 	p := 2
@@ -470,8 +490,12 @@ func (a *an) pyDef(t []tok, sc *Scope) *Scope {
 	if p < c {
 		if t[p].is("->") && p+1 < c {
 			y.Detail += " -> " + render(t[p+1:c])
+			y.ret, _ = typeAt(famPy, t[:c], p+1, "")
 		}
 		a.pyExpr(t[p:c], sc)
+	}
+	if prop {
+		y.Kind, y.typ = KField, y.ret // @property: used like an attribute
 	}
 	if c+1 < len(t) {
 		a.pyStmt(t[c+1:], fs)
@@ -482,6 +506,7 @@ func (a *an) pyDef(t []tok, sc *Scope) *Scope {
 func (a *an) pyParams(t []tok, outer, fs *Scope) {
 	method := outer.kind == scClass
 	expect, first := true, true
+	var last *Sym
 	for i := 0; i < len(t); i++ {
 		x := t[i]
 		switch {
@@ -494,8 +519,12 @@ func (a *an) pyParams(t []tok, outer, fs *Scope) {
 				y.cls = outer
 			}
 			first, expect = false, false
+			last = y
 		case x.is(":"):
 			m := itemEnd(t, i+1, "=")
+			if last != nil && last.cls == nil {
+				last.typ, _ = typeAt(famPy, t[:m], i+1, "") // name: Cat, items: list[int]
+			}
 			a.pyExpr(t[i+1:m], outer)
 			i = m - 1
 		case x.is("="):
@@ -520,8 +549,14 @@ func (a *an) pyClass(t []tok, sc *Scope) *Scope {
 	if p < len(t) && t[p].is("(") {
 		q := match(t, p)
 		a.pyExpr(t[p:q+1], sc)
+		for _, item := range splitBrackets(t[p+1 : q]) { // class Cat(Animal, Base): what it extends
+			if typ, _ := typeAt(famPy, item, 0, ""); len(typBase(typ)) > 2 && indexTop(item, "=") < 0 {
+				cs.addBase(typBase(typ)[2:])
+			}
+		}
 		p = q + 1
 	}
+	cs.class().name = t[1].s
 	if c := topColon(t, p); c+1 < len(t) {
 		a.pyStmt(t[c+1:], cs)
 	}

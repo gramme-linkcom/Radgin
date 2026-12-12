@@ -38,17 +38,17 @@ swap(x, y); replace(dest, src); take(dest)
 max(a, b); min(a, b); Reverse; Ordering
 
 @rs type Iter
-map(f) -> Iter; filter(p) -> Iter; filter_map(f) -> Iter; enumerate() -> Iter; rev() -> Iter; zip(other) -> Iter; skip(n) -> Iter
-take(n) -> Iter; chain(other) -> Iter; cloned() -> Iter; copied() -> Iter; peekable() -> Iter; step_by(step) -> Iter; flat_map(f) -> Iter
-take_while(p) -> Iter; skip_while(p) -> Iter; collect(); sum(); product(); count() -> usize; max(); min(); max_by_key(f); min_by_key(f)
-fold(init, f); any(f) -> bool; all(f) -> bool; find(p); position(p); last(); nth(n); for_each(f); next(); scan(init, f) -> Iter
+map(f) -> Iter; filter(p) -> Iter<$0>; filter_map(f) -> Iter; enumerate() -> Iter<tuple<usize,$0>>; rev() -> Iter<$0>; zip(other) -> Iter; skip(n) -> Iter<$0>; [each]() -> $0
+take(n) -> Iter<$0>; chain(other) -> Iter<$0>; cloned() -> Iter<$0>; copied() -> Iter<$0>; peekable() -> Iter<$0>; step_by(step) -> Iter<$0>; flat_map(f) -> Iter
+take_while(p) -> Iter<$0>; skip_while(p) -> Iter<$0>; collect() -> Vec<$0>; sum(); product(); count() -> usize; max() -> Option<$0>; min() -> Option<$0>; max_by_key(f) -> Option<$0>; min_by_key(f) -> Option<$0>
+fold(init, f); any(f) -> bool; all(f) -> bool; find(p) -> Option<$0>; position(p); last() -> Option<$0>; nth(n) -> Option<$0>; for_each(f); next() -> Option<$0>; scan(init, f) -> Iter
 windows(size) -> Iter; chunks(size) -> Iter
 @rs type Vec < Iter
-push(value); pop(); len() -> usize; is_empty() -> bool; insert(index, element); remove(index); clear(); sort(); sort_unstable()
-sort_by(compare); sort_by_key(f); sort_unstable_by_key(f); reverse(); dedup(); contains(x) -> bool; iter() -> Iter; iter_mut() -> Iter
-into_iter() -> Iter; first(); last(); get(index); swap(a, b); extend(iter); truncate(len); retain(f); binary_search(x); join(sep) -> String
-concat(); resize(new_len, value); split_off(at) -> Vec; drain(range) -> Iter; capacity() -> usize; to_vec() -> Vec; clone() -> Vec
-windows(size) -> Iter; chunks(size) -> Iter; fill(value); partition_point(pred) -> usize
+push(value); pop() -> Option<$0>; len() -> usize; is_empty() -> bool; insert(index, element); remove(index) -> $0; clear(); sort(); sort_unstable(); [](i) -> $0
+sort_by(compare); sort_by_key(f); sort_unstable_by_key(f); reverse(); dedup(); contains(x) -> bool; iter() -> Iter<$0>; iter_mut() -> Iter<$0>
+into_iter() -> Iter<$0>; first() -> Option<$0>; last() -> Option<$0>; get(index) -> Option<$0>; swap(a, b); extend(iter); truncate(len); retain(f); binary_search(x); join(sep) -> String
+concat(); resize(new_len, value); split_off(at) -> Vec<$0>; drain(range) -> Iter<$0>; capacity() -> usize; to_vec() -> Vec<$0>; clone() -> Vec<$0>
+windows(size) -> Iter<Vec<$0>>; chunks(size) -> Iter<Vec<$0>>; fill(value); partition_point(pred) -> usize
 @rs type String
 push(ch); push_str(s); pop(); len() -> usize; is_empty() -> bool; chars() -> Iter; bytes() -> Iter; as_bytes(); as_str() -> String
 trim() -> String; split(pat) -> Iter; split_whitespace() -> Iter; lines() -> Iter; parse(); to_string() -> String; to_uppercase() -> String
@@ -56,21 +56,21 @@ to_lowercase() -> String; contains(pat) -> bool; starts_with(pat) -> bool; ends_
 repeat(n) -> String; clear(); insert(idx, ch); remove(idx); clone() -> String; char_indices() -> Iter; into_bytes() -> Vec
 @rs type str < String
 @rs type HashMap
-insert(k, v); get(k); get_mut(k); remove(k); contains_key(k) -> bool; len() -> usize; is_empty() -> bool; entry(key) -> Entry
-keys() -> Iter; values() -> Iter; values_mut() -> Iter; iter() -> Iter; clear(); extend(iter)
+insert(k, v) -> Option<$1>; get(k) -> Option<$1>; get_mut(k) -> Option<$1>; remove(k) -> Option<$1>; contains_key(k) -> bool; len() -> usize; is_empty() -> bool; entry(key) -> Entry<$0,$1>; [](k) -> $1; [each]() -> $0
+keys() -> Iter<$0>; values() -> Iter<$1>; values_mut() -> Iter<$1>; iter() -> Iter<$0>; clear(); extend(iter)
 @rs type BTreeMap < HashMap
 range(r) -> Iter; first_key_value(); last_key_value(); pop_first(); pop_last()
 @rs type Entry
-or_insert(default); or_insert_with(f); or_default(); and_modify(f) -> Entry
+or_insert(default) -> $1; or_insert_with(f) -> $1; or_default() -> $1; and_modify(f) -> Entry<$0,$1>
 @rs type HashSet
-insert(v) -> bool; remove(v) -> bool; contains(v) -> bool; len() -> usize; is_empty() -> bool; iter() -> Iter; clear()
-union(other) -> Iter; intersection(other) -> Iter; difference(other) -> Iter
+insert(v) -> bool; remove(v) -> bool; contains(v) -> bool; len() -> usize; is_empty() -> bool; iter() -> Iter<$0>; clear(); [each]() -> $0
+union(other) -> Iter<$0>; intersection(other) -> Iter<$0>; difference(other) -> Iter<$0>
 @rs type BTreeSet < HashSet
-range(r) -> Iter; first(); last(); pop_first(); pop_last()
+range(r) -> Iter<$0>; first() -> Option<$0>; last() -> Option<$0>; pop_first() -> Option<$0>; pop_last() -> Option<$0>
 @rs type VecDeque < Iter
-push_back(value); push_front(value); pop_back(); pop_front(); front(); back(); len() -> usize; is_empty() -> bool; iter() -> Iter; clear()
+push_back(value); push_front(value); pop_back() -> Option<$0>; pop_front() -> Option<$0>; front() -> Option<$0>; back() -> Option<$0>; len() -> usize; is_empty() -> bool; iter() -> Iter<$0>; clear(); [](i) -> $0
 @rs type BinaryHeap
-push(item); pop(); peek(); len() -> usize; is_empty() -> bool; into_sorted_vec() -> Vec; clear()
+push(item); pop() -> Option<$0>; peek() -> Option<$0>; len() -> usize; is_empty() -> bool; into_sorted_vec() -> Vec<$0>; clear()
 @rs type Stdin
 read_line(buf); lines() -> Iter; lock() -> StdinLock; read_to_string(buf)
 @rs type StdinLock
@@ -79,3 +79,38 @@ read_line(buf); lines() -> Iter; read_to_string(buf)
 lock() -> StdoutLock; flush()
 @rs type StdoutLock
 flush()
+@rs type Option
+unwrap() -> $0; expect(msg) -> $0; unwrap_or(default) -> $0; unwrap_or_default() -> $0; unwrap_or_else(f) -> $0; is_some() -> bool; is_none() -> bool
+map(f) -> Option; and_then(f) -> Option; ok_or(err) -> Result<$0>; as_ref() -> Option<$0>; as_mut() -> Option<$0>; cloned() -> Option<$0>
+copied() -> Option<$0>; take() -> Option<$0>; filter(pred) -> Option<$0>; or(other) -> Option<$0>; iter() -> Iter<$0>; [each]() -> $0
+@rs type Result
+unwrap() -> $0; expect(msg) -> $0; unwrap_or(default) -> $0; unwrap_or_default() -> $0; unwrap_err() -> $1; is_ok() -> bool; is_err() -> bool
+ok() -> Option<$0>; err() -> Option<$1>; map(f) -> Result; map_err(f) -> Result; and_then(f) -> Result; [each]() -> $0
+@rs type Int
+abs() -> $; pow(exp) -> $; min(other) -> $; max(other) -> $; clamp(lo, hi) -> $; signum() -> $; to_string() -> String; rem_euclid(rhs) -> $
+div_euclid(rhs) -> $; abs_diff(other) -> $; checked_add(rhs) -> Option<$>; checked_sub(rhs) -> Option<$>; checked_mul(rhs) -> Option<$>
+checked_div(rhs) -> Option<$>; saturating_add(rhs) -> $; saturating_sub(rhs) -> $; saturating_mul(rhs) -> $; wrapping_add(rhs) -> $
+wrapping_sub(rhs) -> $; wrapping_mul(rhs) -> $; leading_zeros() -> u32; trailing_zeros() -> u32; count_ones() -> u32; is_positive() -> bool
+is_negative() -> bool; swap_bytes() -> $; isqrt() -> $; ilog2() -> u32; ilog10() -> u32; cmp(other); partial_cmp(other); clone() -> $
+@rs type i8 < Int
+@rs type i16 < Int
+@rs type i32 < Int
+@rs type i64 < Int
+@rs type i128 < Int
+@rs type isize < Int
+@rs type u8 < Int
+@rs type u16 < Int
+@rs type u32 < Int
+@rs type u64 < Int
+@rs type u128 < Int
+@rs type usize < Int
+@rs type f32 < Float
+@rs type f64 < Float
+@rs type Float
+abs() -> $; sqrt() -> $; powi(n) -> $; powf(n) -> $; floor() -> $; ceil() -> $; round() -> $; trunc() -> $; min(other) -> $; max(other) -> $
+sin() -> $; cos() -> $; tan() -> $; ln() -> $; log10() -> $; log2() -> $; exp() -> $; hypot(other) -> $; atan2(other) -> $; to_string() -> String
+is_nan() -> bool; is_finite() -> bool; clamp(lo, hi) -> $; signum() -> $; to_degrees() -> $; to_radians() -> $; cbrt() -> $; clone() -> $
+@rs type char
+is_alphabetic() -> bool; is_numeric() -> bool; is_alphanumeric() -> bool; is_whitespace() -> bool; is_uppercase() -> bool; is_lowercase() -> bool
+is_ascii_digit() -> bool; is_ascii_alphabetic() -> bool; to_digit(radix) -> Option<u32>; to_ascii_uppercase() -> char; to_ascii_lowercase() -> char
+to_string() -> String; len_utf8() -> usize

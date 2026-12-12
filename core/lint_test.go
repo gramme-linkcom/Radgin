@@ -283,10 +283,101 @@ func TestLintInstalledCheckers(t *testing.T) {
 			t.Fatalf("%+v", ds)
 		}
 	})
+	t.Run("javac", func(t *testing.T) {
+		// the file is called Foo.java while the class is Main: no mistake here
+		syn := "import java.util.*;\npublic class Main {\n\tpublic static void main(String[] a) {\n\t\tint x = 1\n\t}\n}\n"
+		ds := run(t, "javac", "Foo.java", syn)
+		if len(ds) != 1 || ds[0].Line != 4 || ds[0].Severity != "error" || ds[0].Col != 12 {
+			t.Fatalf("a syntax error: %+v", ds)
+		}
+		// the tabs and the あ before the mistake must not shift its column
+		typ := "public class Main {\n\tpublic static void main(String[] a) {\n\t\tString s = \"あ\"; foo(s);\n\t}\n}\n"
+		if ds = run(t, "javac", "Foo.java", typ); len(ds) != 1 || ds[0].Line != 3 || ds[0].Col != 19 {
+			t.Fatalf("a type error: %+v", ds)
+		}
+		for _, d := range ds {
+			if strings.Contains(d.Message, "should be declared in a file") {
+				t.Fatalf("the file name is no mistake: %+v", d)
+			}
+		}
+		if ds := run(t, "javac", "Ok.java", "public class Ok { void f() {} }\n"); len(ds) != 0 {
+			t.Fatalf("clean code: %+v", ds)
+		}
+	})
 	t.Run("python", func(t *testing.T) {
 		ds := run(t, "Python", "e.py", "def f(:\n    pass\n")
 		if len(ds) != 1 || ds[0].Line != 1 || ds[0].Severity != "error" {
 			t.Fatalf("%+v", ds)
 		}
 	})
+}
+
+func TestLintJSON(t *testing.T) {
+	cases := []struct {
+		name, src string
+		line, col int // 0: no mistake
+	}{
+		{"fine", "{\"a\": [1, 2, {\"b\": null}], \"c\": \"あ\"}", 0, 0},
+		{"empty", "  \n", 0, 0},
+		{"comments and trailing commas (JSONC)", "{\n  // note\n  \"a\": 1, /* x */\n  \"b\": [1, 2,],\n}\n", 0, 0},
+		{"a slash inside a string is no comment", "{\"u\": \"http://x/*y*/\"}", 0, 0},
+		{"a missing comma", "{\n  \"a\": 1\n  \"b\": 2\n}\n", 3, 3},
+		{"an unclosed object (the last character)", "{\"a\": 1,\n \"b\": 2\n", 2, 8},
+		{"single quotes", "{'a': 1}", 1, 2},
+		{"text after the value", "{\"a\": 1} x", 1, 10},
+		{"the column counts characters", "{\"あい\": tru}", 1, 11},
+	}
+	for _, c := range cases {
+		ds := lintJSON(c.src)
+		if c.line == 0 {
+			if len(ds) != 0 {
+				t.Errorf("%s: %+v", c.name, ds)
+			}
+			continue
+		}
+		if len(ds) != 1 || ds[0].Line != c.line || ds[0].Col != c.col || ds[0].Severity != "error" {
+			t.Errorf("%s: got %+v, want %d:%d", c.name, ds, c.line, c.col)
+		}
+	}
+	a := testEngine()
+	ps := a.LintPlans(filepath.Join(t.TempDir(), "x.json"))
+	if len(ps) != 1 || ps[0].Name != "JSON" || !ps[0].Stdin {
+		t.Fatalf("a .json file gets the JSON check, which reads the text: %+v", ps)
+	}
+	if ds, err := ps[0].Run(context.Background(), "{"); err != nil || len(ds) != 1 {
+		t.Fatalf("%+v %v", ds, err)
+	}
+	found := strings.Join(a.LintToolsFound(), ",")
+	if !strings.Contains(found, "JSON") {
+		t.Fatalf("it is listed as there: %s", found)
+	}
+}
+
+func TestLintPythonSkipsTheStoreStandIn(t *testing.T) {
+	dir := t.TempDir()
+	stub := filepath.Join(dir, "Microsoft", "WindowsApps")
+	real := filepath.Join(dir, "Python312")
+	for _, d := range []string{stub, real} {
+		os.MkdirAll(d, 0o755)
+		os.WriteFile(filepath.Join(d, "python.exe"), nil, 0o755)
+		os.WriteFile(filepath.Join(d, "python3"), nil, 0o755)
+	}
+	t.Setenv("PATH", stub+string(os.PathListSeparator)+real)
+	a := testEngine()
+	exe, launcher := a.pythonExe()
+	if exe == "" || launcher || strings.Contains(strings.ToLower(exe), "windowsapps") || !strings.HasPrefix(exe, real) {
+		t.Fatalf("the Store's stand-in comes first on PATH, the real one is meant: %q", exe)
+	}
+	// the Python chosen in the editor comes before PATH
+	chosen := filepath.Join(dir, "venv", "python.exe")
+	os.MkdirAll(filepath.Dir(chosen), 0o755)
+	os.WriteFile(chosen, nil, 0o755)
+	a.PythonHint = func() string { return chosen }
+	if exe, _ := a.pythonExe(); exe != chosen {
+		t.Fatalf("the chosen Python: %q", exe)
+	}
+	a.PythonHint = func() string { return filepath.Join(dir, "gone", "python.exe") }
+	if exe, _ := a.pythonExe(); !strings.HasPrefix(exe, real) {
+		t.Fatalf("a chosen Python that is gone falls back to PATH: %q", exe)
+	}
 }

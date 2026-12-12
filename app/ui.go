@@ -20,6 +20,7 @@ import (
 
 	"radgin/core"
 	"radgin/editor"
+	"radgin/jupyter"
 	"radgin/theme"
 )
 
@@ -237,6 +238,17 @@ type debugState struct {
 
 func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explorer) *UI {
 	u := &UI{w: w, f: f, eng: eng, expl: ex, S: loadState(), cfg: eng.GetSettings()}
+	// the Python syntax check uses the Python chosen for notebooks and runs,
+	// else the first one the notebooks' scan has found (never waits for it)
+	eng.PythonHint = func() string {
+		if p := u.S.PyEnv; p != "" {
+			return p
+		}
+		if envs := jupyter.FindPythons(u.gen.root); len(envs) > 0 {
+			return envs[0].Path
+		}
+		return ""
+	}
 	u.syncPyPaths(false) // before the first scan
 	u.ed = editor.NewCodeEditor(f)
 	u.ed.FontSize = unit.Sp(u.cfg.FontSize)

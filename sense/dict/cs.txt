@@ -54,34 +54,51 @@ ReadLine() -> String; ReadToEnd() -> String; Read() -> int
 @cs type StreamWriter < TextWriter
 AutoFlush: bool
 @cs type IEnumerable < Object
-Select(selector) -> IEnumerable; Where(predicate) -> IEnumerable; OrderBy(keySelector) -> IEnumerable; OrderByDescending(keySelector) -> IEnumerable
-ThenBy(keySelector) -> IEnumerable; Sum(); Max(); Min(); Average(); Count() -> int; Any(predicate); All(predicate); First(); FirstOrDefault()
-Last(); LastOrDefault(); Distinct() -> IEnumerable; Skip(count) -> IEnumerable; Take(count) -> IEnumerable; Reverse() -> IEnumerable
-ToList() -> List; ToArray() -> array; ToDictionary(keySelector) -> Dictionary; ToHashSet() -> HashSet; GroupBy(keySelector) -> IEnumerable
-Aggregate(func); Contains(value); Zip(second) -> IEnumerable; Concat(second) -> IEnumerable
+Select(selector) -> IEnumerable; Where(predicate) -> IEnumerable<$0>; OrderBy(keySelector) -> IEnumerable<$0>; OrderByDescending(keySelector) -> IEnumerable<$0>; [each]() -> $0
+ThenBy(keySelector) -> IEnumerable<$0>; Sum(); Max() -> $0; Min() -> $0; Average(); Count() -> int; Any(predicate); All(predicate); First() -> $0; FirstOrDefault() -> $0
+Last() -> $0; LastOrDefault() -> $0; Distinct() -> IEnumerable<$0>; Skip(count) -> IEnumerable<$0>; Take(count) -> IEnumerable<$0>; Reverse() -> IEnumerable<$0>
+ToList() -> List<$0>; ToArray() -> array<$0>; ToDictionary(keySelector) -> Dictionary; ToHashSet() -> HashSet<$0>; GroupBy(keySelector) -> IEnumerable
+Aggregate(func); Contains(value); Zip(second) -> IEnumerable; Concat(second) -> IEnumerable<$0>
 @cs type array < IEnumerable
-Length: int; Clone()
+Length: int; Clone() -> array<$0>; [](i) -> $0
 @cs type List < IEnumerable
-Count: int; Add(item); AddRange(items); Insert(index, item); Remove(item); RemoveAt(index); RemoveAll(match) -> int; Clear(); Contains(item)
-IndexOf(item) -> int; Sort(); Reverse(); BinarySearch(item) -> int; Find(match); FindIndex(match) -> int; Exists(match); ForEach(action)
-GetRange(index, count) -> List
+Count: int; Add(item); AddRange(items); Insert(index, item); Remove(item); RemoveAt(index); RemoveAll(match) -> int; Clear(); Contains(item); [](i) -> $0
+IndexOf(item) -> int; Sort(); Reverse(); BinarySearch(item) -> int; Find(match) -> $0; FindIndex(match) -> int; Exists(match); ForEach(action)
+GetRange(index, count) -> List<$0>
 @cs type Dictionary < IEnumerable
-Count: int; Add(key, value); Remove(key); ContainsKey(key); ContainsValue(value); TryGetValue(key, value); TryAdd(key, value); Clear()
-GetValueOrDefault(key, defaultValue); Keys: IEnumerable; Values: IEnumerable
+Count: int; Add(key, value); Remove(key); ContainsKey(key); ContainsValue(value); TryGetValue(key, value); TryAdd(key, value); Clear(); [](key) -> $1; [each]() -> KeyValuePair<$0,$1>; First() -> KeyValuePair<$0,$1>; FirstOrDefault() -> KeyValuePair<$0,$1>; Last() -> KeyValuePair<$0,$1>
+GetValueOrDefault(key, defaultValue) -> $1; Keys: IEnumerable<$0>; Values: IEnumerable<$1>
+@cs type KeyValuePair < Object
+Key: $0; Value: $1
 @cs type SortedDictionary < Dictionary
 @cs type HashSet < IEnumerable
 Count: int; Add(item); Remove(item); Contains(item); Clear(); UnionWith(other); IntersectWith(other); ExceptWith(other)
 @cs type SortedSet < HashSet
-Min; Max; GetViewBetween(lower, upper) -> SortedSet
+Min: $0; Max: $0; GetViewBetween(lower, upper) -> SortedSet<$0>
 @cs type Queue < IEnumerable
-Count: int; Enqueue(item); Dequeue(); Peek(); TryDequeue(result); Clear()
+Count: int; Enqueue(item); Dequeue() -> $0; Peek() -> $0; TryDequeue(result); Clear()
 @cs type Stack < IEnumerable
-Count: int; Push(item); Pop(); Peek(); TryPop(result); Clear()
+Count: int; Push(item); Pop() -> $0; Peek() -> $0; TryPop(result); Clear()
 @cs type PriorityQueue < Object
-Count: int; Enqueue(element, priority); Dequeue(); Peek(); TryDequeue(element, priority); Clear()
+Count: int; Enqueue(element, priority); Dequeue() -> $0; Peek() -> $0; TryDequeue(element, priority); Clear()
 @cs type LinkedList < IEnumerable
 Count: int; AddFirst(value); AddLast(value); RemoveFirst(); RemoveLast(); First; Last
 @cs type Random < Object
 Next(min, max) -> int; NextDouble() -> double; NextInt64(min, max) -> long
 @cs type BigInteger < Object
 IsZero; IsOne; Sign: int
+@cs type Number < Object
+CompareTo(other) -> int; Equals(obj) -> bool; ToString() -> String; GetHashCode() -> int
+@cs type int < Number
+@cs type long < Number
+@cs type short < Number
+@cs type byte < Number
+@cs type uint < Number
+@cs type ulong < Number
+@cs type float < Number
+@cs type double < Number
+@cs type decimal < Number
+@cs type char < Number
+@cs type bool < Number
+@cs type Enum < Object
+HasFlag(flag) -> bool; CompareTo(other) -> int; ToString() -> String

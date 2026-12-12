@@ -56,3 +56,9 @@ Close() -> error; Read(b); Write(b); WriteString(s); Name() -> string
 Sub(u) -> time.Duration; Unix(); Format(layout) -> string; Year() -> int
 @go type time.Duration
 Seconds() -> float64; Milliseconds(); String() -> string
+@go type array
+[each]() -> int; [value]() -> $0; [](i) -> $0
+@go type map
+[each]() -> $0; [value]() -> $1; [](key) -> $1
+@go type chan
+[each]() -> $0

@@ -24,20 +24,20 @@ __name__: str; __file__: str; __doc__: str; __builtins__; __spec__; __loader__; 
 ^FutureWarning; ^ImportWarning; ^UnicodeWarning; ^BytesWarning; ^ResourceWarning; ^EncodingWarning
 
 @py type list
-append(x); extend(iterable); insert(i, x); remove(x); pop(i=-1); clear(); index(x, start=0) -> int; count(x) -> int
-sort(*, key=None, reverse=False); reverse(); copy() -> list
+append(x); extend(iterable); insert(i, x); remove(x); pop(i=-1) -> $0; clear(); index(x, start=0) -> int; count(x) -> int; [each]() -> $0; [](i) -> $0
+sort(*, key=None, reverse=False); reverse(); copy() -> list<$0>
 @py type tuple
-count(x) -> int; index(x) -> int
+count(x) -> int; index(x) -> int; [each]() -> $0; [](i) -> $0
 @py type dict
-keys(); values(); items(); get(key, default=None); setdefault(key, default=None); pop(key, default); popitem() -> tuple
-update(other); clear(); copy() -> dict; fromkeys(iterable, value=None) -> dict
+keys() -> list<$0>; values() -> list<$1>; items() -> list<tuple<$0,$1>>; get(key, default=None) -> $1; setdefault(key, default=None) -> $1; pop(key, default) -> $1; popitem() -> tuple<$0,$1>; [each]() -> $0; [](key) -> $1
+update(other); clear(); copy() -> dict<$0,$1>; fromkeys(iterable, value=None) -> dict
 @py type set
-add(elem); remove(elem); discard(elem); pop(); clear(); copy() -> set; union(*others) -> set; intersection(*others) -> set
-difference(*others) -> set; symmetric_difference(other) -> set; update(*others); intersection_update(*others); difference_update(*others)
+add(elem); remove(elem); discard(elem); pop() -> $0; clear(); copy() -> set<$0>; union(*others) -> set<$0>; intersection(*others) -> set<$0>; [each]() -> $0
+difference(*others) -> set<$0>; symmetric_difference(other) -> set<$0>; update(*others); intersection_update(*others); difference_update(*others)
 issubset(other) -> bool; issuperset(other) -> bool; isdisjoint(other) -> bool
 @py type frozenset < set
 @py type str
-split(sep=None, maxsplit=-1) -> list; rsplit(sep=None, maxsplit=-1) -> list; splitlines(keepends=False) -> list; join(iterable) -> str
+split(sep=None, maxsplit=-1) -> list<str>; rsplit(sep=None, maxsplit=-1) -> list<str>; splitlines(keepends=False) -> list<str>; join(iterable) -> str; [each]() -> str
 strip(chars=None) -> str; lstrip(chars=None) -> str; rstrip(chars=None) -> str; replace(old, new, count=-1) -> str
 find(sub, start, end) -> int; rfind(sub, start, end) -> int; index(sub, start, end) -> int; rindex(sub) -> int; count(sub) -> int
 startswith(prefix) -> bool; endswith(suffix) -> bool; upper() -> str; lower() -> str; capitalize() -> str; title() -> str; swapcase() -> str
@@ -54,10 +54,10 @@ is_integer() -> bool; as_integer_ratio() -> tuple; hex() -> str; fromhex(s) -> f
 read(size=-1) -> str; readline(size=-1) -> str; readlines() -> list; write(s); writelines(lines); close(); flush(); seek(offset, whence=0); tell() -> int
 buffer; name: str; closed
 @py type deque
-append(x); appendleft(x); pop(); popleft(); extend(iterable); extendleft(iterable); rotate(n=1); clear(); count(x) -> int
-index(x) -> int; insert(i, x); remove(value); reverse(); copy() -> deque; maxlen
+append(x); appendleft(x); pop() -> $0; popleft() -> $0; extend(iterable); extendleft(iterable); rotate(n=1); clear(); count(x) -> int; [each]() -> $0; [](i) -> $0
+index(x) -> int; insert(i, x); remove(value); reverse(); copy() -> deque<$0>; maxlen
 @py type Counter < dict
-most_common(n=None) -> list; elements(); subtract(iterable); total() -> int
+most_common(n=None) -> list<tuple<$0,int>>; elements(); subtract(iterable); total() -> int; [](key) -> int
 @py type defaultdict < dict
 default_factory
 @py type OrderedDict < dict
@@ -165,3 +165,5 @@ minimum(x1, x2); maximum(x1, x2); count_nonzero(a); mean(a, axis=None); any(a); 
 @py mod __future__
 annotations
 
+@py type range
+[each]() -> int; [](i) -> int; count(x) -> int; index(x) -> int

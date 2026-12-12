@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"gioui.org/layout"
@@ -19,8 +21,9 @@ import (
 // reading the file once it is saved. Their marks stay with the tab.
 
 const (
-	genLintDelay = 500 * time.Millisecond
-	genLintMax   = 2 << 20 // larger files go unchecked
+	genLintDelay     = 500 * time.Millisecond  // after typing stops, for the checkers that read the text
+	genLintFileDelay = 1200 * time.Millisecond // for those that read the saved file (javac, go build ...): they start slowly
+	genLintMax       = 2 << 20                 // larger files go unchecked
 )
 
 // tabLint is a tab's checkers.
@@ -49,7 +52,12 @@ func (u *UI) syncGenLint(gtx layout.Context) {
 		return
 	}
 	l := &t.lint
-	if key := t.path + "\x00" + strconv.Itoa(u.lintGen); l.key != key {
+	key := t.path + "\x00" + strconv.Itoa(u.lintGen)
+	switch strings.ToLower(filepath.Ext(t.path)) {
+	case ".py", ".pyw", ".pyi":
+		key += "\x00" + u.eng.PythonChoice() // chosen again when the Python scan finds one
+	}
+	if l.key != key {
 		u.stopTabLint(t)
 		l.key = key
 		for _, r := range u.eng.LintPlans(t.path) {
@@ -63,21 +71,23 @@ func (u *UI) syncGenLint(gtx layout.Context) {
 
 func (u *UI) stepLint(gtx layout.Context, t *genTab, s *lintState) {
 	v := t.ed.Buf.Version
-	if s.run.Stdin {
-		if v == s.doneVer {
+	if v == s.doneVer || !s.run.Stdin && t.dirty() {
+		return // checked already; or it reads the file, which is checked once saved
+	}
+	if s.doneVer >= 0 { // a file's first check comes at once
+		// wait for typing to pause: the autosave saves a file several times
+		// while it is typed, and a compiler started for each would never finish
+		delay := genLintDelay
+		if !s.run.Stdin {
+			delay = genLintFileDelay
+		}
+		if v != s.seenVer {
+			s.seenVer, s.changedAt = v, gtx.Now
+		}
+		if due := s.changedAt.Add(delay); gtx.Now.Before(due) {
+			gtx.Execute(op.InvalidateCmd{At: due})
 			return
 		}
-		if s.doneVer >= 0 { // a file's first check comes at once
-			if v != s.seenVer {
-				s.seenVer, s.changedAt = v, gtx.Now
-			}
-			if due := s.changedAt.Add(genLintDelay); gtx.Now.Before(due) {
-				gtx.Execute(op.InvalidateCmd{At: due})
-				return
-			}
-		}
-	} else if t.dirty() || v == s.doneVer {
-		return // it reads the file: checked once saved
 	}
 	s.doneVer = v
 	if s.cancel != nil {

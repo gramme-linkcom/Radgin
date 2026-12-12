@@ -22,17 +22,21 @@ const (
 )
 
 // Sym is a name defined in the file.
-type Sym struct {
+type Sym struct { // see also classInfo
 	Name   string
-	Kind   SymKind
-	Pos    int
 	Detail string
 	typ    string // what it holds, for completing after "name.": "t:list", "mod:math", "s:Math" ...
+	ret    string // what a function or method returns (a typ)
+	val    []tok  // what it is assigned (or, for a loop variable, runs over), read for typ when asked
 	cls    *Scope // an instance of (or, for a class, the body of) a class in this file
-	val    []tok  // what it is assigned, read for typ when asked
 	valSc  *Scope // where val is
 	scope  *Scope // the body of a function or class
+	Pos    int
 	uses   int
+	Kind   SymKind
+	part   int8 // a loop variable: the n-th of the parts of a pair (Python "for i, x in enumerate(a)")
+	loop   bool // val is what a loop variable runs over, not what it is assigned
+	value  bool // ... and the variable is the value (Go: "for i, v := range"), not the index
 	local  bool // a function's variable: reported when unused
 	imp    bool // imported: reported when unused
 }
@@ -46,8 +50,8 @@ const (
 
 type Scope struct {
 	parent  *Scope
+	info    *classInfo // what only a class has, kept apart: most scopes are not classes
 	kind    int
-	name    string // a class's name (its constructors are named so)
 	start   int
 	end     int
 	syms    map[string]*Sym
@@ -66,14 +70,16 @@ type Diag struct {
 
 // Result is what Analyze found: the scopes and names, and the problems.
 type Result struct {
-	sp     *Spec
-	lines  []int
-	root   *Scope
-	scopes []*Scope // in the order they start
-	Diags  []Diag
-	attrs  map[string]bool // every name seen after a '.'
-	star   bool            // "from x import *": any name may exist
-	hasAll bool            // Python __all__: imports may be re-exports
+	sp       *Spec
+	lines    []int
+	root     *Scope
+	scopes   []*Scope // in the order they start
+	Diags    []Diag
+	attrs    map[string]bool   // every name seen after a '.
+	classIdx map[string]*Scope // classNamed, built when first asked
+	done     bool              // the file is read: classNamed may keep what it finds
+	star     bool              // "from x import *": any name may exist
+	hasAll   bool              // Python __all__: imports may be re-exports
 }
 
 type use struct {
@@ -94,7 +100,9 @@ type an struct {
 	pending *Scope // a function's scope waiting for its '{'
 	pendAt  int    // the bracket depth it waits at
 	depth   int
-	decl    int // the bracket depth of an active let/const/var, -1 none
+	decl    int             // the bracket depth of an active let/const/var, -1 none
+	apart   []*apartMethods // methods to link into their type at the end
+	prop    bool            // Python: the def that follows is under @property
 }
 
 const maxDiags = 200
@@ -124,7 +132,12 @@ func analyze(sp *Spec, src []rune) *Result {
 		a.braces()
 	}
 	r.Diags = l.diags
+	if sp.fam == famC && (sp.Name == "Java" || sp.Name == "C#") || sp.fam == famRust {
+		a.missingSemicolons()
+	}
+	a.link()
 	a.resolve()
+	r.done = true
 	sort.SliceStable(r.Diags, func(i, j int) bool { return r.Diags[i].Pos < r.Diags[j].Pos })
 	if len(r.Diags) > maxDiags {
 		r.Diags = r.Diags[:maxDiags]

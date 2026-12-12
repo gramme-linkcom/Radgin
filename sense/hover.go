@@ -19,6 +19,7 @@ var kindNames = [...]string{
 
 // typeName is a type string ("t:list", "k:deque", "r:int" ...) as people write it.
 func typeName(typ string) string {
+	typ = typeLabel(typ)
 	i := strings.IndexByte(typ, ':')
 	if i < 0 {
 		return typ

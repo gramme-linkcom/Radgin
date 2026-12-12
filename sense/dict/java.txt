@@ -90,45 +90,45 @@ readLine() -> String; read() -> int; ready(); lines() -> Stream; close()
 @java type StringTokenizer < Object
 nextToken() -> String; hasMoreTokens(); countTokens() -> int
 @java type Iterable < Object
-forEach(action); iterator()
+forEach(action); iterator(); [each]() -> $0
 @java type Collection < Iterable
-size() -> int; isEmpty(); contains(o); add(e); remove(o); addAll(c); removeAll(c); retainAll(c); clear(); stream() -> Stream
-toArray() -> array; removeIf(filter)
+size() -> int; isEmpty(); contains(o); add(e); remove(o); addAll(c); removeAll(c); retainAll(c); clear(); stream() -> Stream<$0>
+toArray() -> array<$0>; removeIf(filter)
 @java type List < Collection
-get(index); set(index, element); add(index, element); remove(index); indexOf(o) -> int; lastIndexOf(o) -> int
-subList(from, to) -> List; sort(c); contains(o); getFirst(); getLast(); reversed() -> List; replaceAll(operator)
+get(index) -> $0; set(index, element) -> $0; add(index, element); remove(index) -> $0; indexOf(o) -> int; lastIndexOf(o) -> int
+subList(from, to) -> List<$0>; sort(c); contains(o); getFirst() -> $0; getLast() -> $0; reversed() -> List<$0>; replaceAll(operator)
 @java type ArrayList < List
 ensureCapacity(minCapacity); trimToSize()
 @java type LinkedList < List
-addFirst(e); addLast(e); pollFirst(); pollLast(); peekFirst(); peekLast(); removeFirst(); removeLast(); push(e); pop()
+addFirst(e); addLast(e); pollFirst() -> $0; pollLast() -> $0; peekFirst() -> $0; peekLast() -> $0; removeFirst() -> $0; removeLast() -> $0; push(e); pop() -> $0
 @java type Set < Collection
 @java type HashSet < Set
 @java type LinkedHashSet < Set
 @java type TreeSet < Set
-first(); last(); floor(e); ceiling(e); lower(e); higher(e); pollFirst(); pollLast(); headSet(to) -> TreeSet; tailSet(from) -> TreeSet
-subSet(from, to) -> TreeSet; descendingSet() -> TreeSet
+first() -> $0; last() -> $0; floor(e) -> $0; ceiling(e) -> $0; lower(e) -> $0; higher(e) -> $0; pollFirst() -> $0; pollLast() -> $0; headSet(to) -> TreeSet<$0>; tailSet(from) -> TreeSet<$0>
+subSet(from, to) -> TreeSet<$0>; descendingSet() -> TreeSet<$0>
 @java type Queue < Collection
-offer(e); poll(); peek(); element()
+offer(e); poll() -> $0; peek() -> $0; element() -> $0
 @java type Deque < Queue
-addFirst(e); addLast(e); offerFirst(e); offerLast(e); pollFirst(); pollLast(); peekFirst(); peekLast(); removeFirst(); removeLast()
-push(e); pop()
+addFirst(e); addLast(e); offerFirst(e); offerLast(e); pollFirst() -> $0; pollLast() -> $0; peekFirst() -> $0; peekLast() -> $0; removeFirst() -> $0; removeLast() -> $0
+push(e); pop() -> $0
 @java type ArrayDeque < Deque
 @java type PriorityQueue < Queue
 comparator() -> Comparator
 @java type Stack < List
-push(item); pop(); peek(); empty(); search(o) -> int
+push(item) -> $0; pop() -> $0; peek() -> $0; empty(); search(o) -> int
 @java type Map < Object
-get(key); put(key, value); getOrDefault(key, defaultValue); containsKey(key); containsValue(value); remove(key); size() -> int
-isEmpty(); clear(); keySet() -> Set; values() -> Collection; entrySet() -> Set; putIfAbsent(key, value); merge(key, value, f)
-computeIfAbsent(key, f); compute(key, f); forEach(action); putAll(m)
+get(key) -> $1; put(key, value) -> $1; getOrDefault(key, defaultValue) -> $1; containsKey(key); containsValue(value); remove(key) -> $1; size() -> int
+isEmpty(); clear(); keySet() -> Set<$0>; values() -> Collection<$1>; entrySet() -> Set<Map.Entry<$0,$1>>; putIfAbsent(key, value) -> $1; merge(key, value, f) -> $1
+computeIfAbsent(key, f) -> $1; compute(key, f) -> $1; forEach(action); putAll(m)
 @java type HashMap < Map
 @java type LinkedHashMap < Map
 @java type TreeMap < Map
-firstKey(); lastKey(); floorKey(key); ceilingKey(key); lowerKey(key); higherKey(key); firstEntry() -> Map.Entry
-lastEntry() -> Map.Entry; floorEntry(key) -> Map.Entry; ceilingEntry(key) -> Map.Entry; pollFirstEntry() -> Map.Entry
-pollLastEntry() -> Map.Entry; headMap(to) -> TreeMap; tailMap(from) -> TreeMap; descendingMap() -> TreeMap
+firstKey() -> $0; lastKey() -> $0; floorKey(key) -> $0; ceilingKey(key) -> $0; lowerKey(key) -> $0; higherKey(key) -> $0; firstEntry() -> Map.Entry<$0,$1>
+lastEntry() -> Map.Entry<$0,$1>; floorEntry(key) -> Map.Entry<$0,$1>; ceilingEntry(key) -> Map.Entry<$0,$1>; pollFirstEntry() -> Map.Entry<$0,$1>
+pollLastEntry() -> Map.Entry<$0,$1>; headMap(to) -> TreeMap<$0,$1>; tailMap(from) -> TreeMap<$0,$1>; descendingMap() -> TreeMap<$0,$1>
 @java type Map.Entry < Object
-getKey(); getValue(); setValue(value)
+getKey() -> $0; getValue() -> $1; setValue(value)
 @java type Integer < Object
 intValue() -> int; longValue() -> long; doubleValue() -> double; compareTo(other) -> int
 @java type Long < Object
@@ -143,14 +143,14 @@ longValue() -> long; toString(radix) -> String; bitLength() -> int; sqrt() -> Bi
 @java type Random < Object
 nextInt(bound) -> int; nextLong() -> long; nextDouble() -> double; nextBoolean()
 @java type Stream < Object
-filter(predicate) -> Stream; map(mapper) -> Stream; mapToInt(mapper) -> IntStream; sorted() -> Stream; distinct() -> Stream
-limit(n) -> Stream; skip(n) -> Stream; forEach(action); collect(collector); toList() -> List; count() -> long; anyMatch(p)
-allMatch(p); noneMatch(p); findFirst() -> Optional; reduce(identity, accumulator); max(comparator) -> Optional; min(comparator) -> Optional
+[each]() -> $0; filter(predicate) -> Stream<$0>; map(mapper) -> Stream; mapToInt(mapper) -> IntStream; sorted() -> Stream<$0>; distinct() -> Stream<$0>
+limit(n) -> Stream<$0>; skip(n) -> Stream<$0>; forEach(action); collect(collector); toList() -> List<$0>; count() -> long; anyMatch(p)
+allMatch(p); noneMatch(p); findFirst() -> Optional<$0>; reduce(identity, accumulator); max(comparator) -> Optional<$0>; min(comparator) -> Optional<$0>
 @java type IntStream < Object
-sum() -> int; max(); min(); average(); count() -> long; map(mapper) -> IntStream; filter(predicate) -> IntStream; boxed() -> Stream
+sum() -> int; max(); min(); average(); count() -> long; map(mapper) -> IntStream; filter(predicate) -> IntStream; boxed() -> Stream<Integer>
 toArray() -> array; forEach(action); sorted() -> IntStream; distinct() -> IntStream; mapToObj(mapper) -> Stream
 @java type Optional < Object
-isPresent(); isEmpty(); get(); orElse(other); orElseThrow(); ifPresent(action); map(mapper) -> Optional
+isPresent(); isEmpty(); get() -> $0; orElse(other) -> $0; orElseThrow() -> $0; ifPresent(action); map(mapper) -> Optional
 @java type Comparator < Object
 compare(a, b) -> int; reversed() -> Comparator; thenComparing(other) -> Comparator; thenComparingInt(keyExtractor) -> Comparator
 @java type AtomicInteger < Object
@@ -158,4 +158,6 @@ get() -> int; set(newValue); incrementAndGet() -> int; getAndIncrement() -> int;
 @java type AtomicLong < Object
 get() -> long; set(newValue); incrementAndGet() -> long; getAndIncrement() -> long; addAndGet(delta) -> long
 @java type array
-length: int; clone() -> array
+length: int; clone() -> array<$0>; [](i) -> $0; [each]() -> $0
+@java type Enum
+name() -> String; ordinal() -> int; compareTo(other) -> int; toString() -> String; equals(other) -> boolean; hashCode() -> int; values(); valueOf(name)
