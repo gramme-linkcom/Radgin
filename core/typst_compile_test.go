@@ -74,6 +74,17 @@ func TestTypstCompile(t *testing.T) {
 
 // TestTypstInstall downloads the real release (NET=1 go test ./core).
 
+// a warning in another file does not stand for the error
+func TestParseTypstDiagsOtherWarning(t *testing.T) {
+	in := "C:\\p\\style.typ:11:17: warning: unknown font family: x\nC:\\p\\main.typ:3:0: error: boom\n"
+	if _, other := ParseTypstDiags(in, "C:\\p\\doc.typ"); other != "main.typ:3: boom" {
+		t.Errorf("other = %q", other)
+	}
+	if _, other := ParseTypstDiags("C:\\p\\style.typ:11:17: warning: x\n", ""); other != "" {
+		t.Errorf("only a warning: %q", other)
+	}
+}
+
 func TestParseTypstDiagsSelfFile(t *testing.T) {
 	in := `\\?\C:\work\proj\src\style\a.typ:137:11: error: file not found (searched at \\?\C:\work\proj\src\style\assets\x.png)
 \\?\C:\work\proj\src\main.typ:3:0: error: boom
@@ -229,5 +240,67 @@ func TestTypstProjectWorkspace(t *testing.T) {
 	r, err := TypstCompile(ctx, TypstJob{Exe: exe, Root: root, Entry: entry, Out: filepath.Join(ws, "o.pdf"), Self: part})
 	if err != nil || !r.OK || len(r.Diags) != 0 {
 		t.Fatalf("compile with the opened folder as root: %+v, %v", r, err)
+	}
+}
+
+// TestTypstCompileTextBelowRoot: the text on screen of a document that is
+// deeper than the root (main.typ in "src" with the opened folder as the root)
+// finds its relative imports where the document is, not where the root is.
+// This broke in 0.8.8.
+func TestTypstCompileTextBelowRoot(t *testing.T) {
+	exe := os.Getenv("RADGIN_TYPST")
+	if exe == "" {
+		exe = TypstExe()
+	}
+	if exe == "" {
+		t.Skip("typst is not installed")
+	}
+	ws := t.TempDir()
+	src := filepath.Join(ws, "src")
+	os.MkdirAll(filepath.Join(src, "style"), 0o755)
+	os.WriteFile(filepath.Join(src, "style", "p.typ"), []byte("#let hello = [hi]\n"), 0o644)
+	main := filepath.Join(src, "main.typ")
+	text := []byte("#import \"style/p.typ\": hello\n#hello\n")
+	os.WriteFile(main, text, 0o644)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	job := TypstJob{Exe: exe, Root: ws, Src: text, Out: filepath.Join(ws, "o.pdf"), Self: main}
+
+	r, err := TypstCompile(ctx, job)
+	if err != nil || !r.OK || len(r.Diags) != 0 || r.Other != "" {
+		t.Fatalf("relative import from the text: %+v, %v", r, err)
+	}
+	// unsaved text with a mistake: marked in this document, at the right line
+	job.Src = []byte("#import \"style/p.typ\": hello\n\n#nope(1)\n")
+	r, err = TypstCompile(ctx, job)
+	if err != nil || r.OK || len(r.Diags) != 1 || r.Diags[0].Line != 3 || r.Other != "" {
+		t.Fatalf("mistake in the text: %+v, %v", r, err)
+	}
+	// a missing import is reported against this document too
+	job.Src = []byte("#import \"style/missing.typ\": x\n")
+	r, err = TypstCompile(ctx, job)
+	if err != nil || r.OK || len(r.Diags) != 1 || r.Diags[0].Line != 1 {
+		t.Fatalf("missing import: %+v, %v", r, err)
+	}
+	// nothing is left beside the document, and a stale leftover is swept
+	stale := filepath.Join(src, ".radgin-typst-1-1.typ")
+	os.WriteFile(stale, nil, 0o600)
+	old := time.Now().Add(-time.Hour)
+	os.Chtimes(stale, old, old)
+	job.Src = text
+	if _, err = TypstCompile(ctx, job); err != nil {
+		t.Fatal(err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(src, ".radgin-typst-*")); len(left) != 0 {
+		t.Errorf("left behind: %v", left)
+	}
+	// a document right in the root needs no temporary file (standard input)
+	job.Self = filepath.Join(ws, "top.typ")
+	job.Src = []byte("top\n")
+	if _, err = TypstCompile(ctx, job); err != nil {
+		t.Fatal(err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(ws, ".radgin-typst-*")); len(left) != 0 {
+		t.Errorf("a temporary file for a document in the root: %v", left)
 	}
 }

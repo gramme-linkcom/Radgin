@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
+	"time"
 )
 
 // Compiling a document, reading what typst says about it, and finding the
@@ -36,11 +38,57 @@ type TypstJob struct {
 	Fonts []string // folders of extra fonts (see TypstFontPaths)
 }
 
+// typstSeq numbers the temporary files.
+var typstSeq atomic.Int64
+
+// typstBeside: standard input has no place of its own, so typst reads a
+// relative path in it ("style/a.typ") from the root folder. When the root is
+// not the document's own folder (the opened folder is the root, and the
+// document is deeper), that is the wrong folder. Then the text is written to
+// a temporary file beside the document and compiled as that file (Entry), so
+// relative paths mean what they mean in the document. It returns the file,
+// which the caller removes, or "" when standard input is fine.
+func typstBeside(j *TypstJob) string {
+	if j.Entry != "" || j.Self == "" || j.Root == "" {
+		return ""
+	}
+	dir := filepath.Dir(j.Self)
+	if sameTypstPath(dir, j.Root) {
+		return ""
+	}
+	if rel, err := filepath.Rel(j.Root, dir); err != nil || strings.HasPrefix(rel, "..") {
+		return "" // outside the root: typst would refuse the file
+	}
+	removeStaleTypstTemps(dir)
+	tmp := filepath.Join(dir, fmt.Sprintf(".radgin-typst-%d-%d.typ", os.Getpid(), typstSeq.Add(1)))
+	if err := os.WriteFile(tmp, j.Src, 0o600); err != nil { // a folder that cannot be written: standard input, as before
+		return ""
+	}
+	j.Entry = tmp
+	return tmp
+}
+
+// removeStaleTypstTemps deletes temporary files an earlier run left (it was
+// stopped in the middle of a compile).
+func removeStaleTypstTemps(dir string) {
+	old, _ := filepath.Glob(filepath.Join(dir, ".radgin-typst-*.typ"))
+	for _, f := range old {
+		if fi, err := os.Stat(f); err == nil && time.Since(fi.ModTime()) > 10*time.Minute {
+			os.Remove(f)
+		}
+	}
+}
+
 // TypstCompile makes the PDF. With Entry empty, Src (the text of one
 // document) goes in through standard input, so what is on screen is compiled
 // whether it is saved or not.
 func TypstCompile(ctx context.Context, j TypstJob) (TypstResult, error) {
 	var r TypstResult
+	self := j.Self
+	if tmp := typstBeside(&j); tmp != "" {
+		defer os.Remove(tmp)
+		self = tmp
+	}
 	in := "-"
 	if j.Entry != "" {
 		in = j.Entry
@@ -61,7 +109,7 @@ func TypstCompile(ctx context.Context, j TypstJob) (TypstResult, error) {
 	cmd.Stderr = &stderr
 	HideWindow(cmd)
 	err := cmd.Run()
-	r.Diags, r.Other = ParseTypstDiags(stderr.String(), j.Self)
+	r.Diags, r.Other = ParseTypstDiags(stderr.String(), self)
 	if err == nil {
 		r.OK = true
 		return r, nil
@@ -99,7 +147,7 @@ func ParseTypstDiags(stderr, self string) (ds []Diagnostic, other string) {
 		file := m[1]
 		msg := strings.ReplaceAll(m[5], `\\?\`, "")
 		if !strings.HasSuffix(file, "<stdin>") && !sameTypstPath(file, self) {
-			if other == "" {
+			if other == "" && m[4] == "error" { // a warning in another file is not what failed
 				other = fmt.Sprintf("%s:%d: %s", filepath.Base(file), line, msg)
 			}
 			continue
