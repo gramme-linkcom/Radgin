@@ -205,7 +205,7 @@ func TestTypstProject(t *testing.T) {
 		{filepath.Join(root, "notes", "a.typ"), "", filepath.Join(root, "notes"), "a main.typ that does not use it"},
 		{other, "", filepath.Join(root, "notes"), "another main.typ"},
 	} {
-		e, r := TypstProject(c.file)
+		e, r := TypstProject(c.file, "")
 		if e != c.entry || r != c.root {
 			t.Errorf("%s: got (%q, %q), want (%q, %q)", c.what, e, r, c.entry, c.root)
 		}
@@ -231,7 +231,7 @@ func TestTypstCompileProject(t *testing.T) {
 	main := filepath.Join(root, "src", "main.typ")
 	os.WriteFile(main, []byte("= 本文\n#include \"style/part.typ\"\n"), 0o644)
 
-	entry, dir := TypstProject(part)
+	entry, dir := TypstProject(part, "")
 	if entry != main {
 		t.Fatalf("entry = %q", entry)
 	}
@@ -260,5 +260,56 @@ func TestTypstCompileProject(t *testing.T) {
 	r, err = TypstCompile(ctx, exe, dir, entry, nil, out, part)
 	if err != nil || r.OK || len(r.Diags) != 0 || !strings.HasPrefix(r.Other, "main.typ:1:") {
 		t.Fatalf("mistake in main: %+v, %v", r, err)
+	}
+}
+
+// TestTypstProjectWorkspace: with a folder opened, "/…" paths are relative to
+// that folder, wherever main.typ is inside it; a file outside it keeps its own.
+func TestTypstProjectWorkspace(t *testing.T) {
+	exe := os.Getenv("RADGIN_TYPST")
+	ws := t.TempDir()
+	w := func(rel, body string) string {
+		p := filepath.Join(ws, filepath.FromSlash(rel))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(body), 0o644)
+		return p
+	}
+	w("codes/a.c", "int x;")
+	w("src/assets/p.txt", "pic")
+	main := w("src/main.typ", "#include \"style/part.typ\"\n")
+	part := w("src/style/part.typ", "#read(\"/src/assets/p.txt\") #read(\"/codes/a.c\") #read(\"../assets/p.txt\")\n")
+
+	entry, root := TypstProject(part, ws)
+	if entry != main || root != ws {
+		t.Fatalf("got (%q, %q), want (%q, %q)", entry, root, main, ws)
+	}
+	if e, r := TypstProject(main, ws); e != "" || r != ws {
+		t.Errorf("main.typ: (%q, %q)", e, r)
+	}
+	// a file outside the opened folder: its own folder
+	other := t.TempDir()
+	f := filepath.Join(other, "x.typ")
+	os.WriteFile(f, []byte("x"), 0o644)
+	if e, r := TypstProject(f, ws); e != "" || r != other {
+		t.Errorf("outside: (%q, %q)", e, r)
+	}
+	// the search for main.typ stops at the opened folder
+	os.WriteFile(filepath.Join(filepath.Dir(ws), "main.typ"), nil, 0o644) // would be above ws
+	defer os.Remove(filepath.Join(filepath.Dir(ws), "main.typ"))
+	if e, _ := TypstProject(w("lone.typ", "x"), ws); e != "" {
+		t.Errorf("went above the opened folder: %q", e)
+	}
+
+	if exe == "" {
+		exe = TypstExe()
+	}
+	if exe == "" {
+		t.Skip("typst is not installed")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	r, err := TypstCompile(ctx, exe, root, entry, nil, filepath.Join(ws, "o.pdf"), part)
+	if err != nil || !r.OK || len(r.Diags) != 0 {
+		t.Fatalf("compile with the opened folder as root: %+v, %v", r, err)
 	}
 }

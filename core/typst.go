@@ -359,31 +359,42 @@ func sameTypstPath(a, b string) bool {
 
 var typstRefRe = regexp.MustCompile(`\b(?:import|include)\s+"([^"\n]+)"`)
 
-// TypstProject says how to compile the file on screen. A file that belongs
+// TypstProject says how to compile the file on screen. root is what a path
+// starting with "/" is relative to: the folder opened in the editor (workspace)
+// when the file is inside it, else the file's own folder. A file that belongs
 // to a project (a main.typ, in its folder or above, reaches it through
 // #import and #include) is previewed through that main.typ: entry is the
-// main file and root its folder, so "/assets/a.png" means what it means in
-// the project. Any other file is its own document: entry is "" and root is
-// its folder (or, for a main.typ, the same).
-func TypstProject(file string) (entry, root string) {
+// main file. Any other file is its own document: entry is "".
+func TypstProject(file, workspace string) (entry, root string) {
 	file = filepath.Clean(file)
 	own := filepath.Dir(file)
+	root, top := own, ""
+	if workspace != "" {
+		ws := filepath.Clean(workspace)
+		if rel, err := filepath.Rel(ws, file); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+			root, top = ws, ws // the search for a main.typ stops at the opened folder
+		}
+	}
 	dir := own
 	for range 8 {
+		r := root
+		if top == "" { // no opened folder around it: the folder of the main file
+			r = dir
+		}
 		cand := filepath.Join(dir, "main.typ")
 		if sameTypstPath(cand, file) {
-			return "", dir
+			return "", r
 		}
-		if fi, err := os.Stat(cand); err == nil && !fi.IsDir() && typstReaches(cand, dir, file) {
-			return cand, dir
+		if fi, err := os.Stat(cand); err == nil && !fi.IsDir() && typstReaches(cand, r, file) {
+			return cand, r
 		}
 		up := filepath.Dir(dir)
-		if up == dir {
+		if up == dir || (top != "" && sameTypstPath(dir, top)) {
 			break
 		}
 		dir = up
 	}
-	return "", own
+	return "", root
 }
 
 // typstReaches: starting from the file from, the #import and #include chain

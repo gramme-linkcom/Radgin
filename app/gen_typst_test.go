@@ -218,9 +218,9 @@ func TestTypstPartOfProject(t *testing.T) {
 		os.WriteFile(p, []byte(body), 0o644)
 		return p
 	}
-	w("src/assets/note.txt", "from assets")
+	w("src/assets/note.txt", "from assets") // the opened folder is the root of "/…" paths
 	w("src/main.typ", "= Report\n#include \"style/part.typ\"\n")
-	part := w("src/style/part.typ", "#read(\"/assets/note.txt\")\n")
+	part := w("src/style/part.typ", "#read(\"/src/assets/note.txt\")\n")
 
 	u := memUI()
 	u.setRoot(root)

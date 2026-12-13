@@ -199,12 +199,12 @@ func (u *UI) syncTypst(gtx layout.Context) {
 	os.MkdirAll(dir, 0o755)
 	out := filepath.Join(dir, fmt.Sprintf("p%d-%d-%d.pdf", os.Getpid(), ty.id, ty.seq))
 	src, exe := []byte(t.ed.Text()), ty.exe
-	path := t.path
+	path, ws := t.path, u.gen.root
 	go func() {
 		start := time.Now()
 		root, entry := "", ""
 		if path != "" {
-			entry, root = core.TypstProject(path)
+			entry, root = core.TypstProject(path, ws)
 		}
 		r, err := core.TypstCompile(ctx, exe, root, entry, src, out, path)
 		if ctx.Err() != nil { // typed again, or turned off
@@ -410,12 +410,12 @@ func (u *UI) typstExport() {
 	}
 	path := t.path
 	out := strings.TrimSuffix(path, filepath.Ext(path)) + ".pdf"
-	src, v := []byte(t.ed.Text()), t.ed.Buf.Version
+	src, v, ws := []byte(t.ed.Text()), t.ed.Buf.Version, u.gen.root
 	u.status("PDF を書き出しています…", msgNormal)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
-		entry, root := core.TypstProject(path)
+		entry, root := core.TypstProject(path, ws)
 		if entry != "" { // a part of a project: the PDF is the whole project's, named after the main file
 			out = strings.TrimSuffix(entry, filepath.Ext(entry)) + ".pdf"
 		}
