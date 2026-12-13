@@ -90,6 +90,7 @@ func (u *UI) barMenus() []barMenu {
 		file = []menuItem{
 			{c: &u.bNew, text: "新しいファイル", kbd: "Ctrl+N"},
 			item("f", "新しい Jupyter Notebook…", "", false, u.newNotebook),
+			item("f", "新規プロジェクト…", "", false, u.newProject),
 			{c: &u.bOpen, text: "ファイルを開く…", kbd: "Ctrl+O", sep: true},
 			{c: &g.bOpenFolder, text: "フォルダーを開く…", kbd: "Ctrl+Shift+O"},
 			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
@@ -161,6 +162,7 @@ func (u *UI) barMenus() []barMenu {
 					t.ed.ToggleBreakpointAtCaret()
 				}
 			}),
+			item("r", "プロジェクトをビルド", "", true, u.buildProject),
 		}
 		run[0].off, run[2].off = gd || u.gdbg.starting, !gd
 		run[3].off, run[4].off, run[5].off, run[6].off, run[7].off = !gp, !gp, !gp, !gp, !gd || gp

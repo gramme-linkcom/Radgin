@@ -101,15 +101,36 @@ func (u *UI) runActiveFile() {
 			return
 		}
 	}
-	c := u.runCommandFor(t.path, u.termIsCmd())
+	cmd := u.termIsCmd()
+	if strings.EqualFold(filepath.Ext(t.path), ".ipynb") {
+		return
+	}
+	if c, err := u.projectRunCommand(t.path, shellFor(cmd)); err != nil {
+		u.status(err.Error(), msgBad)
+		return
+	} else if c != "" {
+		u.runInTerminal(c)
+		return
+	}
+	c := u.runCommandFor(t.path, cmd)
 	if c == "" {
 		u.status(filepath.Ext(t.path)+" のファイルの実行方法がわかりません", msgBad)
 		return
 	}
-	if strings.EqualFold(filepath.Ext(t.path), ".ipynb") {
-		return
-	}
 	u.runInTerminal(c)
+}
+
+// projectRunCommand is the command line for a file that belongs to a
+// project (dotnet, Maven or Gradle), or a .cs file alone; "" when the file
+// is neither and runCommandFor should have it.
+func (u *UI) projectRunCommand(path string, sh shell) (string, error) {
+	if p, ok := findProject(path); ok && p.takesPart(path) {
+		return p.runCommand(path, sh)
+	}
+	if strings.EqualFold(filepath.Ext(path), ".cs") {
+		return dotnetFileCommand(path, sh)
+	}
+	return "", nil
 }
 
 // pythonPath is the interpreter used to run and debug Python: the one
