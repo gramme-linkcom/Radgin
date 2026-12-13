@@ -90,6 +90,18 @@ func (e *CodeEditor) headersOf(l int) []int {
 		if e.skipHeader(e.foldBuf) {
 			continue
 		}
+		if strings.TrimSpace(string(e.foldBuf)) == "{" { // Allman style: the head is the line above the brace
+			j := i - 1
+			for ; j >= 0; j-- {
+				if _, bl := e.foldIndent(j); !bl && !e.skipHeader(e.foldBuf) {
+					break
+				}
+			}
+			if j < 0 {
+				break
+			}
+			i = j
+		}
 		hs = append(hs, i)
 		cur = ind
 	}

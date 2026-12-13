@@ -82,3 +82,17 @@ func TestStickyOff(t *testing.T) {
 		t.Error("switched off")
 	}
 }
+
+func TestHeadersAllman(t *testing.T) {
+	src := "namespace N\n{\n    class GridBuilder\n    {\n        void Build()\n        {\n            Foo();\n            Bar();\n        }\n    }\n}\n"
+	e := newTestEditor(src)
+	e.Lang = LangCS
+	// inside Build: the namespace, the class and the method, never a lone "{"
+	if got := e.headersOf(6); !reflect.DeepEqual(got, []int{0, 2, 4}) {
+		t.Errorf("Allman: %v, want [0 2 4]", got)
+	}
+	// a member line sits under the namespace and the class
+	if got := e.headersOf(4); !reflect.DeepEqual(got, []int{0, 2}) {
+		t.Errorf("Allman member: %v, want [0 2]", got)
+	}
+}
