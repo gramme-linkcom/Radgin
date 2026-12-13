@@ -85,4 +85,37 @@ func TestExtsHaveNoDuplicates(t *testing.T) {
 			t.Errorf("%s is not offered", e)
 		}
 	}
+	for _, e := range notOffered {
+		if seen[e] {
+			t.Errorf("%s is run, not edited: it must not be offered", e)
+		}
+	}
+}
+
+// TestRegisterCleansNotOffered: a registration made by an older version that
+// listed .bat is cleaned by the next Register, and the user's own keys under
+// the type stay.
+func TestRegisterCleansNotOffered(t *testing.T) {
+	defer deleteTree(testSoftware)
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, testSoftware+`\Classes\.bat\OpenWithProgids`, registry.SET_VALUE)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k.SetStringValue(progID, "")
+	k.SetStringValue("batfile", "")
+	k.Close()
+	if err := Register(testSoftware, `C:\Programs\Radgin\radgin.exe`); err != nil {
+		t.Fatal(err)
+	}
+	k, err = registry.OpenKey(registry.CURRENT_USER, testSoftware+`\Classes\.bat\OpenWithProgids`, registry.QUERY_VALUE)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer k.Close()
+	if _, _, err := k.GetStringValue(progID); err == nil {
+		t.Error(".bat still lists Radgin")
+	}
+	if _, _, err := k.GetStringValue("batfile"); err != nil {
+		t.Errorf("another entry was removed: %v", err)
+	}
 }

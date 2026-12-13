@@ -40,6 +40,7 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 | `term/` | 統合ターミナル：VT エミュレータと ConPTY |
 | `jupyter/` | Jupyter カーネル（ZeroMQ）、`.ipynb` の読み書き、Python 環境の検出、リモートの Jupyter サーバー（`remote.go`、WebSocket は `ws.go`） |
 | `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） / jdb（Java。`jdb.go` でテキスト→DAP 変換。javac -g でコンパイルし、JDWP で起動したプログラムに jdb を接続。条件・ヒット回数・ログポイントはアダプターが再現）、`attach.go` はプロセス一覧とアタッチの開始 |
+| `radgix/` | 拡張機能（Radgix、[docs/radgix.md](radgix.md)）：`manifest.go`（`extension.json` の検証と権限）、`pack.go`（`.rep` の検査・チェックサム・安全な展開・作成）、`store.go`（インストール先と有効/許可の記録）、`host.go`（goja での実行・時間制限・`radgix.*` API）、`node.go`（宣言型の部品の検証）、`sdk.go`（API 表から `radgix.d.ts` とひな形を作る）。設定で無効なら、アプリ側は何も初期化しない（`app/radgix*.go`） |
 | `rich/` | テキスト描画まわり |
 | `third_party/` | 手を入れた外部ライブラリ（`go.mod` の `replace` で差し替え）：`typesetting`、`gio`（v0.10.3） |
 | `winres/` | exe のアイコンとバージョン情報 |

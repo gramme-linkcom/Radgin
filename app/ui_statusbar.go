@@ -111,6 +111,15 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 		}),
 		hspace(12),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			s := u.rgxStatusText()
+			if s == "" {
+				return layout.Dimensions{}
+			}
+			d := lbl(s, false, theme.Amber)(gtx)
+			d.Size.X += gtx.Dp(16)
+			return d
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			er, wa := u.problemCounts()
 			if u.bProblems.Clicked(gtx) {
 				u.showProblems()

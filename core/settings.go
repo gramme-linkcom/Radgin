@@ -45,6 +45,9 @@ type Settings struct {
 	// for C++; the installed checkers of lint.go and package sense for the
 	// other languages).
 	NoLiveCheck bool `json:"noLiveCheck,omitempty"`
+	// Radgix turns on user extensions (package radgix) at the next start. Off:
+	// none of it is started and the extensions folder is not touched.
+	Radgix bool `json:"radgix,omitempty"`
 	// LintTools adds to the table of external checkers (lint.go); entries
 	// for an extension replace the built-in ones.
 	LintTools []LintTool `json:"lintTools,omitempty"`

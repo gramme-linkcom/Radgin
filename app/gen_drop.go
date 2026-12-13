@@ -22,6 +22,9 @@ func (u *UI) onDrop(paths []string, x, y int) {
 }
 
 func (u *UI) handleDrop(paths []string, x, y int) {
+	if u.rgxDrop(paths) { // an extension pack: the install prompt (or "disabled")
+		return
+	}
 	if u.mode == modeCP {
 		if len(paths) == 1 {
 			if fi, err := os.Stat(paths[0]); err == nil && !fi.IsDir() {

@@ -137,6 +137,7 @@ func (u *UI) saveSettings() {
 	s.UsePCH = u.sPCH.Value
 	s.UseClangd = u.sClangd.Value
 	s.NoLiveCheck = !u.sLive.Value
+	s.Radgix = u.sRadgix.Value
 	s.NoDiscord = !u.sDiscord.Value
 	s.NoGPU = !u.sGPU.Value
 	s.NoNotify = !u.sNotify.Value
@@ -187,6 +188,9 @@ func (u *UI) saveSettings() {
 	u.applyFontSize()
 	u.settingsOpen = false
 	u.status("設定を保存しました", msgNormal)
+	if s.Radgix != (u.rgx != nil) {
+		u.status("設定を保存しました。Radgix（拡張機能）の設定は、Radgin を再起動すると反映されます", msgNormal)
+	}
 	if fontChanged {
 		u.reloadFonts(s.CodeFont, s.UIFont)
 	}
@@ -251,6 +255,7 @@ func (u *UI) openSettings() {
 	u.sPCH.Value = u.cfg.UsePCH
 	u.sClangd.Value = u.cfg.UseClangd
 	u.sLive.Value = !u.cfg.NoLiveCheck
+	u.sRadgix.Value = u.cfg.Radgix
 	u.sDiscord.Value = !u.cfg.NoDiscord
 	u.sGPU.Value = !u.cfg.NoGPU
 	u.sNotify.Value = !u.cfg.NoNotify
@@ -444,6 +449,8 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 
 		{cat: 3, common: true, title: "入力中のエラー表示", desc: "Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。",
 			ctl: check(&u.sLive, "入力中にエラー・警告を表示する"), changed: u.sLive.Value == d.NoLiveCheck},
+		{cat: 3, title: "Radgix（拡張機能）", desc: "実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。",
+			ctl: check(&u.sRadgix, "Radgix（拡張機能）を有効にする"), changed: u.sRadgix.Value != d.Radgix},
 		{cat: 3, common: true, title: "言語サーバー", desc: "定義へ移動（F12・Ctrl+クリック、戻るは Alt+←）、型に基づく補完、エラー表示。その言語のファイルを開いた時だけ起動し、3 分使わないと止まります（動いている間は 1 つで数百 MB 使います）。",
 			ctl: u.lspRow, changed: lspOn > 0},
 		{cat: 3, title: "clangd（競プロモード）", desc: "通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。",
@@ -797,6 +804,7 @@ func (u *UI) loadDefaults() {
 	u.sPCH.Value = d.UsePCH
 	u.sClangd.Value = d.UseClangd
 	u.sLive.Value = !d.NoLiveCheck
+	u.sRadgix.Value = d.Radgix
 	u.sDiscord.Value = !d.NoDiscord
 	u.sGPU.Value = !d.NoGPU
 	u.sNotify.Value = !d.NoNotify

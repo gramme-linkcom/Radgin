@@ -33,6 +33,9 @@ func (u *UI) activityItems() (top, bottom []activityItem) {
 		{&g.bSideTabs[sideDebug], theme.IconRunDebug, "実行とデバッグ", sideDebug, nil},
 		{&g.bSideTabs[sideOutline], theme.IconOutline, "アウトライン", sideOutline, nil},
 	}
+	if u.rgx != nil {
+		top = append(top, activityItem{&g.bSideTabs[sideExt], theme.IconExtensions, "拡張機能（Radgix）", sideExt, nil})
+	}
 	bottom = []activityItem{
 		{&g.bActSettings, theme.IconGear, "設定", -1, u.openSettings},
 	}

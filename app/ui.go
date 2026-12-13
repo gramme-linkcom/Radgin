@@ -184,6 +184,9 @@ type UI struct {
 	sPCH                               widget.Bool
 	sClangd                            widget.Bool
 	sLive                              widget.Bool
+	sRadgix                            widget.Bool
+	rgx                                *rgxState  // nil unless Radgix was on at startup
+	rgxDlg                             *rgxDialog // the install prompt, or a notice
 	sDiscord                           widget.Bool
 	sGPU                               widget.Bool
 	pal                                palette
@@ -258,6 +261,7 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 		}
 		return ""
 	}
+	u.initRadgix()       // only when the setting is on
 	u.syncPyPaths(false) // before the first scan
 	u.ed = editor.NewCodeEditor(f)
 	u.ed.FontSize = unit.Sp(u.cfg.FontSize)
@@ -475,6 +479,9 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	if u.confirm != nil {
 		u.confirmDialog(gtx)
+	}
+	if u.rgxDlg != nil {
+		u.rgxDialogView(gtx)
 	}
 	return layout.Dimensions{Size: size}
 }

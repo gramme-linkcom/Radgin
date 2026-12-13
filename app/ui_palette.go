@@ -289,6 +289,7 @@ func (u *UI) extraCommands() []palItem {
 	add("ML: Python の環境チェック（バージョン・CUDA・GPU）", "", u.envCheck)
 	add("AtCoder: 苦手な問題の一覧", "", func() { u.openPalette(""); u.pal.weak = true; u.pal.lastQ = "\x00" })
 	out = append(out, u.sshCommands()...)
+	out = append(out, u.rgxCommands()...)
 	return out
 }
 

@@ -1,0 +1,10 @@
+{
+  "id": "todo-list",
+  "name": "Todo List",
+  "version": "1.0.0",
+  "publisher": "Radgin sample",
+  "description": "サイドバーに、簡単な Todo を出します（入力欄・ボタン・リスト）",
+  "api": 1,
+  "main": "main.js",
+  "permissions": ["ui"]
+}

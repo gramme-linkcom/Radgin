@@ -1,0 +1,10 @@
+{
+  "id": "word-count",
+  "name": "Word Count",
+  "version": "1.0.0",
+  "publisher": "Radgin sample",
+  "description": "選択範囲（なければ全体）の行数・単語数・文字数を、ステータスバーに出します",
+  "api": 1,
+  "main": "main.js",
+  "permissions": ["ui", "editor.read"]
+}

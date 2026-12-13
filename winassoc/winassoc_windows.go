@@ -35,9 +35,31 @@ var Exts = []string{
 	".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx",
 	".json", ".jsonc", ".toml", ".yaml", ".yml", ".xml", ".html", ".htm", ".css", ".scss",
 	".md", ".markdown", ".txt", ".log", ".csv", ".tsv", ".ini", ".cfg",
-	".sh", ".bash", ".ps1", ".bat", ".cmd", ".sql", ".lua", ".rb", ".php", ".swift",
+	".sh", ".bash", ".ps1", ".sql", ".lua", ".rb", ".php", ".swift",
 	".gradle", ".csproj", ".sln", ".slnx", ".props", ".targets",
 	".properties", ".jsonl", ".gd", ".xnfd", ".typ",
+}
+
+// notOffered are types that older versions registered but that are run, not
+// edited: making an editor their default would stop double-click from running
+// them, and taking Radgin back out would drag the user's own choice with it.
+// Register and Remove clean them out of Radgin's lists.
+var notOffered = []string{".bat", ".cmd"}
+
+// forget takes one type out of Radgin's lists (the user's own choice for the
+// type is not touched).
+func forget(software, ext string) {
+	cls := software + `\Classes\`
+	for _, kv := range []struct{ path, name string }{
+		{cls + ext + `\OpenWithProgids`, progID},
+		{cls + `Applications\` + appKeyName + `\SupportedTypes`, ext},
+		{software + `\Radgin\Capabilities\FileAssociations`, ext},
+	} {
+		if k, err := registry.OpenKey(registry.CURRENT_USER, kv.path, registry.SET_VALUE); err == nil {
+			k.DeleteValue(kv.name)
+			k.Close()
+		}
+	}
 }
 
 // Register makes Radgin a choice for Exts; exe is the program the files
@@ -83,6 +105,9 @@ func Register(software, exe string) error {
 			return err
 		}
 	}
+	for _, ext := range notOffered {
+		forget(software, ext)
+	}
 	notifyAssocChanged()
 	return nil
 }
@@ -91,7 +116,7 @@ func Register(software, exe string) error {
 // default stays theirs: Windows falls back to another app by itself).
 func Remove(software string) {
 	cls := software + `\Classes\`
-	for _, ext := range Exts {
+	for _, ext := range append(append([]string{}, Exts...), notOffered...) {
 		if k, err := registry.OpenKey(registry.CURRENT_USER, cls+ext+`\OpenWithProgids`, registry.SET_VALUE); err == nil {
 			k.DeleteValue(progID)
 			k.Close()

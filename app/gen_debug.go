@@ -64,6 +64,7 @@ const (
 	sideSearch
 	sideOutline
 	sideGit
+	sideExt
 	sideViews
 )
 
@@ -654,6 +655,8 @@ func (u *UI) sidePanel(gtx layout.Context) layout.Dimensions {
 		title = "アウトライン"
 	case sideGit:
 		title = "ソース管理"
+	case sideExt:
+		title = "拡張機能"
 	}
 	d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, title)
@@ -678,6 +681,11 @@ func (u *UI) sidePanel(gtx layout.Context) layout.Dimensions {
 	case sideGit:
 		u.gitPanel(gtx)
 		return layout.Dimensions{Size: size}
+	case sideExt:
+		if u.rgx != nil {
+			u.rgxPanel(gtx)
+			return layout.Dimensions{Size: size}
+		}
 	}
 	// the tree places drops by window position: it starts lower now
 	u.bodyTop += tabH

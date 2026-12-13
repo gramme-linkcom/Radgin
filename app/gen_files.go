@@ -163,6 +163,11 @@ func (u *UI) openPath(path string) {
 // addTab shows a newly opened tab.
 func (u *UI) addTab(t *genTab) {
 	g := &u.gen
+	defer func() {
+		if t.path != "" {
+			u.rgxEmit("open", t.path)
+		}
+	}()
 	// a fresh, untouched Untitled tab gives way to the opened file
 	if c := u.curTab(); c != nil && c.path == "" && !c.dirty() && c.ed.Buf.Len() == 0 {
 		g.tabs[g.cur] = t
@@ -332,6 +337,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 			}
 			t.saved = ver
 			u.refreshDirOf(path)
+			u.rgxEmit("save", path)
 			u.stateDirty = true
 			if !quiet {
 				u.status("保存しました", msgNormal)

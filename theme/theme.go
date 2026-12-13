@@ -459,6 +459,22 @@ var (
 			}
 		})
 	}
+	// three squares and one set apart, as the extensions view is drawn elsewhere
+	IconExtensions Icon = func(gtx layout.Context, s float32, c color.NRGBA) {
+		StrokePath(gtx, c, 1.2*s, func(p *clip.Path) {
+			box := func(x, y, w float32) {
+				p.MoveTo(Pt(s, x, y))
+				p.LineTo(Pt(s, x+w, y))
+				p.LineTo(Pt(s, x+w, y+w))
+				p.LineTo(Pt(s, x, y+w))
+				p.LineTo(Pt(s, x, y))
+			}
+			box(2, 8.5, 5.5)
+			box(8.5, 8.5, 5.5)
+			box(2, 2, 5.5)
+			box(9.5, 1.5, 4.5)
+		})
+	}
 	IconGit Icon = func(gtx layout.Context, s float32, c color.NRGBA) {
 		StrokePath(gtx, c, 1.2*s, func(p *clip.Path) {
 			circle := func(cx, cy float32) {
