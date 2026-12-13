@@ -73,6 +73,6 @@ Gio v0.10.3 からの変更は 3 ファイルだけです。Gio を新しい版�
 
 `third_party/gio/gpu/damage.go`：前のフレームと描画命令を比べ、変わった範囲だけを描き直す。ウィンドウ全体は
 フレーム間で残る別テクスチャに描き、変わった範囲だけを画面へ写す（スワップチェーンは FLIP_SEQUENTIAL・2 枚で、
-直近 2 フレームの変更範囲を写す）。タブのドラッグ中の GPU 使用率が約 8% → 約 3%（約 56fps）。
+直近 2 フレームの変更範囲を写す。ただし実機で古い絵が残ったため、既定では毎回全体を写す。`RADGIN_PARTIALCOPY=1` で部分コピー）。タブのドラッグ中の GPU 使用率が約 8% → 約 3%（約 56fps）。
 `RADGIN_FULLDRAW=1` で従来どおり毎回全体を描く。`RADGIN_MEMLOG` のログに `dmgFull`/`dmgPart` が出る。
 確認テスト：`RADGIN_GPU_TEST=1 go test ./app -run TestPartialRedraw`

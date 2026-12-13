@@ -4,6 +4,7 @@ package app
 
 import (
 	"fmt"
+	"os"
 	"unsafe"
 
 	"gioui.org/gpu"
@@ -44,7 +45,10 @@ func init() {
 				d3d11.IUnknownRelease(unsafe.Pointer(dev), dev.Vtbl.Release)
 				return nil, err
 			}
-			gpu.BufferAge2 = d3d11.FlipSequential
+			// Copying only the changed part to the window showed old pictures on some
+			// machines (the buffer was not the age assumed), so the whole frame is copied.
+			// RADGIN_PARTIALCOPY=1 turns the partial copy on again.
+			gpu.BufferAge2 = d3d11.FlipSequential && os.Getenv("RADGIN_PARTIALCOPY") != ""
 			return &d3d11Context{win: w, dev: dev, ctx: ctx, swchain: swchain}, nil
 		},
 	})
