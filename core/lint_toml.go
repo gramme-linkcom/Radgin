@@ -1,6 +1,7 @@
 package core
 
 import (
+	"radgin/i18n"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -86,7 +87,7 @@ func (p *tomlP) ws() {
 func (p *tomlP) eol() {
 	p.ws()
 	if p.i < len(p.s) && p.s[p.i] != '#' {
-		p.fail("行の終わりに余計な文字があります")
+		p.fail(i18n.T("行の終わりに余計な文字があります"))
 	}
 }
 
@@ -102,7 +103,7 @@ func (p *tomlP) statement() {
 	path := p.key()
 	p.ws()
 	if p.i >= len(p.s) || p.s[p.i] != '=' {
-		p.fail("'=' が必要です")
+		p.fail(i18n.T("'=' が必要です"))
 	}
 	p.i++
 	p.ws()
@@ -121,15 +122,15 @@ func (p *tomlP) assign(t *tnode, path []string, v *tnode) {
 			c.dotted = true
 			t.kids[k] = c
 		case c.kind == 'a':
-			p.fail("'" + k + "' は配列として定義済みです")
+			p.fail(i18n.Tf("'%s' は配列として定義済みです", k))
 		case c.kind != 't' || c.explicit:
-			p.fail("'" + k + "' は定義済みです")
+			p.fail(i18n.Tf("'%s' は定義済みです", k))
 		}
 		t = c
 	}
 	k := path[len(path)-1]
 	if t.kids[k] != nil {
-		p.fail("キー '" + k + "' が重複しています")
+		p.fail(i18n.Tf("キー '%s' が重複しています", k))
 	}
 	t.kids[k] = v
 }
@@ -148,7 +149,7 @@ func (p *tomlP) header() {
 		closer = "]]"
 	}
 	if !strings.HasPrefix(p.s[p.i:], closer) {
-		p.fail("'" + closer + "' が必要です")
+		p.fail(i18n.Tf("'%s' が必要です", closer))
 	}
 	p.i += len(closer)
 	p.eol()
@@ -162,7 +163,7 @@ func (p *tomlP) header() {
 		case c.kind == 'a':
 			c = c.last
 		case c.kind != 't':
-			p.fail("'" + k + "' は表ではありません")
+			p.fail(i18n.Tf("'%s' は表ではありません", k))
 		}
 		t = c
 	}
@@ -173,7 +174,7 @@ func (p *tomlP) header() {
 			c = newT('a')
 			t.kids[k] = c
 		} else if c.kind != 'a' {
-			p.fail("'" + k + "' は配列の表ではありません")
+			p.fail(i18n.Tf("'%s' は配列の表ではありません", k))
 		}
 		c.last = newT('t')
 		c.last.explicit = true
@@ -185,7 +186,7 @@ func (p *tomlP) header() {
 		c = newT('t')
 		t.kids[k] = c
 	case c.kind != 't' || c.explicit || c.dotted:
-		p.fail("表 [" + strings.Join(path, ".") + "] が重複しています")
+		p.fail(i18n.Tf("表 [%s] が重複しています", strings.Join(path, ".")))
 	}
 	c.explicit = true
 	p.cur = c
@@ -197,7 +198,7 @@ func (p *tomlP) key() []string {
 	for {
 		p.ws()
 		if p.i >= len(p.s) {
-			p.fail("キーがありません")
+			p.fail(i18n.T("キーがありません"))
 		}
 		switch c := p.s[p.i]; {
 		case c == '"':
@@ -210,7 +211,7 @@ func (p *tomlP) key() []string {
 				j++
 			}
 			if j == p.i {
-				p.fail("キーに使えない文字です")
+				p.fail(i18n.T("キーに使えない文字です"))
 			}
 			path = append(path, p.s[p.i:j])
 			p.i = j
@@ -235,13 +236,13 @@ func (p *tomlP) basicString() string {
 		case c == '\\':
 			p.escape()
 		case c < 0x20 && c != '\t' || c == 0x7f:
-			p.fail("文字列に使えない制御文字があります")
+			p.fail(i18n.T("文字列に使えない制御文字があります"))
 		default:
 			b.WriteByte(c)
 			p.i++
 		}
 	}
-	p.fail("文字列が閉じていません")
+	p.fail(i18n.T("文字列が閉じていません"))
 	return ""
 }
 
@@ -249,7 +250,7 @@ func (p *tomlP) basicString() string {
 func (p *tomlP) escape() {
 	p.i++
 	if p.i >= len(p.s) {
-		p.fail("エスケープが途中で終わっています")
+		p.fail(i18n.T("エスケープが途中で終わっています"))
 	}
 	switch c := p.s[p.i]; c {
 	case 'b', 't', 'n', 'f', 'r', '"', '\\', 'e':
@@ -258,12 +259,12 @@ func (p *tomlP) escape() {
 		n := map[byte]int{'u': 4, 'U': 8, 'x': 2}[c]
 		for k := 1; k <= n; k++ {
 			if p.i+k >= len(p.s) || !strings.ContainsRune("0123456789abcdefABCDEF", rune(p.s[p.i+k])) {
-				p.fail("\\" + string(c) + " の後に " + string(rune('0'+n)) + " 桁の16進数が必要です")
+				p.fail(i18n.Tf("\\%c の後に %d 桁の16進数が必要です", c, n))
 			}
 		}
 		p.i += n + 1
 	default:
-		p.fail("使えないエスケープ \\" + string(c) + " です")
+		p.fail(i18n.Tf("使えないエスケープ \\%c です", c))
 	}
 }
 
@@ -271,13 +272,13 @@ func (p *tomlP) literalString() string {
 	p.i++
 	j := strings.IndexByte(p.s[p.i:], '\'')
 	if j < 0 {
-		p.fail("文字列が閉じていません")
+		p.fail(i18n.T("文字列が閉じていません"))
 	}
 	s := p.s[p.i : p.i+j]
 	for k := 0; k < len(s); k++ {
 		if s[k] < 0x20 && s[k] != '\t' || s[k] == 0x7f {
 			p.i += k
-			p.fail("文字列に使えない制御文字があります")
+			p.fail(i18n.T("文字列に使えない制御文字があります"))
 		}
 	}
 	p.i += j + 1
@@ -306,14 +307,14 @@ func (p *tomlP) multiline(q byte) {
 				}
 				p.escape()
 			case c < 0x20 && c != '\t' || c == 0x7f:
-				p.fail("文字列に使えない制御文字があります")
+				p.fail(i18n.T("文字列に使えない制御文字があります"))
 			default:
 				p.i++
 			}
 		}
 		if p.ln+1 >= len(p.src) {
 			p.ln, p.s, p.i = startLn, p.src[startLn], 0
-			p.fail("複数行の文字列が閉じていません")
+			p.fail(i18n.T("複数行の文字列が閉じていません"))
 		}
 		p.ln++
 		p.s, p.i = p.src[p.ln], 0
@@ -323,7 +324,7 @@ func (p *tomlP) multiline(q byte) {
 // value reads a value and returns its place in the document.
 func (p *tomlP) value() *tnode {
 	if p.i >= len(p.s) {
-		p.fail("値がありません")
+		p.fail(i18n.T("値がありません"))
 	}
 	switch c := p.s[p.i]; {
 	case c == '"':
@@ -358,7 +359,7 @@ func (p *tomlP) value() *tnode {
 				p.i++
 				return newT('v')
 			}
-			p.fail("配列の ',' か ']' が必要です")
+			p.fail(i18n.T("配列の ',' か ']' が必要です"))
 		}
 	case c == '{':
 		p.i++
@@ -372,7 +373,7 @@ func (p *tomlP) value() *tnode {
 			path := p.key()
 			p.ws()
 			if p.i >= len(p.s) || p.s[p.i] != '=' {
-				p.fail("'=' が必要です")
+				p.fail(i18n.T("'=' が必要です"))
 			}
 			p.i++
 			p.ws()
@@ -383,7 +384,7 @@ func (p *tomlP) value() *tnode {
 				p.i++
 				p.ws()
 				if p.i < len(p.s) && p.s[p.i] == '}' {
-					p.fail("インラインテーブルの最後に ',' は置けません")
+					p.fail(i18n.T("インラインテーブルの最後に ',' は置けません"))
 				}
 				continue
 			}
@@ -391,7 +392,7 @@ func (p *tomlP) value() *tnode {
 				p.i++
 				return t
 			}
-			p.fail("インラインテーブルの ',' か '}' が必要です（1 行で書きます）")
+			p.fail(i18n.T("インラインテーブルの ',' か '}' が必要です（1 行で書きます）"))
 		}
 	}
 	// a number, a boolean or a date: up to a delimiter
@@ -401,7 +402,7 @@ func (p *tomlP) value() *tnode {
 	}
 	w := p.s[p.i:j]
 	if w == "" {
-		p.fail("値がありません")
+		p.fail(i18n.T("値がありません"))
 	}
 	if j < len(p.s) && p.s[j] == ' ' && (tomlDate.MatchString(w)) && j+1 < len(p.s) && p.s[j+1] >= '0' && p.s[j+1] <= '9' { // a date and a time with a space
 		k := j + 1
@@ -411,7 +412,7 @@ func (p *tomlP) value() *tnode {
 		w, j = p.s[p.i:k], k
 	}
 	if !tomlScalar(w) {
-		p.fail("値 '" + w + "' を読めません（文字列は \" で囲みます）")
+		p.fail(i18n.Tf("値 '%s' を読めません（文字列は \" で囲みます）", w))
 	}
 	p.i = j
 	return newT('v')
@@ -435,7 +436,7 @@ func (p *tomlP) skipBlank() {
 		}
 		if p.ln+1 >= len(p.src) {
 			p.i = len(p.s)
-			p.fail("配列が閉じていません")
+			p.fail(i18n.T("配列が閉じていません"))
 		}
 		p.ln++
 		p.s, p.i = p.src[p.ln], 0
@@ -450,13 +451,13 @@ func (p *tomlP) assignInline(t *tnode, path []string, v *tnode) {
 			c.dotted = true
 			t.kids[k] = c
 		} else if c.kind != 't' || c.explicit {
-			p.fail("'" + k + "' は定義済みです")
+			p.fail(i18n.Tf("'%s' は定義済みです", k))
 		}
 		t = c
 	}
 	k := path[len(path)-1]
 	if t.kids[k] != nil {
-		p.fail("キー '" + k + "' が重複しています")
+		p.fail(i18n.Tf("キー '%s' が重複しています", k))
 	}
 	t.kids[k] = v
 }

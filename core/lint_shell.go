@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"radgin/i18n"
+	"strings"
+)
 
 // ---------------------------------------------------------------- shell scripts
 //
@@ -37,7 +40,7 @@ type shHere struct {
 
 func (p *shP) add(off int, msg string) {
 	if len(p.ds) < 20 {
-		p.ds = append(p.ds, p.m.diag(off, "error", "シェル: "+msg))
+		p.ds = append(p.ds, p.m.diag(off, "error", i18n.Tf("シェル: %s", msg)))
 	}
 }
 
@@ -62,7 +65,7 @@ func lintShell(src string) []Diagnostic {
 		if name == "loop" {
 			name = "for/while"
 		}
-		p.add(o.off, "'"+name+"' に対応する '"+shCloser[o.kind]+"' がありません")
+		p.add(o.off, i18n.Tf("'%s' に対応する '%s' がありません", name, shCloser[o.kind]))
 	}
 	return p.ds
 }
@@ -111,7 +114,7 @@ func (p *shP) newline() {
 	for _, h := range p.heres {
 		for {
 			if p.i >= len(p.src) {
-				p.add(h.off, "ヒアドキュメントの終端 '"+h.delim+"' がありません")
+				p.add(h.off, i18n.Tf("ヒアドキュメントの終端 '%s' がありません", h.delim))
 				break
 			}
 			e := strings.IndexByte(p.src[p.i:], '\n')
@@ -211,7 +214,7 @@ func (p *shP) operator() bool {
 		case p.top() == "(":
 			p.pop()
 		default:
-			p.add(at, "')' に対応する '(' がありません")
+			p.add(at, i18n.T("')' に対応する '(' がありません"))
 		}
 	}
 	return true
@@ -230,7 +233,7 @@ func (p *shP) skipBalanced(j int, open, close byte) bool {
 		case c == '\'':
 			e := strings.IndexByte(s[j+1:], '\'')
 			if e < 0 {
-				p.add(j, "引用符 ' が閉じていません")
+				p.add(j, i18n.T("引用符 ' が閉じていません"))
 				p.i = len(s)
 				return false
 			}
@@ -238,7 +241,7 @@ func (p *shP) skipBalanced(j int, open, close byte) bool {
 		case c == '"':
 			e := p.dquoteEnd(j)
 			if e < 0 {
-				p.add(j, "引用符 \" が閉じていません")
+				p.add(j, i18n.T("引用符 \" が閉じていません"))
 				p.i = len(s)
 				return false
 			}
@@ -256,7 +259,7 @@ func (p *shP) skipBalanced(j int, open, close byte) bool {
 			}
 		}
 	}
-	p.add(start, "'"+string(open)+"' が閉じていません")
+	p.add(start, i18n.Tf("'%s' が閉じていません", string(open)))
 	p.i = len(s)
 	return false
 }
@@ -308,7 +311,7 @@ func (p *shP) rawWord() (string, bool) {
 		case '\'', '"':
 			e := strings.IndexByte(s[p.i+1:], c)
 			if e < 0 {
-				p.add(p.i, "引用符が閉じていません")
+				p.add(p.i, i18n.T("引用符が閉じていません"))
 				p.i = len(s)
 				return "", false
 			}
@@ -343,7 +346,7 @@ func (p *shP) word() bool {
 			plain = false
 			e := strings.IndexByte(s[p.i+1:], '\'')
 			if e < 0 {
-				p.add(p.i, "引用符 ' が閉じていません")
+				p.add(p.i, i18n.T("引用符 ' が閉じていません"))
 				p.i = len(s)
 				return false
 			}
@@ -353,7 +356,7 @@ func (p *shP) word() bool {
 			plain = false
 			e := p.dquoteEnd(p.i)
 			if e < 0 {
-				p.add(p.i, "引用符 \" が閉じていません")
+				p.add(p.i, i18n.T("引用符 \" が閉じていません"))
 				p.i = len(s)
 				return false
 			}
@@ -363,7 +366,7 @@ func (p *shP) word() bool {
 			plain = false
 			e := strings.IndexByte(s[p.i+1:], '`')
 			if e < 0 {
-				p.add(p.i, "バッククォート ` が閉じていません")
+				p.add(p.i, i18n.T("バッククォート ` が閉じていません"))
 				p.i = len(s)
 				return false
 			}
@@ -391,7 +394,7 @@ func (p *shP) word() bool {
 					j++
 				}
 				if j >= len(s) {
-					p.add(p.i, "引用符 $' が閉じていません")
+					p.add(p.i, i18n.T("引用符 $' が閉じていません"))
 					p.i = len(s)
 					return false
 				}
@@ -459,19 +462,19 @@ func (p *shP) reserved(w string, at int) {
 		p.cmd = true
 	case "then":
 		if p.top() != "if" {
-			p.add(at, "'then' の前に 'if' がありません")
+			p.add(at, i18n.T("'then' の前に 'if' がありません"))
 		}
 		p.cmd = true
 	case "elif", "else":
 		if p.top() != "if" {
-			p.add(at, "'"+w+"' の前に 'if' がありません")
+			p.add(at, i18n.Tf("'%s' の前に 'if' がありません", w))
 		}
 		p.cmd = true
 	case "fi":
 		if p.top() == "if" {
 			p.pop()
 		} else {
-			p.add(at, "'fi' に対応する 'if' がありません")
+			p.add(at, i18n.T("'fi' に対応する 'if' がありません"))
 		}
 		p.cmd = false
 	case "for", "select":
@@ -480,14 +483,14 @@ func (p *shP) reserved(w string, at int) {
 		p.skip = true // the variable
 	case "do":
 		if p.top() != "loop" {
-			p.add(at, "'do' の前に 'for'/'while' がありません")
+			p.add(at, i18n.T("'do' の前に 'for'/'while' がありません"))
 		}
 		p.cmd = true
 	case "done":
 		if p.top() == "loop" {
 			p.pop()
 		} else {
-			p.add(at, "'done' に対応する 'for'/'while' がありません")
+			p.add(at, i18n.T("'done' に対応する 'for'/'while' がありません"))
 		}
 		p.cmd = false
 	case "case":
@@ -497,7 +500,7 @@ func (p *shP) reserved(w string, at int) {
 		if p.top() == "case" {
 			p.pop()
 		} else {
-			p.add(at, "'esac' に対応する 'case' がありません")
+			p.add(at, i18n.T("'esac' に対応する 'case' がありません"))
 		}
 		p.cmd = false
 	case "{":
@@ -507,7 +510,7 @@ func (p *shP) reserved(w string, at int) {
 		if p.top() == "{" {
 			p.pop()
 		} else {
-			p.add(at, "'}' に対応する '{' がありません")
+			p.add(at, i18n.T("'}' に対応する '{' がありません"))
 		}
 		p.cmd = false
 	case "[[":

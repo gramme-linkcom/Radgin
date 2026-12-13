@@ -88,9 +88,9 @@ func (u *UI) modelChart(gtx layout.Context, d *dataView, top int) {
 	case gv.err != "":
 		msg = gv.err
 	case gv.g == nil:
-		msg = "構造を組み立てています…"
+		msg = tr("構造を組み立てています…")
 	case len(gv.g.nodes) == 0:
-		msg = "描くものがありません"
+		msg = tr("描くものがありません")
 	}
 	if msg != "" {
 		theme.At(gtx, gtx.Dp(12), top+gtx.Dp(10), func(gtx layout.Context) layout.Dimensions {
@@ -287,7 +287,7 @@ func (u *UI) nodeDetails(gtx layout.Context, n gNode, top int) {
 	pad := gtx.Dp(12)
 	lines := append([]string{n.sub}, n.info...)
 	if len(n.info) == 0 && n.kind != gGroup {
-		lines = append(lines, "（ほかの情報はありません）")
+		lines = append(lines, tr("（ほかの情報はありません）"))
 	}
 	y := top + gtx.Dp(10)
 	theme.At(gtx, x+pad, y, func(gtx layout.Context) layout.Dimensions {

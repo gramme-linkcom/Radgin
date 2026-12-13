@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 )
@@ -29,9 +30,9 @@ type projEnv struct {
 }
 
 var projTemplates = []projTemplate{
-	{"dotnet", "C# コンソール アプリ (.NET)", ".csproj と Program.cs。Ctrl+F5 は dotnet run", "Program.cs", dotnetFiles},
-	{"maven", "Java (Maven)", "pom.xml と src/main/java/com/example/App.java。Ctrl+F5 は mvn exec:java", "src/main/java/com/example/App.java", mavenFiles},
-	{"gradle", "Java (Gradle)", "build.gradle と src/main/java/com/example/App.java。Ctrl+F5 は gradle run", "src/main/java/com/example/App.java", gradleFiles},
+	{"dotnet", i18n.N("C# コンソール アプリ (.NET)"), i18n.N(".csproj と Program.cs。Ctrl+F5 は dotnet run"), "Program.cs", dotnetFiles},
+	{"maven", "Java (Maven)", i18n.N("pom.xml と src/main/java/com/example/App.java。Ctrl+F5 は mvn exec:java"), "src/main/java/com/example/App.java", mavenFiles},
+	{"gradle", "Java (Gradle)", i18n.N("build.gradle と src/main/java/com/example/App.java。Ctrl+F5 は gradle run"), "src/main/java/com/example/App.java", gradleFiles},
 }
 
 var projNameRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
@@ -40,11 +41,11 @@ var projNameRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
 // of the file to open. It refuses a folder that already has something in it.
 func createProject(t projTemplate, parent, name string, env projEnv) (dir, open string, err error) {
 	if !projNameRe.MatchString(name) {
-		return "", "", errors.New("名前は英字で始め、英数字と _ - だけで 64 文字まで")
+		return "", "", errors.New(tr("名前は英字で始め、英数字と _ - だけで 64 文字まで"))
 	}
 	dir = filepath.Join(parent, name)
 	if es, e := os.ReadDir(dir); e == nil && len(es) > 0 {
-		return "", "", errors.New(dir + " はすでにあり、空ではありません")
+		return "", "", errors.New(trf("%s はすでにあり、空ではありません", dir))
 	}
 	for rel, text := range t.files(name, env) {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
@@ -188,11 +189,11 @@ func (u *UI) newProject() {
 	items := make([]palItem, 0, len(projTemplates))
 	for _, t := range projTemplates {
 		t := t
-		items = append(items, palItem{label: t.label, detail: t.detail, run: func(layout.Context) {
-			u.askText(t.label+" の名前", "MyApp", func(name string) { u.makeProject(t, name) })
+		items = append(items, palItem{label: tr(t.label), detail: tr(t.detail), run: func(layout.Context) {
+			u.askText(trf("%s の名前", tr(t.label)), "MyApp", func(name string) { u.makeProject(t, name) })
 		}})
 	}
-	u.pickFrom("新規プロジェクトの種類", items)
+	u.pickFrom(tr("新規プロジェクトの種類"), items)
 }
 
 func (u *UI) makeProject(t projTemplate, name string) {
@@ -200,7 +201,7 @@ func (u *UI) makeProject(t projTemplate, name string) {
 	if g.root == "" {
 		hwnd := u.hwnd
 		go func() {
-			dir, err := pickFolder(hwnd, "プロジェクトを作るフォルダ")
+			dir, err := pickFolder(hwnd, tr("プロジェクトを作るフォルダ"))
 			u.post(func() {
 				if err != nil {
 					if err != errCancelled {
@@ -223,7 +224,7 @@ func (u *UI) makeProject(t projTemplate, name string) {
 	delete(g.children, g.root)
 	g.expanded[dir] = true
 	u.openPath(open)
-	u.status("プロジェクトを作りました: "+dir, msgNormal)
+	u.status(tr("プロジェクトを作りました: ")+dir, msgNormal)
 }
 
 // ---------------------------------------------------------------- build
@@ -233,7 +234,7 @@ func (u *UI) makeProject(t projTemplate, name string) {
 func (u *UI) buildProject() {
 	t := u.curTab()
 	if t == nil || t.path == "" {
-		u.status("プロジェクトのファイルを開いてください", msgBad)
+		u.status(tr("プロジェクトのファイルを開いてください"), msgBad)
 		return
 	}
 	u.genSave(false)
@@ -242,7 +243,7 @@ func (u *UI) buildProject() {
 	}
 	p, ok := findProject(t.path)
 	if !ok {
-		u.status("プロジェクト（.csproj・pom.xml・build.gradle）が見つかりません", msgBad)
+		u.status(tr("プロジェクト（.csproj・pom.xml・build.gradle）が見つかりません"), msgBad)
 		return
 	}
 	u.runInTerminal(p.buildCommand(shellFor(u.termIsCmd())))

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"sort"
 	"strconv"
 	"strings"
@@ -93,7 +94,7 @@ func buildForDebug(file string) (string, error) {
 		if msg == "" {
 			msg = err.Error()
 		}
-		return "", errors.New("コンパイルエラー:\n" + msg)
+		return "", errors.New(i18n.T("コンパイルエラー:\n") + msg)
 	}
 	return exe, nil
 }
@@ -160,7 +161,7 @@ func StartWith(file, python string, bps map[string][]int, opt Options, setup fun
 			return nil, err
 		}
 		if err := c.Start(); err != nil {
-			return nil, errors.New("dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: " + err.Error())
+			return nil, errors.New(i18n.T("dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: ") + err.Error())
 		}
 		s.cmd = c
 		addr := make(chan string, 1)
@@ -181,7 +182,7 @@ func StartWith(file, python string, bps map[string][]int, opt Options, setup fun
 		case a = <-addr:
 		case <-time.After(15 * time.Second):
 			core.KillTree(c.Process.Pid)
-			return nil, errors.New("dlv が応答しません")
+			return nil, errors.New(i18n.T("dlv が応答しません"))
 		}
 		conn, err := net.Dial("tcp", a)
 		if err != nil {
@@ -206,7 +207,7 @@ func StartWith(file, python string, bps map[string][]int, opt Options, setup fun
 		rw = newJDBAdapter()
 		launch = map[string]any{"program": file, "cwd": dir}
 	default:
-		return nil, errors.New(filepath.Ext(file) + " のデバッグには対応していません（Python, Go, C/C++, Java のみ）")
+		return nil, errors.New(i18n.Tf("%s のデバッグには対応していません（Python, Go, C/C++, Java のみ）", filepath.Ext(file)))
 	}
 	opt.apply(launch)
 	return s.run(rw, "launch", launch, bps)
@@ -242,7 +243,7 @@ func (s *Session) run(rw io.ReadWriteCloser, request string, launch map[string]a
 		}
 	case <-time.After(60 * time.Second):
 		s.Stop()
-		return nil, errors.New("デバッガが応答しません")
+		return nil, errors.New(i18n.T("デバッガが応答しません"))
 	}
 	return s, nil
 }
@@ -446,7 +447,7 @@ func (s *Session) SetBreakpoints(file string, lines []int) {
 func (s *Session) end(err error) {
 	s.endOnce.Do(func() {
 		select {
-		case s.started <- errors.New("デバッガが終了しました"):
+		case s.started <- errors.New(i18n.T("デバッガが終了しました")):
 		default:
 		}
 		if s.cmd != nil && s.cmd.Process != nil {

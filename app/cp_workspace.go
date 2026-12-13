@@ -185,7 +185,7 @@ func (u *UI) applyWS(w *Workspace) {
 // canSwitch refuses to swap code under a running debug session or stress test.
 func (u *UI) canSwitch() bool {
 	if u.dbg.active || u.st.running {
-		u.status("デバッグ／ストレステスト中は問題を切り替えられません", msgBad)
+		u.status(tr("デバッグ／ストレステスト中は問題を切り替えられません"), msgBad)
 		return false
 	}
 	return true
@@ -224,7 +224,7 @@ func (u *UI) openSavedTask(url string) bool {
 	}
 	u.switchProblem(w.Problem, nil)
 	u.tab = tabProblem
-	u.status(w.Problem.Title+" を開きました（保存済み）", msgNormal)
+	u.status(trf("%s を開きました（保存済み）", w.Problem.Title), msgNormal)
 	return true
 }
 

@@ -99,10 +99,10 @@ func (u *UI) workspaceSymbolItems() []palItem {
 	p := &u.pal
 	u.listWorkspaceSymbols()
 	if u.gen.root == "" {
-		return []palItem{{label: "フォルダーを開くと、中の関数・クラスを探せます"}}
+		return []palItem{{label: tr("フォルダーを開くと、中の関数・クラスを探せます")}}
 	}
 	if p.wsBusy && p.ws == nil {
-		return []palItem{{label: "シンボルを集めています…"}}
+		return []palItem{{label: tr("シンボルを集めています…")}}
 	}
 	out := make([]palItem, 0, len(p.ws))
 	for _, s := range p.ws {
@@ -132,7 +132,7 @@ const taskRe = `\b(TODO|FIXME|HACK|XXX|BUG)\b`
 // search panel.
 func (u *UI) openTaskList() {
 	if u.gen.root == "" {
-		u.status("フォルダーを開くと、TODO・FIXME をまとめて探せます", msgNormal)
+		u.status(tr("フォルダーを開くと、TODO・FIXME をまとめて探せます"), msgNormal)
 		return
 	}
 	s := &u.srch

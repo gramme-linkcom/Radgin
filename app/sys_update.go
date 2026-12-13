@@ -37,7 +37,7 @@ func (u *UI) checkUpdate(auto bool) {
 	p := setupExe()
 	if p == "" {
 		if !auto {
-			u.status("更新の確認はインストーラで入れた Radgin だけでできます", msgNormal)
+			u.status(tr("更新の確認はインストーラで入れた Radgin だけでできます"), msgNormal)
 		}
 		return
 	}
@@ -53,7 +53,7 @@ func (u *UI) checkUpdate(auto bool) {
 		return
 	}
 	if !auto {
-		u.status("更新を確認しています…", msgNormal)
+		u.status(tr("更新を確認しています…"), msgNormal)
 	}
 }
 
@@ -132,20 +132,20 @@ func newerVersion(tag, cur string) bool {
 // checkUpdateNow asks GitHub and says what it found. A newer version is
 // installed through RadginSetup.exe when there is one, else its page opens.
 func (u *UI) checkUpdateNow() {
-	u.status("更新を確認しています…", msgNormal)
+	u.status(tr("更新を確認しています…"), msgNormal)
 	go func() {
 		tag, err := latestTag()
 		u.post(func() {
 			switch {
 			case err != nil:
-				u.status("更新を確認できませんでした: "+err.Error(), msgBad)
+				u.status(tr("更新を確認できませんでした: ")+err.Error(), msgBad)
 			case tag == "" || !newerVersion(tag, appVersion):
-				u.status("最新の版です（v"+appVersion+"）", msgGood)
+				u.status(tr("最新の版です（v")+appVersion+"）", msgGood)
 			case setupExe() != "":
-				u.status("新しい版 "+tag+" があります。インストーラを起動します…", msgGood)
+				u.status(trf("新しい版 %s があります。インストーラを起動します…", tag), msgGood)
 				u.checkUpdate(false)
 			default:
-				u.status("新しい版 "+tag+" があります（今は v"+appVersion+"）。ダウンロードのページを開きました", msgGood)
+				u.status(trf("新しい版 %s があります（今は v%s）。ダウンロードのページを開きました", tag, appVersion), msgGood)
 				openURL(releasePage)
 			}
 		})

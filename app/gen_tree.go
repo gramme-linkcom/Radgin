@@ -132,12 +132,12 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 				continue
 			}
 			copy := pe.Modifiers.Contain(key.ModCtrl)
-			verb := "移動"
+			verb := tr("移動")
 			if copy {
-				verb = "コピー"
+				verb = tr("コピー")
 			}
 			from := d.from
-			u.askConfirm(fmt.Sprintf("「%s」を「%s」に%sしますか？", from.name, filepath.Base(dir), verb), func() {
+			u.askConfirm(fmt.Sprintf(tr("「%s」を「%s」に%sしますか？"), from.name, filepath.Base(dir), verb), func() {
 				u.copyInto([]string{from.path}, dir, !copy)
 				u.gen.expanded[dir] = true
 			})
@@ -199,34 +199,34 @@ func (u *UI) treeMenuLayout(gtx layout.Context, size image.Point) {
 	}
 	var items []menuItem
 	if n.path != "" && !n.dir {
-		items = append(items, menuItem{c: &m.bOpen, text: "開く", kbd: "Enter"})
+		items = append(items, menuItem{c: &m.bOpen, text: tr("開く"), kbd: "Enter"})
 	}
 	items = append(items,
-		menuItem{c: &m.bNewFile, text: "新しいファイル…", sep: len(items) > 0},
-		menuItem{c: &m.bNewDir, text: "新しいフォルダ…"},
-		menuItem{c: &m.bReveal, text: "エクスプローラーで表示", kbd: "Shift+Alt+R", sep: true},
+		menuItem{c: &m.bNewFile, text: tr("新しいファイル…"), sep: len(items) > 0},
+		menuItem{c: &m.bNewDir, text: tr("新しいフォルダ…")},
+		menuItem{c: &m.bReveal, text: tr("エクスプローラーで表示"), kbd: "Shift+Alt+R", sep: true},
 	)
 	if n.root {
-		items = append(items, menuItem{c: &m.bRemoveRoot, text: "ワークスペースからフォルダーを削除", sep: true})
+		items = append(items, menuItem{c: &m.bRemoveRoot, text: tr("ワークスペースからフォルダーを削除"), sep: true})
 	}
-	items = append(items, menuItem{c: &m.bAddRoot, text: "ワークスペースにフォルダーを追加…", sep: !n.root})
+	items = append(items, menuItem{c: &m.bAddRoot, text: tr("ワークスペースにフォルダーを追加…"), sep: !n.root})
 	if n.path != "" && !n.root {
 		items = append(items,
-			menuItem{c: &m.bCut, text: "切り取り", kbd: "Ctrl+X", sep: true},
-			menuItem{c: &m.bCopy, text: "コピー", kbd: "Ctrl+C"},
+			menuItem{c: &m.bCut, text: tr("切り取り"), kbd: "Ctrl+X", sep: true},
+			menuItem{c: &m.bCopy, text: tr("コピー"), kbd: "Ctrl+C"},
 		)
 	}
 	if m.clipPath != "" {
-		items = append(items, menuItem{c: &m.bPaste, text: "貼り付け", kbd: "Ctrl+V", sep: n.path == ""})
+		items = append(items, menuItem{c: &m.bPaste, text: tr("貼り付け"), kbd: "Ctrl+V", sep: n.path == ""})
 	}
 	items = append(items,
-		menuItem{c: &m.bCopyPath, text: "パスのコピー", kbd: "Shift+Alt+C", sep: true},
-		menuItem{c: &m.bRelPath, text: "相対パスをコピー"},
+		menuItem{c: &m.bCopyPath, text: tr("パスのコピー"), kbd: "Shift+Alt+C", sep: true},
+		menuItem{c: &m.bRelPath, text: tr("相対パスをコピー")},
 	)
 	if n.path != "" && !n.root {
 		items = append(items,
-			menuItem{c: &m.bRename, text: "名前の変更…", kbd: "F2", sep: true},
-			menuItem{c: &m.bDelete, text: "削除", kbd: "Delete"},
+			menuItem{c: &m.bRename, text: tr("名前の変更…"), kbd: "F2", sep: true},
+			menuItem{c: &m.bDelete, text: tr("削除"), kbd: "Delete"},
 		)
 	}
 	// keep it inside the panel
@@ -252,7 +252,7 @@ func (u *UI) askNewEntry(dir string, folder bool) {
 	u.startInline(&inlineName{dir: dir, folder: folder}, "", func(name string) {
 		p := filepath.Join(dir, name)
 		if _, err := os.Lstat(p); err == nil {
-			u.status(name+" はもうあります", msgBad)
+			u.status(trf("%s はもうあります", name), msgBad)
 			return
 		}
 		var err error
@@ -266,7 +266,7 @@ func (u *UI) askNewEntry(dir string, folder bool) {
 			}
 		}
 		if err != nil {
-			u.status("作れませんでした: "+err.Error(), msgBad)
+			u.status(tr("作れませんでした: ")+err.Error(), msgBad)
 			return
 		}
 		u.gen.expanded[dir] = true
@@ -285,11 +285,11 @@ func (u *UI) askRename(n fnode) {
 			return
 		}
 		if _, err := os.Lstat(to); err == nil && !strings.EqualFold(to, n.path) {
-			u.status(name+" はもうあります", msgBad)
+			u.status(trf("%s はもうあります", name), msgBad)
 			return
 		}
 		if err := os.Rename(n.path, to); err != nil {
-			u.status("名前を変えられませんでした: "+err.Error(), msgBad)
+			u.status(tr("名前を変えられませんでした: ")+err.Error(), msgBad)
 			return
 		}
 		if u.gen.expanded[n.path] {
@@ -301,18 +301,18 @@ func (u *UI) askRename(n fnode) {
 }
 
 func (u *UI) askDelete(n fnode) {
-	msg := fmt.Sprintf("「%s」をごみ箱に移しますか？", n.name)
+	msg := fmt.Sprintf(tr("「%s」をごみ箱に移しますか？"), n.name)
 	if n.dir {
-		msg = fmt.Sprintf("フォルダ「%s」を中身ごとごみ箱に移しますか？", n.name)
+		msg = fmt.Sprintf(tr("フォルダ「%s」を中身ごとごみ箱に移しますか？"), n.name)
 	}
-	c := &confirmDlg{msg: msg, yesText: "削除"}
+	c := &confirmDlg{msg: msg, yesText: tr("削除")}
 	c.yes = func() {
 		if err := moveToTrash(n.path); err != nil {
-			u.status("削除できませんでした: "+err.Error(), msgBad)
+			u.status(tr("削除できませんでした: ")+err.Error(), msgBad)
 			return
 		}
 		u.gen.children = map[string][]fnode{}
-		u.status("ごみ箱に移しました: "+n.name, msgNormal)
+		u.status(tr("ごみ箱に移しました: ")+n.name, msgNormal)
 	}
 	u.confirm = c
 }
@@ -482,7 +482,7 @@ func (u *UI) startInline(in *inlineName, initial string, done func(string)) {
 			return
 		}
 		if strings.ContainsAny(name, `\/:*?"<>|`) {
-			u.status("その名前は使えません", msgBad)
+			u.status(tr("その名前は使えません"), msgBad)
 			return
 		}
 		done(name)
@@ -571,7 +571,7 @@ func (u *UI) copyPathOf(gtx layout.Context, n fnode, rel bool) {
 		}
 	}
 	gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(p))})
-	u.status("パスをコピーしました: "+p, msgNormal)
+	u.status(tr("パスをコピーしました: ")+p, msgNormal)
 }
 
 // treeClip remembers a file or folder to paste into another folder.
@@ -581,11 +581,11 @@ func (u *UI) treeClip(n fnode, cut bool) {
 	}
 	m := &u.gen.menu
 	m.clipPath, m.clipCut = n.path, cut
-	verb := "コピー"
+	verb := tr("コピー")
 	if cut {
-		verb = "切り取り"
+		verb = tr("切り取り")
 	}
-	u.status(verb+"しました: "+n.name+"（貼り付けたいフォルダで Ctrl+V）", msgNormal)
+	u.status(trf("%sしました: %s（貼り付けたいフォルダで Ctrl+V）", verb, n.name), msgNormal)
 }
 
 // treePaste copies (or moves, after a cut) the remembered entry into dir.
@@ -595,7 +595,7 @@ func (u *UI) treePaste(dir string) {
 		return
 	}
 	if inside(dir, m.clipPath) && m.clipCut {
-		u.status("フォルダを自分の中には移動できません", msgBad)
+		u.status(tr("フォルダを自分の中には移動できません"), msgBad)
 		return
 	}
 	u.copyInto([]string{m.clipPath}, dir, m.clipCut)
@@ -621,7 +621,7 @@ func (u *UI) dragGhost(gtx layout.Context, d *dragState) {
 	case d.over != "":
 		hint = "  → " + filepath.Base(d.over)
 	case int(d.pos.X) >= gtx.Constraints.Max.X && !d.from.dir:
-		hint = "  → エディターで開く"
+		hint = tr("  → エディターで開く")
 	}
 	txt := d.from.name + hint
 	tw := func(gtx layout.Context) layout.Dimensions {

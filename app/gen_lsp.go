@@ -69,7 +69,7 @@ func (u *UI) syncGenLSP(gtx layout.Context) {
 			in.cl = nil
 			if in.crashes++; in.crashes >= 3 {
 				in.failed = true
-				u.status(in.srv.Name+" が何度も終了したので止めました（設定を保存すると再開します）", msgBad)
+				u.status(trf("%s が何度も終了したので止めました（設定を保存すると再開します）", in.srv.Name), msgBad)
 			}
 			continue
 		}
@@ -264,7 +264,7 @@ func (u *UI) hookLSP(t *genTab, in *lspInst) {
 	}
 	ed.Definition = func(text string, line, col int) {
 		if in.failed {
-			u.status(in.srv.Name+" を起動できませんでした（設定を保存すると再開します）", msgBad)
+			u.status(trf("%s を起動できませんでした（設定を保存すると再開します）", in.srv.Name), msgBad)
 			return
 		}
 		d := doc(text)
@@ -275,7 +275,7 @@ func (u *UI) hookLSP(t *genTab, in *lspInst) {
 				case err != nil:
 					u.status(in.srv.Name+": "+err.Error(), msgBad)
 				case len(locs) == 0:
-					u.status("定義が見つかりませんでした", msgNormal)
+					u.status(tr("定義が見つかりませんでした"), msgNormal)
 				default:
 					u.jumpTo(locs[0])
 				}
@@ -328,11 +328,11 @@ func (u *UI) lspState(t *genTab) string {
 	case in == nil:
 		return ""
 	case in.failed:
-		return in.srv.Name + "（失敗）"
+		return in.srv.Name + tr("（失敗）")
 	case in.starting:
-		return in.srv.Name + "（起動中）"
+		return in.srv.Name + tr("（起動中）")
 	case in.cl == nil:
-		return in.srv.Name + "（休止中）"
+		return in.srv.Name + tr("（休止中）")
 	}
 	return in.srv.Name
 }

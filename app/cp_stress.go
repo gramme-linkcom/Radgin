@@ -114,7 +114,7 @@ func (u *UI) startStress() {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.running, s.cancel, s.passed, s.total, s.res = true, cancel, 0, n, nil
 	u.busy = true
-	u.status("ストレステスト: コンパイル中…", msgNormal)
+	u.status(tr("ストレステスト: コンパイル中…"), msgNormal)
 	main, brute, gen := u.ed.Text(), s.brute.Text(), s.gen.Text()
 	base := rand.Intn(1_000_000) * 1000
 	s.base = base
@@ -127,27 +127,27 @@ func (u *UI) startStress() {
 			u.busy = false
 			switch {
 			case r.CompileOf != "":
-				name := map[string]string{"main": "解答", "brute": "愚直解", "gen": "生成プログラム"}[r.CompileOf]
+				name := map[string]string{"main": tr("解答"), "brute": tr("愚直解"), "gen": tr("生成プログラム")}[r.CompileOf]
 				if r.CompileOf == "main" {
 					u.applyCompile(r.Compile)
 				} else {
-					u.setLog(name + " のコンパイルエラー:\n\n" + r.Compile.Output)
+					u.setLog(trf("%s のコンパイルエラー:\n\n", name) + r.Compile.Output)
 					u.tab = tabLog
 				}
-				u.status(name+"のコンパイルエラー", msgBad)
+				u.status(trf("%sのコンパイルエラー", name), msgBad)
 			case r.Fail != nil:
 				s.in.SetText(r.Fail.Input)
 				s.errOut.SetText(r.Fail.Stderr)
 				s.list.Position = layout.Position{}
-				u.status(fmt.Sprintf("ストレステスト: %d 件目で %s", r.Fail.Seed-base+1, r.Fail.Kind), msgBad)
+				u.status(fmt.Sprintf(tr("ストレステスト: %d 件目で %s"), r.Fail.Seed-base+1, r.Fail.Kind), msgBad)
 			case r.Canceled:
-				u.status(fmt.Sprintf("ストレステストを止めました（%d 件 OK）", r.Iterations), msgNormal)
+				u.status(fmt.Sprintf(tr("ストレステストを止めました（%d 件 OK）"), r.Iterations), msgNormal)
 			default:
-				u.status(fmt.Sprintf("ストレステスト: %d 件すべて一致", r.Iterations), msgGood)
+				u.status(fmt.Sprintf(tr("ストレステスト: %d 件すべて一致"), r.Iterations), msgGood)
 			}
 		})
 	}()
-	u.status("ストレステスト実行中…", msgNormal)
+	u.status(tr("ストレステスト実行中…"), msgNormal)
 }
 
 // addStressCase turns the failing input into a test case, with the brute
@@ -158,7 +158,7 @@ func (u *UI) addStressCase() {
 	u.S.Tests = append(u.S.Tests, core.TestCase{Input: f.Input, Expected: f.Want})
 	u.rebuildCards()
 	u.stateDirty = true
-	u.status(fmt.Sprintf("テストケース %d として追加しました", len(u.S.Tests)), msgNormal)
+	u.status(fmt.Sprintf(tr("テストケース %d として追加しました"), len(u.S.Tests)), msgNormal)
 }
 
 func (u *UI) stressPanel(gtx layout.Context) layout.Dimensions {
@@ -175,11 +175,11 @@ func (u *UI) stressPanel(gtx layout.Context) layout.Dimensions {
 		}
 	}
 	if s.bReset.Clicked(gtx) {
-		e, t, name := s.gen, genTemplate, "生成プログラム"
+		e, t, name := s.gen, genTemplate, tr("生成プログラム")
 		if s.which == 1 {
-			e, t, name = s.brute, bruteTemplate, "愚直解"
+			e, t, name = s.brute, bruteTemplate, tr("愚直解")
 		}
-		u.askConfirm(name+"をテンプレートに戻しますか？", func() { e.SetText(t); u.stateDirty = true })
+		u.askConfirm(trf("%sをテンプレートに戻しますか？", name), func() { e.SetText(t); u.stateDirty = true })
 	}
 	if ch, _ := editorChanged(gtx, &s.count); ch {
 		u.stateDirty = true
@@ -202,15 +202,15 @@ func (u *UI) stressPanel(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Left: 10, Right: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &s.subBtns[0], btnOpt{kind: bkTab, text: "生成プログラム", active: s.which == 0, h: 32})
+						return u.button(gtx, &s.subBtns[0], btnOpt{kind: bkTab, text: tr("生成プログラム"), active: s.which == 0, h: 32})
 					}),
 					hspace(16),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &s.subBtns[1], btnOpt{kind: bkTab, text: "愚直解", active: s.which == 1, h: 32})
+						return u.button(gtx, &s.subBtns[1], btnOpt{kind: bkTab, text: tr("愚直解"), active: s.which == 1, h: 32})
 					}),
 					layout.Flexed(1, layout.Spacer{}.Layout),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &s.bReset, btnOpt{text: "テンプレートに戻す", textSz: 11.5, h: 24, subtle: true})
+						return u.button(gtx, &s.bReset, btnOpt{text: tr("テンプレートに戻す"), textSz: 11.5, h: 24, subtle: true})
 					}),
 				)
 			})
@@ -231,16 +231,16 @@ func (u *UI) stressControls(gtx layout.Context) layout.Dimensions {
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					o := btnOpt{kind: bkSolid, text: "開始", off: !s.running && (u.busy || u.dbg.active)}
+					o := btnOpt{kind: bkSolid, text: tr("開始"), off: !s.running && (u.busy || u.dbg.active)}
 					if s.running {
-						o = btnOpt{kind: bkKey, text: "停止", color: theme.WA}
+						o = btnOpt{kind: bkKey, text: tr("停止"), color: theme.WA}
 					}
 					return u.button(gtx, &s.bStart, o)
 				}),
 				hspace(12),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return centerY(gtx, gtx.Dp(28), func(gtx layout.Context) layout.Dimensions {
-						return u.caption(gtx, "回数", theme.Fg3)
+						return u.caption(gtx, tr("回数"), theme.Fg3)
 					})
 				}),
 				hspace(6),
@@ -263,7 +263,7 @@ func (u *UI) stressControls(gtx layout.Context) layout.Dimensions {
 			}
 			return layout.Inset{Top: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3,
-					"生成プログラムが作ったランダムな入力で、エディタの解答と愚直解の出力を比べます。違いが出たらその入力を表示します。")
+					tr("生成プログラムが作ったランダムな入力で、エディタの解答と愚直解の出力を比べます。違いが出たらその入力を表示します。"))
 			})
 		}),
 	)
@@ -273,17 +273,17 @@ func (u *UI) stressStatus() (string, color.NRGBA) {
 	s := &u.st
 	switch {
 	case s.running:
-		return fmt.Sprintf("%d / %d 件 一致", s.passed, s.total), theme.Fg2
+		return fmt.Sprintf(tr("%d / %d 件 一致"), s.passed, s.total), theme.Fg2
 	case s.res == nil:
 		return "", theme.Fg3
 	case s.res.CompileOf != "":
-		return "コンパイルエラー（ログを見てください）", theme.WA
+		return tr("コンパイルエラー（ログを見てください）"), theme.WA
 	case s.res.Fail != nil:
-		return fmt.Sprintf("%d 件目で不一致", s.res.Fail.Seed-s.base+1), theme.WA
+		return fmt.Sprintf(tr("%d 件目で不一致"), s.res.Fail.Seed-s.base+1), theme.WA
 	case s.res.Canceled:
-		return fmt.Sprintf("停止（%d 件 一致）", s.res.Iterations), theme.Fg2
+		return fmt.Sprintf(tr("停止（%d 件 一致）"), s.res.Iterations), theme.Fg2
 	}
-	return fmt.Sprintf("%d 件すべて一致", s.res.Iterations), theme.AC
+	return fmt.Sprintf(tr("%d 件すべて一致"), s.res.Iterations), theme.AC
 }
 
 func (u *UI) stressBar(gtx layout.Context) layout.Dimensions {
@@ -321,19 +321,19 @@ func (u *UI) stressFailView(gtx layout.Context, f *core.StressFail) layout.Dimen
 				}),
 				hspace(10),
 				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, fmt.Sprintf("%s · シード %d", f.Message, f.Seed))
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, fmt.Sprintf(tr("%s · シード %d"), f.Message, f.Seed))
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					if !canAdd {
 						return layout.Dimensions{}
 					}
-					return u.button(gtx, &s.bAdd, btnOpt{kind: bkKey, text: "テストケースに追加", textSz: 12})
+					return u.button(gtx, &s.bAdd, btnOpt{kind: bkKey, text: tr("テストケースに追加"), textSz: 12})
 				}),
 			)
 		}),
 	}
 	if f.Input != "" {
-		ch = append(ch, u.cap("入力"),
+		ch = append(ch, u.cap(tr("入力")),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.outBox(gtx, &s.in, false, theme.Fg) }))
 	}
 	if canAdd {
@@ -342,7 +342,7 @@ func (u *UI) stressFailView(gtx layout.Context, f *core.StressFail) layout.Dimen
 				return layout.Flex{}.Layout(gtx,
 					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 						return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-							u.cap("あなたの出力"),
+							u.cap(tr("あなたの出力")),
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 								return u.boxed(gtx, func(gtx layout.Context) layout.Dimensions { return u.diffView(gtx, f.Got, f.Want) })
 							}),
@@ -351,7 +351,7 @@ func (u *UI) stressFailView(gtx layout.Context, f *core.StressFail) layout.Dimen
 					hspace(8),
 					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 						return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-							u.cap("愚直解の出力"),
+							u.cap(tr("愚直解の出力")),
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 								return u.boxed(gtx, func(gtx layout.Context) layout.Dimensions { return u.diffView(gtx, f.Want, f.Want) })
 							}),

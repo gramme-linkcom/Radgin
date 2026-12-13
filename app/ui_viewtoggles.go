@@ -10,9 +10,9 @@ func (u *UI) toggleWrap() {
 		u.status(err.Error(), msgBad)
 	}
 	if u.cfg.WordWrap {
-		u.status("折り返し: オン", msgNormal)
+		u.status(tr("折り返し: オン"), msgNormal)
 	} else {
-		u.status("折り返し: オフ", msgNormal)
+		u.status(tr("折り返し: オフ"), msgNormal)
 	}
 }
 
@@ -24,9 +24,9 @@ func (u *UI) toggleLiveMD() {
 		u.status(err.Error(), msgBad)
 	}
 	if u.cfg.NoLiveMarkdown {
-		u.status("Markdown のライブ表示: オフ", msgNormal)
+		u.status(tr("Markdown のライブ表示: オフ"), msgNormal)
 	} else {
-		u.status("Markdown のライブ表示: オン", msgNormal)
+		u.status(tr("Markdown のライブ表示: オン"), msgNormal)
 	}
 }
 
@@ -38,8 +38,8 @@ func (u *UI) toggleSmoothFrames() {
 		u.status(err.Error(), msgBad)
 	}
 	if u.cfg.SmoothFrames {
-		u.status("滑らかな描画: オン（ディスプレイと同じ回数だけ描き直します）", msgNormal)
+		u.status(tr("滑らかな描画: オン（ディスプレイと同じ回数だけ描き直します）"), msgNormal)
 	} else {
-		u.status("滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）", msgNormal)
+		u.status(tr("滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）"), msgNormal)
 	}
 }

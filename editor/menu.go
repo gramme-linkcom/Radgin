@@ -3,6 +3,7 @@ package editor
 import (
 	"image"
 	"image/color"
+	"radgin/i18n"
 
 	"gioui.org/f32"
 	"gioui.org/io/clipboard"
@@ -49,18 +50,18 @@ func (e *CodeEditor) openMenu(gtx layout.Context, p f32.Point) {
 func (e *CodeEditor) MenuItems() []MenuItem {
 	sel := e.hasSel()
 	items := []MenuItem{
-		{Text: "切り取り", Kbd: "Ctrl+X", Enabled: sel, Do: func(gtx layout.Context) { e.copySel(gtx, true) }},
-		{Text: "コピー", Kbd: "Ctrl+C", Enabled: sel, Do: func(gtx layout.Context) { e.copySel(gtx, false) }},
-		{Text: "貼り付け", Kbd: "Ctrl+V", Enabled: true, Do: func(gtx layout.Context) { gtx.Execute(clipboard.ReadCmd{Tag: e}) }},
-		{Text: "すべて選択", Kbd: "Ctrl+A", sep: true, Enabled: true, Do: func(layout.Context) { e.anchor, e.caret = 0, e.Buf.Len() }},
-		{Text: "行コメントの切り替え", Kbd: "Ctrl+/", sep: true, Enabled: true, Do: func(layout.Context) { e.toggleComment() }},
-		{Text: "行を複製", Kbd: "Ctrl+D", Enabled: true, Do: func(layout.Context) { e.duplicateLine() }},
-		{Text: "元に戻す", Kbd: "Ctrl+Z", sep: true, Enabled: len(e.undo) > 0, Do: func(layout.Context) { e.restore(&e.undo, &e.redo) }},
-		{Text: "やり直し", Kbd: "Ctrl+Y", Enabled: len(e.redo) > 0, Do: func(layout.Context) { e.restore(&e.redo, &e.undo) }},
+		{Text: i18n.T("切り取り"), Kbd: "Ctrl+X", Enabled: sel, Do: func(gtx layout.Context) { e.copySel(gtx, true) }},
+		{Text: i18n.T("コピー"), Kbd: "Ctrl+C", Enabled: sel, Do: func(gtx layout.Context) { e.copySel(gtx, false) }},
+		{Text: i18n.T("貼り付け"), Kbd: "Ctrl+V", Enabled: true, Do: func(gtx layout.Context) { gtx.Execute(clipboard.ReadCmd{Tag: e}) }},
+		{Text: i18n.T("すべて選択"), Kbd: "Ctrl+A", sep: true, Enabled: true, Do: func(layout.Context) { e.anchor, e.caret = 0, e.Buf.Len() }},
+		{Text: i18n.T("行コメントの切り替え"), Kbd: "Ctrl+/", sep: true, Enabled: true, Do: func(layout.Context) { e.toggleComment() }},
+		{Text: i18n.T("行を複製"), Kbd: "Ctrl+D", Enabled: true, Do: func(layout.Context) { e.duplicateLine() }},
+		{Text: i18n.T("元に戻す"), Kbd: "Ctrl+Z", sep: true, Enabled: len(e.undo) > 0, Do: func(layout.Context) { e.restore(&e.undo, &e.redo) }},
+		{Text: i18n.T("やり直し"), Kbd: "Ctrl+Y", Enabled: len(e.redo) > 0, Do: func(layout.Context) { e.restore(&e.redo, &e.undo) }},
 	}
 	if e.Definition != nil {
 		items[0].sep = true
-		items = append([]MenuItem{{Text: "定義へ移動", Kbd: "F12", Enabled: true, Do: func(layout.Context) { e.goDefinition() }}}, items...)
+		items = append([]MenuItem{{Text: i18n.T("定義へ移動"), Kbd: "F12", Enabled: true, Do: func(layout.Context) { e.goDefinition() }}}, items...)
 	}
 	return items
 }

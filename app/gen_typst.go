@@ -69,7 +69,7 @@ func typstPreviewDir() string {
 func (u *UI) toggleTypstPreview() {
 	t := u.curTab()
 	if !isTypstTab(t) {
-		u.status("Typst のファイル (.typ) を開いてから使ってください", msgNormal)
+		u.status(tr("Typst のファイル (.typ) を開いてから使ってください"), msgNormal)
 		return
 	}
 	if t.typ != nil && t.typ.on {
@@ -97,7 +97,7 @@ func (u *UI) typstStart(t *genTab) {
 	ty := t.typ
 	ty.on, ty.exe = true, exe
 	ty.seen, ty.done = -1, -1
-	ty.bad, ty.state = false, "コンパイルしています…"
+	ty.bad, ty.state = false, tr("コンパイルしています…")
 }
 
 // typstStop turns the preview off and lets go of its files.
@@ -241,7 +241,7 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core
 	}
 	if err != nil {
 		os.Remove(out)
-		ty.bad, ty.state = true, "typst を実行できません: "+err.Error()
+		ty.bad, ty.state = true, tr("typst を実行できません: ")+err.Error()
 		if exe := core.TypstExe(); exe != ty.exe { // removed or moved: look again
 			ty.exe = exe
 			ty.done = -1
@@ -259,7 +259,7 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core
 			continue
 		}
 		if errs++; first == "" {
-			first = fmt.Sprintf("行 %d: %s", d.Line, d.Message)
+			first = fmt.Sprintf(tr("行 %d: %s"), d.Line, d.Message)
 		}
 	}
 	if !r.OK {
@@ -267,24 +267,24 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core
 		if first == "" {
 			first = r.Other
 		} else if r.Other != "" {
-			first += "（ほか " + r.Other + "）"
+			first += trf("（ほか %s）", r.Other)
 		}
 		if first == "" {
-			first = "コンパイルに失敗しました"
+			first = tr("コンパイルに失敗しました")
 		}
-		ty.bad, ty.state = true, "エラー  "+first
+		ty.bad, ty.state = true, tr("エラー  ")+first
 		if entry != "" {
-			ty.state += "　メイン: " + filepath.Base(entry)
+			ty.state += tr("　メイン: ") + filepath.Base(entry)
 		}
 		return
 	}
 	ty.bad = false
-	ty.state = fmt.Sprintf("コンパイル済み（%.1f 秒）", took.Seconds())
+	ty.state = fmt.Sprintf(tr("コンパイル済み（%.1f 秒）"), took.Seconds())
 	if warns > 0 {
-		ty.state += fmt.Sprintf("　警告 %d 件", warns)
+		ty.state += fmt.Sprintf(tr("　警告 %d 件"), warns)
 	}
 	if entry != "" {
-		ty.state += "　メイン: " + filepath.Base(entry) + "（保存すると反映）"
+		ty.state += tr("　メイン: ") + filepath.Base(entry) + tr("（保存すると反映）")
 	}
 	if ty.view == nil {
 		ty.view = openPDFView(out, func() {

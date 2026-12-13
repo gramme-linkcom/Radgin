@@ -106,15 +106,15 @@ func (u *UI) startGenDebug() {
 	}
 	t := u.curTab()
 	if t == nil || t.nb != nil {
-		u.status("デバッグするファイルを開いてください（Python, Go, C/C++, Java）", msgNormal)
+		u.status(tr("デバッグするファイルを開いてください（Python, Go, C/C++, Java）"), msgNormal)
 		return
 	}
 	lang := dap.Lang(t.path)
 	if lang == "" {
 		if t.path == "" {
-			u.status("先にファイルを保存してください", msgBad)
+			u.status(tr("先にファイルを保存してください"), msgBad)
 		} else {
-			u.status(filepath.Ext(t.path)+" のデバッグには対応していません（Python, Go, C/C++, Java）", msgBad)
+			u.status(trf("%s のデバッグには対応していません（Python, Go, C/C++, Java）", filepath.Ext(t.path)), msgBad)
 		}
 		return
 	}
@@ -129,10 +129,10 @@ func (u *UI) startGenDebug() {
 		py = u.pythonPath()
 		for _, e := range jupyter.FindPythons(u.gen.root) {
 			if strings.EqualFold(e.Path, py) && !e.HasDebugpy {
-				u.askConfirm(e.Label()+" には debugpy がありません。ターミナルでインストールしますか？（pip install debugpy）", func() {
+				u.askConfirm(trf("%s には debugpy がありません。ターミナルでインストールしますか？（pip install debugpy）", e.Label()), func() {
 					u.runInTerminal(u.runCommandPip(py, "debugpy"))
 					jupyter.Scan(u.gen.root, true, nil)
-					u.status("インストールが終わったら、もう一度 F5 を押してください", msgNormal)
+					u.status(tr("インストールが終わったら、もう一度 F5 を押してください"), msgNormal)
 				})
 				return
 			}
@@ -143,9 +143,9 @@ func (u *UI) startGenDebug() {
 	opt, cfgName := u.launchOptions(lang, file)
 	opt.BP, opt.Funcs, opt.Exceptions = u.allBreakpointSpecs(), u.S.FuncBPs, u.S.StopOnException
 	u.resetDebugView()
-	u.dbgLog("console", "▶ "+filepath.Base(file)+" をデバッグします\n")
+	u.dbgLog("console", trf("▶ %s をデバッグします\n", filepath.Base(file)))
 	if cfgName != "" {
-		u.dbgLog("console", "  launch.json の「"+cfgName+"」の設定（引数・作業フォルダー・環境変数）で起動します\n")
+		u.dbgLog("console", trf("  launch.json の「%s」の設定（引数・作業フォルダー・環境変数）で起動します\n", cfgName))
 	}
 	u.beginSession(func(setup func(*dap.Session)) (*dap.Session, error) {
 		return dap.StartWith(file, py, bps, opt, setup)
@@ -155,7 +155,7 @@ func (u *UI) startGenDebug() {
 // resetDebugView clears the state and the console and opens the debug view for a new session.
 func (u *UI) resetDebugView() {
 	d := &u.gdbg
-	*d = genDebug{starting: true, status: "デバッグを開始しています…", console: nil}
+	*d = genDebug{starting: true, status: tr("デバッグを開始しています…"), console: nil}
 	d.conList.Axis = layout.Vertical
 	d.sideList.Axis = layout.Vertical
 	u.showSide(sideDebug)
@@ -167,7 +167,7 @@ func (u *UI) resetDebugView() {
 // takes the finished session over.
 func (u *UI) beginSession(start func(setup func(*dap.Session)) (*dap.Session, error)) {
 	d := &u.gdbg
-	u.status("デバッグを開始しています…", msgNormal)
+	u.status(tr("デバッグを開始しています…"), msgNormal)
 	go func() {
 		s, err := start(func(s *dap.Session) {
 			s.OnStopped = func(th int, reason, text string) { u.post(func() { u.dbgStopped(s, th, reason, text) }) }
@@ -175,7 +175,7 @@ func (u *UI) beginSession(start func(setup func(*dap.Session)) (*dap.Session, er
 			s.OnOutput = func(cat, text string) { u.post(func() { u.dbgLog(cat, text) }) }
 			s.OnExited = func(code int) {
 				u.post(func() {
-					u.dbgLog("console", "■ プログラムはコード "+strconv.Itoa(code)+" で終了しました\n")
+					u.dbgLog("console", trf("■ プログラムはコード %d で終了しました\n", code))
 				})
 			}
 			s.OnEnd = func(err error) { u.post(func() { u.dbgEnded(s) }) }
@@ -185,7 +185,7 @@ func (u *UI) beginSession(start func(setup func(*dap.Session)) (*dap.Session, er
 			if err != nil {
 				d.status = err.Error()
 				u.dbgLog("stderr", err.Error()+"\n")
-				u.status("デバッグを開始できません", msgBad)
+				u.status(tr("デバッグを開始できません"), msgBad)
 				return
 			}
 			if d.s != nil && d.s != s {
@@ -194,9 +194,9 @@ func (u *UI) beginSession(start func(setup func(*dap.Session)) (*dap.Session, er
 			}
 			d.s, d.active = s, true
 			if !d.paused {
-				d.status = "実行中"
+				d.status = tr("実行中")
 			}
-			u.status("デバッグ中 — F5 続行 · F10 ステップオーバー · F11 ステップイン · Shift+F5 停止", msgNormal)
+			u.status(tr("デバッグ中 — F5 続行 · F10 ステップオーバー · F11 ステップイン · Shift+F5 停止"), msgNormal)
 		})
 	}()
 }
@@ -210,15 +210,15 @@ func (u *UI) dbgStopped(s *dap.Session, th int, reason, text string) {
 		d.s, d.active, d.starting = s, true, false
 	}
 	d.paused, d.thread = true, th
-	why := map[string]string{"breakpoint": "ブレークポイント", "step": "ステップ", "pause": "一時停止",
-		"exception": "例外", "entry": "開始時", "function breakpoint": "ブレークポイント"}[reason]
+	why := map[string]string{"breakpoint": tr("ブレークポイント"), "step": tr("ステップ"), "pause": tr("一時停止"),
+		"exception": tr("例外"), "entry": tr("開始時"), "function breakpoint": tr("ブレークポイント")}[reason]
 	if why == "" {
 		why = reason
 	}
 	if text != "" && reason == "exception" {
 		why += ": " + text
 	}
-	d.status = "停止中（" + why + "）"
+	d.status = trf("停止中（%s）", why)
 	s.Stack(th, func(fs []dap.Frame) {
 		u.post(func() {
 			if d.s != s {
@@ -237,7 +237,7 @@ func (u *UI) dbgRunning(s *dap.Session) {
 		return
 	}
 	d.paused = false
-	d.status = "実行中"
+	d.status = tr("実行中")
 	d.frames, d.scopes = nil, nil
 	u.clearDebugLine()
 }
@@ -249,9 +249,9 @@ func (u *UI) dbgEnded(s *dap.Session) {
 	}
 	d.active, d.paused, d.starting, d.s = false, false, false, nil
 	d.frames, d.scopes = nil, nil
-	d.status = "デバッグを終了しました"
+	d.status = tr("デバッグを終了しました")
 	u.clearDebugLine()
-	u.status("デバッグを終了しました", msgNormal)
+	u.status(tr("デバッグを終了しました"), msgNormal)
 }
 
 func (u *UI) clearDebugLine() {
@@ -425,13 +425,13 @@ func (u *UI) genDebugPanel(gtx layout.Context) layout.Dimensions {
 			if !d.active && !d.starting {
 				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &d.bStart, btnOpt{kind: bkKey, icon: theme.IconPlay, text: "実行とデバッグ", kbd: "F5", h: 28})
+						return u.button(gtx, &d.bStart, btnOpt{kind: bkKey, icon: theme.IconPlay, text: tr("実行とデバッグ"), kbd: "F5", h: 28})
 					}),
 					vspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						s := d.status
 						if s == "" {
-							s = "Python・Go・C/C++・Java のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。"
+							s = tr("Python・Go・C/C++・Java のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。")
 						}
 						return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, s)
 					}),
@@ -445,14 +445,14 @@ func (u *UI) genDebugPanel(gtx layout.Context) layout.Dimensions {
 		})
 	})
 	if d.active || d.starting {
-		rows = append(rows, u.dbgCaption("変数"))
+		rows = append(rows, u.dbgCaption(tr("変数")))
 		if len(d.scopes) == 0 {
-			rows = append(rows, u.dbgDim(map[bool]string{true: "—", false: "（実行中）"}[d.paused]))
+			rows = append(rows, u.dbgDim(map[bool]string{true: "—", false: tr("（実行中）")}[d.paused]))
 		}
 		for _, s := range d.scopes {
 			rows = u.varRows(rows, s, 0)
 		}
-		rows = append(rows, u.dbgCaption("コール スタック"))
+		rows = append(rows, u.dbgCaption(tr("コール スタック")))
 		if len(d.frames) == 0 {
 			rows = append(rows, u.dbgDim("—"))
 		}
@@ -581,7 +581,7 @@ func (u *UI) genDebugConsole(gtx layout.Context) {
 		if expr != "" {
 			u.dbgLog("input", "> "+expr+"\n")
 			if d.s == nil || !d.paused {
-				u.dbgLog("stderr", "一時停止中だけ式を評価できます\n")
+				u.dbgLog("stderr", tr("一時停止中だけ式を評価できます\n"))
 			} else {
 				fid := 0
 				if d.sel < len(d.frames) {
@@ -608,7 +608,7 @@ func (u *UI) genDebugConsole(gtx layout.Context) {
 		defer st.Pop()
 		if len(d.console) == 0 {
 			theme.At(gtx, gtx.Dp(14), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "F5 でデバッグを開始すると、ここにプログラムの出力が表示されます")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("F5 でデバッグを開始すると、ここにプログラムの出力が表示されます"))
 			})
 			return
 		}
@@ -634,7 +634,7 @@ func (u *UI) genDebugConsole(gtx layout.Context) {
 	theme.Fill(gtx, image.Rect(0, listH, size.X, listH+1), theme.Line)
 	defer op.Offset(image.Pt(gtx.Dp(8), listH+gtx.Dp(3))).Push(gtx.Ops).Pop()
 	gtx.Constraints = layout.Exact(image.Pt(size.X-gtx.Dp(16), inH-gtx.Dp(6)))
-	hint := "式を入力して Enter（一時停止中）"
+	hint := tr("式を入力して Enter（一時停止中）")
 	u.field(gtx, &d.conEd, fieldOpt{hint: hint, mono: true, size: 12, flat: true})
 }
 
@@ -645,18 +645,18 @@ func (u *UI) sidePanel(gtx layout.Context) layout.Dimensions {
 	tabH := gtx.Dp(30)
 	// the view's name, as VS Code titles its side bar (the activity bar
 	// at the left switches views)
-	title := "エクスプローラー"
+	title := tr("エクスプローラー")
 	switch g.sideView {
 	case sideDebug:
-		title = "実行とデバッグ"
+		title = tr("実行とデバッグ")
 	case sideSearch:
-		title = "検索"
+		title = tr("検索")
 	case sideOutline:
-		title = "アウトライン"
+		title = tr("アウトライン")
 	case sideGit:
-		title = "ソース管理"
+		title = tr("ソース管理")
 	case sideExt:
-		title = "拡張機能"
+		title = tr("拡張機能")
 	}
 	d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, title)

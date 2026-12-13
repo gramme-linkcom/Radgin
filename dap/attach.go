@@ -5,9 +5,9 @@ import (
 	"bytes"
 	"encoding/csv"
 	"errors"
-	"fmt"
 	"net"
 	"os/exec"
+	"radgin/i18n"
 	"runtime"
 	"sort"
 	"strconv"
@@ -121,7 +121,7 @@ func StartAttach(pid int, lang string, bps map[string][]int, opt Options, setup 
 			return nil, err
 		}
 		if err := c.Start(); err != nil {
-			return nil, errors.New("dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: " + err.Error())
+			return nil, errors.New(i18n.T("dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: ") + err.Error())
 		}
 		s.cmd = c
 		addr := make(chan string, 1)
@@ -142,7 +142,7 @@ func StartAttach(pid int, lang string, bps map[string][]int, opt Options, setup 
 		case a = <-addr:
 		case <-time.After(15 * time.Second):
 			core.KillTree(c.Process.Pid)
-			return nil, errors.New("dlv が応答しません")
+			return nil, errors.New(i18n.T("dlv が応答しません"))
 		}
 		conn, err := net.Dial("tcp", a)
 		if err != nil {
@@ -151,5 +151,5 @@ func StartAttach(pid int, lang string, bps map[string][]int, opt Options, setup 
 		}
 		return s.run(conn, "attach", map[string]any{"mode": "local", "processId": pid}, bps)
 	}
-	return nil, fmt.Errorf("%s のプロセスへのアタッチには対応していません（C/C++ と Go のみ）", lang)
+	return nil, i18n.Errorf("%s のプロセスへのアタッチには対応していません（C/C++ と Go のみ）", lang)
 }

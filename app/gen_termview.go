@@ -63,7 +63,7 @@ func (u *UI) terminalBody(gtx layout.Context) {
 	size := gtx.Constraints.Max
 	if s == nil {
 		lw := func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "＋ で新しいターミナルを開きます")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("＋ で新しいターミナルを開きます"))
 		}
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(8), lw)
 		return
@@ -624,7 +624,7 @@ func (u *UI) watchCommands(s *termSession) {
 		case prompt && !runStart.IsZero() && still >= 1:
 			took := time.Since(runStart)
 			runStart = time.Time{}
-			u.post(func() { u.notifyDone("ターミナルのコマンド", took) })
+			u.post(func() { u.notifyDone(tr("ターミナルのコマンド"), took) })
 		}
 	}
 }
@@ -665,7 +665,7 @@ func (u *UI) dropOnTerminal(paths []string, x, y int) bool {
 	}
 	s.p.Write([]byte(strings.Join(q, " ") + " "))
 	s.focusNext = true
-	u.status("パスをターミナルに入力しました", msgNormal)
+	u.status(tr("パスをターミナルに入力しました"), msgNormal)
 	return true
 }
 

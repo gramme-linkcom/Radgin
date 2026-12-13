@@ -3,6 +3,7 @@ package sense
 import (
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"sort"
 	"strconv"
 	"strings"
@@ -85,8 +86,8 @@ func (n *netFile) stub(r uint32) (string, map[string]int) {
 		line++
 	}
 	asm := filepath.Base(n.path)
-	put(0, "// Radgin: DLL のメタデータから作った、読むためのファイルです（編集しても DLL は変わりません）。")
-	put(0, "// 元: "+asm)
+	put(0, i18n.T("// Radgin: DLL のメタデータから作った、読むためのファイルです（編集しても DLL は変わりません）。"))
+	put(0, i18n.Tf("// 元: %s", asm))
 	put(0, "")
 	ind := 0
 	if d.ns != "" {

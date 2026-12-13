@@ -48,6 +48,9 @@ type Settings struct {
 	// Radgix turns on user extensions (package radgix) at the next start. Off:
 	// none of it is started and the extensions folder is not touched.
 	Radgix bool `json:"radgix,omitempty"`
+	// Language is the language of the screen: a code of package i18n ("ja",
+	// "en", or a file in the lang folder). Empty follows the system's.
+	Language string `json:"language,omitempty"`
 	// LintTools adds to the table of external checkers (lint.go); entries
 	// for an extension replace the built-in ones.
 	LintTools []LintTool `json:"lintTools,omitempty"`

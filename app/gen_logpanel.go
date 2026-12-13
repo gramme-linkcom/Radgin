@@ -89,7 +89,7 @@ func (u *UI) logBody(gtx layout.Context) layout.Dimensions {
 	}
 	if len(lp.lines) == 0 {
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "Jupyter カーネルの起動エラーなど、Radgin からのお知らせがここに出ます")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("Jupyter カーネルの起動エラーなど、Radgin からのお知らせがここに出ます"))
 		})
 		return layout.Dimensions{Size: size}
 	}
@@ -183,8 +183,8 @@ func (u *UI) copyLog(gtx layout.Context, a, b int) {
 	}
 	gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(sb.String()))})
 	if a == 0 && b == len(u.logs.lines) {
-		u.status("ログをすべてコピーしました", msgGood)
+		u.status(tr("ログをすべてコピーしました"), msgGood)
 	} else {
-		u.status("ログをコピーしました", msgGood)
+		u.status(tr("ログをコピーしました"), msgGood)
 	}
 }

@@ -1,5 +1,7 @@
 package sense
 
+import "radgin/i18n"
+
 // ---- Go
 
 var goSizes = map[string]float64{"int": 8, "uint": 8, "int64": 8, "uint64": 8, "uintptr": 8, "float64": 8,
@@ -11,9 +13,9 @@ func (m *memScan) goType(t []tok, depth int) (mem, bool) {
 	case len(t) == 1 && goSizes[t[0].s] > 0:
 		return leaf(t[0].s, goSizes[t[0].s]), true
 	case len(t) >= 2 && t[0].is("[") && t[1].is("]"):
-		return leaf("スライス", 24), true
+		return leaf(i18n.T("スライス"), 24), true
 	case len(t) >= 1 && (t[0].is("map") || t[0].is("chan") || t[0].is("*") || t[0].is("func")):
-		return leaf("参照", 8), true
+		return leaf(i18n.T("参照"), 8), true
 	case len(t) >= 3 && t[0].is("["):
 		e := match(t, 0)
 		in, ok := m.goType(t[e+1:], depth)

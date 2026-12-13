@@ -40,7 +40,7 @@ func encName(t *genTab) string {
 func decodeSJIS(b []byte) ([]byte, error) {
 	out, _, err := transform.Bytes(japanese.ShiftJIS.NewDecoder(), b)
 	if err != nil || !utf8.Valid(out) {
-		return nil, errors.New("Shift_JIS として読めません")
+		return nil, errors.New(tr("Shift_JIS として読めません"))
 	}
 	return out, nil
 }
@@ -62,7 +62,7 @@ func (s *sjisWriter) Write(p []byte) (int, error) {
 
 func (s *sjisWriter) Close() error {
 	if err := s.w.Close(); err != nil {
-		return errors.New("Shift_JIS で表せない文字があるので保存できません")
+		return errors.New(tr("Shift_JIS で表せない文字があるので保存できません"))
 	}
 	return nil
 }
@@ -72,10 +72,10 @@ func sjisErr(p []byte) error {
 	enc := japanese.ShiftJIS.NewEncoder()
 	for _, r := range string(p) {
 		if _, err := enc.String(string(r)); err != nil {
-			return fmt.Errorf("「%c」は Shift_JIS で表せないので保存できません（UTF-8 で保存してください）", r)
+			return fmt.Errorf(tr("「%c」は Shift_JIS で表せないので保存できません（UTF-8 で保存してください）"), r)
 		}
 	}
-	return errors.New("Shift_JIS で表せない文字があるので保存できません")
+	return errors.New(tr("Shift_JIS で表せない文字があるので保存できません"))
 }
 
 // encoderFor is the encoder a save goes through (nil: UTF-8).
@@ -96,7 +96,7 @@ func (u *UI) loadSJISTab(path string) (*genTab, error) {
 	}
 	text, err := decodeSJIS(b)
 	if err != nil {
-		return nil, fmt.Errorf("%s は UTF-8 でも Shift_JIS でもないので開けません", filepath.Base(path))
+		return nil, fmt.Errorf(tr("%s は UTF-8 でも Shift_JIS でもないので開けません"), filepath.Base(path))
 	}
 	t := u.newTab(path)
 	if len(text) > plainOverBytes {
@@ -111,11 +111,11 @@ func (u *UI) loadSJISTab(path string) (*genTab, error) {
 // reopenAs reads the tab's file again as UTF-8 or Shift_JIS.
 func (u *UI) reopenAs(t *genTab, sjis bool) {
 	if t.path == "" || t.nb != nil {
-		u.status("ファイルを開いているタブで使えます", msgBad)
+		u.status(tr("ファイルを開いているタブで使えます"), msgBad)
 		return
 	}
 	if t.dirty() {
-		u.status("変更が保存されていません。保存するか元に戻してから開き直してください", msgBad)
+		u.status(tr("変更が保存されていません。保存するか元に戻してから開き直してください"), msgBad)
 		return
 	}
 	b, err := os.ReadFile(t.path)
@@ -134,7 +134,7 @@ func (u *UI) reopenAs(t *genTab, sjis bool) {
 			b, bom = b[3:], true
 		}
 		if !utf8.Valid(b) {
-			u.status(filepath.Base(t.path)+" は UTF-8 として読めません", msgBad)
+			u.status(trf("%s は UTF-8 として読めません", filepath.Base(t.path)), msgBad)
 			return
 		}
 	}
@@ -144,13 +144,13 @@ func (u *UI) reopenAs(t *genTab, sjis bool) {
 	t.saved = t.ed.Buf.Version
 	t.crlf, t.bom, t.sjis = bytes.Contains(b, []byte("\r\n")), bom, sjis
 	u.stateDirty = true
-	u.status(encName(t)+" で開き直しました", msgNormal)
+	u.status(trf("%s で開き直しました", encName(t)), msgNormal)
 }
 
 // saveAs saves the tab in another encoding.
 func (u *UI) saveAs(t *genTab, sjis, bom bool) {
 	if t.nb != nil {
-		u.status("Notebook は UTF-8 で保存します", msgBad)
+		u.status(tr("Notebook は UTF-8 で保存します"), msgBad)
 		return
 	}
 	if sjis {
@@ -167,24 +167,24 @@ func (u *UI) saveAs(t *genTab, sjis, bom bool) {
 		return
 	}
 	u.saveTab(t, true)
-	u.status(encName(t)+" で保存しました", msgNormal)
+	u.status(trf("%s で保存しました", encName(t)), msgNormal)
 }
 
 // chooseEncoding lists what can be done with the tab's encoding.
 func (u *UI) chooseEncoding() {
 	t := u.curTab()
 	if t == nil || t.ed == nil {
-		u.status("ファイルを開いてください", msgBad)
+		u.status(tr("ファイルを開いてください"), msgBad)
 		return
 	}
 	item := func(label, detail string, f func()) palItem {
 		return palItem{label: label, detail: detail, run: func(layout.Context) { f() }}
 	}
-	u.pickFrom("文字コード（今は "+encName(t)+"）", []palItem{
-		item("文字コードを指定して開き直す: UTF-8", "", func() { u.reopenAs(t, false) }),
-		item("文字コードを指定して開き直す: Shift_JIS", "Windows の日本語（cp932）", func() { u.reopenAs(t, true) }),
-		item("文字コードを指定して保存: UTF-8", "", func() { u.saveAs(t, false, false) }),
-		item("文字コードを指定して保存: UTF-8 (BOM 付き)", "", func() { u.saveAs(t, false, true) }),
-		item("文字コードを指定して保存: Shift_JIS", "JDK 8 の javac などはこちら", func() { u.saveAs(t, true, false) }),
+	u.pickFrom(tr("文字コード（今は ")+encName(t)+"）", []palItem{
+		item(tr("文字コードを指定して開き直す: UTF-8"), "", func() { u.reopenAs(t, false) }),
+		item(tr("文字コードを指定して開き直す: Shift_JIS"), tr("Windows の日本語（cp932）"), func() { u.reopenAs(t, true) }),
+		item(tr("文字コードを指定して保存: UTF-8"), "", func() { u.saveAs(t, false, false) }),
+		item(tr("文字コードを指定して保存: UTF-8 (BOM 付き)"), "", func() { u.saveAs(t, false, true) }),
+		item(tr("文字コードを指定して保存: Shift_JIS"), tr("JDK 8 の javac などはこちら"), func() { u.saveAs(t, true, false) }),
 	})
 }

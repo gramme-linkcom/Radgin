@@ -137,12 +137,12 @@ func pruneHistory() {
 func (u *UI) showHistory() {
 	t := u.textTab()
 	if t == nil || t.path == "" {
-		u.status("保存したファイルを開いてください（履歴は保存のたびに残ります）", msgNormal)
+		u.status(tr("保存したファイルを開いてください（履歴は保存のたびに残ります）"), msgNormal)
 		return
 	}
 	vs := historyList(t.path)
 	if len(vs) == 0 {
-		u.status("このファイルの履歴はまだありません（保存すると残ります）", msgNormal)
+		u.status(tr("このファイルの履歴はまだありません（保存すると残ります）"), msgNormal)
 		return
 	}
 	var items []palItem
@@ -152,7 +152,7 @@ func (u *UI) showHistory() {
 			u.historyActions(t, v)
 		}})
 	}
-	u.pickFrom("ローカル履歴: "+filepath.Base(t.path)+"（"+strconv.Itoa(len(vs))+" 件）", items)
+	u.pickFrom(trf("ローカル履歴: %s（%d 件）", filepath.Base(t.path), len(vs)), items)
 }
 
 func (u *UI) historyActions(t *genTab, v histVersion) {
@@ -163,13 +163,13 @@ func (u *UI) historyActions(t *genTab, v histVersion) {
 	}
 	text := strings.ReplaceAll(string(old), "\r\n", "\n")
 	when := v.at.Format("15:04:05")
-	u.pickFrom(t.name()+" の "+v.at.Format("2006-01-02 15:04:05")+" の版", []palItem{
-		{label: "現在との差分を見る", run: func(layout.Context) {
-			u.openDiff(text, strings.ReplaceAll(t.ed.Buf.String(), "\r\n", "\n"), "履歴 "+when, t.path)
+	u.pickFrom(trf("%s の %s の版", t.name(), v.at.Format("2006-01-02 15:04:05")), []palItem{
+		{label: tr("現在との差分を見る"), run: func(layout.Context) {
+			u.openDiff(text, strings.ReplaceAll(t.ed.Buf.String(), "\r\n", "\n"), tr("履歴 ")+when, t.path)
 		}},
-		{label: "この版に戻す（Ctrl+Z で取り消せます）", run: func(layout.Context) {
+		{label: tr("この版に戻す（Ctrl+Z で取り消せます）"), run: func(layout.Context) {
 			t.ed.ReplaceText(strings.ReplaceAll(string(old), "\r\n", "\n"))
-			u.status(when+" の版に戻しました（保存はまだです）", msgGood)
+			u.status(trf("%s の版に戻しました（保存はまだです）", when), msgGood)
 		}},
 	})
 }
@@ -179,13 +179,13 @@ func ago(at time.Time) string {
 	d := time.Since(at)
 	switch {
 	case d < time.Minute:
-		return "たった今"
+		return tr("たった今")
 	case d < time.Hour:
-		return strconv.Itoa(int(d.Minutes())) + " 分前"
+		return trf("%d 分前", int(d.Minutes()))
 	case d < 24*time.Hour:
-		return strconv.Itoa(int(d.Hours())) + " 時間前"
+		return trf("%d 時間前", int(d.Hours()))
 	}
-	return strconv.Itoa(int(d.Hours()/24)) + " 日前"
+	return trf("%d 日前", int(d.Hours()/24))
 }
 
 func sizeText(n int64) string {
@@ -264,7 +264,7 @@ func loadUndoOp() *undoOp {
 func (u *UI) undoBatch() {
 	o := loadUndoOp()
 	if o == nil {
-		u.status("元に戻せる一括置換はありません", msgNormal)
+		u.status(tr("元に戻せる一括置換はありません"), msgNormal)
 		return
 	}
 	back, skipped := 0, 0
@@ -295,9 +295,9 @@ func (u *UI) undoBatch() {
 		}
 	}
 	os.RemoveAll(undoDir())
-	msg := o.Label + " を元に戻しました（" + strconv.Itoa(back) + " ファイル）"
+	msg := trf("%s を元に戻しました（%d ファイル）", o.Label, back)
 	if skipped > 0 {
-		msg += "。その後に変わっていた " + strconv.Itoa(skipped) + " ファイルはそのままです"
+		msg += trf("。その後に変わっていた %d ファイルはそのままです", skipped)
 	}
 	u.status(msg, msgGood)
 }

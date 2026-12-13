@@ -30,10 +30,10 @@ func moveToTrash(path string) error {
 	op := shFileOp{fn: foDelete, from: &p[0], flags: fofSilent | fofNoConfirm | fofAllowUndo | fofNoErrUI}
 	r, _, _ := procSHFileOp.Call(uintptr(unsafe.Pointer(&op)))
 	if r != 0 {
-		return errors.New("ごみ箱に移せませんでした（使用中かもしれません）")
+		return errors.New(tr("ごみ箱に移せませんでした（使用中かもしれません）"))
 	}
 	if op.aborted != 0 {
-		return errors.New("取り消されました")
+		return errors.New(tr("取り消されました"))
 	}
 	return nil
 }

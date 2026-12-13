@@ -174,7 +174,7 @@ func (u *UI) nbToolbarClicks(gtx layout.Context, nb *notebook) {
 					}
 				}
 				gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(b.String()))})
-				u.status("出力をコピーしました", msgNormal)
+				u.status(tr("出力をコピーしました"), msgNormal)
 			}
 		}
 		if c.bRun.Clicked(gtx) {
@@ -220,19 +220,19 @@ func (u *UI) nbToolbar(gtx layout.Context, nb *notebook) {
 	running := nb.k != nil && nb.kState == "busy"
 	layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 		hspace(8),
-		b(&nb.bAddCode, theme.IconPlus, "コード", false),
+		b(&nb.bAddCode, theme.IconPlus, tr("コード"), false),
 		hspace(4),
-		b(&nb.bAddMd, theme.IconPlus, "マークダウン", false),
+		b(&nb.bAddMd, theme.IconPlus, tr("マークダウン"), false),
 		hspace(12),
-		b(&nb.bRunAll, theme.IconPlay, "すべて実行", false),
+		b(&nb.bRunAll, theme.IconPlay, tr("すべて実行"), false),
 		hspace(4),
-		b(&nb.bRestart, theme.IconRefresh, "再起動", nb.k == nil),
+		b(&nb.bRestart, theme.IconRefresh, tr("再起動"), nb.k == nil),
 		hspace(4),
-		b(&nb.bInterrupt, theme.IconStop, "割り込み", !running),
+		b(&nb.bInterrupt, theme.IconStop, tr("割り込み"), !running),
 		hspace(4),
-		b(&nb.bClear, theme.IconX, "出力をクリア", false),
+		b(&nb.bClear, theme.IconX, tr("出力をクリア"), false),
 		hspace(4),
-		b(&nb.vars.bTog, theme.IconOutline, "変数", false),
+		b(&nb.vars.bTog, theme.IconOutline, tr("変数"), false),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 			return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
 		}),
@@ -244,7 +244,7 @@ func (u *UI) nbToolbar(gtx layout.Context, nb *notebook) {
 func (u *UI) nbKernelButton(gtx layout.Context, nb *notebook) layout.Dimensions {
 	text := nb.kLabel
 	if text == "" {
-		text = "カーネルの選択"
+		text = tr("カーネルの選択")
 	}
 	dotC := theme.Fg4
 	switch nb.kState {
@@ -254,7 +254,7 @@ func (u *UI) nbKernelButton(gtx layout.Context, nb *notebook) layout.Dimensions 
 		dotC = theme.Amber
 	case "起動中":
 		dotC = theme.TLE
-		text += " — 起動中…"
+		text += tr(" — 起動中…")
 	case "停止":
 		dotC = theme.WA
 	}
@@ -304,7 +304,7 @@ func (u *UI) nbKernelMenu(gtx layout.Context, nb *notebook, d layout.Dimensions)
 		}
 	}
 	if specs > 0 {
-		head("Jupyter カーネル", false)
+		head(tr("Jupyter カーネル"), false)
 		for _, c := range cs {
 			if c.py != nil {
 				continue
@@ -315,7 +315,7 @@ func (u *UI) nbKernelMenu(gtx layout.Context, nb *notebook, d layout.Dimensions)
 		}
 	}
 	if pys > 0 {
-		head("Python 環境", specs > 0)
+		head(tr("Python 環境"), specs > 0)
 		for _, c := range cs {
 			if c.py == nil {
 				continue
@@ -323,18 +323,18 @@ func (u *UI) nbKernelMenu(gtx layout.Context, nb *notebook, d layout.Dimensions)
 			c := c
 			t := c.label
 			if !c.py.HasIPyKernel {
-				t += "  — ipykernel なし"
+				t += tr("  — ipykernel なし")
 			}
 			items = append(items, menuItem{c: next(), text: t, check: c.key == nb.choice,
 				do: func(layout.Context) { u.chooseKernel(nb, c) }})
 		}
 	}
 	if !done {
-		head("環境を探しています…", len(items) > 0)
+		head(tr("環境を探しています…"), len(items) > 0)
 	} else if len(cs) == 0 {
-		head("Jupyter カーネルも Python も見つかりません", false)
+		head(tr("Jupyter カーネルも Python も見つかりません"), false)
 	}
-	items = append(items, menuItem{c: next(), text: "再検索", sep: true, do: func(layout.Context) {
+	items = append(items, menuItem{c: next(), text: tr("再検索"), sep: true, do: func(layout.Context) {
 		jupyter.Scan(u.gen.root, true, func() { u.w.Invalidate() })
 		nb.kMenu = true
 	}})
@@ -350,11 +350,11 @@ func (u *UI) nbEndRow(gtx layout.Context, nb *notebook) layout.Dimensions {
 	theme.At(gtx, gtx.Dp(56), gtx.Dp(14), func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &nb.bEndCode, btnOpt{kind: bkKey, icon: theme.IconPlus, text: "コード", h: 24, textSz: 11.5, iconPx: 13, color: theme.Fg3})
+				return u.button(gtx, &nb.bEndCode, btnOpt{kind: bkKey, icon: theme.IconPlus, text: tr("コード"), h: 24, textSz: 11.5, iconPx: 13, color: theme.Fg3})
 			}),
 			hspace(6),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &nb.bEndMd, btnOpt{kind: bkKey, icon: theme.IconPlus, text: "マークダウン", h: 24, textSz: 11.5, iconPx: 13, color: theme.Fg3})
+				return u.button(gtx, &nb.bEndMd, btnOpt{kind: bkKey, icon: theme.IconPlus, text: tr("マークダウン"), h: 24, textSz: 11.5, iconPx: 13, color: theme.Fg3})
 			}),
 		)
 	})
@@ -527,7 +527,7 @@ func (u *UI) nbOutputView(gtx layout.Context, o *jupyter.Output) layout.Dimensio
 	txt := strings.TrimRight(o.Text, "\n")
 	if n := strings.Count(txt, "\n") + 1; n > nbMaxOutLines {
 		ls := strings.SplitN(txt, "\n", nbMaxOutLines+1)
-		txt = strings.Join(ls[:nbMaxOutLines], "\n") + "\n… (" + strconv.Itoa(n-nbMaxOutLines) + " 行省略。右クリックで全体をコピー)"
+		txt = strings.Join(ls[:nbMaxOutLines], "\n") + "\n" + trf("… (%d 行省略。右クリックで全体をコピー)", n-nbMaxOutLines)
 	}
 	col := theme.Fg2
 	if o.IsErr {
@@ -652,7 +652,7 @@ func (u *UI) ansiSpans(spans []jupyter.ANSISpan, def color.NRGBA, size unit.Sp) 
 			t = strings.Join(ls[:nbMaxOutLines-lines], "\n")
 			out = append(out, u.ansiSpan(t, sp, def, size),
 				rich.SpanStyle{Font: u.f.Mono, Size: size, Color: theme.Fg4,
-					Content: "\n… (" + strconv.Itoa(total+1-nbMaxOutLines) + " 行省略。右クリックで全体をコピー)"})
+					Content: "\n" + trf("… (%d 行省略。右クリックで全体をコピー)", total+1-nbMaxOutLines)})
 			return out
 		} else {
 			lines += n

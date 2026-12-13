@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"os/exec"
+	"radgin/i18n"
 	"strconv"
 	"strings"
 	"sync"
@@ -66,7 +67,7 @@ func (l *limitedBuffer) Write(p []byte) (int, error) {
 
 func (l *limitedBuffer) String() string {
 	if l.truncated {
-		return l.buf.String() + "\n…(出力が長すぎるため省略)"
+		return l.buf.String() + i18n.T("\n…(出力が長すぎるため省略)")
 	}
 	return l.buf.String()
 }
@@ -75,20 +76,20 @@ func describeExit(code int) string {
 	u := uint32(code)
 	switch u {
 	case 0xC00000FD:
-		return "スタックオーバーフロー (0xC00000FD)"
+		return i18n.T("スタックオーバーフロー (0xC00000FD)")
 	case 0xC0000005:
-		return "不正なメモリアクセス (0xC0000005) — 配列外参照など"
+		return i18n.T("不正なメモリアクセス (0xC0000005) — 配列外参照など")
 	case 0xC0000094:
-		return "ゼロ除算 (0xC0000094)"
+		return i18n.T("ゼロ除算 (0xC0000094)")
 	case 0xC0000409:
-		return "スタックバッファ破壊/abort (0xC0000409)"
+		return i18n.T("スタックバッファ破壊/abort (0xC0000409)")
 	case 3:
-		return "abort() / assert 失敗 (exit 3)"
+		return i18n.T("abort() / assert 失敗 (exit 3)")
 	}
 	if u >= 0xC0000000 {
-		return fmt.Sprintf("異常終了 (0x%08X)", u)
+		return fmt.Sprintf(i18n.T("異常終了 (0x%08X)"), u)
 	}
-	return fmt.Sprintf("終了コード %d", code)
+	return fmt.Sprintf(i18n.T("終了コード %d"), code)
 }
 
 func (a *Engine) execute(exe, input string, tl time.Duration, args ...string) RunResult {
@@ -115,9 +116,9 @@ func (a *Engine) execute(exe, input string, tl time.Duration, args ...string) Ru
 	switch {
 	case ctx.Err() != nil || el > tl:
 		r.Status = "TLE"
-		r.Message = fmt.Sprintf("時間制限 %d ms 超過", tl.Milliseconds())
+		r.Message = fmt.Sprintf(i18n.T("時間制限 %d ms 超過"), tl.Milliseconds())
 		if ctx.Err() != nil {
-			r.Message += "（強制終了）"
+			r.Message += i18n.T("（強制終了）")
 		}
 	case errors.As(err, &ee):
 		r.ExitCode = ee.ExitCode()

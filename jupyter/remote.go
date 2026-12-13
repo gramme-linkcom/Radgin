@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"radgin/i18n"
 	"strings"
 	"time"
 )
@@ -32,7 +32,7 @@ func ParseServer(raw string) (base, token string, err error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
-		return "", "", errors.New("サーバーの URL を読めません")
+		return "", "", errors.New(i18n.T("サーバーの URL を読めません"))
 	}
 	token = u.Query().Get("token")
 	p := u.Path
@@ -66,10 +66,10 @@ func (r *remote) do(method, path string, body any) ([]byte, error) {
 	defer res.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 4<<20))
 	if res.StatusCode == 401 || res.StatusCode == 403 {
-		return nil, errors.New("サーバーに入れません（トークンが違うか、ありません）")
+		return nil, errors.New(i18n.T("サーバーに入れません（トークンが違うか、ありません）"))
 	}
 	if res.StatusCode >= 300 {
-		return nil, fmt.Errorf("サーバーがエラーを返しました: %s %s", res.Status, strings.TrimSpace(string(b)))
+		return nil, i18n.Errorf("サーバーがエラーを返しました: %s %s", res.Status, strings.TrimSpace(string(b)))
 	}
 	return b, nil
 }
@@ -94,7 +94,7 @@ func StartRemote(server, kernelName string) (*Kernel, error) {
 		ID string `json:"id"`
 	}
 	if json.Unmarshal(b, &info) != nil || info.ID == "" {
-		return nil, errors.New("サーバーからカーネルの ID が返りません")
+		return nil, errors.New(i18n.T("サーバーからカーネルの ID が返りません"))
 	}
 	r.id = info.ID
 	k := &Kernel{session: NewID(), waiters: map[string]func(*Msg){}, rem: r,
@@ -133,7 +133,7 @@ func StartRemote(server, kernelName string) (*Kernel, error) {
 		}
 	}
 	k.Kill()
-	return nil, errors.New("リモートのカーネルが応答しません")
+	return nil, errors.New(i18n.T("リモートのカーネルが応答しません"))
 }
 
 // wsMsg is a message on the kernel's WebSocket.
@@ -161,7 +161,7 @@ func (k *Kernel) readWS() {
 			cb := k.OnDeath
 			k.mu.Unlock()
 			if !wasDead && cb != nil {
-				cb(errors.New("リモートのカーネルとの接続が切れました: " + err.Error()))
+				cb(errors.New(i18n.T("リモートのカーネルとの接続が切れました: ") + err.Error()))
 			}
 			return
 		}

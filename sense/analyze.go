@@ -1,6 +1,7 @@
 package sense
 
 import (
+	"radgin/i18n"
 	"sort"
 	"strings"
 )
@@ -241,7 +242,7 @@ func (a *an) resolve() {
 			continue
 		}
 		if a.sp.undefined && !r.star && !builtins[u.name] {
-			r.Diags = append(r.Diags, Diag{Pos: u.pos, Msg: "'" + u.name + "' は定義されていません"})
+			r.Diags = append(r.Diags, Diag{Pos: u.pos, Msg: i18n.Tf("'%s' は定義されていません", u.name)})
 		}
 	}
 	if !a.sp.unused {
@@ -254,9 +255,9 @@ func (a *an) resolve() {
 			}
 			switch {
 			case y.imp && !r.hasAll && y.Name != "React":
-				r.Diags = append(r.Diags, Diag{Pos: y.Pos, Msg: "'" + y.Name + "' はインポートされていますが使われていません"})
+				r.Diags = append(r.Diags, Diag{Pos: y.Pos, Msg: i18n.Tf("'%s' はインポートされていますが使われていません", y.Name)})
 			case y.local:
-				r.Diags = append(r.Diags, Diag{Pos: y.Pos, Msg: "'" + y.Name + "' は使われていません"})
+				r.Diags = append(r.Diags, Diag{Pos: y.Pos, Msg: i18n.Tf("'%s' は使われていません", y.Name)})
 			}
 		}
 	}

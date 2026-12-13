@@ -92,7 +92,7 @@ func (u *UI) diffView(gtx layout.Context, actual, expected string) layout.Dimens
 		return layout.Inset{Left: 9, Right: 6, Top: 1, Bottom: 1}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min = image.Point{}
 			if !ok {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg3, "（なし）")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg3, tr("（なし）"))
 			}
 			if s == "" {
 				s = " "
@@ -135,7 +135,7 @@ func (u *UI) diffView(gtx layout.Context, actual, expected string) layout.Dimens
 				})
 			}
 		}
-		return row(gtx, title("実際の出力"), title("期待出力"), color.NRGBA{}, false)
+		return row(gtx, title(tr("実際の出力")), title(tr("期待出力")), color.NRGBA{}, false)
 	}))
 	for i := 0; i < min(n, maxRows); i++ {
 		i := i
@@ -162,11 +162,11 @@ func (u *UI) diffView(gtx layout.Context, actual, expected string) layout.Dimens
 	note := ""
 	switch {
 	case n > maxRows:
-		note = fmt.Sprintf("先頭 %d 行だけ表示しています", maxRows)
+		note = fmt.Sprintf(tr("先頭 %d 行だけ表示しています"), maxRows)
 	case firstBad >= 0 && len(a) != len(e):
-		note = fmt.Sprintf("%d 行目から違います（行数: 出力 %d / 期待 %d）", firstBad+1, len(a), len(e))
+		note = fmt.Sprintf(tr("%d 行目から違います（行数: 出力 %d / 期待 %d）"), firstBad+1, len(a), len(e))
 	case firstBad >= 0:
-		note = fmt.Sprintf("%d 行目から違います", firstBad+1)
+		note = fmt.Sprintf(tr("%d 行目から違います"), firstBad+1)
 	}
 	if note != "" {
 		ch = append(ch, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -219,7 +219,7 @@ func (u *UI) testsPanel(gtx layout.Context) layout.Dimensions {
 		u.stateDirty = true
 	}
 	if u.bClearTests.Clicked(gtx) && len(u.cards) > 0 {
-		u.askConfirm("すべてのテストケースを削除しますか？", func() {
+		u.askConfirm(tr("すべてのテストケースを削除しますか？"), func() {
 			u.S.Tests, u.cards = nil, nil
 			u.stateDirty = true
 		})
@@ -245,18 +245,18 @@ func (u *UI) testsFooter(gtx layout.Context) layout.Dimensions {
 		ch = append(ch, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Top: 6, Bottom: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3,
-					"ケースがありません。上の「問題」に abc300a のようなIDかURLを入れて取得するか、手で追加します。")
+					tr("ケースがありません。上の「問題」に abc300a のようなIDかURLを入れて取得するか、手で追加します。"))
 			})
 		}))
 	}
 	ch = append(ch, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &u.bAddTest, btnOpt{text: "+ ケース追加"})
+				return u.button(gtx, &u.bAddTest, btnOpt{text: tr("+ ケース追加")})
 			}),
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &u.bClearTests, btnOpt{text: "すべて削除", subtle: true, off: len(u.cards) == 0})
+				return u.button(gtx, &u.bClearTests, btnOpt{text: tr("すべて削除"), subtle: true, off: len(u.cards) == 0})
 			}),
 		)
 	}))
@@ -374,10 +374,10 @@ func (u *UI) card(gtx layout.Context, i int, after *func()) layout.Dimensions {
 			g := gtx
 			g.Constraints = layout.Constraints{Min: image.Pt(half, 0), Max: image.Pt(half, gtx.Constraints.Max.Y)}
 			m1 := op.Record(gtx.Ops)
-			d1 := col("入力", &c.in)(g)
+			d1 := col(tr("入力"), &c.in)(g)
 			c1 := m1.Stop()
 			m2 := op.Record(gtx.Ops)
-			d2 := col("期待出力", &c.exp)(g)
+			d2 := col(tr("期待出力"), &c.exp)(g)
 			c2 := m2.Stop()
 			h := max(d1.Size.Y, d2.Size.Y)
 			theme.Fill(gtx, image.Rect(0, 0, gtx.Constraints.Max.X, h), theme.Bg1)
@@ -400,7 +400,7 @@ func (u *UI) card(gtx layout.Context, i int, after *func()) layout.Dimensions {
 					return layout.Inset{Left: 9, Top: 6, Bottom: 1}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 						return layout.Flex{}.Layout(gtx,
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-								return theme.Label(gtx, u.f.Shaper, u.f.UI, 10.5, theme.Fg3, "出力")
+								return theme.Label(gtx, u.f.Shaper, u.f.UI, 10.5, theme.Fg3, tr("出力"))
 							}),
 							hspace(10),
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -421,10 +421,10 @@ func (u *UI) card(gtx layout.Context, i int, after *func()) layout.Dimensions {
 						code := u.ed.Text()
 						c.frac = ""
 						if s := fracSummary(r.Stdout, code); s != "" {
-							c.frac = "出力 — " + s
+							c.frac = tr("出力 — ") + s
 						}
 						if s := fracSummary(c.exp.Text(), code); s != "" && r.Verdict != "AC" {
-							c.frac = strings.TrimSpace(c.frac + "\n期待 — " + s)
+							c.frac = strings.TrimSpace(c.frac + tr("\n期待 — ") + s)
 						}
 					}
 					if c.frac == "" {
@@ -484,7 +484,7 @@ func (u *UI) runPanel(gtx layout.Context) layout.Dimensions {
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &u.bRun2, btnOpt{kind: bkKey, text: "実行", kbd: "F6", off: u.dbg.active || u.busy})
+						return u.button(gtx, &u.bRun2, btnOpt{kind: bkKey, text: tr("実行"), kbd: "F6", off: u.dbg.active || u.busy})
 					}),
 					hspace(12),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -529,7 +529,7 @@ func (u *UI) runPanel(gtx layout.Context) layout.Dimensions {
 func (u *UI) logPanel(gtx layout.Context) layout.Dimensions {
 	return u.panelList(gtx, &u.logList, 1, func(gtx layout.Context, _ int) layout.Dimensions {
 		if u.logText == "" {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "コンパイラとデバッガの出力がここに出ます。")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("コンパイラとデバッガの出力がここに出ます。"))
 		}
 		return u.logSel.Layout(gtx, u.f.Shaper, u.f.Mono, 12, theme.Material(gtx, theme.Fg2), theme.Material(gtx, theme.RGB(0x3b3a36)))
 	})

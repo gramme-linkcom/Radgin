@@ -114,7 +114,7 @@ func (u *UI) runActiveFile() {
 	}
 	c := u.runCommandFor(t.path, cmd)
 	if c == "" {
-		u.status(filepath.Ext(t.path)+" のファイルの実行方法がわかりません", msgBad)
+		u.status(trf("%s のファイルの実行方法がわかりません", filepath.Ext(t.path)), msgBad)
 		return
 	}
 	u.runInTerminal(c)

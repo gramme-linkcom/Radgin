@@ -2,13 +2,14 @@ package sense
 
 import (
 	"math"
+	"radgin/i18n"
 	"strings"
 )
 
 // ---- Python
 
 func (m *memScan) py(v []tok, name string, depth int) (mem, bool) {
-	ref := mem{known: true, elem: "参照 8 B"} // a slot pointing at a shared object
+	ref := mem{known: true, elem: i18n.T("参照 8 B")} // a slot pointing at a shared object
 	if len(v) == 0 {
 		return mem{}, false
 	}
@@ -40,12 +41,12 @@ func (m *memScan) py(v []tok, name string, depth int) (mem, bool) {
 				return mem{}, false
 			}
 			if el, ok := m.py(trimParens(parts[0]), "", depth+1); ok && el.elem != "" {
-				return el.shared(n, 8, 56, "⚠ 全部の行が同じリストです（[[…] for _ in range(…)] で作りましょう）"), true
+				return el.shared(n, 8, 56, i18n.T("⚠ 全部の行が同じリストです（[[…] for _ in range(…)] で作りましょう）")), true
 			}
 			return ref.times(n, 8, 56), true
 		}
 		if len(inner) == 0 && len(rest) == 0 {
-			return mem{bytes: 56, known: true, elem: "空のリスト 56 B"}, true
+			return mem{bytes: 56, known: true, elem: i18n.T("空のリスト 56 B")}, true
 		}
 		return mem{}, false
 	}
@@ -59,7 +60,7 @@ func (m *memScan) py(v []tok, name string, depth int) (mem, bool) {
 		}
 	}
 	if s := v[0]; s.k == tStr && len(v) >= 3 && v[1].is("*") { // "." * n
-		return leaf("文字", 1).times(m.count(v[2:], depth), 0, 49), true
+		return leaf(i18n.T("文字"), 1).times(m.count(v[2:], depth), 0, 49), true
 	}
 	f, args, ok := call(v)
 	if !ok {
@@ -78,7 +79,7 @@ func (m *memScan) py(v []tok, name string, depth int) (mem, bool) {
 	switch {
 	case f == "bytearray" || f == "bytes":
 		if len(args) == 1 {
-			return leaf("バイト", 1).times(m.count(args[0], depth), 0, 57), true
+			return leaf(i18n.T("バイト"), 1).times(m.count(args[0], depth), 0, 57), true
 		}
 	case f == "list" && len(args) == 1:
 		if g, a, ok := call(args[0]); ok && g == "range" {
@@ -168,7 +169,7 @@ func (m *memScan) pyElem(e []tok, depth int) (mem, bool) {
 		x := e[len(e)-1]
 		switch {
 		case x.k == tNum || x.k == tStr || x.is("True") || x.is("False") || x.is("None"):
-			return mem{known: true, elem: "参照 8 B"}, true // a constant: shared
+			return mem{known: true, elem: i18n.T("参照 8 B")}, true // a constant: shared
 		case x.k == tIdent:
 			return leaf("int", 28), true // the loop's number, most likely
 		}

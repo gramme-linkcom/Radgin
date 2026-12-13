@@ -43,9 +43,9 @@ func (u *UI) rgxOffer(path string) {
 	if u.rgx == nil {
 		msg := rgxDisabledMsg + "\n\n"
 		if u.cfg.Radgix {
-			msg += "設定は有効になっています。Radgin を再起動すると使えるようになります。"
+			msg += tr("設定は有効になっています。Radgin を再起動すると使えるようになります。")
 		} else {
-			msg += "設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。"
+			msg += tr("設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。")
 		}
 		u.rgxDlg = &rgxDialog{notice: msg}
 		return
@@ -55,7 +55,7 @@ func (u *UI) rgxOffer(path string) {
 	}
 	info, err := radgix.Inspect(path)
 	if err != nil {
-		u.rgxDlg = &rgxDialog{notice: "拡張パックを読めません。\n\n" + err.Error()}
+		u.rgxDlg = &rgxDialog{notice: tr("拡張パックを読めません。\n\n") + err.Error()}
 		return
 	}
 	d := &rgxDialog{info: info}
@@ -146,47 +146,47 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 				)
 			}
 			m := d.info.Manifest
-			title := "拡張パックのインストール"
+			title := tr("拡張パックのインストール")
 			if d.old != "" {
-				title = fmt.Sprintf("拡張パックの更新（%s → %s）", d.old, m.Version)
+				title = fmt.Sprintf(tr("拡張パックの更新（%s → %s）"), d.old, m.Version)
 			}
 			rows := []layout.FlexChild{
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 14, theme.Fg, title)
 				}),
 				vspace(8),
-				kv("ファイル名", d.info.File+fmt.Sprintf("（%.1f KB、%d ファイル）", float64(d.info.Size)/1024, d.info.Files)),
-				kv("名前", m.Name+"  "+m.Version),
+				kv(tr("ファイル名"), d.info.File+fmt.Sprintf(tr("（%.1f KB、%d ファイル）"), float64(d.info.Size)/1024, d.info.Files)),
+				kv(tr("名前"), m.Name+"  "+m.Version),
 				kv("id", m.ID),
 			}
 			if m.Publisher != "" {
-				rows = append(rows, kv("発行元", m.Publisher))
+				rows = append(rows, kv(tr("発行元"), m.Publisher))
 			}
 			if m.Description != "" {
-				rows = append(rows, kv("説明", m.Description))
+				rows = append(rows, kv(tr("説明"), m.Description))
 			}
 			rows = append(rows,
 				sep,
-				sect("チェックサム（SHA-256）"),
+				sect(tr("チェックサム（SHA-256）")),
 				layout.Rigid(mono(d.info.SHA256)),
 				vspace(6),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: "配布元のチェックサムを貼ると比較します（空でも進められます）"})
+					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: tr("配布元のチェックサムを貼ると比較します（空でも進められます）")})
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					switch {
 					case typed == "":
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, "未入力（比較しません）")
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, tr("未入力（比較しません）"))
 					case match:
-						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.AC, "一致しました")
+						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.AC, tr("一致しました"))
 					}
-					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.WA, "一致しません。別のファイルか、改ざんされた可能性があります")
+					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.WA, tr("一致しません。別のファイルか、改ざんされた可能性があります"))
 				}),
 				sep,
-				sect("この拡張機能が求める権限"),
+				sect(tr("この拡張機能が求める権限")),
 			)
 			if len(m.Permissions) == 0 {
-				rows = append(rows, layout.Rigid(label(13, theme.Fg, "なし（コマンドの登録とイベントの受け取りだけ）")))
+				rows = append(rows, layout.Rigid(label(13, theme.Fg, tr("なし（コマンドの登録とイベントの受け取りだけ）"))))
 			}
 			for _, p := range m.Permissions {
 				p := p
@@ -208,7 +208,7 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 				layout.Rigid(label(12.5, theme.WA, rgxDisclaimer)),
 				vspace(12),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.checkbox(gtx, &d.agree, "上記を理解し、自分の責任でインストールします")
+					return u.checkbox(gtx, &d.agree, tr("上記を理解し、自分の責任でインストールします"))
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					if d.err == "" {
@@ -221,11 +221,11 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 				return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return u.button(gtx, &d.bNo, btnOpt{text: "キャンセル"})
+							return u.button(gtx, &d.bNo, btnOpt{text: tr("キャンセル")})
 						}),
 						hspace(6),
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return u.button(gtx, &d.bOK, btnOpt{kind: bkSolid, text: "インストール", minW: 96, off: !canInstall})
+							return u.button(gtx, &d.bOK, btnOpt{kind: bkSolid, text: tr("インストール"), minW: 96, off: !canInstall})
 						}),
 					)
 				})
@@ -271,5 +271,5 @@ func (u *UI) rgxInstall(d *rgxDialog, typedSum string) {
 	u.rgxReload()
 	u.rgx.sel = m.ID
 	u.showSide(sideExt)
-	u.status("拡張機能「"+m.Name+"」をインストールしました", msgGood)
+	u.status(trf("拡張機能「%s」をインストールしました", m.Name), msgGood)
 }

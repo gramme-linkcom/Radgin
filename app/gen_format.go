@@ -37,21 +37,21 @@ func (u *UI) formatTab(t *genTab, quiet bool, done func()) {
 			case errors.Is(err, core.ErrNoFormatter):
 				if !quiet {
 					if h := core.FormatHint(name); h != "" {
-						u.status("整形するには "+h+" をインストールしてください", msgNormal)
+						u.status(trf("整形するには %s をインストールしてください", h), msgNormal)
 					} else {
-						u.status("この種類のファイルは整形できません", msgNormal)
+						u.status(tr("この種類のファイルは整形できません"), msgNormal)
 					}
 				}
 			case err != nil:
-				u.status("整形できませんでした: "+err.Error(), msgBad)
+				u.status(tr("整形できませんでした: ")+err.Error(), msgBad)
 			case ed.Buf.Version != ver:
-				u.status("整形している間に編集されたので、反映しませんでした", msgNormal)
+				u.status(tr("整形している間に編集されたので、反映しませんでした"), msgNormal)
 			case ed.ReplaceText(out):
 				if !quiet {
-					u.status("整形しました", msgNormal)
+					u.status(tr("整形しました"), msgNormal)
 				}
 			case !quiet:
-				u.status("すでに整形されています", msgNormal)
+				u.status(tr("すでに整形されています"), msgNormal)
 			}
 			finish()
 		})

@@ -8,6 +8,7 @@ package winassoc
 import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
+	"radgin/i18n"
 )
 
 // ---------------------------------------------------------------- opening code files with Radgin
@@ -77,17 +78,17 @@ func Register(software, exe string) error {
 	cls := software + `\Classes\`
 	// the type Radgin gives its files
 	for _, kv := range []struct{ path, name, value string }{
-		{cls + progID, "", "Radgin のファイル"},
-		{cls + progID, "FriendlyTypeName", "Radgin のファイル"},
+		{cls + progID, "", i18n.T("Radgin のファイル")},
+		{cls + progID, "FriendlyTypeName", i18n.T("Radgin のファイル")},
 		{cls + progID + `\DefaultIcon`, "", `"` + exe + `",0`},
-		{cls + progID + `\shell\open`, "", "Radgin で開く"},
+		{cls + progID + `\shell\open`, "", i18n.T("Radgin で開く")},
 		{cls + progID + `\shell\open\command`, "", open},
 		// the program itself, for "Open with" lists
 		{cls + `Applications\` + appKeyName, "FriendlyAppName", "Radgin"},
 		{cls + `Applications\` + appKeyName + `\shell\open\command`, "", open},
 		// what Settings > Default apps shows
 		{software + `\Radgin\Capabilities`, "ApplicationName", "Radgin"},
-		{software + `\Radgin\Capabilities`, "ApplicationDescription", "コードエディタ Radgin"},
+		{software + `\Radgin\Capabilities`, "ApplicationDescription", i18n.T("コードエディタ Radgin")},
 		{software + `\RegisteredApplications`, "Radgin", software + `\Radgin\Capabilities`},
 	} {
 		if err := set(kv.path, kv.name, kv.value); err != nil {

@@ -143,14 +143,14 @@ func (u *UI) rgxCommands() []palItem {
 	add := func(label string, f func()) {
 		out = append(out, palItem{label: label, run: func(layout.Context) { f() }})
 	}
-	add("Radgix: 拡張パックをインストール…", u.rgxPickPack)
+	add(tr("Radgix: 拡張パックをインストール…"), u.rgxPickPack)
 	if u.rgx == nil {
 		return out
 	}
-	add("Radgix: 拡張機能の管理", func() { u.showSide(sideExt) })
-	add("Radgix: 新しい拡張を作る", u.rgxNewExtension)
-	add("Radgix: 拡張を .rep に書き出す", u.rgxExport)
-	add("Radgix: 拡張機能を再読み込み", func() { u.rgxReload(); u.status("拡張機能を読み込み直しました", msgNormal) })
+	add(tr("Radgix: 拡張機能の管理"), func() { u.showSide(sideExt) })
+	add(tr("Radgix: 新しい拡張を作る"), u.rgxNewExtension)
+	add(tr("Radgix: 拡張を .rep に書き出す"), u.rgxExport)
+	add(tr("Radgix: 拡張機能を再読み込み"), func() { u.rgxReload(); u.status(tr("拡張機能を読み込み直しました"), msgNormal) })
 	for _, c := range u.rgx.host.Commands() {
 		c := c
 		add(u.rgxName(c.Ext)+": "+c.Title, func() { u.rgx.host.RunCommand(c.Ext, c.ID) })
@@ -164,27 +164,27 @@ func (u *UI) rgxPickPack() {
 		u.rgxOffer("")
 		return
 	}
-	u.pickOrType(false, "拡張パック（.rep）を選ぶ", "拡張パック (*.rep)", "*.rep", "拡張パック（.rep）のパス", u.rgxOffer)
+	u.pickOrType(false, tr("拡張パック（.rep）を選ぶ"), tr("拡張パック (*.rep)"), "*.rep", tr("拡張パック（.rep）のパス"), u.rgxOffer)
 }
 
 // rgxNewExtension makes a new extension folder from the template.
 func (u *UI) rgxNewExtension() {
-	u.askText("新しい拡張の id（英小文字・数字・. _ - の 2〜64 文字）", "", func(id string) {
+	u.askText(tr("新しい拡張の id（英小文字・数字・. _ - の 2〜64 文字）"), "", func(id string) {
 		id = strings.TrimSpace(id)
 		dir, err := radgix.WriteScaffold(u.rgx.store.Root, id, id)
 		switch {
 		case os.IsExist(err):
-			u.status("その id の拡張機能は、すでにあります: "+id, msgBad)
+			u.status(tr("その id の拡張機能は、すでにあります: ")+id, msgBad)
 			return
 		case err != nil:
-			u.status("作れませんでした（id は英小文字・数字・. _ - の 2〜64 文字）: "+id, msgBad)
+			u.status(tr("作れませんでした（id は英小文字・数字・. _ - の 2〜64 文字）: ")+id, msgBad)
 			return
 		}
 		u.rgx.store.Update(id, func(s *radgix.State) { s.Enabled, s.Approved = true, []string{"ui"} })
 		u.rgxReload()
 		u.openPath(filepath.Join(dir, "main.js"))
 		u.showSide(sideExt)
-		u.status("拡張機能「"+id+"」を作りました。main.js を保存すると、パネルとコマンドに出ます（「拡張機能を再読み込み」）", msgGood)
+		u.status(trf("拡張機能「%s」を作りました。main.js を保存すると、パネルとコマンドに出ます（「拡張機能を再読み込み」）", id), msgGood)
 	})
 }
 
@@ -202,15 +202,15 @@ func (u *UI) rgxExport() {
 			}
 			out := filepath.Join(dir, it.Manifest.ID+"-"+it.Manifest.Version+radgix.PackExt)
 			if _, err := radgix.Build(it.Dir, out); err != nil {
-				u.status("書き出せませんでした: "+err.Error(), msgBad)
+				u.status(tr("書き出せませんでした: ")+err.Error(), msgBad)
 				return
 			}
-			u.status("書き出しました: "+out, msgGood)
+			u.status(tr("書き出しました: ")+out, msgGood)
 		}})
 	}
 	if len(ids) == 0 {
-		u.status("書き出せる拡張機能がありません", msgBad)
+		u.status(tr("書き出せる拡張機能がありません"), msgBad)
 		return
 	}
-	u.pickFrom("書き出す拡張機能（.rep）", ids)
+	u.pickFrom(tr("書き出す拡張機能（.rep）"), ids)
 }

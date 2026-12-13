@@ -14,7 +14,7 @@ import (
 
 // openBig opens a huge file in a new tab, in the background.
 func (u *UI) openBig(path string) {
-	u.status("大きいファイルを準備しています…（"+filepath.Base(path)+"）", msgNormal)
+	u.status(trf("大きいファイルを準備しています…（%s）", filepath.Base(path)), msgNormal)
 	go func() {
 		b, bs, crlf, bom, err := editor.PrepareBig(path, nil)
 		u.post(func() {
@@ -26,7 +26,7 @@ func (u *UI) openBig(path string) {
 			t.crlf, t.bom = crlf, bom
 			t.saved = t.ed.Buf.Version
 			u.addTab(t)
-			u.status("開きました: "+path, msgNormal)
+			u.status(tr("開きました: ")+path, msgNormal)
 		})
 	}()
 }
@@ -53,7 +53,7 @@ func (u *UI) restoreBig(ts GenTabSave, at int) {
 			g := &u.gen
 			g.restoring = slices.DeleteFunc(g.restoring, func(r GenTabSave) bool { return r.Path == ts.Path })
 			if err != nil {
-				u.status(filepath.Base(ts.Path)+" を開けません: "+err.Error(), msgBad)
+				u.status(trf("%s を開けません: %v", filepath.Base(ts.Path), err), msgBad)
 				return
 			}
 			t := u.bigTab(ts.Path, b, bs)

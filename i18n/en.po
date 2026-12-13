@@ -1,0 +1,3778 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"X-Language-Name: English\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。"
+msgstr "${name} is an input field (the same name stays in sync) and ${} is the last cursor position. Write \"lang\": \"java\" to limit it to that language (cpp, c, java, python, go, rust, javascript, typescript, ... several separated by commas)."
+
+msgid "ACL の展開"
+msgstr "Expand ACL"
+
+msgid "AtCoder セッション"
+msgstr "AtCoder session"
+
+msgid "C# の .csproj の Condition を読むときの Configuration（Debug、Release など）。空なら、bin に最後にできたほうです。"
+msgstr "The Configuration used when reading Condition in a C# .csproj (Debug, Release, ...). If empty, the one most recently built in bin."
+
+msgid "C# のビルド構成"
+msgstr "C# build configuration"
+
+msgid "C++ のコンパイラ（g++）の場所。空なら PATH から探します。"
+msgstr "Location of the C++ compiler (g++). If empty, it is searched for in PATH."
+
+msgid "Ctrl+S で保存するとき、先に言語の整形ツールで整えます（Go と JSON は Radgin の中で、C/C++・Java・C# は clang-format、Python は ruff か black、Rust は rustfmt、JS/TS・CSS・HTML・Markdown・YAML は prettier が PATH にあれば使います）。自動保存では整形しません。Shift+Alt+F でいつでも整形できます。"
+msgstr "When saving with Ctrl+S, the file is first formatted with the language's formatter (Go and JSON inside Radgin; clang-format for C/C++, Java and C#; ruff or black for Python; rustfmt for Rust; prettier for JS/TS, CSS, HTML, Markdown and YAML, if they are in PATH). Auto save does not format. Shift+Alt+F formats at any time."
+
+msgid "GPU の状態をステータスバーに表示する"
+msgstr "Show the GPU status in the status bar"
+
+msgid "GPU の表示"
+msgstr "GPU display"
+
+msgid "Markdown のライブ表示"
+msgstr "Markdown live view"
+
+msgid "Markdown を書いたそばから整形して表示する"
+msgstr "Format and show Markdown as you write it"
+
+msgid "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。"
+msgstr "In Markdown files, lines without the cursor are shown formatted (# headings, **bold**, - lists, ...). The line with the cursor stays as written. Also available from View > Markdown live view."
+
+msgid "Radgix（拡張機能）"
+msgstr "Radgix (extensions)"
+
+msgid "Radgix（拡張機能）を有効にする"
+msgstr "Enable Radgix (extensions)"
+
+msgid "Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。"
+msgstr "Uses Ruff, gofmt, g++ and so on if installed, and the built-in checks otherwise. Hover over a squiggle to see the cause."
+
+msgid "UI のフォント"
+msgstr "UI font"
+
+msgid "bits/stdc++.h をプリコンパイルする"
+msgstr "Precompile bits/stdc++.h"
+
+msgid "clangd が見つかりません。LLVM をインストールするか、clangd.exe のパスを指定してください"
+msgstr "clangd was not found. Install LLVM, or set the path to clangd.exe"
+
+msgid "clangd の場所"
+msgstr "Location of clangd"
+
+msgid "clangd（競プロモード）"
+msgstr "clangd (competitive mode)"
+
+msgid "gdb の場所"
+msgstr "Location of gdb"
+
+msgid "import の自動追加"
+msgstr "Add imports automatically"
+
+#, c-format
+msgid "「%s」の検索結果　%d 件"
+msgstr "Search results for \"%s\": %d"
+
+msgid "ここに書いたものは常に使います。拡張子ごとに内蔵の表を置き換え、\"cmd\": \"\" でその拡張子には使いません。"
+msgstr "Whatever is written here is always used. It replaces the built-in table per extension; \"cmd\": \"\" turns it off for that extension."
+
+msgid "なし"
+msgstr "None"
+
+msgid "よく使う"
+msgstr "Common"
+
+msgid "よく変える設定を集めています。左の一覧から分類ごとに、上の検索から名前で探せます。"
+msgstr "Settings that are often changed. Browse by category on the left, or search by name above."
+
+msgid "インデント ガイド"
+msgstr "Indent guides"
+
+msgid "エディター"
+msgstr "Editor"
+
+msgid "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。"
+msgstr "Shows a miniature of the whole file at the right edge of the editor. Click to scroll there."
+
+msgid "エラーと補完"
+msgstr "Errors and completion"
+
+msgid "キャンセル"
+msgstr "Cancel"
+
+msgid "コンパイラ"
+msgstr "Compiler"
+
+msgid "コンパイルのフラグ"
+msgstr "Compile flags"
+
+msgid "コードのフォント"
+msgstr "Code font"
+
+msgid "コードの文字の大きさです（8〜40）。"
+msgstr "Size of the code text (8–40)."
+
+msgid "システムの言語"
+msgstr "System language"
+
+msgid "スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。"
+msgstr "Keeps the first lines of classes, functions, loops and so on that have scrolled out of view fixed at the top of the editor, up to 3 lines. Click one to jump to it."
+
+msgid "スティッキー スクロール"
+msgstr "Sticky scroll"
+
+msgid "ステータスバーに GPU の使用率・メモリ（VRAM）・温度を出します。NVIDIA の GPU（nvidia-smi）が必要です。ウィンドウが前にあるときだけ 3 秒ごとに調べます。"
+msgstr "Shows GPU usage, memory (VRAM) and temperature in the status bar. Needs an NVIDIA GPU (nvidia-smi). Checked every 3 seconds, only while the window is in front."
+
+msgid "スニペットの JSON が読めません: "
+msgstr "Cannot read the snippets JSON: "
+
+msgid "スニペット（JSON）"
+msgstr "Snippets (JSON)"
+
+msgid "ターミナルのコマンドや Notebook のセルが 10 秒以上かかって終わったとき、Radgin が前にないなら Windows の通知を出し、タスクバーを点滅させます。"
+msgstr "When a terminal command or a notebook cell takes 10 seconds or more and Radgin is not in front, shows a Windows notification and flashes the taskbar."
+
+msgid "テストの実行と提出前のビルドで g++ に渡すフラグです。"
+msgstr "Flags passed to g++ when running tests and building before submitting."
+
+msgid "テストケースの実行をこの時間で打ち切り、TLE と表示します。"
+msgstr "A test case is stopped after this time and shown as TLE."
+
+msgid "テンプレート"
+msgstr "Template"
+
+msgid "デバッガ。空なら PATH から探します。"
+msgstr "The debugger. If empty, it is searched for in PATH."
+
+msgid "デバッガで動かす時のビルドに使うフラグです。"
+msgstr "Flags used when building to run in the debugger."
+
+msgid "デバッグ用のフラグ"
+msgstr "Debug flags"
+
+#, c-format
+msgid "フォント「%s」が見つかりません"
+msgstr "Font \"%s\" was not found"
+
+msgid "フォントを変更しました"
+msgstr "Font changed"
+
+msgid "フォントを読み込み中…"
+msgstr "Loading fonts…"
+
+msgid "フォントサイズ"
+msgstr "Font size"
+
+msgid "フォントサイズは 8〜40 で指定してください"
+msgstr "Font size must be between 8 and 40"
+
+msgid "ブロックの先頭行を上に固定する"
+msgstr "Keep the first line of a block fixed at the top"
+
+msgid "プリコンパイル済みヘッダー"
+msgstr "Precompiled header"
+
+msgid "ミニマップ"
+msgstr "Minimap"
+
+msgid "ミニマップを表示する"
+msgstr "Show the minimap"
+
+msgid "メニューやボタンの文字のフォントです。空なら自動で選びます。"
+msgstr "Font of menus and buttons. If empty, one is chosen automatically."
+
+msgid "保存"
+msgstr "Save"
+
+msgid "保存時に整形"
+msgstr "Format on save"
+
+msgid "入力中にエラー・警告を表示する"
+msgstr "Show errors and warnings while typing"
+
+msgid "入力中のエラー表示"
+msgstr "Errors while typing"
+
+msgid "初期値を読み込みました（保存するまで反映されません）"
+msgstr "Default values loaded (not applied until you save)"
+
+msgid "初期値を読み込む"
+msgstr "Load default values"
+
+msgid "参照の数"
+msgstr "Reference counts"
+
+msgid "名前の付いたファイルだけが対象です。"
+msgstr "Only files that have a name are saved."
+
+msgid "問題の取得と提出に使うログイン情報（REVEL_SESSION の値）です。ブラウザの Cookie からコピーします。"
+msgstr "Login information (the REVEL_SESSION value) used to fetch problems and submit. Copy it from your browser's cookies."
+
+msgid "変更するとすぐ自動で保存する"
+msgstr "Save automatically right after a change"
+
+msgid "変更済み"
+msgstr "Modified"
+
+msgid "外部チェッカー: "
+msgstr "External checker: "
+
+msgid "外部チェッカーの JSON が読めません: "
+msgstr "Cannot read the external checkers JSON: "
+
+msgid "外部チェッカーの追加（JSON）"
+msgstr "Add external checkers (JSON)"
+
+msgid "字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。"
+msgstr "Draws a thin vertical line for each indent level. 2- and 4-space indents are told apart from the contents of the file."
+
+msgid "字下げの縦線を表示する"
+msgstr "Show vertical lines for indents"
+
+msgid "定義の横に参照の数を表示する"
+msgstr "Show the number of references next to definitions"
+
+msgid "定義へ移動（F12・Ctrl+クリック、戻るは Alt+←）、型に基づく補完、エラー表示。その言語のファイルを開いた時だけ起動し、3 分使わないと止まります（動いている間は 1 つで数百 MB 使います）。"
+msgstr "Go to definition (F12, Ctrl+click; back with Alt+←), type-based completion and error display. Started only when a file of that language is opened, and stopped after 3 minutes of not being used (while running, one server takes several hundred MB)."
+
+msgid "実行とデバッグ"
+msgstr "Run and debug"
+
+msgid "実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。"
+msgstr "Experimental. Tick this, save, and restart Radgin to install and use extensions (.rep). While it is off, nothing of the extension machinery is loaded and memory does not grow (turning it on costs a few MB). Extensions are programs made by third parties, and Radgin's developer takes no responsibility for what they do."
+
+msgid "対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。"
+msgstr "Paints matching brackets ( ) [ ] { } in 3 colors by nesting depth. A closing bracket with no partner turns red."
+
+msgid "手動の保存で整形する"
+msgstr "Format on manual save"
+
+msgid "折り返し"
+msgstr "Word wrap"
+
+msgid "拡張子ごとに内蔵の表へ足す・置き換えます。${file} はファイルのパス、\"stdin\": true なら入力中にも動きます。見つかった内蔵チェッカー: "
+msgstr "Adds to, or replaces, the built-in table per extension. ${file} is the file's path, and \"stdin\": true also runs it while typing. Built-in checkers found: "
+
+msgid "括弧の色分け"
+msgstr "Bracket colors"
+
+msgid "括弧を深さごとに色分けする"
+msgstr "Color brackets by depth"
+
+msgid "探しています…"
+msgstr "Searching…"
+
+msgid "提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。"
+msgstr "When copying for submission, replaces #include <atcoder/...> with the contents of the AtCoder Library. For other judges that do not have ACL (not needed on AtCoder, which has it). The library is searched for through -I in the build options."
+
+msgid "提出用コピーで ACL を展開する"
+msgstr "Expand ACL in the copy for submission"
+
+msgid "新しいファイルの初めの中身です。$0 がカーソルの位置になります。"
+msgstr "What a new file starts with. $0 is where the cursor goes."
+
+msgid "新しい版を確認する"
+msgstr "Check for a new version"
+
+msgid "時間制限は 100 以上の整数で指定してください"
+msgstr "The time limit must be an integer of 100 or more"
+
+msgid "時間制限（ミリ秒）"
+msgstr "Time limit (milliseconds)"
+
+msgid "更新の確認"
+msgstr "Update check"
+
+msgid "最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。"
+msgstr "Takes time only the first time, and makes later compiles a few seconds faster."
+
+msgid "画面の言語"
+msgstr "Language of the screen"
+
+msgid "画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"
+msgstr "The language of the screen. \"System language\" follows Windows' display language. Put a translation file (.po) in the language folder and it appears here."
+
+msgid "空なら自動で探します。"
+msgstr "If empty, it is searched for automatically."
+
+msgid "競プロモードで clangd を使う"
+msgstr "Use clangd in competitive mode"
+
+msgid "等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"
+msgstr "Name of a monospaced font. Suggestions appear as you type. If empty, one is chosen automatically."
+
+msgid "終わったときの通知"
+msgstr "Notify when done"
+
+#, c-format
+msgid "翻訳ファイルの %d 件を使えませんでした（書式が原文と違います）: %s"
+msgstr "%d entries of the translation file could not be used (their format differs from the source): %s"
+
+#, c-format
+msgid "翻訳ファイルを読めません: %v"
+msgstr "Cannot read the translation file: %v"
+
+msgid "自動: "
+msgstr "Auto: "
+
+msgid "自動保存"
+msgstr "Auto save"
+
+msgid "自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）"
+msgstr "Auto (BIZ UDPGothic → Yu Gothic UI → Meiryo UI)"
+
+msgid "自動（HackGen35 Console → Cascadia Mono → Consolas）"
+msgstr "Auto (HackGen35 Console → Cascadia Mono → Consolas)"
+
+msgid "自動（PATH → C:\\Program Files\\LLVM）"
+msgstr "Auto (PATH → C:\\Program Files\\LLVM)"
+
+msgid "補完の確定で import を足す"
+msgstr "Add imports when completion is accepted"
+
+msgid "補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。"
+msgstr "When a completion is accepted and the name is from a library not yet loaded, adds #include, import, using or use at the top of the file (C/C++, Python, Java, Go, Rust, C#, JavaScript, TypeScript). Also available with Ctrl+."
+
+msgid "見つかりませんでした"
+msgstr "Not found"
+
+#, c-format
+msgid "見つかりません（%s）"
+msgstr "Not found (%s)"
+
+msgid "言語"
+msgstr "Language"
+
+msgid "言語のアイコン、開いているファイルとフォルダの名前、経過時間を VS Code と同じように表示します。"
+msgstr "Shows the language icon, the name of the open file and folder, and the elapsed time, like VS Code does."
+
+msgid "言語サーバー"
+msgstr "Language servers"
+
+msgid "言語サーバー: "
+msgstr "Language server: "
+
+msgid "言語サーバーの JSON が読めません: "
+msgstr "Cannot read the language servers JSON: "
+
+msgid "言語サーバーの追加（JSON）"
+msgstr "Add language servers (JSON)"
+
+msgid "設定"
+msgstr "Settings"
+
+msgid "設定を保存しました"
+msgstr "Settings saved"
+
+msgid "設定を保存しました。Radgix（拡張機能）の設定は、Radgin を再起動すると反映されます"
+msgstr "Settings saved. The Radgix (extensions) setting takes effect after restarting Radgin"
+
+msgid "設定を検索（例: フォント、エラー、clangd）"
+msgstr "Search settings (e.g. font, error, clangd)"
+
+msgid "起動時に 1 日 1 回、新しい版がないか GitHub を確認します（インストーラで入れた場合）。"
+msgstr "Once a day at startup, checks GitHub for a new version (when installed with the installer)."
+
+msgid "通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。"
+msgstr "Not normally needed. Use it when the built-in completion is not enough (uses about 300 MB)."
+
+msgid "連携"
+msgstr "Integrations"
+
+msgid "長い処理が終わったら知らせる"
+msgstr "Notify when a long task finishes"
+
+msgid "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。"
+msgstr "Wraps long lines at the window width so you can read without scrolling sideways. The contents of the file do not change. Also available from View > Word wrap."
+
+msgid "長い行をウィンドウ内で折り返す"
+msgstr "Wrap long lines inside the window"
+
+msgid "開いているファイルを Discord のプロフィールに表示する"
+msgstr "Show the open file in your Discord profile"
+
+msgid "関数・クラス・メソッドなどの定義の行の右端に、「N 個の参照」と出します（そのファイルの中で、名前が使われている数）。押すと参照の一覧が開きます。大きなファイル（512 KB 超）では出しません。"
+msgstr "Shows \"N references\" at the right end of the line that defines a function, class or method (the number of times the name is used in that file). Click to open the list. Not shown for large files (over 512 KB)."
+
+msgid "（探しています…）"
+msgstr "(searching…)"
+
+#, c-format
+msgid "%d 行目へ移動"
+msgstr "Go to line %d"
+
+msgid "AtCoder: 苦手な問題の一覧"
+msgstr "AtCoder: List of weak problems"
+
+msgid "C# の型ブラウザー…"
+msgstr "C# type browser…"
+
+msgid "ML: Python の環境チェック（バージョン・CUDA・GPU）"
+msgstr "ML: Check the Python environment (version, CUDA, GPU)"
+
+msgid "Markdown: プレビューを横に表示"
+msgstr "Markdown: Show preview to the side"
+
+msgid "Python: インタープリターのパスを指定…"
+msgstr "Python: Set the interpreter path…"
+
+msgid "Python: 手動で追加したパスを消す"
+msgstr "Python: Clear manually added paths"
+
+msgid "Radgin: 更新を確認"
+msgstr "Radgin: Check for updates"
+
+msgid "Typst: PDF に書き出す"
+msgstr "Typst: Export to PDF"
+
+msgid "Typst: PDF のライブ プレビューを横に表示"
+msgstr "Typst: Show live PDF preview to the side"
+
+msgid "Typst: Typst を入れる・最新版にする"
+msgstr "Typst: Install or update Typst"
+
+msgid "Typst: フォントを追加（ファイルを選ぶ）"
+msgstr "Typst: Add fonts (choose files)"
+
+msgid "Typst: フォントを追加（フォルダーから）"
+msgstr "Typst: Add fonts (from a folder)"
+
+msgid "Typst: 使えるフォントの一覧"
+msgstr "Typst: List available fonts"
+
+msgid "Typst: 追加したフォントのフォルダーを開く"
+msgstr "Typst: Open the folder of added fonts"
+
+msgid "Zen モード"
+msgstr "Zen mode"
+
+#, c-format
+msgid "「%s」を「%s」に変更（%d か所）"
+msgstr "Rename \"%s\" to \"%s\" (%d places)"
+
+msgid "すべて展開する"
+msgstr "Expand all"
+
+msgid "すべて折りたたむ"
+msgstr "Collapse all"
+
+msgid "すべて選択"
+msgstr "Select all"
+
+msgid "やり直し"
+msgstr "Redo"
+
+msgid "アクティブなファイルの実行"
+msgstr "Run the active file"
+
+msgid "エディターを上下に分割"
+msgstr "Split editor down"
+
+msgid "エディターを中央に寄せる"
+msgstr "Center the editor"
+
+msgid "エディターを左右に分割"
+msgstr "Split editor right"
+
+msgid "エディターを閉じる"
+msgstr "Close editor"
+
+msgid "クイック フィックス（import を追加）"
+msgstr "Quick fix (add import)"
+
+msgid "コピー"
+msgstr "Copy"
+
+msgid "コードの整理（未使用 import・行末の空白）"
+msgstr "Clean up code (unused imports, trailing spaces)"
+
+msgid "ステップ アウト"
+msgstr "Step out"
+
+msgid "ステップ イン"
+msgstr "Step into"
+
+msgid "ステップ オーバー"
+msgstr "Step over"
+
+msgid "ズームをもとに戻す"
+msgstr "Reset zoom"
+
+msgid "ズームを大きく"
+msgstr "Zoom in"
+
+msgid "ズームを小さく"
+msgstr "Zoom out"
+
+msgid "タスク: tasks.json を開く（なければ作る）"
+msgstr "Tasks: Open tasks.json (create if missing)"
+
+msgid "タスク: タスクを実行…"
+msgstr "Tasks: Run task…"
+
+msgid "タスク: ビルドタスクを実行"
+msgstr "Tasks: Run build task"
+
+msgid "タスクを実行…"
+msgstr "Run task…"
+
+msgid "タスク一覧（TODO・FIXME）"
+msgstr "Task list (TODO, FIXME)"
+
+msgid "ターミナル"
+msgstr "Terminal"
+
+msgid "ターミナルの表示切り替え"
+msgstr "Toggle terminal"
+
+msgid "テスト"
+msgstr "Test"
+
+msgid "デバッグ: launch.json を開く（なければ作る）"
+msgstr "Debug: Open launch.json (create if missing)"
+
+msgid "デバッグ: ヒット回数…"
+msgstr "Debug: Hit count…"
+
+msgid "デバッグ: プロセスにアタッチ"
+msgstr "Debug: Attach to process"
+
+msgid "デバッグ: ログポイント…"
+msgstr "Debug: Logpoint…"
+
+msgid "デバッグ: 例外で停止の切り替え"
+msgstr "Debug: Toggle stop on exception"
+
+msgid "デバッグ: 条件付きブレークポイント…"
+msgstr "Debug: Conditional breakpoint…"
+
+msgid "デバッグ: 起動構成を選ぶ（launch.json）"
+msgstr "Debug: Choose a launch configuration (launch.json)"
+
+msgid "デバッグ: 関数ブレークポイント…"
+msgstr "Debug: Function breakpoint…"
+
+msgid "デバッグなしで実行"
+msgstr "Run without debugging"
+
+msgid "デバッグの停止"
+msgstr "Stop debugging"
+
+msgid "デバッグの開始"
+msgstr "Start debugging"
+
+msgid "ドキュメントの整形"
+msgstr "Format document"
+
+msgid "バージョン情報"
+msgstr "About"
+
+msgid "ヒット回数…"
+msgstr "Hit count…"
+
+msgid "ビルド"
+msgstr "Build"
+
+msgid "ビルドタスクを実行（tasks.json）"
+msgstr "Run build task (tasks.json)"
+
+msgid "ファイル"
+msgstr "File"
+
+msgid "ファイル: ファイル名で開く"
+msgstr "File: Open by name"
+
+msgid "ファイル: ワークスペースにフォルダーを追加"
+msgstr "File: Add folder to workspace"
+
+msgid "ファイル: ワークスペースを保存"
+msgstr "File: Save workspace"
+
+msgid "ファイル: 文字コードを指定して開き直す・保存"
+msgstr "File: Reopen or save with a specific encoding"
+
+msgid "ファイルを開く…"
+msgstr "Open file…"
+
+msgid "ファイルを集めています…"
+msgstr "Collecting files…"
+
+msgid "ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）"
+msgstr "Search by file name (> commands, @ functions and classes, : line number)"
+
+msgid "フォルダーを開く…"
+msgstr "Open folder…"
+
+msgid "フォルダーを開くと、ファイル名で探せます（> でコマンド）"
+msgstr "Open a folder to search by file name (> for commands)"
+
+msgid "フォルダー内のシンボルへ移動"
+msgstr "Go to symbol in folder"
+
+msgid "ブレークポイントの切り替え"
+msgstr "Toggle breakpoint"
+
+msgid "プロジェクトをビルド"
+msgstr "Build project"
+
+msgid "プロセスにアタッチ…"
+msgstr "Attach to process…"
+
+msgid "ヘルプ"
+msgstr "Help"
+
+msgid "ログ"
+msgstr "Log"
+
+msgid "ログポイント…"
+msgstr "Logpoint…"
+
+msgid "ローカル履歴…"
+msgstr "Local history…"
+
+msgid "ワークスペースにフォルダーを追加…"
+msgstr "Add folder to workspace…"
+
+msgid "ワークスペースを保存…"
+msgstr "Save workspace…"
+
+msgid "一時停止"
+msgstr "Pause"
+
+msgid "例外で停止"
+msgstr "Stop on exception"
+
+msgid "元に戻す"
+msgstr "Undo"
+
+msgid "切り取り"
+msgstr "Cut"
+
+msgid "前の問題へ"
+msgstr "Previous problem"
+
+msgid "名前を付けて保存…"
+msgstr "Save as…"
+
+msgid "問題"
+msgstr "Problems"
+
+msgid "実行"
+msgstr "Run"
+
+#, c-format
+msgid "実行とデバッグに使う Python: %s"
+msgstr "Python used for running and debugging: %s"
+
+msgid "展開する"
+msgstr "Expand"
+
+msgid "折りたたむ"
+msgstr "Collapse"
+
+msgid "提出用にコピー"
+msgstr "Copy for submission"
+
+msgid "文字コード…"
+msgstr "Encoding…"
+
+msgid "新しい Jupyter Notebook…"
+msgstr "New Jupyter Notebook…"
+
+msgid "新しいターミナル"
+msgstr "New terminal"
+
+msgid "新しいファイル"
+msgstr "New file"
+
+msgid "新しい名前"
+msgstr "New name"
+
+msgid "新規"
+msgstr "New"
+
+msgid "新規プロジェクト…"
+msgstr "New project…"
+
+msgid "既定のアプリに設定…"
+msgstr "Set as default app…"
+
+msgid "更新を確認…"
+msgstr "Check for updates…"
+
+msgid "最後の一括置換を元に戻す"
+msgstr "Undo the last replace in all files"
+
+msgid "最後の編集位置へ"
+msgstr "Go to last edit location"
+
+msgid "条件付きブレークポイント…"
+msgstr "Conditional breakpoint…"
+
+msgid "検索"
+msgstr "Search"
+
+msgid "次の問題へ"
+msgstr "Next problem"
+
+msgid "比較: 現在のファイルを別のファイルと比較…"
+msgstr "Compare: Compare the current file with another file…"
+
+msgid "比較: 現在のファイルを最後のコミットと比較"
+msgstr "Compare: Compare the current file with the last commit"
+
+msgid "汎用モード"
+msgstr "General mode"
+
+msgid "決定: "
+msgstr "Enter: "
+
+msgid "移動: C# の型ブラウザー（DLL の型を開く）"
+msgstr "Go to: C# type browser (open types from DLLs)"
+
+msgid "移動: ファイル内の関数・クラスへ移動"
+msgstr "Go to: Function or class in file"
+
+msgid "移動: フォルダー内の関数・クラスへ移動"
+msgstr "Go to: Function or class in folder"
+
+msgid "移動: 前の問題へ"
+msgstr "Go to: Previous problem"
+
+msgid "移動: 参照を検索"
+msgstr "Go to: Find references"
+
+msgid "移動: 戻る"
+msgstr "Go to: Back"
+
+msgid "移動: 最後の編集位置へ"
+msgstr "Go to: Last edit location"
+
+msgid "移動: 次の問題へ"
+msgstr "Go to: Next problem"
+
+msgid "移動: 行へ移動"
+msgstr "Go to: Go to line"
+
+msgid "移動: 進む"
+msgstr "Go to: Forward"
+
+msgid "競プロモード"
+msgstr "Competitive mode"
+
+msgid "終了"
+msgstr "Exit"
+
+msgid "続行"
+msgstr "Continue"
+
+msgid "編集"
+msgstr "Edit"
+
+msgid "編集: クイック フィックス（import を追加）"
+msgstr "Edit: Quick fix (add import)"
+
+msgid "編集: コードの整理（未使用 import・行末の空白・整形）"
+msgstr "Edit: Clean up code (unused imports, trailing spaces, formatting)"
+
+msgid "編集: ドキュメントの整形"
+msgstr "Edit: Format document"
+
+msgid "編集: ローカル履歴（保存した版を見る・戻す）"
+msgstr "Edit: Local history (view and restore saved versions)"
+
+msgid "編集: 名前の変更"
+msgstr "Edit: Rename"
+
+msgid "編集: 最後の一括置換を元に戻す"
+msgstr "Edit: Undo the last replace in all files"
+
+msgid "置換"
+msgstr "Replace"
+
+msgid "行を複製"
+msgstr "Duplicate line"
+
+msgid "行コメントの切り替え"
+msgstr "Toggle line comment"
+
+msgid "行番号を入力してください"
+msgstr "Enter a line number"
+
+msgid "表示"
+msgstr "View"
+
+msgid "表示: Markdown のライブ表示の切り替え"
+msgstr "View: Toggle Markdown live view"
+
+msgid "表示: Zen モードの切り替え"
+msgstr "View: Toggle Zen mode"
+
+msgid "表示: すべて展開する"
+msgstr "View: Expand all"
+
+msgid "表示: すべて折りたたむ"
+msgstr "View: Collapse all"
+
+msgid "表示: アウトライン"
+msgstr "View: Outline"
+
+msgid "表示: エディターを上下に分割"
+msgstr "View: Split editor down"
+
+msgid "表示: エディターを中央に寄せる"
+msgstr "View: Center the editor"
+
+msgid "表示: エディターを左右に分割"
+msgstr "View: Split editor right"
+
+msgid "表示: ズームをもとに戻す"
+msgstr "View: Reset zoom"
+
+msgid "表示: ズームを大きく"
+msgstr "View: Zoom in"
+
+msgid "表示: ズームを小さく"
+msgstr "View: Zoom out"
+
+msgid "表示: ソース管理"
+msgstr "View: Source control"
+
+msgid "表示: タスク一覧（TODO・FIXME）"
+msgstr "View: Task list (TODO, FIXME)"
+
+msgid "表示: フォルダー内を検索"
+msgstr "View: Search in folder"
+
+msgid "表示: ログを表示"
+msgstr "View: Show log"
+
+msgid "表示: 問題パネルを開く"
+msgstr "View: Open the Problems panel"
+
+msgid "表示: 展開する"
+msgstr "View: Expand"
+
+msgid "表示: 折りたたむ"
+msgstr "View: Collapse"
+
+msgid "表示: 折り返しの切り替え"
+msgstr "View: Toggle word wrap"
+
+msgid "表示: 滑らかな描画（ディスプレイと同じ fps）の切り替え"
+msgstr "View: Toggle smooth rendering (same fps as the display)"
+
+msgid "表示: 設定を開く"
+msgstr "View: Open settings"
+
+msgid "見つかりません"
+msgstr "Not found"
+
+msgid "貼り付け"
+msgstr "Paste"
+
+msgid "起動構成を選ぶ（launch.json）"
+msgstr "Choose a launch configuration (launch.json)"
+
+msgid "選択"
+msgstr "Selection"
+
+msgid "選択: 選択範囲を拡大"
+msgstr "Selection: Expand selection"
+
+msgid "選択: 選択範囲を縮小"
+msgstr "Selection: Shrink selection"
+
+msgid "選択範囲を拡大"
+msgstr "Expand selection"
+
+msgid "選択範囲を縮小"
+msgstr "Shrink selection"
+
+msgid "開く…"
+msgstr "Open…"
+
+msgid "関数ブレークポイント…"
+msgstr "Function breakpoint…"
+
+#, c-format
+msgid "  launch.json の「%s」の設定（引数・作業フォルダー・環境変数）で起動します\n"
+msgstr "  Starting with the settings (arguments, working folder, environment variables) of \"%s\" in launch.json\n"
+
+msgid "  → エディターで開く"
+msgstr "  → open in the editor"
+
+msgid "  ✓ 選択中"
+msgstr "  ✓ selected"
+
+msgid "  ブレークポイントがありません。ソースの行番号の左をクリックして付けてください（停止は Shift+F5 でアタッチを解除します）\n"
+msgstr "  There are no breakpoints. Click to the left of a line number in the source to set one (Shift+F5 stops and detaches).\n"
+
+#, c-format
+msgid "%d ファイルで %d 件"
+msgstr "%d files, %d hits"
+
+#, c-format
+msgid "%d ファイルの「%s」を「%s」に置き換えますか？"
+msgstr "Replace \"%[2]s\" with \"%[3]s\" in %[1]d file(s)?"
+
+#, c-format
+msgid "%d ファイルを置き換えました（編集 > 最後の一括置換を元に戻す で戻せます）"
+msgstr "Replaced in %d file(s) (undo with Edit > Undo the last replace in all files)"
+
+#, c-format
+msgid "%d 件"
+msgstr "%d"
+
+#, c-format
+msgid "%d 件置換しました"
+msgstr "Replaced %d"
+
+#, c-format
+msgid "%d 個を%sしました"
+msgstr "%d item(s): %s done"
+
+#, c-format
+msgid "%d 個を%sしました。失敗: %v"
+msgstr "%d item(s): %s done. Failed: %v"
+
+#, c-format
+msgid "%d 分前"
+msgstr "%d min ago"
+
+#, c-format
+msgid "%d 日前"
+msgstr "%d d ago"
+
+#, c-format
+msgid "%d 時間前"
+msgstr "%d h ago"
+
+#, c-format
+msgid "%s %d 行目: %s"
+msgstr "%s line %d: %s"
+
+#, c-format
+msgid "%s で保存しました"
+msgstr "Saved as %s"
+
+#, c-format
+msgid "%s で開き直しました"
+msgstr "Reopened as %s"
+
+#, c-format
+msgid "%s には debugpy がありません。ターミナルでインストールしますか？（pip install debugpy）"
+msgstr "%s has no debugpy. Install it in the terminal? (pip install debugpy)"
+
+#, c-format
+msgid "%s の %s の版"
+msgstr "Version of %s from %s"
+
+#, c-format
+msgid "%s のデバッグには対応していません（Python, Go, C/C++, Java）"
+msgstr "Debugging %s is not supported (Python, Go, C/C++, Java)"
+
+#, c-format
+msgid "%s の版に戻しました（保存はまだです）"
+msgstr "Restored the version from %s (not saved yet)"
+
+#, c-format
+msgid "%s は UTF-8 でも Shift_JIS でもないので開けません"
+msgstr "%s is neither UTF-8 nor Shift_JIS, so it cannot be opened"
+
+#, c-format
+msgid "%s は UTF-8 として読めません"
+msgstr "%s cannot be read as UTF-8"
+
+#, c-format
+msgid "%s はもうあります"
+msgstr "%s already exists"
+
+#, c-format
+msgid "%s はフォルダです"
+msgstr "%s is a folder"
+
+#, c-format
+msgid "%s は保存されていません。変更を破棄して閉じますか？"
+msgstr "%s has unsaved changes. Discard them and close?"
+
+#, c-format
+msgid "%s は大きすぎます（%d MB まで）"
+msgstr "%s is too large (up to %d MB)"
+
+#, c-format
+msgid "%s ほか %d 個"
+msgstr "%s and %d more"
+
+#, c-format
+msgid "%s を%s"
+msgstr "%s → %s"
+
+#, c-format
+msgid "%s を元に戻しました（%d ファイル）"
+msgstr "%s undone (%d files)"
+
+#, c-format
+msgid "%s を開けませんでした"
+msgstr "Could not open %s"
+
+#, c-format
+msgid "%sしています…"
+msgstr "%s in progress…"
+
+#, c-format
+msgid "%sしました: %s（貼り付けたいフォルダで Ctrl+V）"
+msgstr "%s done: %s (press Ctrl+V in the folder to paste into)"
+
+msgid ": アタッチするプロセス（名前や PID で絞り込めます）"
+msgstr "Process to attach to (filter by name or PID)"
+
+msgid "C# のファイルを開くと、そのプロジェクトの DLL の型を一覧できます"
+msgstr "Open a C# file to list the types of that project's DLLs"
+
+msgid "DLL の型はまだ読み込めていません（少し待ってからもう一度）"
+msgstr "The DLL types are not loaded yet (wait a moment and try again)"
+
+msgid "F5 でデバッグを開始すると、ここにプログラムの出力が表示されます"
+msgstr "Start debugging with F5 and the program's output appears here"
+
+msgid "F5 で使う起動構成を選んでください"
+msgstr "Choose the launch configuration to use with F5"
+
+msgid "F5 の起動構成: "
+msgstr "Launch configuration for F5: "
+
+msgid "Git のリポジトリではありません（または git が見つかりません）"
+msgstr "Not a Git repository (or git was not found)"
+
+msgid "JDK 8 の javac などはこちら"
+msgstr "Get javac and the rest of JDK 8 here"
+
+msgid "Markdown のライブ表示: オフ"
+msgstr "Markdown live view: off"
+
+msgid "Markdown のライブ表示: オン"
+msgstr "Markdown live view: on"
+
+msgid "Notebook は UTF-8 で保存します"
+msgstr "Notebooks are saved as UTF-8"
+
+msgid "Python・Go・C/C++・Java のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。"
+msgstr "Open a Python, Go, C/C++ or Java file and press F5. Click left of a line number (F9) to set a breakpoint."
+
+msgid "Shift_JIS で表せない文字があるので保存できません"
+msgstr "Cannot save: there are characters that Shift_JIS cannot represent"
+
+msgid "Shift_JIS として読めません"
+msgstr "Cannot be read as Shift_JIS"
+
+msgid "Windows の日本語（cp932）"
+msgstr "Windows Japanese (cp932)"
+
+#, c-format
+msgid "dependsOn のタスク「%s」が見つかりません"
+msgstr "dependsOn task \"%s\" was not found"
+
+msgid "launch.json を読めません: "
+msgstr "Cannot read launch.json: "
+
+msgid "tasks.json を読めません: "
+msgstr "Cannot read tasks.json: "
+
+msgid "↑ プッシュ"
+msgstr "↑ Push"
+
+#, c-format
+msgid "■ プログラムはコード %d で終了しました\n"
+msgstr "■ Program exited with code %d\n"
+
+#, c-format
+msgid "▶ %s をデバッグします\n"
+msgstr "▶ Debugging %s\n"
+
+#, c-format
+msgid "▶ %s（PID %d）にアタッチします\n"
+msgstr "▶ Attaching to %s (PID %d)\n"
+
+msgid "✓ コミット"
+msgstr "✓ Commit"
+
+#, c-format
+msgid "。その後に変わっていた %d ファイルはそのままです"
+msgstr "  %d file(s) that changed afterwards were left as they are"
+
+#, c-format
+msgid "。保存していない %d 個のタブは残しました"
+msgstr "  %d unsaved tab(s) were kept"
+
+#, c-format
+msgid "「%c」は Shift_JIS で表せないので保存できません（UTF-8 で保存してください）"
+msgstr "\"%c\" cannot be represented in Shift_JIS, so it cannot be saved (save as UTF-8)"
+
+#, c-format
+msgid "「%s」→「%s」の置換"
+msgstr "Replace \"%s\" → \"%s\""
+
+#, c-format
+msgid "「%s」を「%s」に%sしますか？"
+msgstr "%[3]s \"%[1]s\" to \"%[2]s\"?"
+
+#, c-format
+msgid "「%s」を「%s」に入れます。"
+msgstr "Put \"%s\" into \"%s\"."
+
+#, c-format
+msgid "「%s」をごみ箱に移しますか？"
+msgstr "Move \"%s\" to the Recycle Bin?"
+
+#, c-format
+msgid "「%s」を自分の中には入れられません"
+msgstr "Cannot put \"%s\" inside itself"
+
+msgid "このファイルの履歴はまだありません（保存すると残ります）"
+msgstr "This file has no history yet (it is kept when you save)"
+
+msgid "このフォルダーには launch.json（または構成）がありません。雛形を作って開きますか？"
+msgstr "This folder has no launch.json (or configuration). Create a template and open it?"
+
+msgid "このフォルダーには tasks.json がありません。雛形を作って開きますか？"
+msgstr "This folder has no tasks.json. Create a template and open it?"
+
+msgid "このフォルダーはすでにワークスペースにあります"
+msgstr "This folder is already in the workspace"
+
+msgid "このワークスペースには開けるフォルダーがありません"
+msgstr "This workspace has no folder that can be opened"
+
+msgid "この名前空間に公開の型はありません"
+msgstr "This namespace has no public types"
+
+msgid "この版に戻す（Ctrl+Z で取り消せます）"
+msgstr "Restore this version (undo with Ctrl+Z)"
+
+msgid "この種類のファイルは整形できません"
+msgstr "This kind of file cannot be formatted"
+
+msgid "ごみ箱に移しました: "
+msgstr "Moved to the Recycle Bin: "
+
+msgid "すでに整形されています"
+msgstr "Already formatted"
+
+msgid "すべてコピー"
+msgstr "Copy all"
+
+msgid "すべて置換"
+msgstr "Replace all"
+
+msgid "その名前は使えません"
+msgstr "That name cannot be used"
+
+msgid "たった今"
+msgstr "just now"
+
+msgid "まだ編集していません"
+msgstr "Nothing has been edited yet"
+
+msgid "アウトライン"
+msgstr "Outline"
+
+msgid "アタッチするプログラムの種類"
+msgstr "Kind of program to attach to"
+
+msgid "インストールが終わったら、もう一度 F5 を押してください"
+msgstr "When the installation is finished, press F5 again"
+
+msgid "エクスプローラー"
+msgstr "Explorer"
+
+msgid "エクスプローラーで表示"
+msgstr "Show in File Explorer"
+
+msgid "エラー"
+msgstr "Error"
+
+#, c-format
+msgid "エラー %d  警告 %d"
+msgstr "Errors %d  Warnings %d"
+
+msgid "コミットしました: "
+msgstr "Committed: "
+
+msgid "コミットのメッセージを書いてください"
+msgstr "Write a commit message"
+
+msgid "コードのファイルを開いてください"
+msgstr "Open a code file"
+
+msgid "コードを整えました"
+msgstr "Code tidied"
+
+msgid "コール スタック"
+msgstr "Call stack"
+
+msgid "ショートカット"
+msgstr "Shortcuts"
+
+msgid "ステップ"
+msgstr "Step"
+
+msgid "ストレス"
+msgstr "Stress"
+
+#, c-format
+msgid "ズーム %d%%   "
+msgstr "Zoom %d%%   "
+
+msgid "ソース管理"
+msgstr "Source control"
+
+#, c-format
+msgid "タスク「%s」には実行するコマンドがありません"
+msgstr "Task \"%s\" has no command to run"
+
+#, c-format
+msgid "タスク「%s」の dependsOn がぐるぐるつながっています"
+msgstr "Task \"%s\" has a circular dependsOn"
+
+#, c-format
+msgid "タスク「%s」を実行します"
+msgstr "Running task \"%s\""
+
+msgid "タスクを使うにはフォルダーを開いてください"
+msgstr "Open a folder to use tasks"
+
+msgid "タブを閉じる / 切り替え"
+msgstr "Close / switch tabs"
+
+msgid "デバッグ"
+msgstr "Debug"
+
+msgid "デバッグ コンソール"
+msgstr "Debug console"
+
+msgid "デバッグするファイルを開いてください（Python, Go, C/C++, Java）"
+msgstr "Open a file to debug (Python, Go, C/C++, Java)"
+
+msgid "デバッグを終了しました"
+msgstr "Debugging ended"
+
+msgid "デバッグを開始しています…"
+msgstr "Starting debugging…"
+
+msgid "デバッグを開始できません"
+msgstr "Cannot start debugging"
+
+msgid "デバッグ中 — F5 続行 · F10 ステップオーバー · F11 ステップイン · Shift+F5 停止"
+msgstr "Debugging — F5 continue · F10 step over · F11 step into · Shift+F5 stop"
+
+msgid "デバッグ中です。先に停止してください（Shift+F5）"
+msgstr "Debugging is running. Stop it first (Shift+F5)"
+
+msgid "パスのコピー"
+msgstr "Copy path"
+
+msgid "パスをコピーしました: "
+msgstr "Path copied: "
+
+msgid "ヒット回数: "
+msgstr "Hit count: "
+
+msgid "ヒット回数は 5・>=5・>5 のように数字で書いてください"
+msgstr "Write the hit count as a number such as 5, >=5 or >5"
+
+msgid "ヒット回数（例: 5 は 5 回目から止まる、>5 は 6 回目から）。空にすると外します"
+msgstr "Hit count (e.g. 5 stops from the 5th time, >5 from the 6th). Leave empty to remove."
+
+msgid "ビルドタスクを選んでください"
+msgstr "Choose a build task"
+
+msgid "ファイルのパスを取得できませんでした"
+msgstr "Could not get the file's path"
+
+msgid "ファイルを開いているタブで使えます"
+msgstr "Works in a tab that has a file open"
+
+msgid "ファイルを開いてください"
+msgstr "Open a file"
+
+msgid "ファイルを開く"
+msgstr "Open file"
+
+msgid "ファイル名に使えない文字が入っています"
+msgstr "The file name contains characters that cannot be used"
+
+#, c-format
+msgid "フォルダ「%s」を中身ごとごみ箱に移しますか？"
+msgstr "Move the folder \"%s\" and everything in it to the Recycle Bin?"
+
+msgid "フォルダなし"
+msgstr "No folder"
+
+msgid "フォルダを自分の中には移動できません"
+msgstr "Cannot move a folder into itself"
+
+msgid "フォルダを開きました: "
+msgstr "Opened folder: "
+
+msgid "フォルダを開く"
+msgstr "Open folder"
+
+msgid "フォルダを開くと、ここにファイルの一覧が出ます。"
+msgstr "Open a folder and its files will be listed here."
+
+msgid "フォルダーを開くと、中のファイルをまとめて検索できます"
+msgstr "Open a folder to search all the files in it"
+
+msgid "フォルダーを開くと、変更したファイルが出ます"
+msgstr "Open a folder to see the files you changed"
+
+msgid "ブレークポイント"
+msgstr "Breakpoint"
+
+msgid "ブレークポイントの条件を外しました"
+msgstr "Removed the breakpoint condition"
+
+msgid "プッシュしました"
+msgstr "Pushed"
+
+msgid "プロセスの一覧を取得しています…"
+msgstr "Getting the process list…"
+
+msgid "プロセスの一覧を取得できません: "
+msgstr "Cannot get the process list: "
+
+msgid "メッセージ（Ctrl+Enter でコミット）"
+msgstr "Message (Ctrl+Enter to commit)"
+
+msgid "ライブ プレビュー"
+msgstr "Live preview"
+
+msgid "ログ ●"
+msgstr "Log ●"
+
+msgid "ログ: "
+msgstr "Log: "
+
+msgid "ログポイントと条件・ヒット回数を一緒に使うと、その条件のときだけ表示します"
+msgstr "When a logpoint is used together with a condition or hit count, the message is shown only in that case"
+
+msgid "ログポイント（例: i = {i}）— 止まらずにメッセージを出す。空にすると外します"
+msgstr "Logpoint (e.g. i = {i}) — shows a message without stopping. Leave empty to remove."
+
+#, c-format
+msgid "ローカル履歴: %s（%d 件）"
+msgstr "Local history: %s (%d)"
+
+msgid "ワークスペース"
+msgstr "Workspace"
+
+msgid "ワークスペースからフォルダーを削除"
+msgstr "Remove folder from workspace"
+
+msgid "ワークスペースから外しました: "
+msgstr "Removed from the workspace: "
+
+msgid "ワークスペースに追加しました: "
+msgstr "Added to the workspace: "
+
+msgid "ワークスペースに追加するフォルダー"
+msgstr "Folder to add to the workspace"
+
+msgid "ワークスペースのファイルを読めません: "
+msgstr "Cannot read the workspace file: "
+
+msgid "ワークスペースのファイル名"
+msgstr "Workspace file name"
+
+msgid "ワークスペースの別のフォルダーの中（または外）にあるので追加できません"
+msgstr "Cannot add it: it is inside (or contains) another folder of the workspace"
+
+msgid "ワークスペースを保存しました: "
+msgstr "Workspace saved: "
+
+msgid "ワークスペースを開きました: "
+msgstr "Opened workspace: "
+
+msgid "一時停止中だけ式を評価できます\n"
+msgstr "Expressions can be evaluated only while paused"
+
+msgid "上に分割"
+msgstr "Split up"
+
+msgid "下に分割"
+msgstr "Split down"
+
+msgid "作れませんでした: "
+msgstr "Could not create: "
+
+msgid "例外"
+msgstr "Exception"
+
+msgid "例外が投げられたときに止まります（C++ の throw・Python の例外）"
+msgstr "Stops when an exception is thrown (C++ throw, Python exceptions)"
+
+msgid "例外では止まらないようにしました"
+msgstr "No longer stops on exceptions"
+
+msgid "保存 / 名前を付けて保存"
+msgstr "Save / Save as"
+
+msgid "保存されていない変更があります。破棄して開きますか？"
+msgstr "There are unsaved changes. Discard them and open?"
+
+msgid "保存したファイルを開いてください（履歴は保存のたびに残ります）"
+msgstr "Open a saved file (history is kept at every save)"
+
+msgid "保存しています…"
+msgstr "Saving…"
+
+msgid "保存しました"
+msgstr "Saved"
+
+msgid "保存しました: "
+msgstr "Saved: "
+
+#, c-format
+msgid "停止中（%s）"
+msgstr "Stopped (%s)"
+
+msgid "元に戻せる一括置換はありません"
+msgstr "There is no replace-all to undo"
+
+msgid "先にファイルを保存してください"
+msgstr "Save the file first"
+
+msgid "先にフォルダーを開いてください"
+msgstr "Open a folder first"
+
+msgid "先に検索してください（検索が終わってから置換できます）"
+msgstr "Search first (you can replace after the search finishes)"
+
+msgid "全置換"
+msgstr "Replace all"
+
+msgid "削除"
+msgstr "Delete"
+
+msgid "削除できませんでした: "
+msgstr "Could not delete: "
+
+msgid "右に分割"
+msgstr "Split right"
+
+msgid "名前の変更…"
+msgstr "Rename…"
+
+msgid "名前を変えられませんでした: "
+msgstr "Could not rename: "
+
+#, c-format
+msgid "問題 %d"
+msgstr "Problems %d"
+
+msgid "問題は見つかりませんでした"
+msgstr "No problems found"
+
+msgid "図"
+msgstr "Chart"
+
+#, c-format
+msgid "型ブラウザー: %s（%d 型）"
+msgstr "Type browser: %s (%d types)"
+
+#, c-format
+msgid "型ブラウザー: 名前空間を選ぶ（%d）"
+msgstr "Type browser: choose a namespace (%d)"
+
+msgid "変数"
+msgstr "Variables"
+
+msgid "変更 "
+msgstr "Changes "
+
+msgid "変更が保存されていません。保存するか元に戻してから開き直してください"
+msgstr "There are unsaved changes. Save or revert them, then reopen"
+
+msgid "学習グラフ"
+msgstr "Training chart"
+
+msgid "実行するタスクを選んでください"
+msgstr "Choose a task to run"
+
+msgid "実行中"
+msgstr "Running"
+
+msgid "実行中…"
+msgstr "Running…"
+
+msgid "実行中のプロセスに接続します"
+msgstr "Attaches to a running process"
+
+msgid "履歴 "
+msgstr "History "
+
+msgid "左に分割"
+msgstr "Split left"
+
+msgid "左上のロゴ"
+msgstr "Logo at the top left"
+
+msgid "式を入力して Enter（一時停止中）"
+msgstr "Type an expression and press Enter (while paused)"
+
+msgid "折り返し: オフ"
+msgstr "Word wrap: off"
+
+msgid "折り返し: オン"
+msgstr "Word wrap: on"
+
+msgid "拡張機能"
+msgstr "Extensions"
+
+msgid "拡張機能（Radgix）"
+msgstr "Extensions (Radgix)"
+
+msgid "整えるところはありませんでした"
+msgstr "Nothing to tidy"
+
+msgid "整形している間に編集されたので、反映しませんでした"
+msgstr "Not applied: the file was edited while formatting"
+
+msgid "整形しました"
+msgstr "Formatted"
+
+#, c-format
+msgid "整形するには %s をインストールしてください"
+msgstr "To format, install %s"
+
+msgid "整形できませんでした: "
+msgstr "Could not format: "
+
+msgid "文字コードを指定して保存: Shift_JIS"
+msgstr "Save with encoding: Shift_JIS"
+
+msgid "文字コードを指定して保存: UTF-8"
+msgstr "Save with encoding: UTF-8"
+
+msgid "文字コードを指定して保存: UTF-8 (BOM 付き)"
+msgstr "Save with encoding: UTF-8 (with BOM)"
+
+msgid "文字コードを指定して開き直す: Shift_JIS"
+msgstr "Reopen with encoding: Shift_JIS"
+
+msgid "文字コードを指定して開き直す: UTF-8"
+msgstr "Reopen with encoding: UTF-8"
+
+msgid "文字コード（今は "
+msgstr "Encoding (currently "
+
+msgid "新しいファイル…"
+msgstr "New file…"
+
+msgid "新しいフォルダ…"
+msgstr "New folder…"
+
+#, c-format
+msgid "新しい版 %s があります。インストーラを起動します…"
+msgstr "A new version %s is available. Starting the installer…"
+
+#, c-format
+msgid "新しい版 %s があります（今は v%s）。ダウンロードのページを開きました"
+msgstr "A new version %s is available (you have v%s). The download page was opened"
+
+msgid "更新の確認はインストーラで入れた Radgin だけでできます"
+msgstr "Update checks work only for a Radgin installed with the installer"
+
+msgid "更新を確認しています…"
+msgstr "Checking for updates…"
+
+msgid "更新を確認できませんでした: "
+msgstr "Could not check for updates: "
+
+msgid "最後のフォルダーは、メニューの「フォルダを閉じる」で閉じます"
+msgstr "The last folder is closed with \"Close folder\" in the menu"
+
+msgid "最新の版です（v"
+msgstr "You have the latest version (v"
+
+msgid "条件: "
+msgstr "Condition: "
+
+msgid "条件（例: i == 100）— この式が真のときだけ止まる。空にすると外します"
+msgstr "Condition (e.g. i == 100) — stops only when this expression is true. Leave empty to remove."
+
+msgid "検索 / 置換"
+msgstr "Search / Replace"
+
+#, c-format
+msgid "検索中… %d 件"
+msgstr "Searching… %d"
+
+msgid "検索（Ctrl+Shift+F）"
+msgstr "Search (Ctrl+Shift+F)"
+
+msgid "正規表現が正しくありません: "
+msgstr "Invalid regular expression: "
+
+msgid "汎用"
+msgstr "General"
+
+msgid "汎用モード  ·  v"
+msgstr "General mode  ·  v"
+
+msgid "滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）"
+msgstr "Smooth rendering: off (up to 60 times a second; easier on the GPU)"
+
+msgid "滑らかな描画: オン（ディスプレイと同じ回数だけ描き直します）"
+msgstr "Smooth rendering: on (redraws as often as the display)"
+
+msgid "無題"
+msgstr "Untitled"
+
+msgid "現在との差分を見る"
+msgstr "Compare with the current version"
+
+msgid "相対パスをコピー"
+msgstr "Copy relative path"
+
+msgid "移動"
+msgstr "Move"
+
+msgid "競プロ"
+msgstr "Competitive"
+
+msgid "競プロモードに戻る"
+msgstr "Back to competitive mode"
+
+msgid "置換後"
+msgstr "Replace with"
+
+msgid "置換（正規表現なら $1 が使えます）"
+msgstr "Replace ($1 can be used with regular expressions)"
+
+msgid "警告"
+msgstr "Warning"
+
+msgid "起動構成を使うにはフォルダーを開いてください"
+msgstr "Open a folder to use launch configurations"
+
+msgid "選ぶと削除"
+msgstr "Choose to delete"
+
+msgid "開いているファイルに問題は見つかっていません"
+msgstr "No problems were found in the open file"
+
+msgid "開きました: "
+msgstr "Opened: "
+
+msgid "開く"
+msgstr "Open"
+
+msgid "開始時"
+msgstr "At start"
+
+#, c-format
+msgid "関数 %s にブレークポイントを置きました"
+msgstr "Set a breakpoint on function %s"
+
+#, c-format
+msgid "関数 %s のブレークポイントを外しました"
+msgstr "Removed the breakpoint on function %s"
+
+msgid "関数ブレークポイント"
+msgstr "Function breakpoint"
+
+msgid "関数名（例: main, Solver::solve）"
+msgstr "Function name (e.g. main, Solver::solve)"
+
+msgid "（Radgin では使われません）"
+msgstr " (not used by Radgin)"
+
+#, c-format
+msgid "（使われていない import を %d 件消しました: %s）"
+msgstr "（Removed %d unused import(s): %s）"
+
+#, c-format
+msgid "（前回のタブ %d 個を開きました）"
+msgstr "(reopened %d tab(s) from last time)"
+
+msgid "（名前空間なし）"
+msgstr "(no namespace)"
+
+msgid "（多すぎるので打ち切りました）"
+msgstr " (stopped: too many)"
+
+msgid "（実行中）"
+msgstr "(running)"
+
+#, c-format
+msgid "（開いているタブの %d 個はまだ保存していません）"
+msgstr "(%d of the open tabs are not saved yet)"
+
+msgid "＋ 関数ブレークポイントを追加…"
+msgstr "+ Add function breakpoint…"
+
+msgid "\nこの Python には ipykernel が入っていません。ターミナルで次を実行してください:\n  python -m pip install ipykernel\n"
+msgstr "\nThis Python does not have ipykernel. Run this in the terminal:\n  python -m pip install ipykernel\n"
+
+msgid "\nコマンド: "
+msgstr "\nCommand: "
+
+msgid "\nサーバー: "
+msgstr "\nServer: "
+
+msgid "\n期待 — "
+msgstr "\nExpected — "
+
+msgid "  — ipykernel なし"
+msgstr "  — no ipykernel"
+
+msgid " — 起動中…"
+msgstr " — starting…"
+
+msgid " 行"
+msgstr " lines"
+
+msgid " 行以上（数えています…）"
+msgstr " lines or more (counting…)"
+
+#, c-format
+msgid "%d / %d 件 一致"
+msgstr "%d / %d matched"
+
+#, c-format
+msgid "%d 件すべて一致"
+msgstr "All %d matched"
+
+#, c-format
+msgid "%d 件目で不一致"
+msgstr "Mismatch at case %d"
+
+#, c-format
+msgid "%d 行目から違います"
+msgstr "Differs from line %d"
+
+#, c-format
+msgid "%d 行目から違います（行数: 出力 %d / 期待 %d）"
+msgstr "Differs from line %d (lines: output %d / expected %d)"
+
+#, c-format
+msgid "%s · シード %d"
+msgstr "%s · seed %d"
+
+#, c-format
+msgid "%s — %d 問。問題を選んでください"
+msgstr "%s — %d problems. Choose a problem"
+
+#, c-format
+msgid "%s — サンプル %d 件"
+msgstr "%s — %d samples"
+
+#, c-format
+msgid "%s が何度も終了したので止めました（設定を保存すると再開します）"
+msgstr "%s exited too many times and was stopped (saving settings restarts it)"
+
+#, c-format
+msgid "%s には ipykernel がありません。ターミナルでインストールしますか？（pip install ipykernel）"
+msgstr "%s has no ipykernel. Install it in the terminal? (pip install ipykernel)"
+
+#, c-format
+msgid "%s のコンパイルエラー:\n\n"
+msgstr "Compile error in %s:\n\n"
+
+#, c-format
+msgid "%s のファイルの実行方法がわかりません"
+msgstr "Don't know how to run %s files"
+
+#, c-format
+msgid "%s の名前"
+msgstr "Name of %s"
+
+#, c-format
+msgid "%s の問題"
+msgstr "Problems of %s"
+
+#, c-format
+msgid "%s の問題一覧を取得中…"
+msgstr "Getting the problem list of %s…"
+
+#, c-format
+msgid "%s の開始（%s）を待っています。始まったら自動で取得します（Esc でやめる）"
+msgstr "Waiting for %s to start (%s). It is fetched automatically when it begins (Esc to stop)"
+
+#, c-format
+msgid "%s はすでにあり、空ではありません"
+msgstr "%s already exists and is not empty"
+
+#, c-format
+msgid "%s をバイナリエディタで開きました（上書きのみ、Ctrl+S で保存）"
+msgstr "%s opened in the binary editor (overwrite only; Ctrl+S to save)"
+
+#, c-format
+msgid "%s を編集中"
+msgstr "Editing %s"
+
+#, c-format
+msgid "%s を起動できませんでした（設定を保存すると再開します）"
+msgstr "Could not start %s (saving settings tries again)"
+
+#, c-format
+msgid "%s を開きました（保存済み）"
+msgstr "Opened %s (saved)"
+
+#, c-format
+msgid "%s を開けません: %v"
+msgstr "Cannot open %s: %v"
+
+#, c-format
+msgid "%s 残り %d日 %s"
+msgstr "%s %d d %s left"
+
+#, c-format
+msgid "%s 残り %s"
+msgstr "%s %s left"
+
+#, c-format
+msgid "%s 開いている他のログと比較"
+msgstr "%s Compare with other logs that are open"
+
+#, c-format
+msgid "%s 開始まで %d日 %s"
+msgstr "%s starts in %d d %s"
+
+#, c-format
+msgid "%s 開始まで %s"
+msgstr "%s starts in %s"
+
+#, c-format
+msgid "%s 開始！取得中…"
+msgstr "%s has started! Fetching…"
+
+#, c-format
+msgid "%s　テンソル %d 個　パラメータ %s　%s"
+msgstr "%s　%d tensors　%s parameters　%s"
+
+#, c-format
+msgid "%sのコンパイルエラー"
+msgstr "Compile error in %s"
+
+#, c-format
+msgid "%sをテンプレートに戻しますか？"
+msgstr "Reset %s to the template?"
+
+msgid "+ ケース追加"
+msgstr "+ Add case"
+
+msgid "+ 式を追加して Enter"
+msgstr "+ Add an expression and press Enter"
+
+msgid ", 木"
+msgstr ", tree"
+
+msgid ".NET SDK が見つかりません（ランタイムだけでは C# をビルドできません）。https://dotnet.microsoft.com/download から SDK を入れてください"
+msgstr ".NET SDK was not found (the runtime alone cannot build C#). Install the SDK from https://dotnet.microsoft.com/download"
+
+msgid ".csproj と Program.cs。Ctrl+F5 は dotnet run"
+msgstr ".csproj and Program.cs. Ctrl+F5 runs dotnet run"
+
+msgid ".rep に書き出す"
+msgstr "Export to .rep"
+
+msgid "16進"
+msgstr "Hex"
+
+msgid "ACL の場所が分かりません（ビルドオプションに -I でフォルダーを指定してください）"
+msgstr "Cannot find ACL (give the folder with -I in the build options)"
+
+msgid "ACL を展開できません: "
+msgstr "Cannot expand ACL: "
+
+msgid "C# コンソール アプリ (.NET)"
+msgstr "C# console app (.NET)"
+
+msgid "Ctrl+K を押しました — Z: Zen モード、Q: 最後の編集位置"
+msgstr "Pressed Ctrl+K — Z: Zen mode, Q: last edit location"
+
+msgid "Ctrl+ホイールで拡大縮小　Ctrl+0 で幅に合わせる"
+msgstr "Ctrl+wheel to zoom　Ctrl+0 to fit the width"
+
+msgid "F5 テスト · F6 実行 · F8 デバッグ · F9 ブレークポイント"
+msgstr "F5 test · F6 run · F8 debug · F9 breakpoint"
+
+msgid "F9 か行番号クリックでブレークポイント、F8 で開始"
+msgstr "F9 or click a line number for a breakpoint, F8 to start"
+
+msgid "Jupyter を動かすホスト（ユーザー@ホスト）"
+msgstr "Host that runs Jupyter (user@host)"
+
+msgid "Jupyter カーネル"
+msgstr "Jupyter kernel"
+
+msgid "Jupyter カーネルの起動エラーなど、Radgin からのお知らせがここに出ます"
+msgstr "Messages from Radgin, such as Jupyter kernel start errors, appear here"
+
+msgid "Jupyter カーネルも Python も見つかりません"
+msgstr "Neither a Jupyter kernel nor Python was found"
+
+msgid "Jupyter サーバーの URL（例: http://192.168.0.10:8888/lab?token=…）"
+msgstr "Jupyter server URL (e.g. http://192.168.0.10:8888/lab?token=…)"
+
+msgid "Jupyter サーバー（既定のカーネル）"
+msgstr "Jupyter server (default kernel)"
+
+msgid "Markdown ファイル (.md) を開いてから使ってください"
+msgstr "Open a Markdown file (.md) first"
+
+#, c-format
+msgid "Notebook のセル [%d]"
+msgstr "Notebook cell [%d]"
+
+msgid "PDF の表示は Windows 10 以降でのみ使えます"
+msgstr "PDF viewing is available only on Windows 10 or later"
+
+msgid "PDF の表示は Windows でのみ使えます"
+msgstr "PDF viewing is available only on Windows"
+
+msgid "PDF は閉じられています"
+msgstr "The PDF is closed"
+
+msgid "PDF を書き出しています…"
+msgstr "Exporting PDF…"
+
+msgid "PDF を書き出しました: "
+msgstr "PDF exported: "
+
+msgid "PDF を書き出せません  "
+msgstr "Cannot export PDF  "
+
+msgid "PDF を読み込んでいます…"
+msgstr "Loading PDF…"
+
+#, c-format
+msgid "PDF を読めません (0x%08X)"
+msgstr "Cannot read the PDF (0x%08X)"
+
+msgid "PyTorch の zip 形式ではありません（古い torch.save の形式や TorchScript には未対応です）"
+msgstr "Not a PyTorch zip file (the old torch.save format and TorchScript are not supported)"
+
+msgid "Python として使えません（詳しくは「ログ」タブ）"
+msgstr "Cannot be used as Python (see the Log tab)"
+
+msgid "Python のインタープリターのパス"
+msgstr "Path of the Python interpreter"
+
+msgid "Python のインタープリター（python.exe）を選ぶ"
+msgstr "Choose a Python interpreter (python.exe)"
+
+msgid "Python のカーネルだけで使えます"
+msgstr "Works only with Python kernels"
+
+msgid "Python のパスを指定…"
+msgstr "Set the Python path…"
+
+msgid "Python 環境"
+msgstr "Python environment"
+
+msgid "REVEL_SESSION の値（空なら未ログイン）"
+msgstr "REVEL_SESSION value (empty means not logged in)"
+
+msgid "Radgin の場所がわかりません: "
+msgstr "Cannot find where Radgin is: "
+
+msgid "Radgin: 終わりました"
+msgstr "Radgin: Finished"
+
+msgid "Radgix: 拡張を .rep に書き出す"
+msgstr "Radgix: Export an extension to .rep"
+
+msgid "Radgix: 拡張パックをインストール…"
+msgstr "Radgix: Install an extension pack…"
+
+msgid "Radgix: 拡張機能の管理"
+msgstr "Radgix: Manage extensions"
+
+msgid "Radgix: 拡張機能を再読み込み"
+msgstr "Radgix: Reload extensions"
+
+msgid "Radgix: 新しい拡張を作る"
+msgstr "Radgix: Create a new extension"
+
+msgid "SHA-256（先頭）"
+msgstr "SHA-256 (first part)"
+
+#, c-format
+msgid "SSH: %s に接続"
+msgstr "SSH: Connect to %s"
+
+msgid "SSH: ホストに接続（ターミナル）…"
+msgstr "SSH: Connect to a host (terminal)…"
+
+msgid "SSH: リモートの Jupyter をポート転送で使う…"
+msgstr "SSH: Use a remote Jupyter through port forwarding…"
+
+#, c-format
+msgid "Typst %s を入れました"
+msgstr "Installed Typst %s"
+
+msgid "Typst が入っていません。Typst の公式の配布（GitHub の typst/typst、約 22 MB）をダウンロードして、Radgin 専用のフォルダーに入れますか？ 入れたものはコンパイルのときだけ動き、チェックサムを確かめてから入れます。"
+msgstr "Typst is not installed. Download the official Typst release (typst/typst on GitHub, about 22 MB) and put it in a folder just for Radgin? It runs only when compiling, and is checked against its checksum before it is installed."
+
+msgid "Typst で使うフォントのファイルを選ぶ"
+msgstr "Choose font files for Typst"
+
+#, c-format
+msgid "Typst で使えるフォント（%d 種類）\n"
+msgstr "Fonts available to Typst (%d kinds)\n"
+
+msgid "Typst のファイル (.typ) を開いてから使ってください"
+msgstr "Open a Typst file (.typ) first"
+
+msgid "Typst をダウンロードしています…"
+msgstr "Downloading Typst…"
+
+#, c-format
+msgid "Typst をダウンロードしています… %.1f / %.1f MB"
+msgstr "Downloading Typst… %.1f / %.1f MB"
+
+msgid "Typst を入れられませんでした: "
+msgstr "Could not install Typst: "
+
+msgid "Windows の設定が開きました。コードの種類ごとに Radgin を選んでください"
+msgstr "Windows settings opened. Choose Radgin for each kind of code file"
+
+msgid "Zen モード — Esc か Ctrl+K Z で戻ります"
+msgstr "Zen mode — Esc or Ctrl+K Z to return"
+
+msgid "[Radgin] カーネルのエラー:\n"
+msgstr "[Radgin] Kernel error:\n"
+
+msgid "[画像: "
+msgstr "[image: "
+
+msgid "\\fonts（開いているフォルダーの中の fonts フォルダーも、あれば使われる）\n"
+msgstr "\\fonts (a fonts folder inside the open folder is also used, if there is one)\n"
+
+msgid "build.gradle と src/main/java/com/example/App.java。Ctrl+F5 は gradle run"
+msgstr "build.gradle and src/main/java/com/example/App.java. Ctrl+F5 runs gradle run"
+
+msgid "data.pkl が大きすぎます"
+msgstr "data.pkl is too large"
+
+msgid "data.pkl が見つかりません"
+msgstr "data.pkl was not found"
+
+msgid "http://ホスト:8888/?token=… の URL で"
+msgstr "as a URL like http://host:8888/?token=…"
+
+msgid "main メソッドのある Java ファイルが src/main/java に見つかりません"
+msgstr "No Java file with a main method was found in src/main/java"
+
+#, c-format
+msgid "mod %s を分数に: %s"
+msgstr "mod %s as a fraction: %s"
+
+#, c-format
+msgid "pickle の命令 0x%02x に未対応です"
+msgstr "Pickle opcode 0x%02x is not supported"
+
+msgid "pickle を読めません"
+msgstr "Cannot read the pickle"
+
+msgid "pom.xml と src/main/java/com/example/App.java。Ctrl+F5 は mvn exec:java"
+msgstr "pom.xml and src/main/java/com/example/App.java. Ctrl+F5 runs mvn exec:java"
+
+msgid "protobuf を読めません"
+msgstr "Cannot read the protobuf"
+
+msgid "python.exe を選んで環境に加えます"
+msgstr "Choose python.exe to add it as an environment"
+
+msgid "safetensors のヘッダの長さがおかしいです"
+msgstr "The safetensors header length is wrong"
+
+msgid "safetensors のヘッダを読めません"
+msgstr "Cannot read the safetensors header"
+
+#, c-format
+msgid "safetensors のヘッダを読めません: %v"
+msgstr "Cannot read the safetensors header: %v"
+
+msgid "stdout（フラッシュ済みの分）"
+msgstr "stdout (what has been flushed)"
+
+msgid "typst を実行できません: "
+msgstr "Cannot run typst: "
+
+#, c-format
+msgid "… (%d 行省略。右クリックで全体をコピー)"
+msgstr "… (%d lines omitted. Right-click to copy everything)"
+
+#, c-format
+msgid "…ほか %d 行"
+msgstr "…and %d more lines"
+
+msgid "━ メモリ"
+msgstr "━ Memory"
+
+msgid "━ 使用率  "
+msgstr "━ Usage  "
+
+msgid "● コードあり"
+msgstr "● Has code"
+
+msgid "★ 苦手に記録済み"
+msgstr "★ Recorded as weak"
+
+msgid "☆ 苦手に記録"
+msgstr "☆ Record as weak"
+
+#, c-format
+msgid "✓ %s としてログイン中"
+msgstr "✓ Logged in as %s"
+
+msgid "　メイン: "
+msgstr "　Main: "
+
+msgid "　入力: "
+msgstr "　Input: "
+
+#, c-format
+msgid "　変更 %d バイト"
+msgstr "　Changed %d bytes"
+
+#, c-format
+msgid "　警告 %d 件"
+msgstr "　Warnings %d"
+
+#, c-format
+msgid "　選択 %d バイト"
+msgstr "　Selected %d bytes"
+
+msgid "「無題」のコードを破棄して新規作成しますか？（問題ごとのコードは残ります）"
+msgstr "Discard the \"Untitled\" code and create a new one? (code kept per problem stays)"
+
+msgid "あなたの出力"
+msgstr "Your output"
+
+msgid "ここには折りたたみできるブロックがありません"
+msgstr "There is no block to fold here"
+
+#, c-format
+msgid "この Windows では PDF を表示できません: %v"
+msgstr "This Windows cannot show PDFs: %v"
+
+msgid "この拡張機能が求める権限"
+msgstr "Permissions this extension asks for"
+
+msgid "この行は折りたたまれていません"
+msgstr "This line is not folded"
+
+msgid "ごみ箱に移せませんでした（使用中かもしれません）"
+msgstr "Could not move to the Recycle Bin (it may be in use)"
+
+msgid "すべてのテストケースを削除しますか？"
+msgstr "Delete all test cases?"
+
+msgid "すべて削除"
+msgstr "Delete all"
+
+msgid "すべて実行"
+msgstr "Run all"
+
+msgid "その id の拡張機能は、すでにあります: "
+msgstr "An extension with that id already exists: "
+
+msgid "なし（コマンドの登録とイベントの受け取りだけ）"
+msgstr "None (only registering commands and receiving events)"
+
+msgid "まだデータがありません（3 秒ごとに記録します）"
+msgstr "No data yet (recorded every 3 seconds)"
+
+#, c-format
+msgid "まだ問題が見えません。再試行します（%d/%d）"
+msgstr "The problem cannot be seen yet. Trying again (%d/%d)"
+
+msgid "インストール"
+msgstr "Install"
+
+msgid "インストール…"
+msgstr "Install…"
+
+msgid "インストールが終わったら、もう一度カーネルを選んでください"
+msgstr "When the installation is finished, choose the kernel again"
+
+msgid "インストールが終わったら、もう一度セルを実行してください"
+msgstr "When the installation is finished, run the cell again"
+
+msgid "インストールされた拡張機能はありません。.rep ファイルをウィンドウにドロップするか、「インストール…」から入れてください。"
+msgstr "No extensions are installed. Drop a .rep file on the window, or use \"Install…\"."
+
+msgid "ウォッチ"
+msgstr "Watch"
+
+msgid "エラー  "
+msgstr "Error  "
+
+msgid "エラー: "
+msgstr "Error: "
+
+msgid "カスタム"
+msgstr "Custom"
+
+msgid "カスタム入力（実行タブ）"
+msgstr "Custom input (Run tab)"
+
+msgid "カーソルの位置に名前がありません"
+msgstr "There is no name at the cursor"
+
+msgid "カーネルが停止しました: "
+msgstr "The kernel stopped: "
+
+#, c-format
+msgid "カーネルの起動に必要な %s が入っていません。ターミナルでインストールしますか？（pip install %s）"
+msgstr "%s is needed to start the kernel but is not installed. Install it in the terminal? (pip install %s)"
+
+msgid "カーネルの選択"
+msgstr "Choose a kernel"
+
+msgid "カーネルを起動すると、変数が出ます"
+msgstr "Start the kernel to see variables"
+
+msgid "カーネルを起動できません: "
+msgstr "Cannot start the kernel: "
+
+msgid "カーネルを起動できません（詳しくは「ログ」タブ）"
+msgstr "Cannot start the kernel (see the Log tab)"
+
+msgid "カーネルを選んでください"
+msgstr "Choose a kernel"
+
+msgid "クリア"
+msgstr "Clear"
+
+msgid "グラフ"
+msgstr "Graph"
+
+#, c-format
+msgid "グラフ: 頂点 %d, 辺 %d, %d-indexed"
+msgstr "Graph: %d vertices, %d edges, %d-indexed"
+
+msgid "グラフとして読めません（「N M」+ 辺の行、または「N」+ N-1 本の辺）"
+msgstr "Cannot be read as a graph (\"N M\" + edge lines, or \"N\" + N-1 edges)"
+
+msgid "グリッド"
+msgstr "Grid"
+
+#, c-format
+msgid "グリッド %d × %d"
+msgstr "Grid %d × %d"
+
+msgid "グリッドとして読めません（「H W」+ H 行）"
+msgstr "Cannot be read as a grid (\"H W\" + H lines)"
+
+msgid "ケースがありません。上の「問題」に abc300a のようなIDかURLを入れて取得するか、手で追加します。"
+msgstr "There are no cases. Enter an ID or URL like abc300a in \"Problem\" above to fetch them, or add by hand."
+
+msgid "コミットはまだありません"
+msgstr "No commits yet"
+
+msgid "コンテスト開始の待機をやめました"
+msgstr "Stopped waiting for the contest to start"
+
+msgid "コンパイラとデバッガの出力がここに出ます。"
+msgstr "Compiler and debugger output appears here."
+
+msgid "コンパイルしています…"
+msgstr "Compiling…"
+
+msgid "コンパイルして実行中…"
+msgstr "Compiling and running…"
+
+msgid "コンパイルとテストを実行中…"
+msgstr "Compiling and running tests…"
+
+msgid "コンパイルに失敗しました"
+msgstr "Compile failed"
+
+msgid "コンパイルエラー"
+msgstr "Compile error"
+
+msgid "コンパイルエラー（ログを見てください）"
+msgstr "Compile error (see the log)"
+
+#, c-format
+msgid "コンパイル済み（%.1f 秒）"
+msgstr "Compiled (%.1f s)"
+
+msgid "コード"
+msgstr "Code"
+
+msgid "コードが変更されました。デバッグを再起動すると反映されます"
+msgstr "The code changed. Restart debugging to apply it"
+
+msgid "コードのファイルを開くと、関数やクラスの一覧が出ます"
+msgstr "Open a code file to see its functions and classes"
+
+msgid "コードをコピーしました"
+msgstr "Code copied"
+
+msgid "コードをコピーしました。提出ページを開きます（貼り付けて提出してください）"
+msgstr "Code copied. Opening the submission page (paste and submit)"
+
+msgid "コールスタック"
+msgstr "Call stack"
+
+msgid "サンプル"
+msgstr "Sample"
+
+#, c-format
+msgid "サンプル %d"
+msgstr "Sample %d"
+
+msgid "シグナル "
+msgstr "Signal "
+
+msgid "シンボルを集めています…"
+msgstr "Collecting symbols…"
+
+msgid "ステップアウト"
+msgstr "Step out"
+
+#, c-format
+msgid "ストレステスト: %d 件すべて一致"
+msgstr "Stress test: all %d matched"
+
+#, c-format
+msgid "ストレステスト: %d 件目で %s"
+msgstr "Stress test: %[2]s at case %[1]d"
+
+msgid "ストレステスト: コンパイル中…"
+msgstr "Stress test: compiling…"
+
+#, c-format
+msgid "ストレステストを止めました（%d 件 OK）"
+msgstr "Stopped the stress test (%d OK)"
+
+msgid "ストレステスト実行中…"
+msgstr "Stress test running…"
+
+#, c-format
+msgid "ズーム %d%%（文字の大きさ %d）"
+msgstr "Zoom %d%% (font size %d)"
+
+msgid "セーフモード: 拡張機能は読み込まれていません（--radgix-safe）"
+msgstr "Safe mode: no extensions are loaded (--radgix-safe)"
+
+msgid "ソース外  "
+msgstr "Outside the source  "
+
+msgid "ターミナルで学習を走らせると、出力の「loss=0.12」「val_acc: 0.9」「lr 3e-4」のような値をここにグラフで出します。"
+msgstr "Run training in the terminal and values in the output such as \"loss=0.12\", \"val_acc: 0.9\" and \"lr 3e-4\" are charted here."
+
+msgid "ターミナルのコマンド"
+msgstr "Terminal command"
+
+msgid "ターミナルを開けません: "
+msgstr "Cannot open the terminal: "
+
+msgid "ダブルクリックして Markdown を編集"
+msgstr "Double-click to edit the Markdown"
+
+msgid "チェックサム（SHA-256）"
+msgstr "Checksum (SHA-256)"
+
+msgid "テキストとして開く"
+msgstr "Open as text"
+
+#, c-format
+msgid "テストケース %d として追加しました"
+msgstr "Added as test case %d"
+
+msgid "テストケースがありません"
+msgstr "There are no test cases"
+
+msgid "テストケースに追加"
+msgstr "Add to test cases"
+
+#, c-format
+msgid "テンソル %d 個　パラメータ %s（%d）　重み %s"
+msgstr "%d tensors　%s parameters (%d)　weights %s"
+
+msgid "テンプレートに戻す"
+msgstr "Reset to template"
+
+msgid "デバッグビルド中…"
+msgstr "Building for debug…"
+
+msgid "デバッグ中"
+msgstr "Debugging"
+
+msgid "デバッグ／ストレステスト中は問題を切り替えられません"
+msgstr "Cannot switch problems during debugging or a stress test"
+
+msgid "ノートブックはエクスプローラーで .ipynb ファイルを作って開いてください"
+msgstr "Create an .ipynb file in the Explorer and open it for notebooks"
+
+#, c-format
+msgid "ノード %d 個: %s"
+msgstr "%d nodes: %s"
+
+#, c-format
+msgid "ノードが多いので、最初の %d 個だけ描いています"
+msgstr "There are many nodes, so only the first %d are drawn"
+
+msgid "バージョン"
+msgstr "Version"
+
+msgid "バージョン情報をコピーしました"
+msgstr "Version information copied"
+
+msgid "パスをターミナルに入力しました"
+msgstr "Typed the path into the terminal"
+
+msgid "パスを取得できません"
+msgstr "Cannot get the path"
+
+msgid "ビルド中…"
+msgstr "Building…"
+
+msgid "ビルド日時"
+msgstr "Build date"
+
+msgid "ファイルの種類を登録できませんでした: "
+msgstr "Could not register the file types: "
+
+msgid "ファイルを選んでいます"
+msgstr "Choosing a file"
+
+#, c-format
+msgid "ファイルを開けません: %v"
+msgstr "Cannot open the file: %v"
+
+msgid "ファイル名"
+msgstr "File name"
+
+msgid "ファイル選択はこの OS では未対応です"
+msgstr "Choosing files is not supported on this OS"
+
+msgid "フォルダーを作れません: "
+msgstr "Cannot create the folder: "
+
+msgid "フォルダーを開くと、TODO・FIXME をまとめて探せます"
+msgstr "Open a folder to find all TODO and FIXME"
+
+msgid "フォルダーを開くと、中の関数・クラスを探せます"
+msgstr "Open a folder to find the functions and classes in it"
+
+msgid "フォルダ選択はこの OS では未対応です"
+msgstr "Choosing folders is not supported on this OS"
+
+msgid "フォント (*.ttf, *.otf, *.ttc, *.otc)"
+msgstr "Fonts (*.ttf, *.otf, *.ttc, *.otc)"
+
+msgid "フォントのファイルのパス"
+msgstr "Path of a font file"
+
+msgid "フォントのフォルダーのパス"
+msgstr "Path of a font folder"
+
+msgid "フォントの一覧を調べています…"
+msgstr "Checking the font list…"
+
+msgid "フォントの一覧を調べられませんでした: "
+msgstr "Could not check the font list: "
+
+msgid "フォントの入ったフォルダーを選ぶ"
+msgstr "Choose a folder with fonts"
+
+#, c-format
+msgid "フォントを %d 個追加しました%s"
+msgstr "Added %d font(s)%s"
+
+#, c-format
+msgid "フォントを %d 個追加しました。%s"
+msgstr "Added %d font(s). %s"
+
+msgid "フォントを追加しています…"
+msgstr "Adding fonts…"
+
+msgid "ブラウザ"
+msgstr "Browser"
+
+msgid "プロジェクトのファイルを開いてください"
+msgstr "Open a project file"
+
+msgid "プロジェクトの種類がわかりません"
+msgstr "Cannot tell the kind of project"
+
+msgid "プロジェクトを作りました: "
+msgstr "Created the project: "
+
+msgid "プロジェクトを作るフォルダ"
+msgstr "Folder to create the project in"
+
+msgid "プロジェクト（.csproj・pom.xml・build.gradle）が見つかりません"
+msgstr "No project (.csproj, pom.xml, build.gradle) was found"
+
+msgid "ページがありません"
+msgstr "There are no pages"
+
+msgid "ホスト名に使えない文字があります: "
+msgstr "The host name contains characters that cannot be used: "
+
+msgid "ポート転送を始めました。リモートで jupyter lab を起動し、Notebook のカーネル選択で「リモートの Jupyter サーバーに接続…」から http://localhost:8888/?token=… を入れてください"
+msgstr "Port forwarding started. Start jupyter lab on the remote, then in the notebook's kernel choice use \"Connect to a remote Jupyter server…\" and enter http://localhost:8888/?token=…"
+
+msgid "マークダウン"
+msgstr "Markdown"
+
+#, c-format
+msgid "メモリ制限 %d MiB"
+msgstr "Memory limit %d MiB"
+
+msgid "リモート: "
+msgstr "Remote: "
+
+msgid "リモートの Jupyter サーバーに接続…"
+msgstr "Connect to a remote Jupyter server…"
+
+msgid "ログをすべてコピーしました"
+msgstr "Copied the whole log"
+
+msgid "ログをコピーしました"
+msgstr "Copied the log"
+
+msgid "ログインしていません（セッションが古いか、値が違います）"
+msgstr "Not logged in (the session is old or the value is wrong)"
+
+msgid "ワークスペース: "
+msgstr "Workspace: "
+
+msgid "一時停止中  "
+msgstr "Paused  "
+
+msgid "一致しました"
+msgstr "Matches"
+
+msgid "一致しません。別のファイルか、改ざんされた可能性があります"
+msgstr "Does not match. It may be a different file, or it may have been tampered with"
+
+msgid "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"
+msgstr "Enter a problem ID or URL such as abc300a in the Problem box above to fetch it, and the statement appears here."
+
+msgid "上記を理解し、自分の責任でインストールします"
+msgstr "I understand the above and install at my own risk"
+
+msgid "下の表の □ を押すと、その列のグラフが出ます"
+msgstr "Tick a □ in the table below to chart that column"
+
+msgid "並べ直す"
+msgstr "Reorder"
+
+#, c-format
+msgid "位置 0x%X (%d) / %d バイト　　u8 %d　i8 %d"
+msgstr "Position 0x%X (%d) / %d bytes　　u8 %d　i8 %d"
+
+msgid "作れませんでした（id は英小文字・数字・. _ - の 2〜64 文字）: "
+msgstr "Could not create (the id is 2–64 characters of lowercase letters, digits and . _ -): "
+
+msgid "作成: "
+msgstr "Created: "
+
+msgid "使うときは  #set text(font: \"名前\")  と書く。\n\n追加したフォントの置き場所:\n"
+msgstr "To use one, write  #set text(font: \"name\")\n\nWhere added fonts are kept:\n"
+
+#, c-format
+msgid "使用率 %d%%　メモリ %.1f / %.1f GB　%d°C"
+msgstr "Usage %d%%　Memory %.1f / %.1f GB　%d°C"
+
+msgid "保存されていない変更があります。破棄して新規作成しますか？"
+msgstr "There are unsaved changes. Discard them and create a new one?"
+
+msgid "停止"
+msgstr "Stop"
+
+msgid "停止: "
+msgstr "Stopped: "
+
+msgid "停止中"
+msgstr "Stopped"
+
+#, c-format
+msgid "停止（%d 件 一致）"
+msgstr "Stopped (%d matched)"
+
+msgid "先にファイルを保存してください（PDF は同じフォルダーに作ります）"
+msgstr "Save the file first (the PDF is made in the same folder)"
+
+#, c-format
+msgid "先頭 %d 行だけ表示しています"
+msgstr "Showing only the first %d lines"
+
+msgid "入力"
+msgstr "Input"
+
+msgid "入力 "
+msgstr "Input "
+
+msgid "入力  "
+msgstr "Input  "
+
+msgid "入力が空です"
+msgstr "The input is empty"
+
+msgid "内容"
+msgstr "Contents"
+
+msgid "再検索"
+msgstr "Search again"
+
+msgid "再試行待ち…"
+msgstr "Waiting to retry…"
+
+msgid "再起動"
+msgstr "Restart"
+
+msgid "出力"
+msgstr "Output"
+
+msgid "出力 "
+msgstr "Output "
+
+msgid "出力  "
+msgstr "Output  "
+
+msgid "出力 — "
+msgstr "Output — "
+
+msgid "出力をクリア"
+msgstr "Clear output"
+
+msgid "出力をコピーしました"
+msgstr "Output copied"
+
+msgid "分割するには、タブを 2 つ以上開いてください"
+msgstr "Open at least 2 tabs to split"
+
+msgid "列"
+msgstr "Column"
+
+msgid "割り込み"
+msgstr "Interrupt"
+
+msgid "参照を探すにはフォルダーを開いてください"
+msgstr "Open a folder to find references"
+
+msgid "取り消されました"
+msgstr "Cancelled"
+
+msgid "取得"
+msgstr "Fetch"
+
+msgid "名前"
+msgstr "Name"
+
+msgid "名前は英字で始め、英数字と _ - だけで 64 文字まで"
+msgstr "The name starts with a letter and uses only letters, digits, _ and - (up to 64 characters)"
+
+msgid "問題を取得中…"
+msgstr "Fetching the problem…"
+
+msgid "問題文が保存されていません。もう一度「取得」すると表示されます。"
+msgstr "The statement is not saved. Fetch again and it will be shown."
+
+msgid "回数"
+msgstr "Count"
+
+msgid "型"
+msgstr "Type"
+
+msgid "型: "
+msgstr "Type: "
+
+msgid "型ごと: "
+msgstr "By type: "
+
+msgid "場所"
+msgstr "Location"
+
+msgid "変数はまだありません"
+msgstr "There are no variables yet"
+
+msgid "変数を読めませんでした"
+msgstr "Could not read the variables"
+
+#, c-format
+msgid "大きいファイルを準備しています…（%s）"
+msgstr "Preparing the large file… (%s)"
+
+msgid "大きさ"
+msgstr "Size"
+
+msgid "大きさ: "
+msgstr "Size: "
+
+msgid "大きすぎるので描きません"
+msgstr "Too large to draw"
+
+msgid "定義が見つかりませんでした"
+msgstr "No definition was found"
+
+msgid "実行完了 "
+msgstr "Finished "
+
+msgid "実行時エラー: "
+msgstr "Runtime error: "
+
+#, c-format
+msgid "実行時間制限 %g 秒"
+msgstr "Time limit %g s"
+
+msgid "実際の出力"
+msgstr "Actual output"
+
+msgid "属性  "
+msgstr "Attributes  "
+
+#, c-format
+msgid "層が多いので、最初の %d 行だけ描いています"
+msgstr "There are many layers, so only the first %d rows are drawn"
+
+msgid "履歴（グラフ）"
+msgstr "History (chart)"
+
+msgid "左の一覧から拡張機能を選ぶと、ここに詳細が出ます。.rep ファイルをウィンドウにドロップしても入れられます。"
+msgstr "Choose an extension in the list on the left to see its details here. You can also drop a .rep file on the window to install it."
+
+msgid "差分はありません"
+msgstr "No differences"
+
+msgid "平均"
+msgstr "Mean"
+
+msgid "形"
+msgstr "Shape"
+
+msgid "形: "
+msgstr "Shape: "
+
+msgid "形式を判別できませんでした。上のボタンで種類を選んでください"
+msgstr "Could not tell the format. Choose a kind with the buttons above"
+
+msgid "愚直解"
+msgstr "Brute force"
+
+msgid "愚直解の出力"
+msgstr "Brute-force output"
+
+msgid "手動で追加した Python の環境を消しました"
+msgstr "Cleared the manually added Python environments"
+
+msgid "手動で追加した Python はありません"
+msgstr "There are no manually added Pythons"
+
+msgid "押すとこちらで開きます"
+msgstr "Click to open it here"
+
+msgid "拡張パック (*.rep)"
+msgstr "Extension packs (*.rep)"
+
+msgid "拡張パックのインストール"
+msgstr "Install an extension pack"
+
+#, c-format
+msgid "拡張パックの更新（%s → %s）"
+msgstr "Update an extension pack (%s → %s)"
+
+msgid "拡張パックを読めません。\n\n"
+msgstr "Cannot read the extension pack.\n\n"
+
+msgid "拡張パック（.rep）のパス"
+msgstr "Path of the extension pack (.rep)"
+
+msgid "拡張パック（.rep）を選ぶ"
+msgstr "Choose an extension pack (.rep)"
+
+#, c-format
+msgid "拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n"
+msgstr "Allow the permissions that extension \"%s\" asks for, and enable it?\n\n"
+
+#, c-format
+msgid "拡張機能「%s」をインストールしました"
+msgstr "Installed extension \"%s\""
+
+#, c-format
+msgid "拡張機能「%s」を作りました。main.js を保存すると、パネルとコマンドに出ます（「拡張機能を再読み込み」）"
+msgstr "Created extension \"%s\". After saving main.js, it shows up in the panel and commands (\"Reload extensions\")"
+
+#, c-format
+msgid "拡張機能「%s」を削除しました"
+msgstr "Deleted extension \"%s\""
+
+#, c-format
+msgid "拡張機能「%s」を削除しますか？（フォルダーごと消えます）"
+msgstr "Delete extension \"%s\"? (the whole folder is removed)"
+
+msgid "拡張機能を読み込み直しました"
+msgstr "Reloaded extensions"
+
+msgid "接続先（ユーザー@ホスト、または ~/.ssh/config の Host 名）"
+msgstr "Host to connect to (user@host, or a Host name in ~/.ssh/config)"
+
+msgid "描くものがありません"
+msgstr "There is nothing to draw"
+
+msgid "数値"
+msgstr "Number"
+
+msgid "新しい拡張の id（英小文字・数字・. _ - の 2〜64 文字）"
+msgstr "Id of the new extension (2–64 lowercase letters, digits and . _ -)"
+
+msgid "新しい拡張を作る"
+msgstr "Create a new extension"
+
+msgid "新規プロジェクトの種類"
+msgstr "Kind of new project"
+
+msgid "新規作成"
+msgstr "New"
+
+msgid "更新を確認"
+msgstr "Check for updates"
+
+msgid "書き出しました: "
+msgstr "Exported: "
+
+msgid "書き出す拡張機能（.rep）"
+msgstr "Extension to export (.rep)"
+
+msgid "書き出せませんでした: "
+msgstr "Could not export: "
+
+msgid "書き出せる拡張機能がありません"
+msgstr "There are no extensions to export"
+
+msgid "最大"
+msgstr "Max"
+
+msgid "最小"
+msgstr "Min"
+
+msgid "有効"
+msgstr "Enabled"
+
+msgid "有効にする"
+msgstr "Enable"
+
+msgid "有向"
+msgstr "Directed"
+
+msgid "期待出力"
+msgstr "Expected output"
+
+msgid "未入力（比較しません）"
+msgstr "Not entered (no comparison)"
+
+msgid "未設定です（開催中でも公開されている問題は取得できます）"
+msgstr "Not set (problems of public contests can still be fetched even while they are running)"
+
+msgid "構造を組み立てています…"
+msgstr "Building the structure…"
+
+msgid "構造（図）"
+msgstr "Structure (diagram)"
+
+msgid "標準偏差"
+msgstr "Std dev"
+
+msgid "権限（外すと、その API は使えなくなります）"
+msgstr "Permissions (taking one away stops that API from working)"
+
+msgid "欠損"
+msgstr "Missing"
+
+msgid "汎用モード — ロゴを押すと競プロモードに戻ります"
+msgstr "General mode — click the logo to go back to competitive mode"
+
+msgid "汎用モード — 左上のロゴで競プロモードに切り替え"
+msgstr "General mode — switch to competitive mode with the logo at the top left"
+
+#, c-format
+msgid "注意: VRAM が 90% を超えています（OOM に注意）"
+msgstr "Warning: VRAM is over 90% (beware of OOM)"
+
+#, c-format
+msgid "注意: このままだと約 %.0f 秒で VRAM が一杯"
+msgstr "Warning: at this rate VRAM will be full in about %.0f s"
+
+msgid "点"
+msgstr "Point"
+
+#, c-format
+msgid "点 %d 個"
+msgstr "%d points"
+
+msgid "点の集まりとして読めません（「N」+ N 行の「x y」）"
+msgstr "Cannot be read as points (\"N\" + N lines of \"x y\")"
+
+msgid "無効"
+msgstr "Disabled"
+
+msgid "無効にする"
+msgstr "Disable"
+
+msgid "環境を探しています…"
+msgstr "Looking for environments…"
+
+msgid "環境を追加しました: "
+msgstr "Added the environment: "
+
+msgid "生成プログラム"
+msgstr "Generator"
+
+msgid "生成プログラムが作ったランダムな入力で、エディタの解答と愚直解の出力を比べます。違いが出たらその入力を表示します。"
+msgstr "Compares the output of your solution in the editor with the brute force on random input made by the generator. If they differ, that input is shown."
+
+msgid "発行元"
+msgstr "Publisher"
+
+msgid "直近 10 分"
+msgstr "Last 10 minutes"
+
+msgid "確認"
+msgstr "Confirm"
+
+msgid "確認できません: "
+msgstr "Cannot check: "
+
+msgid "確認中…"
+msgstr "Checking…"
+
+msgid "種類"
+msgstr "Kind"
+
+msgid "空のファイル（0 バイト）"
+msgstr "Empty file (0 bytes)"
+
+msgid "競プロ & 汎用エディタ  ·  v"
+msgstr "Competitive & general editor  ·  v"
+
+msgid "競プロ: "
+msgstr "Competitive: "
+
+msgid "競プロモード — F5 テスト · F6 実行 · F8 デバッグ"
+msgstr "Competitive mode — F5 test · F6 run · F8 debug"
+
+msgid "統計・グラフ"
+msgstr "Statistics / Charts"
+
+msgid "自動"
+msgstr "Auto"
+
+msgid "自動保存: オフ"
+msgstr "Auto save: off"
+
+msgid "自動保存: オン（変更するとすぐ保存）"
+msgstr "Auto save: on (saves right after a change)"
+
+msgid "苦手な問題に記録しました（コマンドパレットの「AtCoder: 苦手な問題」で見られます）"
+msgstr "Recorded as a weak problem (see \"AtCoder: Weak problems\" in the command palette)"
+
+#, c-format
+msgid "行 %d: %s"
+msgstr "Line %d: %s"
+
+msgid "表に戻る"
+msgstr "Back to the table"
+
+msgid "要素数"
+msgstr "Elements"
+
+msgid "要素数: "
+msgstr "Elements: "
+
+msgid "解答"
+msgstr "Solution"
+
+msgid "解説"
+msgstr "Editorial"
+
+msgid "計算量の目安: "
+msgstr "Complexity estimate: "
+
+msgid "設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。"
+msgstr "Tick \"Enable Radgix (extensions)\" in settings, save, and restart Radgin."
+
+msgid "設定は有効になっています。Radgin を再起動すると使えるようになります。"
+msgstr "The setting is on. Restart Radgin to use it."
+
+msgid "設定を保存できませんでした: "
+msgstr "Could not save the settings: "
+
+msgid "設定フォルダ"
+msgstr "Settings folder"
+
+msgid "許可して有効にする"
+msgstr "Allow and enable"
+
+msgid "説明"
+msgstr "Description"
+
+msgid "追加しました: "
+msgstr "Added: "
+
+msgid "追加できる import はありません（カーソルの位置の名前に足りないものがありません）"
+msgstr "There is no import to add (nothing is missing for the name at the cursor)"
+
+msgid "選んだファイル"
+msgstr "Chosen file"
+
+msgid "選択したバイトを 16 進数でコピーしました"
+msgstr "Copied the selected bytes as hex"
+
+msgid "選択ダイアログを開けません"
+msgstr "Cannot open the chooser"
+
+msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
+msgstr "Paste the checksum from the publisher to compare (you can proceed with it empty)"
+
+msgid "閉じる"
+msgstr "Close"
+
+msgid "開催中のコンテストを取得するためのものです。ブラウザで AtCoder にログインし、開発者ツール（F12）→ Application → Cookies → atcoder.jp の REVEL_SESSION の値を貼り付けます。パスワードと同じくらい大事な値なので、人に見せないでください。"
+msgstr "This is for fetching contests that are running. Log in to AtCoder in your browser, then paste the value of REVEL_SESSION from Developer tools (F12) → Application → Cookies → atcoder.jp. It is as important as your password, so do not show it to anyone."
+
+msgid "開始"
+msgstr "Start"
+
+msgid "関数やクラスが見つかりません"
+msgstr "No functions or classes found"
+
+msgid "集計しています…"
+msgstr "Summarizing…"
+
+msgid "順に線で結ぶ"
+msgstr "Connect with lines in order"
+
+#, c-format
+msgid "（%.1f KB、%d ファイル）"
+msgstr " (%.1f KB, %d files)"
+
+msgid "（1 MB を超える行なので整形しません）"
+msgstr "(a line over 1 MB, so it is not formatted)"
+
+msgid "（JSON として読めません）"
+msgstr "(cannot be read as JSON)"
+
+msgid "（Tab で切替）"
+msgstr "(Tab to switch)"
+
+msgid "（ipykernel はまだ入っていません）"
+msgstr "(ipykernel is not installed yet)"
+
+msgid "（なし）"
+msgstr "(none)"
+
+#, c-format
+msgid "（ほか %s）"
+msgstr " (and %s)"
+
+msgid "（ほかの情報はありません）"
+msgstr "(no other information)"
+
+msgid "（サブグラフ）"
+msgstr "(subgraph)"
+
+msgid "（テンソル）"
+msgstr "(tensor)"
+
+msgid "（リトルエンディアン）"
+msgstr "(little endian)"
+
+msgid "（休止中）"
+msgstr "(idle)"
+
+msgid "（保存していたコードを開きました）"
+msgstr " (opened the code you had saved)"
+
+msgid "（保存すると反映）"
+msgstr " (applied when saved)"
+
+msgid "（失敗）"
+msgstr "(failed)"
+
+msgid "（最上位）"
+msgstr "(top level)"
+
+msgid "（空のファイル）"
+msgstr "(empty file)"
+
+msgid "（空）"
+msgstr "(empty)"
+
+msgid "（親の列）"
+msgstr "(parent column)"
+
+msgid "（起動中）"
+msgstr "(starting)"
+
+msgid "（重み）"
+msgstr "(weights)"
+
+msgid "＋ で新しいターミナルを開きます"
+msgstr "Press + to open a new terminal"
+
+msgid "\n…(出力が長すぎるため省略)"
+msgstr "\n…(output omitted because it is too long)"
+
+msgid "\n⚠ AtCoder の上限 1024 MB を超えます"
+msgstr "\n⚠ Exceeds AtCoder's limit of 1024 MB"
+
+#, c-format
+msgid "%d 個の参照"
+msgstr "%d references"
+
+#, c-format
+msgid "%s のデバッグには対応していません（Python, Go, C/C++, Java のみ）"
+msgstr "Debugging %s is not supported (only Python, Go, C/C++ and Java)"
+
+#, c-format
+msgid "%s のプロセスへのアタッチには対応していません（C/C++ と Go のみ）"
+msgstr "Attaching to %s processes is not supported (only C/C++ and Go)"
+
+#, c-format
+msgid "%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）"
+msgstr "Cannot open %s because it is not UTF-8 (Shift_JIS etc. are not supported)"
+
+#, c-format
+msgid "%s はまだ始まっていません（開始 %s）"
+msgstr "%s has not started yet (starts %s)"
+
+#, c-format
+msgid "%s はバイナリファイルなので開けません"
+msgstr "Cannot open %s because it is a binary file"
+
+#, c-format
+msgid "%s は大きすぎます（%d GB まで）"
+msgstr "%s is too large (up to %d GB)"
+
+#, c-format
+msgid "%s（同じもの）"
+msgstr "%s (the same)"
+
+msgid "'${' が閉じていません"
+msgstr "'${' is not closed"
+
+#, c-format
+msgid "'%s' が必要です"
+msgstr "'%s' is required"
+
+#, c-format
+msgid "'%s' が閉じていません"
+msgstr "'%s' is not closed"
+
+#, c-format
+msgid "'%s' で始まる値は引用符で囲みます"
+msgstr "Values starting with '%s' must be quoted"
+
+#, c-format
+msgid "'%s' で閉じる必要があります（'%s' があります）"
+msgstr "Must be closed with '%s' (found '%s')"
+
+#, c-format
+msgid "'%s' に対応する '%s' がありません"
+msgstr "No '%s' to match '%s'"
+
+#, c-format
+msgid "'%s' に対応する開き括弧がありません"
+msgstr "No opening bracket for '%s'"
+
+#, c-format
+msgid "'%s' の前に 'if' がありません"
+msgstr "No 'if' before '%s'"
+
+#, c-format
+msgid "'%s' はインポートされていますが使われていません"
+msgstr "'%s' is imported but not used"
+
+#, c-format
+msgid "'%s' は使われていません"
+msgstr "'%s' is not used"
+
+#, c-format
+msgid "'%s' は定義されていません"
+msgstr "'%s' is not defined"
+
+#, c-format
+msgid "'%s' は定義済みです"
+msgstr "'%s' is already defined"
+
+#, c-format
+msgid "'%s' は表ではありません"
+msgstr "'%s' is not a table"
+
+#, c-format
+msgid "'%s' は配列として定義済みです"
+msgstr "'%s' is already defined as an array"
+
+#, c-format
+msgid "'%s' は配列の表ではありません"
+msgstr "'%s' is not an array of tables"
+
+#, c-format
+msgid "'%s' を '%s' で閉じています"
+msgstr "'%s' is closed with '%s'"
+
+#, c-format
+msgid "'%s' を '%s' で閉じています（'%s' のはず）"
+msgstr "'%s' is closed with '%s' (expected '%s')"
+
+msgid "'(' が閉じていません"
+msgstr "'(' is not closed"
+
+msgid "')' に対応する '(' がありません"
+msgstr "No '(' to match ')'"
+
+msgid "';' が必要です"
+msgstr "';' is required"
+
+msgid "'=' が必要です"
+msgstr "'=' is required"
+
+msgid "'do' の前に 'for'/'while' がありません"
+msgstr "No 'for'/'while' before 'do'"
+
+msgid "'done' に対応する 'for'/'while' がありません"
+msgstr "No 'for'/'while' to match 'done'"
+
+msgid "'esac' に対応する 'case' がありません"
+msgstr "No 'case' to match 'esac'"
+
+msgid "'fi' に対応する 'if' がありません"
+msgstr "No 'if' to match 'fi'"
+
+msgid "'then' の前に 'if' がありません"
+msgstr "No 'if' before 'then'"
+
+msgid "'}' に対応する '{' がありません"
+msgstr "No '{' to match '}'"
+
+msgid "// Radgin: DLL のメタデータから作った、読むためのファイルです（編集しても DLL は変わりません）。"
+msgstr "// Radgin: a read-only view made from the DLL's metadata (editing it does not change the DLL)."
+
+#, c-format
+msgid "// 元: %s"
+msgstr "// Source: %s"
+
+#, c-format
+msgid "<%s> が閉じられていません"
+msgstr "<%s> is not closed"
+
+#, c-format
+msgid "<%s> が閉じられていません（</%s> で閉じています）"
+msgstr "<%s> is not closed (it is closed by </%s>)"
+
+#, c-format
+msgid "</%s> に対応する開始タグがありません"
+msgstr "No start tag for </%s>"
+
+msgid "<未実行>"
+msgstr "<not run>"
+
+msgid "C++ の例外が投げられました"
+msgstr "A C++ exception was thrown"
+
+msgid "JDK（javac, jdb）が見つかりません。JDK を入れて PATH か JAVA_HOME を設定してください"
+msgstr "JDK (javac, jdb) was not found. Install a JDK and set PATH or JAVA_HOME"
+
+#, c-format
+msgid "Python として起動できません: %s\n%s"
+msgstr "Cannot start as Python: %s\n%s"
+
+msgid "Radgin で開く"
+msgstr "Open with Radgin"
+
+msgid "Radgin のファイル"
+msgstr "Radgin file"
+
+#, c-format
+msgid "WebSocket で接続できません（%s）"
+msgstr "Cannot connect with WebSocket (%s)"
+
+msgid "WebSocket のメッセージが大きすぎます"
+msgstr "The WebSocket message is too large"
+
+#, c-format
+msgid "\\%c の後に %d 桁の16進数が必要です"
+msgstr "\\%c must be followed by %d hex digits"
+
+msgid "abort() / assert 失敗 (exit 3)"
+msgstr "abort() / assert failed (exit 3)"
+
+msgid "dlv が応答しません"
+msgstr "dlv is not responding"
+
+msgid "dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: "
+msgstr "Cannot start dlv (go install github.com/go-delve/delve/cmd/dlv@latest): "
+
+msgid "gdb が動いていません"
+msgstr "gdb is not running"
+
+msgid "gdb が応答しません"
+msgstr "gdb is not responding"
+
+msgid "gdb が終了しました"
+msgstr "gdb exited"
+
+#, c-format
+msgid "gdb を起動できません (%s): %v"
+msgstr "Cannot start gdb (%s): %v"
+
+#, c-format
+msgid "gdb を起動できません: %v"
+msgstr "Cannot start gdb: %v"
+
+#, c-format
+msgid "gdb 応答タイムアウト: %s"
+msgstr "gdb response timed out: %s"
+
+msgid "java が見つかりません"
+msgstr "java was not found"
+
+#, c-format
+msgid "java を起動できません: %v"
+msgstr "Cannot start java: %v"
+
+msgid "jdb が動いていません"
+msgstr "jdb is not running"
+
+msgid "jdb が応答しません"
+msgstr "jdb is not responding"
+
+msgid "jdb が終了しました"
+msgstr "jdb exited"
+
+msgid "jdb が起動直後に終了しました"
+msgstr "jdb exited right after starting"
+
+#, c-format
+msgid "jdb を起動できません: %v"
+msgstr "Cannot start jdb: %v"
+
+msgid "main 関数からはステップアウトできません"
+msgstr "Cannot step out of the main function"
+
+msgid "zip に typst.exe がありません"
+msgstr "typst.exe is not in the zip"
+
+msgid "zip の中身が大きすぎます"
+msgstr "The contents of the zip are too large"
+
+msgid "…(先頭省略)\n"
+msgstr "…(beginning omitted)\n"
+
+msgid "⚠ 全部の行が同じリストです（[[…] for _ in range(…)] で作りましょう）"
+msgstr "⚠ All rows are the same list (build it with [[…] for _ in range(…)])"
+
+msgid "⚠ 全部の行が同じ配列です（Array.from({length: n}, () => …) で作りましょう）"
+msgstr "⚠ All rows are the same array (build it with Array.from({length: n}, () => …))"
+
+msgid "ここに ':' は使えません（':' を含む値は引用符で囲みます）"
+msgstr "':' cannot be used here (quote values that contain ':')"
+
+msgid "この環境用の Typst は用意されていません（Windows のみ）"
+msgstr "Typst is not provided for this environment (Windows only)"
+
+msgid "インデントにタブは使えません（空白を使います）"
+msgstr "Tabs cannot be used for indentation (use spaces)"
+
+msgid "インラインテーブルの ',' か '}' が必要です（1 行で書きます）"
+msgstr "Expected ',' or '}' in the inline table (write it on one line)"
+
+msgid "インラインテーブルの最後に ',' は置けません"
+msgstr "A trailing ',' is not allowed in an inline table"
+
+msgid "エスケープが途中で終わっています"
+msgstr "The escape sequence ends too early"
+
+msgid "カーネルが応答しません"
+msgstr "The kernel is not responding"
+
+msgid "カーネルが終了しました"
+msgstr "The kernel exited"
+
+#, c-format
+msgid "カーネルが終了しました: %v %s"
+msgstr "The kernel exited: %v %s"
+
+msgid "カーネルが起動直後に終了しました: "
+msgstr "The kernel exited right after starting: "
+
+#, c-format
+msgid "キー '%s' が重複しています"
+msgstr "Key '%s' is duplicated"
+
+#, c-format
+msgid "キー '%s' が重複しています（%d 行目にもあります）"
+msgstr "Key '%s' is duplicated (also on line %d)"
+
+msgid "キーがありません"
+msgstr "There is no key"
+
+msgid "キーに使えない文字です"
+msgstr "This character cannot be used in a key"
+
+msgid "キーの後に ':' が必要です（'key: value' の形で書きます）"
+msgstr "':' is required after the key (write it as 'key: value')"
+
+msgid "コピーしました"
+msgstr "Copied"
+
+msgid "コメント /* が閉じていません"
+msgstr "Comment /* is not closed"
+
+msgid "コメント <# が閉じていません（#> が必要です）"
+msgstr "Comment <# is not closed (#> is required)"
+
+msgid "コメントが閉じていません"
+msgstr "The comment is not closed"
+
+#, c-format
+msgid "コンテストが見つかりません: %s"
+msgstr "Contest not found: %s"
+
+#, c-format
+msgid "コンテストが見つかりません（開催中ならログインが必要かもしれません）: %s"
+msgstr "Contest not found (login may be needed if it is running): %s"
+
+msgid "コンパイルエラー:\n"
+msgstr "Compile error:\n"
+
+msgid "コードエディタ Radgin"
+msgstr "Radgin code editor"
+
+msgid "サーバーからカーネルの ID が返りません"
+msgstr "The server did not return a kernel ID"
+
+#, c-format
+msgid "サーバーがエラーを返しました: %s %s"
+msgstr "The server returned an error: %s %s"
+
+msgid "サーバーに入れません（トークンが違うか、ありません）"
+msgstr "Cannot get into the server (the token is wrong or missing)"
+
+msgid "サーバーの URL を読めません"
+msgstr "Cannot read the server URL"
+
+#, c-format
+msgid "シェル: %s"
+msgstr "Shell: %s"
+
+msgid "シグナルで終了: "
+msgstr "Terminated by signal: "
+
+msgid "スタックオーバーフロー (0xC00000FD)"
+msgstr "Stack overflow (0xC00000FD)"
+
+msgid "スタックバッファ破壊/abort (0xC0000409)"
+msgstr "Stack buffer corruption / abort (0xC0000409)"
+
+msgid "スライス"
+msgstr "slice"
+
+msgid "ゼロ除算 (0xC0000094)"
+msgstr "Division by zero (0xC0000094)"
+
+#, c-format
+msgid "タグ <%s が閉じていません（'>' がありません）"
+msgstr "Tag <%s is not closed ('>' is missing)"
+
+msgid "ダウンロードが大きすぎます"
+msgstr "The download is too large"
+
+#, c-format
+msgid "ダウンロードできません: %s"
+msgstr "Cannot download: %s"
+
+msgid "チェックサムが合いません。入れませんでした"
+msgstr "The checksum does not match. Not installed"
+
+msgid "チェックサムを確認できないため、入れません"
+msgstr "The checksum could not be checked, so it is not installed"
+
+msgid "デバッガが応答しません"
+msgstr "The debugger is not responding"
+
+msgid "デバッガが終了しました"
+msgstr "The debugger exited"
+
+msgid "デバッガとの接続が切れました"
+msgstr "The connection to the debugger was lost"
+
+msgid "デバッグを停止しました"
+msgstr "Debugging stopped"
+
+msgid "デバッグセッションがありません"
+msgstr "There is no debug session"
+
+#, c-format
+msgid "ドル引用符 %s が閉じていません"
+msgstr "Dollar quote %s is not closed"
+
+msgid "ノートブックを読めません: "
+msgstr "Cannot read the notebook: "
+
+msgid "バイト"
+msgstr "byte"
+
+msgid "バッククォート ` が閉じていません"
+msgstr "Backquote ` is not closed"
+
+#, c-format
+msgid "ヒアストリング @%[1]c が閉じていません（%[1]c@ が必要です）"
+msgstr "Here-string @%[1]c is not closed (%[1]c@ is required)"
+
+#, c-format
+msgid "ヒアドキュメントの終端 '%s' がありません"
+msgstr "The end marker '%s' of the here-document is missing"
+
+#, c-format
+msgid "ファイルがありません: %s"
+msgstr "File not found: %s"
+
+msgid "ファイルが途中で終わっています（閉じていないタグがあります）"
+msgstr "The file ends too early (there are unclosed tags)"
+
+#, c-format
+msgid "ファイルの大きさが想定外です（%d バイト）"
+msgstr "The file size is unexpected (%d bytes)"
+
+msgid "フォントのファイルではありません"
+msgstr "Not a font file"
+
+msgid "フォントのファイル（.ttf .otf .ttc .otc）が見つかりません"
+msgstr "No font files (.ttf .otf .ttc .otc) were found"
+
+msgid "プログラムが正常終了しました"
+msgstr "The program finished normally"
+
+msgid "プログラムが終了しました: "
+msgstr "The program exited: "
+
+msgid "プログラムが起動直後に終了しました"
+msgstr "The program exited right after starting"
+
+msgid "プログラムの起動を待てませんでした"
+msgstr "Could not wait for the program to start"
+
+#, c-format
+msgid "プロセス %d にアタッチできません: %v"
+msgstr "Cannot attach to process %d: %v"
+
+msgid "プロセス ID がありません"
+msgstr "There is no process ID"
+
+#, c-format
+msgid "メモリ: %s（大きさが実行時に決まるので合計は出せません）"
+msgstr "Memory: %s (the size is decided at run time, so no total can be shown)"
+
+#, c-format
+msgid "メモリ: 約 %s（%s）"
+msgstr "Memory: about %s (%s)"
+
+msgid "リモートのカーネルが応答しません"
+msgstr "The remote kernel is not responding"
+
+msgid "リモートのカーネルとの接続が切れました: "
+msgstr "The connection to the remote kernel was lost: "
+
+#, c-format
+msgid "リリースに %s がありません"
+msgstr "The release has no %s"
+
+msgid "ログインが必要です。設定の「AtCoder セッション」にブラウザの REVEL_SESSION を入れてください"
+msgstr "Login is required. Put the REVEL_SESSION from your browser into \"AtCoder session\" in settings"
+
+msgid "ローカル"
+msgstr "Locals"
+
+msgid "不正なメモリアクセス (0xC0000005) — 配列外参照など"
+msgstr "Invalid memory access (0xC0000005) — e.g. out-of-range index"
+
+#, c-format
+msgid "使えないエスケープ \\%c です"
+msgstr "Invalid escape \\%c"
+
+msgid "保存されていた変更が壊れています"
+msgstr "The saved changes are corrupted"
+
+#, c-format
+msgid "値 '%s' を読めません（文字列は \" で囲みます）"
+msgstr "Cannot read the value '%s' (quote strings with \")"
+
+msgid "値がありません"
+msgstr "There is no value"
+
+msgid "入れられなかったファイル: "
+msgstr "Files that could not be added: "
+
+msgid "参照"
+msgstr "reference"
+
+msgid "参照 8 B"
+msgstr "reference 8 B"
+
+#, c-format
+msgid "問題一覧が空です（開催前のコンテストかもしれません）: %s"
+msgstr "The problem list is empty (the contest may not have started): %s"
+
+#, c-format
+msgid "問題一覧の取得失敗: HTTP %d"
+msgstr "Failed to get the problem list: HTTP %d"
+
+msgid "大きすぎるか、ファイルではありません"
+msgstr "Too large, or not a file"
+
+msgid "定義へ移動"
+msgstr "Go to definition"
+
+msgid "実行開始に失敗: "
+msgstr "Failed to start: "
+
+#, c-format
+msgid "実行開始に失敗: %v"
+msgstr "Failed to start: %v"
+
+msgid "宣言に ':' がありません"
+msgstr "The declaration has no ':'"
+
+msgid "属性の引用符が閉じていません"
+msgstr "The attribute quote is not closed"
+
+msgid "引用符 \" が閉じていません"
+msgstr "Quote \" is not closed"
+
+msgid "引用符 $' が閉じていません"
+msgstr "Quote $' is not closed"
+
+msgid "引用符 ' が閉じていません"
+msgstr "Quote ' is not closed"
+
+msgid "引用符が閉じていません"
+msgstr "The quote is not closed"
+
+msgid "引用符で囲んだ値の後に余計な文字があります"
+msgstr "Extra characters after the quoted value"
+
+msgid "手動"
+msgstr "Manual"
+
+msgid "括弧が閉じていません"
+msgstr "The bracket is not closed"
+
+msgid "括弧の後に余計な文字があります"
+msgstr "Extra characters after the bracket"
+
+msgid "文字"
+msgstr "char"
+
+msgid "文字列 \" が閉じていません"
+msgstr "String \" is not closed"
+
+#, c-format
+msgid "文字列 %c が閉じていません"
+msgstr "String %c is not closed"
+
+msgid "文字列 ' が閉じていません"
+msgstr "String ' is not closed"
+
+msgid "文字列が閉じていません"
+msgstr "The string is not closed"
+
+msgid "文字列に使えない制御文字があります"
+msgstr "The string contains a control character that cannot be used"
+
+#, c-format
+msgid "時間制限 %d ms 超過"
+msgstr "Time limit of %d ms exceeded"
+
+msgid "未保存の変更の元になるコピーが見つかりません"
+msgstr "The original copy for the unsaved changes was not found"
+
+#, c-format
+msgid "条件「%s」を評価できません: %v"
+msgstr "Cannot evaluate the condition \"%s\": %v"
+
+msgid "画像: "
+msgstr "image: "
+
+#, c-format
+msgid "異常終了 (0x%08X)"
+msgstr "Abnormal exit (0x%08X)"
+
+msgid "空の Vec 24 B"
+msgstr "empty Vec 24 B"
+
+msgid "空のリスト 56 B"
+msgstr "empty list 56 B"
+
+#, c-format
+msgid "終了コード %d"
+msgstr "Exit code %d"
+
+#, c-format
+msgid "終了タグ </%s が閉じていません"
+msgstr "End tag </%s is not closed"
+
+msgid "行の終わりに余計な文字があります"
+msgstr "Extra characters at the end of the line"
+
+#, c-format
+msgid "表 [%s] が重複しています"
+msgstr "Table [%s] is duplicated"
+
+msgid "複数行の文字列が閉じていません"
+msgstr "The multi-line string is not closed"
+
+msgid "要素"
+msgstr "element"
+
+msgid "要素 8 B"
+msgstr "element 8 B"
+
+msgid "配列が閉じていません"
+msgstr "The array is not closed"
+
+msgid "配列の ',' か ']' が必要です"
+msgstr "Expected ',' or ']' in the array"
+
+#, c-format
+msgid "開始時刻が読めません: %s"
+msgstr "Cannot read the start time: %s"
+
+#, c-format
+msgid "（%s の出力は表示できません）"
+msgstr "(output of type %s cannot be shown)"
+
+msgid "（'&' は &amp; と書きます）"
+msgstr "('&' is written as &amp;)"
+
+msgid "（1000 個まで表示）"
+msgstr "(showing up to 1000)"
+
+#, c-format
+msgid "（ほか %d 件）"
+msgstr " (and %d more)"
+
+msgid "（対応する開始タグがありません）"
+msgstr " (no matching start tag)"
+
+msgid "（強制終了）"
+msgstr " (force-quit)"
+
+msgid "（開始タグと終了タグが対応していません）"
+msgstr " (the start tag and end tag do not match)"
+

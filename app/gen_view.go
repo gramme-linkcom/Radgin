@@ -34,7 +34,7 @@ func (u *UI) zoom(dir int) {
 	u.cfg.FontSize = n
 	u.applyFontSize()
 	u.zoomAt = time.Now()
-	u.status(fmt.Sprintf("ズーム %d%%（文字の大きさ %d）", zoomPercent(n), n), msgNormal)
+	u.status(fmt.Sprintf(tr("ズーム %d%%（文字の大きさ %d）"), zoomPercent(n), n), msgNormal)
 }
 
 // zoomPercent is the size as a share of the standard one.
@@ -66,7 +66,7 @@ func (u *UI) flushZoom(gtx layout.Context) {
 	}
 	u.zoomAt = time.Time{}
 	if err := u.eng.SaveSettings(u.cfg); err != nil {
-		u.status("設定を保存できませんでした: "+err.Error(), msgBad)
+		u.status(tr("設定を保存できませんでした: ")+err.Error(), msgBad)
 	}
 }
 
@@ -74,7 +74,7 @@ func (u *UI) flushZoom(gtx layout.Context) {
 func (u *UI) toggleZen() {
 	u.zen = !u.zen
 	if u.zen {
-		u.status("Zen モード — Esc か Ctrl+K Z で戻ります", msgNormal)
+		u.status(tr("Zen モード — Esc か Ctrl+K Z で戻ります"), msgNormal)
 	}
 	if e := u.cur(); e != nil {
 		e.Focus()

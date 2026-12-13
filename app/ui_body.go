@@ -63,7 +63,7 @@ func (u *UI) side(gtx layout.Context) layout.Dimensions {
 }
 
 func (u *UI) tabsBar(gtx layout.Context) layout.Dimensions {
-	names := []string{tabProblem: "問題", tabTests: "テスト", tabRun: "実行", tabDebug: "デバッグ", tabLog: "ログ", tabStress: "ストレス", tabViz: "図"}
+	names := []string{tabProblem: tr("問題"), tabTests: tr("テスト"), tabRun: tr("実行"), tabDebug: tr("デバッグ"), tabLog: tr("ログ"), tabStress: tr("ストレス"), tabViz: tr("図")}
 	sum, sumC := u.testSummary()
 	var ch []layout.FlexChild
 	for _, i := range []int{tabProblem, tabTests, tabRun, tabDebug, tabStress, tabViz, tabLog} {

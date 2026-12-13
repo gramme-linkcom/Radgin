@@ -339,7 +339,7 @@ func (u *UI) hexKeys(gtx layout.Context, h *hexView) {
 				h.anchor, h.cur = 0, max(h.size-1, 0)
 			case "C":
 				gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(h.selectedHex()))})
-				u.status("選択したバイトを 16 進数でコピーしました", msgNormal)
+				u.status(tr("選択したバイトを 16 進数でコピーしました"), msgNormal)
 			}
 		}
 	}
@@ -566,14 +566,14 @@ func sign(f float32) float32 {
 // info describes the caret's byte and the values starting there.
 func (h *hexView) info() string {
 	if h.size == 0 {
-		return "空のファイル（0 バイト）"
+		return tr("空のファイル（0 バイト）")
 	}
 	var buf [8]byte
 	n := 0
 	for ; n < 8 && h.cur+int64(n) < h.size; n++ {
 		buf[n] = h.at(h.cur + int64(n))
 	}
-	s := fmt.Sprintf("位置 0x%X (%d) / %d バイト　　u8 %d　i8 %d", h.cur, h.cur, h.size, buf[0], int8(buf[0]))
+	s := fmt.Sprintf(tr("位置 0x%X (%d) / %d バイト　　u8 %d　i8 %d"), h.cur, h.cur, h.size, buf[0], int8(buf[0]))
 	if n >= 2 {
 		s += fmt.Sprintf("　u16 %d", binary.LittleEndian.Uint16(buf[:]))
 	}
@@ -583,18 +583,18 @@ func (h *hexView) info() string {
 	if n >= 8 {
 		s += fmt.Sprintf("　i64 %d", int64(binary.LittleEndian.Uint64(buf[:])))
 	}
-	s += "（リトルエンディアン）"
+	s += tr("（リトルエンディアン）")
 	if a, b := h.sel(); a != b {
-		s += fmt.Sprintf("　選択 %d バイト", b-a+1)
+		s += fmt.Sprintf(tr("　選択 %d バイト"), b-a+1)
 	}
 	if len(h.mods) > 0 {
-		s += fmt.Sprintf("　変更 %d バイト", len(h.mods))
+		s += fmt.Sprintf(tr("　変更 %d バイト"), len(h.mods))
 	}
-	mode := "16進"
+	mode := tr("16進")
 	if h.ascii {
 		mode = "ASCII"
 	}
-	return s + "　入力: " + mode + "（Tab で切替）"
+	return s + tr("　入力: ") + mode + tr("（Tab で切替）")
 }
 
 // openHexTab opens path in the binary editor.
@@ -605,7 +605,7 @@ func (u *UI) openHexTab(path string) (*genTab, error) {
 	}
 	t := u.newTab(path)
 	t.hex = h
-	u.status(filepath.Base(path)+" をバイナリエディタで開きました（上書きのみ、Ctrl+S で保存）", msgNormal)
+	u.status(trf("%s をバイナリエディタで開きました（上書きのみ、Ctrl+S で保存）", filepath.Base(path)), msgNormal)
 	return t, nil
 }
 

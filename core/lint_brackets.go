@@ -1,6 +1,7 @@
 package core
 
 import (
+	"radgin/i18n"
 	"strings"
 	"unicode"
 )
@@ -54,7 +55,7 @@ func (b *bracketScan) code(closer byte, open int) bool {
 		case c == '<' && strings.HasPrefix(s[b.i:], "<#"):
 			e := strings.Index(s[b.i+2:], "#>")
 			if e < 0 {
-				b.add(b.i, "コメント <# が閉じていません（#> が必要です）")
+				b.add(b.i, i18n.T("コメント <# が閉じていません（#> が必要です）"))
 				b.i = len(s)
 				return false
 			}
@@ -67,7 +68,7 @@ func (b *bracketScan) code(closer byte, open int) bool {
 			q := s[b.i+1]
 			e := strings.Index(s[b.i:], "\n"+string(q)+"@")
 			if e < 0 {
-				b.add(b.i, "ヒアストリング @"+string(q)+" が閉じていません（"+string(q)+"@ が必要です）")
+				b.add(b.i, i18n.Tf("ヒアストリング @%[1]c が閉じていません（%[1]c@ が必要です）", q))
 				b.i = len(s)
 				return false
 			}
@@ -78,7 +79,7 @@ func (b *bracketScan) code(closer byte, open int) bool {
 			for {
 				e := strings.IndexByte(s[b.i:], '\'')
 				if e < 0 {
-					b.add(start, "文字列 ' が閉じていません")
+					b.add(start, i18n.T("文字列 ' が閉じていません"))
 					b.i = len(s)
 					return false
 				}
@@ -96,7 +97,7 @@ func (b *bracketScan) code(closer byte, open int) bool {
 		case c == '$' && b.i+1 < len(s) && s[b.i+1] == '{': // ${name with ( or } in it}
 			e := strings.IndexByte(s[b.i:], '}')
 			if e < 0 {
-				b.add(b.i, "'${' が閉じていません")
+				b.add(b.i, i18n.T("'${' が閉じていません"))
 				b.i = len(s)
 				return false
 			}
@@ -109,12 +110,12 @@ func (b *bracketScan) code(closer byte, open int) bool {
 			}
 		case c == ')' || c == '}' || c == ']':
 			if closer == 0 {
-				b.add(b.i, "'"+string(c)+"' に対応する開き括弧がありません")
+				b.add(b.i, i18n.Tf("'%s' に対応する開き括弧がありません", string(c)))
 				b.i++
 				continue
 			}
 			if c != closer {
-				b.add(b.i, "'"+string(closer)+"' で閉じる必要があります（'"+string(c)+"' があります）")
+				b.add(b.i, i18n.Tf("'%s' で閉じる必要があります（'%s' があります）", string(closer), string(c)))
 				b.i = len(s)
 				return false
 			}
@@ -131,7 +132,7 @@ func (b *bracketScan) code(closer byte, open int) bool {
 				o = k
 			}
 		}
-		b.add(open, "'"+string(o)+"' が閉じていません")
+		b.add(open, i18n.Tf("'%s' が閉じていません", string(o)))
 	}
 	return false
 }
@@ -176,7 +177,7 @@ func (b *bracketScan) double() bool {
 			b.i++
 		}
 	}
-	b.add(start, "文字列 \" が閉じていません")
+	b.add(start, i18n.T("文字列 \" が閉じていません"))
 	return false
 }
 
@@ -210,7 +211,7 @@ func sqlScan(src string, escapes bool) []Diagnostic {
 		case c == '/' && strings.HasPrefix(s[b.i:], "/*"):
 			e := strings.Index(s[b.i+2:], "*/")
 			if e < 0 {
-				b.add(b.i, "コメント /* が閉じていません")
+				b.add(b.i, i18n.T("コメント /* が閉じていません"))
 				return b.ds
 			}
 			b.i += 2 + e + 2
@@ -222,7 +223,7 @@ func sqlScan(src string, escapes bool) []Diagnostic {
 			tag := sqlDollarTag(s[b.i:])
 			e := strings.Index(s[b.i+len(tag):], tag)
 			if e < 0 {
-				b.add(b.i, "ドル引用符 "+tag+" が閉じていません")
+				b.add(b.i, i18n.Tf("ドル引用符 %s が閉じていません", tag))
 				return b.ds
 			}
 			b.i += len(tag) + e + len(tag)
@@ -237,14 +238,14 @@ func sqlScan(src string, escapes bool) []Diagnostic {
 			b.i++
 		case c == ')':
 			if len(parens) == 0 {
-				b.add(b.i, "')' に対応する '(' がありません")
+				b.add(b.i, i18n.T("')' に対応する '(' がありません"))
 			} else {
 				parens = parens[:len(parens)-1]
 			}
 			b.i++
 		case c == ';':
 			if len(parens) > 0 { // a statement ends inside a bracket
-				b.add(parens[len(parens)-1], "'(' が閉じていません")
+				b.add(parens[len(parens)-1], i18n.T("'(' が閉じていません"))
 				parens = parens[:0]
 			}
 			b.i++
@@ -253,7 +254,7 @@ func sqlScan(src string, escapes bool) []Diagnostic {
 		}
 	}
 	for _, p := range parens {
-		b.add(p, "'(' が閉じていません")
+		b.add(p, i18n.T("'(' が閉じていません"))
 		break
 	}
 	return b.ds
@@ -294,7 +295,7 @@ func (b *bracketScan) sqlQuote(q byte, escapes bool) bool {
 		}
 		j++
 	}
-	b.add(b.i, "文字列 "+string(q)+" が閉じていません")
+	b.add(b.i, i18n.Tf("文字列 %c が閉じていません", q))
 	return false
 }
 

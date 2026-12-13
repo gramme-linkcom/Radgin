@@ -76,7 +76,7 @@ func (u *UI) newTerminal(shell string) *termSession {
 	s := &termSession{t: term.NewVT(80, 24), shell: shell, comp: key.Range{Start: -1, End: -1}}
 	p, err := term.StartPTY(shellCmdline(shell), dir, nil, 80, 24)
 	if err != nil {
-		u.status("ターミナルを開けません: "+err.Error(), msgBad)
+		u.status(tr("ターミナルを開けません: ")+err.Error(), msgBad)
 		return nil
 	}
 	s.p = p

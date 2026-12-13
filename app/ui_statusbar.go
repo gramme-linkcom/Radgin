@@ -29,12 +29,12 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			return layout.Dimensions{Size: image.Pt(d.Size.X, h)}
 		}
 	}
-	mode, modeBg, modeFg := "競プロ", theme.Bg0, theme.Fg2
+	mode, modeBg, modeFg := tr("競プロ"), theme.Bg0, theme.Fg2
 	if u.mode == modeGen {
-		mode = "汎用"
+		mode = tr("汎用")
 	}
 	if u.dbg.active && u.mode == modeCP {
-		mode, modeBg, modeFg = "デバッグ", theme.Amber, theme.Ink
+		mode, modeBg, modeFg = tr("デバッグ"), theme.Amber, theme.Ink
 	}
 	msgC := theme.Fg3
 	switch u.msgKind {
@@ -51,7 +51,7 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			msg, msgC = dm, theme.TLE
 		}
 	}
-	file := "無題"
+	file := tr("無題")
 	if u.S.Path != "" {
 		file = u.S.Path
 	}
@@ -133,7 +133,7 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			}
 			d := u.bProblems.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				pointer.CursorPointer.Add(gtx.Ops)
-				return lbl(fmt.Sprintf("エラー %d  警告 %d", er, wa), true, c)(gtx)
+				return lbl(fmt.Sprintf(tr("エラー %d  警告 %d"), er, wa), true, c)(gtx)
 			})
 			d.Size.X += gtx.Dp(16)
 			return d
@@ -161,7 +161,7 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			if u.cfg.FontSize == defaultFontSize {
 				return layout.Dimensions{}
 			}
-			return lbl(fmt.Sprintf("ズーム %d%%   ", zoomPercent(u.cfg.FontSize)), true, theme.Fg3)(gtx)
+			return lbl(fmt.Sprintf(tr("ズーム %d%%   "), zoomPercent(u.cfg.FontSize)), true, theme.Fg3)(gtx)
 		}),
 		layout.Rigid(lbl(right, true, theme.Fg3)),
 		hspace(16),
@@ -196,7 +196,7 @@ func (u *UI) livePreviewButton(gtx layout.Context) layout.Dimensions {
 	return u.bLivePrev.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		pointer.CursorPointer.Add(gtx.Ops)
 		fg := theme.Fg2
-		label := "ライブ プレビュー"
+		label := tr("ライブ プレビュー")
 		w := func(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, fg, label)
 		}

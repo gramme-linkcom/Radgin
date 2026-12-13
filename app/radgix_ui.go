@@ -74,19 +74,19 @@ func (u *UI) rgxPanel(gtx layout.Context) {
 	items = append(items, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &r.bInst, btnOpt{text: "インストール…", h: 26})
+				return u.button(gtx, &r.bInst, btnOpt{text: tr("インストール…"), h: 26})
 			}),
 			hspace(6),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &r.bNew, btnOpt{text: "新規作成", h: 26})
+				return u.button(gtx, &r.bNew, btnOpt{text: tr("新規作成"), h: 26})
 			}),
 		)
 	})
 	if r.safe {
-		items = append(items, u.rgxText("セーフモード: 拡張機能は読み込まれていません（--radgix-safe）", 12, theme.Amber))
+		items = append(items, u.rgxText(tr("セーフモード: 拡張機能は読み込まれていません（--radgix-safe）"), 12, theme.Amber))
 	}
 	if len(r.items) == 0 {
-		items = append(items, u.rgxText("インストールされた拡張機能はありません。.rep ファイルをウィンドウにドロップするか、「インストール…」から入れてください。", 12, theme.Fg3))
+		items = append(items, u.rgxText(tr("インストールされた拡張機能はありません。.rep ファイルをウィンドウにドロップするか、「インストール…」から入れてください。"), 12, theme.Fg3))
 	}
 	for _, it := range r.items {
 		it := it
@@ -177,27 +177,27 @@ func (u *UI) rgxRow(gtx layout.Context, it radgix.Installed) layout.Dimensions {
 func (u *UI) rgxState(it radgix.Installed) (string, color.NRGBA) {
 	switch {
 	case it.Err != "":
-		return "エラー", theme.WA
+		return tr("エラー"), theme.WA
 	case it.State.Enabled:
 		if e := u.rgx.host.Ext(it.Manifest.ID); e != nil && e.Err != "" {
-			return "停止中", theme.WA
+			return tr("停止中"), theme.WA
 		}
-		return "有効", theme.AC
+		return tr("有効"), theme.AC
 	}
-	return "無効", theme.Fg3
+	return tr("無効"), theme.Fg3
 }
 
 // rgxDelete asks, then removes an extension.
 func (u *UI) rgxDelete(it radgix.Installed) {
 	r, id := u.rgx, it.Manifest.ID
-	u.askConfirm("拡張機能「"+it.Manifest.Name+"」を削除しますか？（フォルダーごと消えます）", func() {
+	u.askConfirm(trf("拡張機能「%s」を削除しますか？（フォルダーごと消えます）", it.Manifest.Name), func() {
 		r.store.Remove(id)
 		if r.sel == id {
 			r.sel = ""
 		}
 		r.dirty = true
 		u.rgxReload()
-		u.status("拡張機能「"+it.Manifest.Name+"」を削除しました", msgNormal)
+		u.status(trf("拡張機能「%s」を削除しました", it.Manifest.Name), msgNormal)
 	})
 }
 
@@ -225,13 +225,13 @@ func (u *UI) rgxToggle(it radgix.Installed) {
 		return
 	}
 	var b strings.Builder
-	b.WriteString("拡張機能「" + it.Manifest.Name + "」が求める権限を許可して、有効にしますか？\n\n")
+	b.WriteString(trf("拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n", it.Manifest.Name))
 	for _, p := range it.Manifest.Permissions {
 		b.WriteString("・" + p + "　" + radgix.Permissions[p] + "\n")
 	}
 	b.WriteString("\n" + rgxDisclaimer)
 	u.askConfirm(b.String(), func() { apply(true, true) })
-	u.confirm.yesText = "許可して有効にする"
+	u.confirm.yesText = tr("許可して有効にする")
 }
 
 // rgxDetails shows what is known about one extension, lets the user take
@@ -249,19 +249,19 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 	}
 	line("id", m.ID)
 	if m.Publisher != "" {
-		line("発行元", m.Publisher)
+		line(tr("発行元"), m.Publisher)
 	}
 	line("API", strconv.Itoa(m.API))
-	line("場所", it.Dir)
+	line(tr("場所"), it.Dir)
 	if it.State.Sum != "" {
-		line("SHA-256（先頭）", it.State.Sum[:min(16, len(it.State.Sum))]+"…")
+		line(tr("SHA-256（先頭）"), it.State.Sum[:min(16, len(it.State.Sum))]+"…")
 	}
 	if it.Err != "" {
-		rows = append(rows, layout.Rigid(u.rgxText("エラー: "+it.Err, 12, theme.WA)))
+		rows = append(rows, layout.Rigid(u.rgxText(tr("エラー: ")+it.Err, 12, theme.WA)))
 	}
-	rows = append(rows, vspace(6), layout.Rigid(u.rgxText("権限（外すと、その API は使えなくなります）", 11.5, theme.Fg3)), vspace(2))
+	rows = append(rows, vspace(6), layout.Rigid(u.rgxText(tr("権限（外すと、その API は使えなくなります）"), 11.5, theme.Fg3)), vspace(2))
 	if len(m.Permissions) == 0 {
-		rows = append(rows, layout.Rigid(u.rgxText("なし", 12, theme.Fg2)))
+		rows = append(rows, layout.Rigid(u.rgxText(tr("なし"), 12, theme.Fg2)))
 	}
 	for _, p := range m.Permissions {
 		p := p
@@ -301,14 +301,14 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 	}
 	if e := r.host.Ext(m.ID); e != nil {
 		if e.Err != "" {
-			rows = append(rows, layout.Rigid(u.rgxText("停止: "+e.Err, 12, theme.WA)))
+			rows = append(rows, layout.Rigid(u.rgxText(tr("停止: ")+e.Err, 12, theme.WA)))
 		}
 		logs := e.Log()
 		if len(logs) > 8 {
 			logs = logs[len(logs)-8:]
 		}
 		if len(logs) > 0 {
-			rows = append(rows, vspace(4), layout.Rigid(u.rgxText("ログ", 11.5, theme.Fg3)))
+			rows = append(rows, vspace(4), layout.Rigid(u.rgxText(tr("ログ"), 11.5, theme.Fg3)))
 		}
 		for _, l := range logs {
 			l := l

@@ -1,0 +1,4963 @@
+# Radgin translation template. msgid is the Japanese source text.
+# Copy to <language code>.po (e.g. fr.po) and fill in msgstr.
+msgid ""
+msgstr ""
+"Language: \n"
+"X-Language-Name: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: ..\core\run.go:70
+msgid "\n…(出力が長すぎるため省略)"
+msgstr ""
+
+#: ..\sense\memory.go:113
+msgid "\n⚠ AtCoder の上限 1024 MB を超えます"
+msgstr ""
+
+#: gen_notebook_keys.go:256
+msgid "\nこの Python には ipykernel が入っていません。ターミナルで次を実行してください:\n  python -m pip install ipykernel\n"
+msgstr ""
+
+#: gen_kernel.go:170
+msgid "\nコマンド: "
+msgstr ""
+
+#: gen_kernel.go:168
+msgid "\nサーバー: "
+msgstr ""
+
+#: cp_panels.go:427
+msgid "\n期待 — "
+msgstr ""
+
+#: gen_debug.go:148
+#, c-format
+msgid "  launch.json の「%s」の設定（引数・作業フォルダー・環境変数）で起動します\n"
+msgstr ""
+
+#: gen_notebook_draw.go:326
+msgid "  — ipykernel なし"
+msgstr ""
+
+#: gen_tree.go:624
+msgid "  → エディターで開く"
+msgstr ""
+
+#: gen_launch.go:153
+msgid "  ✓ 選択中"
+msgstr ""
+
+#: gen_attach.go:91
+msgid "  ブレークポイントがありません。ソースの行番号の左をクリックして付けてください（停止は Shift+F5 でアタッチを解除します）\n"
+msgstr ""
+
+#: gen_notebook_draw.go:257
+msgid " — 起動中…"
+msgstr ""
+
+#: gen_dataview.go:514
+msgid " 行"
+msgstr ""
+
+#: gen_dataview.go:512
+msgid " 行以上（数えています…）"
+msgstr ""
+
+#: ui_settings.go:453
+msgid "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。"
+msgstr ""
+
+#: cp_stress.go:276
+#, c-format
+msgid "%d / %d 件 一致"
+msgstr ""
+
+#: gen_search.go:208
+#, c-format
+msgid "%d ファイルで %d 件"
+msgstr ""
+
+#: gen_search_replace.go:62
+#, c-format
+msgid "%d ファイルの「%s」を「%s」に置き換えますか？"
+msgstr ""
+
+#: gen_search_replace.go:110
+#, c-format
+msgid "%d ファイルを置き換えました（編集 > 最後の一括置換を元に戻す で戻せます）"
+msgstr ""
+
+#: ui_findbar.go:184
+#, c-format
+msgid "%d 件"
+msgstr ""
+
+#: cp_stress.go:286
+#, c-format
+msgid "%d 件すべて一致"
+msgstr ""
+
+#: cp_stress.go:282
+#, c-format
+msgid "%d 件目で不一致"
+msgstr ""
+
+#: ui_findbar.go:147
+#, c-format
+msgid "%d 件置換しました"
+msgstr ""
+
+#: ..\editor\appearance.go:281
+#, c-format
+msgid "%d 個の参照"
+msgstr ""
+
+#: gen_drop.go:146
+#, c-format
+msgid "%d 個を%sしました"
+msgstr ""
+
+#: gen_drop.go:144
+#, c-format
+msgid "%d 個を%sしました。失敗: %v"
+msgstr ""
+
+#: gen_history.go:184
+#, c-format
+msgid "%d 分前"
+msgstr ""
+
+#: gen_history.go:188
+#, c-format
+msgid "%d 日前"
+msgstr ""
+
+#: gen_history.go:186
+#, c-format
+msgid "%d 時間前"
+msgstr ""
+
+#: cp_panels.go:169
+#, c-format
+msgid "%d 行目から違います"
+msgstr ""
+
+#: cp_panels.go:167
+#, c-format
+msgid "%d 行目から違います（行数: 出力 %d / 期待 %d）"
+msgstr ""
+
+#: ui_palette.go:343
+#, c-format
+msgid "%d 行目へ移動"
+msgstr ""
+
+#: gen_problems.go:92
+#, c-format
+msgid "%s %d 行目: %s"
+msgstr ""
+
+#: cp_stress.go:324
+#, c-format
+msgid "%s · シード %d"
+msgstr ""
+
+#: cp_actions.go:318
+#, c-format
+msgid "%s — %d 問。問題を選んでください"
+msgstr ""
+
+#: cp_actions.go:358
+#, c-format
+msgid "%s — サンプル %d 件"
+msgstr ""
+
+#: gen_lsp.go:72
+#, c-format
+msgid "%s が何度も終了したので止めました（設定を保存すると再開します）"
+msgstr ""
+
+#: gen_encoding.go:170
+#, c-format
+msgid "%s で保存しました"
+msgstr ""
+
+#: gen_encoding.go:147
+#, c-format
+msgid "%s で開き直しました"
+msgstr ""
+
+#: gen_debug.go:132
+#, c-format
+msgid "%s には debugpy がありません。ターミナルでインストールしますか？（pip install debugpy）"
+msgstr ""
+
+#: gen_kernel.go:84
+#, c-format
+msgid "%s には ipykernel がありません。ターミナルでインストールしますか？（pip install ipykernel）"
+msgstr ""
+
+#: gen_history.go:166
+#, c-format
+msgid "%s の %s の版"
+msgstr ""
+
+#: cp_stress.go:134
+#, c-format
+msgid "%s のコンパイルエラー:\n\n"
+msgstr ""
+
+#: ..\dap\session.go:210
+#, c-format
+msgid "%s のデバッグには対応していません（Python, Go, C/C++, Java のみ）"
+msgstr ""
+
+#: gen_debug.go:117
+#, c-format
+msgid "%s のデバッグには対応していません（Python, Go, C/C++, Java）"
+msgstr ""
+
+#: gen_run.go:117
+#, c-format
+msgid "%s のファイルの実行方法がわかりません"
+msgstr ""
+
+#: ..\dap\attach.go:154
+#, c-format
+msgid "%s のプロセスへのアタッチには対応していません（C/C++ と Go のみ）"
+msgstr ""
+
+#: gen_newproject.go:193
+#, c-format
+msgid "%s の名前"
+msgstr ""
+
+#: cp_problem.go:269
+#, c-format
+msgid "%s の問題"
+msgstr ""
+
+#: cp_actions.go:295
+#, c-format
+msgid "%s の問題一覧を取得中…"
+msgstr ""
+
+#: gen_history.go:172
+#, c-format
+msgid "%s の版に戻しました（保存はまだです）"
+msgstr ""
+
+#: cp_wait.go:47
+#, c-format
+msgid "%s の開始（%s）を待っています。始まったら自動で取得します（Esc でやめる）"
+msgstr ""
+
+#: ..\editor\bigfile.go:115
+#, c-format
+msgid "%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）"
+msgstr ""
+
+#: gen_encoding.go:99
+#, c-format
+msgid "%s は UTF-8 でも Shift_JIS でもないので開けません"
+msgstr ""
+
+#: gen_encoding.go:137
+#, c-format
+msgid "%s は UTF-8 として読めません"
+msgstr ""
+
+#: gen_newproject.go:48
+#, c-format
+msgid "%s はすでにあり、空ではありません"
+msgstr ""
+
+#: ..\core\tasks.go:76
+#, c-format
+msgid "%s はまだ始まっていません（開始 %s）"
+msgstr ""
+
+#: gen_tree.go:255
+#, c-format
+msgid "%s はもうあります"
+msgstr ""
+
+#: ..\editor\bigfile.go:109
+#, c-format
+msgid "%s はバイナリファイルなので開けません"
+msgstr ""
+
+#: gen_files.go:32
+#, c-format
+msgid "%s はフォルダです"
+msgstr ""
+
+#: gen_files.go:436
+#, c-format
+msgid "%s は保存されていません。変更を破棄して閉じますか？"
+msgstr ""
+
+#: ..\editor\bigfile.go:69
+#, c-format
+msgid "%s は大きすぎます（%d GB まで）"
+msgstr ""
+
+#: gen_files.go:35
+#, c-format
+msgid "%s は大きすぎます（%d MB まで）"
+msgstr ""
+
+#: gen_drop.go:86
+#, c-format
+msgid "%s ほか %d 個"
+msgstr ""
+
+#: gen_tabdrop.go:112
+#, c-format
+msgid "%s を%s"
+msgstr ""
+
+#: gen_hex.go:608
+#, c-format
+msgid "%s をバイナリエディタで開きました（上書きのみ、Ctrl+S で保存）"
+msgstr ""
+
+#: gen_history.go:298
+#, c-format
+msgid "%s を元に戻しました（%d ファイル）"
+msgstr ""
+
+#: sys_discord.go:163
+#, c-format
+msgid "%s を編集中"
+msgstr ""
+
+#: gen_lsp.go:267
+#, c-format
+msgid "%s を起動できませんでした（設定を保存すると再開します）"
+msgstr ""
+
+#: cp_workspace.go:227
+#, c-format
+msgid "%s を開きました（保存済み）"
+msgstr ""
+
+#: gen_bigfile.go:56
+#, c-format
+msgid "%s を開けません: %v"
+msgstr ""
+
+#: gen_cleanup.go:85
+#, c-format
+msgid "%s を開けませんでした"
+msgstr ""
+
+#: cp_timer.go:61
+#, c-format
+msgid "%s 残り %d日 %s"
+msgstr ""
+
+#: cp_timer.go:59
+#, c-format
+msgid "%s 残り %s"
+msgstr ""
+
+#: gen_datastats.go:246
+#, c-format
+msgid "%s 開いている他のログと比較"
+msgstr ""
+
+#: cp_wait.go:99
+#, c-format
+msgid "%s 開始まで %d日 %s"
+msgstr ""
+
+#: cp_wait.go:101
+#, c-format
+msgid "%s 開始まで %s"
+msgstr ""
+
+#: cp_wait.go:97
+#, c-format
+msgid "%s 開始！取得中…"
+msgstr ""
+
+#: ml_models.go:661
+#, c-format
+msgid "%s　テンソル %d 個　パラメータ %s　%s"
+msgstr ""
+
+#: gen_drop.go:102
+#, c-format
+msgid "%sしています…"
+msgstr ""
+
+#: gen_tree.go:588
+#, c-format
+msgid "%sしました: %s（貼り付けたいフォルダで Ctrl+V）"
+msgstr ""
+
+#: cp_stress.go:137
+#, c-format
+msgid "%sのコンパイルエラー"
+msgstr ""
+
+#: cp_stress.go:182
+#, c-format
+msgid "%sをテンプレートに戻しますか？"
+msgstr ""
+
+#: ..\sense\memory.go:100
+#, c-format
+msgid "%s（同じもの）"
+msgstr ""
+
+#: ..\core\lint_brackets.go:100
+msgid "'${' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_toml.go:152
+#, c-format
+msgid "'%s' が必要です"
+msgstr ""
+
+#: ..\core\lint_brackets.go:135
+#, c-format
+msgid "'%s' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_yaml.go:166
+#, c-format
+msgid "'%s' で始まる値は引用符で囲みます"
+msgstr ""
+
+#: ..\core\lint_brackets.go:118
+#, c-format
+msgid "'%s' で閉じる必要があります（'%s' があります）"
+msgstr ""
+
+#: ..\core\lint_shell.go:68
+#, c-format
+msgid "'%s' に対応する '%s' がありません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:113
+#, c-format
+msgid "'%s' に対応する開き括弧がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:470
+#, c-format
+msgid "'%s' の前に 'if' がありません"
+msgstr ""
+
+#: ..\sense\analyze.go:258
+#, c-format
+msgid "'%s' はインポートされていますが使われていません"
+msgstr ""
+
+#: ..\sense\analyze.go:260
+#, c-format
+msgid "'%s' は使われていません"
+msgstr ""
+
+#: ..\sense\analyze.go:245
+#, c-format
+msgid "'%s' は定義されていません"
+msgstr ""
+
+#: ..\core\lint_toml.go:127
+#, c-format
+msgid "'%s' は定義済みです"
+msgstr ""
+
+#: ..\core\lint_toml.go:166
+#, c-format
+msgid "'%s' は表ではありません"
+msgstr ""
+
+#: ..\core\lint_toml.go:125
+#, c-format
+msgid "'%s' は配列として定義済みです"
+msgstr ""
+
+#: ..\core\lint_toml.go:177
+#, c-format
+msgid "'%s' は配列の表ではありません"
+msgstr ""
+
+#: ..\core\lint_markup.go:400
+#, c-format
+msgid "'%s' を '%s' で閉じています"
+msgstr ""
+
+#: ..\sense\lex.go:243
+#, c-format
+msgid "'%s' を '%s' で閉じています（'%s' のはず）"
+msgstr ""
+
+#: ..\core\lint_brackets.go:248
+msgid "'(' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:241
+msgid "')' に対応する '(' がありません"
+msgstr ""
+
+#: ..\sense\semicolon.go:88
+msgid "';' が必要です"
+msgstr ""
+
+#: ..\core\lint_toml.go:106
+msgid "'=' が必要です"
+msgstr ""
+
+#: ..\core\lint_shell.go:486
+msgid "'do' の前に 'for'/'while' がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:493
+msgid "'done' に対応する 'for'/'while' がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:503
+msgid "'esac' に対応する 'case' がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:477
+msgid "'fi' に対応する 'if' がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:465
+msgid "'then' の前に 'if' がありません"
+msgstr ""
+
+#: ..\core\lint_shell.go:513
+msgid "'}' に対応する '{' がありません"
+msgstr ""
+
+#: cp_panels.go:255
+msgid "+ ケース追加"
+msgstr ""
+
+#: cp_debug.go:332
+msgid "+ 式を追加して Enter"
+msgstr ""
+
+#: cp_vizparse.go:339
+msgid ", 木"
+msgstr ""
+
+#: gen_dotnet_run.go:46
+msgid ".NET SDK が見つかりません（ランタイムだけでは C# をビルドできません）。https://dotnet.microsoft.com/download から SDK を入れてください"
+msgstr ""
+
+#: gen_newproject.go:33
+msgid ".csproj と Program.cs。Ctrl+F5 は dotnet run"
+msgstr ""
+
+#: radgix_tab.go:107
+msgid ".rep に書き出す"
+msgstr ""
+
+#: ..\sense\dotnet_stub.go:89
+msgid "// Radgin: DLL のメタデータから作った、読むためのファイルです（編集しても DLL は変わりません）。"
+msgstr ""
+
+#: ..\sense\dotnet_stub.go:90
+#, c-format
+msgid "// 元: %s"
+msgstr ""
+
+#: gen_hex.go:593
+msgid "16進"
+msgstr ""
+
+#: gen_attach.go:64
+msgid ": アタッチするプロセス（名前や PID で絞り込めます）"
+msgstr ""
+
+#: ..\core\lint_markup.go:275
+#, c-format
+msgid "<%s> が閉じられていません"
+msgstr ""
+
+#: ..\core\lint_markup.go:195
+#, c-format
+msgid "<%s> が閉じられていません（</%s> で閉じています）"
+msgstr ""
+
+#: ..\core\lint_markup.go:189
+#, c-format
+msgid "</%s> に対応する開始タグがありません"
+msgstr ""
+
+#: ..\core\debug.go:564
+msgid "<未実行>"
+msgstr ""
+
+#: cp_submit.go:34
+msgid "ACL の場所が分かりません（ビルドオプションに -I でフォルダーを指定してください）"
+msgstr ""
+
+#: ui_settings.go:500
+msgid "ACL の展開"
+msgstr ""
+
+#: cp_submit.go:37
+msgid "ACL を展開できません: "
+msgstr ""
+
+#: ui_settings.go:471
+msgid "AtCoder セッション"
+msgstr ""
+
+#: ui_palette.go:290
+msgid "AtCoder: 苦手な問題の一覧"
+msgstr ""
+
+#: ui_settings.go:434
+msgid "C# の .csproj の Condition を読むときの Configuration（Debug、Release など）。空なら、bin に最後にできたほうです。"
+msgstr ""
+
+#: ui_settings.go:434
+msgid "C# のビルド構成"
+msgstr ""
+
+#: gen_cleanup.go:55
+msgid "C# のファイルを開くと、そのプロジェクトの DLL の型を一覧できます"
+msgstr ""
+
+#: ui_menubar.go:159
+msgid "C# の型ブラウザー…"
+msgstr ""
+
+#: gen_newproject.go:33
+msgid "C# コンソール アプリ (.NET)"
+msgstr ""
+
+#: ui_settings.go:426
+msgid "C++ のコンパイラ（g++）の場所。空なら PATH から探します。"
+msgstr ""
+
+#: ..\dap\gdb.go:202
+msgid "C++ の例外が投げられました"
+msgstr ""
+
+#: ui.go:583
+msgid "Ctrl+K を押しました — Z: Zen モード、Q: 最後の編集位置"
+msgstr ""
+
+#: ui_settings.go:486
+msgid "Ctrl+S で保存するとき、先に言語の整形ツールで整えます（Go と JSON は Radgin の中で、C/C++・Java・C# は clang-format、Python は ruff か black、Rust は rustfmt、JS/TS・CSS・HTML・Markdown・YAML は prettier が PATH にあれば使います）。自動保存では整形しません。Shift+Alt+F でいつでも整形できます。"
+msgstr ""
+
+#: gen_pdf.go:441
+msgid "Ctrl+ホイールで拡大縮小　Ctrl+0 で幅に合わせる"
+msgstr ""
+
+#: gen_cleanup.go:68
+msgid "DLL の型はまだ読み込めていません（少し待ってからもう一度）"
+msgstr ""
+
+#: gen_debug.go:611
+msgid "F5 でデバッグを開始すると、ここにプログラムの出力が表示されます"
+msgstr ""
+
+#: gen_launch.go:161
+msgid "F5 で使う起動構成を選んでください"
+msgstr ""
+
+#: gen_launch.go:158
+msgid "F5 の起動構成: "
+msgstr ""
+
+#: ui.go:328
+msgid "F5 テスト · F6 実行 · F8 デバッグ · F9 ブレークポイント"
+msgstr ""
+
+#: cp_debug.go:405
+msgid "F9 か行番号クリックでブレークポイント、F8 で開始"
+msgstr ""
+
+#: ui_settings.go:477
+msgid "GPU の状態をステータスバーに表示する"
+msgstr ""
+
+#: ui_settings.go:476
+msgid "GPU の表示"
+msgstr ""
+
+#: gen_git.go:184
+msgid "Git のリポジトリではありません（または git が見つかりません）"
+msgstr ""
+
+#: gen_encoding.go:188
+msgid "JDK 8 の javac などはこちら"
+msgstr ""
+
+#: ..\dap\jdb.go:637
+msgid "JDK（javac, jdb）が見つかりません。JDK を入れて PATH か JAVA_HOME を設定してください"
+msgstr ""
+
+#: sys_ssh.go:106
+msgid "Jupyter を動かすホスト（ユーザー@ホスト）"
+msgstr ""
+
+#: gen_notebook_draw.go:307
+msgid "Jupyter カーネル"
+msgstr ""
+
+#: gen_logpanel.go:92
+msgid "Jupyter カーネルの起動エラーなど、Radgin からのお知らせがここに出ます"
+msgstr ""
+
+#: gen_notebook_draw.go:335
+msgid "Jupyter カーネルも Python も見つかりません"
+msgstr ""
+
+#: gen_kernel.go:72
+msgid "Jupyter サーバーの URL（例: http://192.168.0.10:8888/lab?token=…）"
+msgstr ""
+
+#: gen_notebook_keys.go:268
+msgid "Jupyter サーバー（既定のカーネル）"
+msgstr ""
+
+#: ui_palette.go:289
+msgid "ML: Python の環境チェック（バージョン・CUDA・GPU）"
+msgstr ""
+
+#: ui_menubar.go:92
+msgid "Markdown のライブ表示"
+msgstr ""
+
+#: ui_viewtoggles.go:27
+msgid "Markdown のライブ表示: オフ"
+msgstr ""
+
+#: ui_viewtoggles.go:29
+msgid "Markdown のライブ表示: オン"
+msgstr ""
+
+#: ui_settings.go:499
+msgid "Markdown を書いたそばから整形して表示する"
+msgstr ""
+
+#: gen_mdpreview.go:27
+msgid "Markdown ファイル (.md) を開いてから使ってください"
+msgstr ""
+
+#: ui_settings.go:498
+msgid "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。"
+msgstr ""
+
+#: ui_palette.go:225
+msgid "Markdown: プレビューを横に表示"
+msgstr ""
+
+#: gen_kernel.go:265
+#, c-format
+msgid "Notebook のセル [%d]"
+msgstr ""
+
+#: gen_encoding.go:153
+msgid "Notebook は UTF-8 で保存します"
+msgstr ""
+
+#: sys_pdf_other.go:18
+msgid "PDF の表示は Windows 10 以降でのみ使えます"
+msgstr ""
+
+#: sys_pdf_other.go:22
+msgid "PDF の表示は Windows でのみ使えます"
+msgstr ""
+
+#: sys_pdf_windows.go:244
+msgid "PDF は閉じられています"
+msgstr ""
+
+#: gen_typst_cmd.go:76
+msgid "PDF を書き出しています…"
+msgstr ""
+
+#: gen_typst_cmd.go:102
+msgid "PDF を書き出しました: "
+msgstr ""
+
+#: gen_typst_cmd.go:97
+msgid "PDF を書き出せません  "
+msgstr ""
+
+#: gen_pdf.go:413
+msgid "PDF を読み込んでいます…"
+msgstr ""
+
+#: sys_pdf_windows.go:131
+#, c-format
+msgid "PDF を読めません (0x%08X)"
+msgstr ""
+
+#: ml_models.go:402
+msgid "PyTorch の zip 形式ではありません（古い torch.save の形式や TorchScript には未対応です）"
+msgstr ""
+
+#: gen_pyenv_manual.go:39
+msgid "Python として使えません（詳しくは「ログ」タブ）"
+msgstr ""
+
+#: ..\jupyter\pyenv.go:308
+#, c-format
+msgid "Python として起動できません: %s\n%s"
+msgstr ""
+
+#: gen_pyenv_manual.go:26
+msgid "Python のインタープリターのパス"
+msgstr ""
+
+#: gen_pyenv_manual.go:25
+msgid "Python のインタープリター（python.exe）を選ぶ"
+msgstr ""
+
+#: gen_notebook_vars.go:88
+msgid "Python のカーネルだけで使えます"
+msgstr ""
+
+#: gen_kernel.go:36
+msgid "Python のパスを指定…"
+msgstr ""
+
+#: gen_notebook_draw.go:318
+msgid "Python 環境"
+msgstr ""
+
+#: ui_palette.go:218
+msgid "Python: インタープリターのパスを指定…"
+msgstr ""
+
+#: ui_palette.go:224
+msgid "Python: 手動で追加したパスを消す"
+msgstr ""
+
+#: gen_debug.go:434
+msgid "Python・Go・C/C++・Java のファイルを開いて F5。行番号の左をクリック（F9）でブレークポイント。"
+msgstr ""
+
+#: cp_wait.go:159
+msgid "REVEL_SESSION の値（空なら未ログイン）"
+msgstr ""
+
+#: ..\winassoc\winassoc_windows.go:84
+msgid "Radgin で開く"
+msgstr ""
+
+#: ..\winassoc\winassoc_windows.go:81
+msgid "Radgin のファイル"
+msgstr ""
+
+#: gen_assoc.go:16
+msgid "Radgin の場所がわかりません: "
+msgstr ""
+
+#: ui_palette.go:214
+msgid "Radgin: 更新を確認"
+msgstr ""
+
+#: sys_notify.go:22
+msgid "Radgin: 終わりました"
+msgstr ""
+
+#: radgix.go:152
+msgid "Radgix: 拡張を .rep に書き出す"
+msgstr ""
+
+#: radgix.go:146
+msgid "Radgix: 拡張パックをインストール…"
+msgstr ""
+
+#: radgix.go:150
+msgid "Radgix: 拡張機能の管理"
+msgstr ""
+
+#: radgix.go:153
+msgid "Radgix: 拡張機能を再読み込み"
+msgstr ""
+
+#: radgix.go:151
+msgid "Radgix: 新しい拡張を作る"
+msgstr ""
+
+#: ui_settings.go:458
+msgid "Radgix（拡張機能）"
+msgstr ""
+
+#: ui_settings.go:459
+msgid "Radgix（拡張機能）を有効にする"
+msgstr ""
+
+#: ui_settings.go:456
+msgid "Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。"
+msgstr ""
+
+#: radgix_ui.go:257
+msgid "SHA-256（先頭）"
+msgstr ""
+
+#: sys_ssh.go:110
+#, c-format
+msgid "SSH: %s に接続"
+msgstr ""
+
+#: sys_ssh.go:102
+msgid "SSH: ホストに接続（ターミナル）…"
+msgstr ""
+
+#: sys_ssh.go:105
+msgid "SSH: リモートの Jupyter をポート転送で使う…"
+msgstr ""
+
+#: gen_encoding.go:65
+msgid "Shift_JIS で表せない文字があるので保存できません"
+msgstr ""
+
+#: gen_encoding.go:43
+msgid "Shift_JIS として読めません"
+msgstr ""
+
+#: gen_typst_cmd.go:47
+#, c-format
+msgid "Typst %s を入れました"
+msgstr ""
+
+#: gen_typst_cmd.go:20
+msgid "Typst が入っていません。Typst の公式の配布（GitHub の typst/typst、約 22 MB）をダウンロードして、Radgin 専用のフォルダーに入れますか？ 入れたものはコンパイルのときだけ動き、チェックサムを確かめてから入れます。"
+msgstr ""
+
+#: gen_typst_fonts.go:24
+msgid "Typst で使うフォントのファイルを選ぶ"
+msgstr ""
+
+#: gen_typst_fonts.go:98
+#, c-format
+msgid "Typst で使えるフォント（%d 種類）\n"
+msgstr ""
+
+#: gen_typst.go:72
+msgid "Typst のファイル (.typ) を開いてから使ってください"
+msgstr ""
+
+#: gen_typst_cmd.go:29
+msgid "Typst をダウンロードしています…"
+msgstr ""
+
+#: gen_typst_cmd.go:38
+#, c-format
+msgid "Typst をダウンロードしています… %.1f / %.1f MB"
+msgstr ""
+
+#: gen_typst_cmd.go:44
+msgid "Typst を入れられませんでした: "
+msgstr ""
+
+#: ui_palette.go:227
+msgid "Typst: PDF に書き出す"
+msgstr ""
+
+#: ui_palette.go:226
+msgid "Typst: PDF のライブ プレビューを横に表示"
+msgstr ""
+
+#: ui_palette.go:228
+msgid "Typst: Typst を入れる・最新版にする"
+msgstr ""
+
+#: ui_palette.go:229
+msgid "Typst: フォントを追加（ファイルを選ぶ）"
+msgstr ""
+
+#: ui_palette.go:230
+msgid "Typst: フォントを追加（フォルダーから）"
+msgstr ""
+
+#: ui_palette.go:231
+msgid "Typst: 使えるフォントの一覧"
+msgstr ""
+
+#: ui_palette.go:232
+msgid "Typst: 追加したフォントのフォルダーを開く"
+msgstr ""
+
+#: ui_settings.go:449
+msgid "UI のフォント"
+msgstr ""
+
+#: ..\jupyter\ws.go:81
+#, c-format
+msgid "WebSocket で接続できません（%s）"
+msgstr ""
+
+#: ..\jupyter\ws.go:141
+msgid "WebSocket のメッセージが大きすぎます"
+msgstr ""
+
+#: gen_encoding.go:185
+msgid "Windows の日本語（cp932）"
+msgstr ""
+
+#: gen_assoc.go:24
+msgid "Windows の設定が開きました。コードの種類ごとに Radgin を選んでください"
+msgstr ""
+
+#: ui_menubar.go:84
+msgid "Zen モード"
+msgstr ""
+
+#: gen_view.go:77
+msgid "Zen モード — Esc か Ctrl+K Z で戻ります"
+msgstr ""
+
+#: gen_notebook_keys.go:254
+msgid "[Radgin] カーネルのエラー:\n"
+msgstr ""
+
+#: gen_notebook_md.go:76
+msgid "[画像: "
+msgstr ""
+
+#: ..\core\lint_toml.go:262
+#, c-format
+msgid "\\%c の後に %d 桁の16進数が必要です"
+msgstr ""
+
+#: gen_typst_fonts.go:102
+msgid "\\fonts（開いているフォルダーの中の fonts フォルダーも、あれば使われる）\n"
+msgstr ""
+
+#: ..\core\run.go:87
+msgid "abort() / assert 失敗 (exit 3)"
+msgstr ""
+
+#: ui_settings.go:439
+msgid "bits/stdc++.h をプリコンパイルする"
+msgstr ""
+
+#: gen_newproject.go:35
+msgid "build.gradle と src/main/java/com/example/App.java。Ctrl+F5 は gradle run"
+msgstr ""
+
+#: ui_settings.go:158
+msgid "clangd が見つかりません。LLVM をインストールするか、clangd.exe のパスを指定してください"
+msgstr ""
+
+#: ui_settings.go:464
+msgid "clangd の場所"
+msgstr ""
+
+#: ui_settings.go:462
+msgid "clangd（競プロモード）"
+msgstr ""
+
+#: ml_models.go:416
+msgid "data.pkl が大きすぎます"
+msgstr ""
+
+#: ml_models.go:413
+msgid "data.pkl が見つかりません"
+msgstr ""
+
+#: gen_tasks.go:210
+#, c-format
+msgid "dependsOn のタスク「%s」が見つかりません"
+msgstr ""
+
+#: ..\dap\attach.go:145
+msgid "dlv が応答しません"
+msgstr ""
+
+#: ..\dap\attach.go:124
+msgid "dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: "
+msgstr ""
+
+#: ..\dap\gdb.go:99
+msgid "gdb が動いていません"
+msgstr ""
+
+#: ..\dap\gdb.go:119
+msgid "gdb が応答しません"
+msgstr ""
+
+#: ..\core\debug.go:99
+msgid "gdb が終了しました"
+msgstr ""
+
+#: ui_settings.go:432
+msgid "gdb の場所"
+msgstr ""
+
+#: ..\core\debug.go:438
+#, c-format
+msgid "gdb を起動できません (%s): %v"
+msgstr ""
+
+#: ..\dap\gdb.go:540
+#, c-format
+msgid "gdb を起動できません: %v"
+msgstr ""
+
+#: ..\core\debug.go:101
+#, c-format
+msgid "gdb 応答タイムアウト: %s"
+msgstr ""
+
+#: gen_kernel.go:35
+msgid "http://ホスト:8888/?token=… の URL で"
+msgstr ""
+
+#: ui_settings.go:484
+msgid "import の自動追加"
+msgstr ""
+
+#: ..\dap\jdb.go:644
+msgid "java が見つかりません"
+msgstr ""
+
+#: ..\dap\jdb.go:686
+#, c-format
+msgid "java を起動できません: %v"
+msgstr ""
+
+#: ..\dap\jdb.go:237
+msgid "jdb が動いていません"
+msgstr ""
+
+#: ..\dap\jdb.go:254
+msgid "jdb が応答しません"
+msgstr ""
+
+#: ..\dap\jdb.go:249
+msgid "jdb が終了しました"
+msgstr ""
+
+#: ..\dap\jdb.go:741
+msgid "jdb が起動直後に終了しました"
+msgstr ""
+
+#: ..\dap\jdb.go:731
+#, c-format
+msgid "jdb を起動できません: %v"
+msgstr ""
+
+#: gen_launch.go:57
+msgid "launch.json を読めません: "
+msgstr ""
+
+#: gen_project.go:199
+msgid "main メソッドのある Java ファイルが src/main/java に見つかりません"
+msgstr ""
+
+#: ..\core\debug.go:533
+msgid "main 関数からはステップアウトできません"
+msgstr ""
+
+#: cp_modfrac.go:106
+#, c-format
+msgid "mod %s を分数に: %s"
+msgstr ""
+
+#: ml_models.go:342
+#, c-format
+msgid "pickle の命令 0x%02x に未対応です"
+msgstr ""
+
+#: ml_models.go:53
+msgid "pickle を読めません"
+msgstr ""
+
+#: gen_newproject.go:34
+msgid "pom.xml と src/main/java/com/example/App.java。Ctrl+F5 は mvn exec:java"
+msgstr ""
+
+#: ml_models.go:450
+msgid "protobuf を読めません"
+msgstr ""
+
+#: gen_kernel.go:36
+msgid "python.exe を選んで環境に加えます"
+msgstr ""
+
+#: gen_dataview.go:287
+msgid "safetensors のヘッダの長さがおかしいです"
+msgstr ""
+
+#: gen_dataview.go:282
+msgid "safetensors のヘッダを読めません"
+msgstr ""
+
+#: gen_dataview.go:307
+#, c-format
+msgid "safetensors のヘッダを読めません: %v"
+msgstr ""
+
+#: cp_debug.go:352
+msgid "stdout（フラッシュ済みの分）"
+msgstr ""
+
+#: gen_tasks.go:72
+msgid "tasks.json を読めません: "
+msgstr ""
+
+#: gen_typst.go:244
+msgid "typst を実行できません: "
+msgstr ""
+
+#: ..\core\typst.go:257
+msgid "zip に typst.exe がありません"
+msgstr ""
+
+#: ..\core\typst.go:224
+msgid "zip の中身が大きすぎます"
+msgstr ""
+
+#: gen_notebook_draw.go:530
+#, c-format
+msgid "… (%d 行省略。右クリックで全体をコピー)"
+msgstr ""
+
+#: ..\core\debug.go:179
+msgid "…(先頭省略)\n"
+msgstr ""
+
+#: ml_models.go:698
+#, c-format
+msgid "…ほか %d 行"
+msgstr ""
+
+#: gen_gitcommit.go:122
+msgid "↑ プッシュ"
+msgstr ""
+
+#: sys_gpu.go:153
+msgid "━ メモリ"
+msgstr ""
+
+#: sys_gpu.go:150
+msgid "━ 使用率  "
+msgstr ""
+
+#: gen_debug.go:178
+#, c-format
+msgid "■ プログラムはコード %d で終了しました\n"
+msgstr ""
+
+#: gen_debug.go:146
+#, c-format
+msgid "▶ %s をデバッグします\n"
+msgstr ""
+
+#: gen_attach.go:89
+#, c-format
+msgid "▶ %s（PID %d）にアタッチします\n"
+msgstr ""
+
+#: cp_problem.go:321
+msgid "● コードあり"
+msgstr ""
+
+#: cp_extras.go:78
+msgid "★ 苦手に記録済み"
+msgstr ""
+
+#: cp_extras.go:76
+msgid "☆ 苦手に記録"
+msgstr ""
+
+#: ..\sense\memory_py.go:44
+msgid "⚠ 全部の行が同じリストです（[[…] for _ in range(…)] で作りましょう）"
+msgstr ""
+
+#: ..\sense\memory_jsts.go:79
+msgid "⚠ 全部の行が同じ配列です（Array.from({length: n}, () => …) で作りましょう）"
+msgstr ""
+
+#: cp_wait.go:148
+#, c-format
+msgid "✓ %s としてログイン中"
+msgstr ""
+
+#: gen_gitcommit.go:113
+msgid "✓ コミット"
+msgstr ""
+
+#: gen_typst.go:277
+msgid "　メイン: "
+msgstr ""
+
+#: gen_hex.go:597
+msgid "　入力: "
+msgstr ""
+
+#: gen_hex.go:591
+#, c-format
+msgid "　変更 %d バイト"
+msgstr ""
+
+#: gen_typst.go:284
+#, c-format
+msgid "　警告 %d 件"
+msgstr ""
+
+#: gen_hex.go:588
+#, c-format
+msgid "　選択 %d バイト"
+msgstr ""
+
+#: gen_history.go:300
+#, c-format
+msgid "。その後に変わっていた %d ファイルはそのままです"
+msgstr ""
+
+#: gen_folder_mem.go:85
+#, c-format
+msgid "。保存していない %d 個のタブは残しました"
+msgstr ""
+
+#: gen_encoding.go:75
+#, c-format
+msgid "「%c」は Shift_JIS で表せないので保存できません（UTF-8 で保存してください）"
+msgstr ""
+
+#: gen_search_replace.go:82
+#, c-format
+msgid "「%s」→「%s」の置換"
+msgstr ""
+
+#: ui_settings.go:675
+#, c-format
+msgid "「%s」の検索結果　%d 件"
+msgstr ""
+
+#: gen_tree.go:140
+#, c-format
+msgid "「%s」を「%s」に%sしますか？"
+msgstr ""
+
+#: gen_drop.go:88
+#, c-format
+msgid "「%s」を「%s」に入れます。"
+msgstr ""
+
+#: ui_palette.go:320
+#, c-format
+msgid "「%s」を「%s」に変更（%d か所）"
+msgstr ""
+
+#: gen_tree.go:304
+#, c-format
+msgid "「%s」をごみ箱に移しますか？"
+msgstr ""
+
+#: gen_drop.go:112
+#, c-format
+msgid "「%s」を自分の中には入れられません"
+msgstr ""
+
+#: cp_actions.go:31
+msgid "「無題」のコードを破棄して新規作成しますか？（問題ごとのコードは残ります）"
+msgstr ""
+
+#: cp_stress.go:345
+msgid "あなたの出力"
+msgstr ""
+
+#: ..\core\lint_yaml.go:170
+msgid "ここに ':' は使えません（':' を含む値は引用符で囲みます）"
+msgstr ""
+
+#: gen_fold.go:17
+msgid "ここには折りたたみできるブロックがありません"
+msgstr ""
+
+#: ui_settings.go:468
+msgid "ここに書いたものは常に使います。拡張子ごとに内蔵の表を置き換え、\"cmd\": \"\" でその拡張子には使いません。"
+msgstr ""
+
+#: sys_pdf_windows.go:183
+#, c-format
+msgid "この Windows では PDF を表示できません: %v"
+msgstr ""
+
+#: gen_history.go:145
+msgid "このファイルの履歴はまだありません（保存すると残ります）"
+msgstr ""
+
+#: gen_launch.go:142
+msgid "このフォルダーには launch.json（または構成）がありません。雛形を作って開きますか？"
+msgstr ""
+
+#: gen_tasks.go:308
+msgid "このフォルダーには tasks.json がありません。雛形を作って開きますか？"
+msgstr ""
+
+#: gen_workspace.go:47
+msgid "このフォルダーはすでにワークスペースにあります"
+msgstr ""
+
+#: gen_workspace.go:127
+msgid "このワークスペースには開けるフォルダーがありません"
+msgstr ""
+
+#: gen_cleanup.go:96
+msgid "この名前空間に公開の型はありません"
+msgstr ""
+
+#: radgix_install.go:186
+msgid "この拡張機能が求める権限"
+msgstr ""
+
+#: gen_history.go:170
+msgid "この版に戻す（Ctrl+Z で取り消せます）"
+msgstr ""
+
+#: ..\core\typst.go:105
+msgid "この環境用の Typst は用意されていません（Windows のみ）"
+msgstr ""
+
+#: gen_format.go:42
+msgid "この種類のファイルは整形できません"
+msgstr ""
+
+#: gen_fold.go:19
+msgid "この行は折りたたまれていません"
+msgstr ""
+
+#: gen_tree.go:315
+msgid "ごみ箱に移しました: "
+msgstr ""
+
+#: sys_trash_windows.go:33
+msgid "ごみ箱に移せませんでした（使用中かもしれません）"
+msgstr ""
+
+#: gen_format.go:54
+msgid "すでに整形されています"
+msgstr ""
+
+#: cp_panels.go:222
+msgid "すべてのテストケースを削除しますか？"
+msgstr ""
+
+#: gen_panel.go:152
+msgid "すべてコピー"
+msgstr ""
+
+#: cp_panels.go:259
+msgid "すべて削除"
+msgstr ""
+
+#: gen_notebook_draw.go:227
+msgid "すべて実行"
+msgstr ""
+
+#: ui_menubar.go:154
+msgid "すべて展開する"
+msgstr ""
+
+#: ui_menubar.go:153
+msgid "すべて折りたたむ"
+msgstr ""
+
+#: ui_findbar.go:230
+msgid "すべて置換"
+msgstr ""
+
+#: ui_menubar.go:144
+msgid "すべて選択"
+msgstr ""
+
+#: radgix.go:177
+msgid "その id の拡張機能は、すでにあります: "
+msgstr ""
+
+#: gen_tree.go:485
+msgid "その名前は使えません"
+msgstr ""
+
+#: gen_history.go:182
+msgid "たった今"
+msgstr ""
+
+#: radgix_ui.go:264
+msgid "なし"
+msgstr ""
+
+#: radgix_install.go:189
+msgid "なし（コマンドの登録とイベントの受け取りだけ）"
+msgstr ""
+
+#: sys_gpu.go:209
+msgid "まだデータがありません（3 秒ごとに記録します）"
+msgstr ""
+
+#: cp_wait.go:40
+#, c-format
+msgid "まだ問題が見えません。再試行します（%d/%d）"
+msgstr ""
+
+#: gen_problems.go:216
+msgid "まだ編集していません"
+msgstr ""
+
+#: ui_menubar.go:130
+msgid "やり直し"
+msgstr ""
+
+#: ui_settings.go:385
+msgid "よく使う"
+msgstr ""
+
+#: ui_settings.go:685
+msgid "よく変える設定を集めています。左の一覧から分類ごとに、上の検索から名前で探せます。"
+msgstr ""
+
+#: gen_activity.go:34
+msgid "アウトライン"
+msgstr ""
+
+#: ui_menubar.go:246
+msgid "アクティブなファイルの実行"
+msgstr ""
+
+#: gen_attach.go:40
+msgid "アタッチするプログラムの種類"
+msgstr ""
+
+#: radgix_install.go:228
+msgid "インストール"
+msgstr ""
+
+#: radgix_tab.go:99
+msgid "インストール…"
+msgstr ""
+
+#: gen_debug.go:135
+msgid "インストールが終わったら、もう一度 F5 を押してください"
+msgstr ""
+
+#: gen_kernel.go:88
+msgid "インストールが終わったら、もう一度カーネルを選んでください"
+msgstr ""
+
+#: gen_pyenv_manual.go:136
+msgid "インストールが終わったら、もう一度セルを実行してください"
+msgstr ""
+
+#: radgix_ui.go:89
+msgid "インストールされた拡張機能はありません。.rep ファイルをウィンドウにドロップするか、「インストール…」から入れてください。"
+msgstr ""
+
+#: ui_settings.go:492
+msgid "インデント ガイド"
+msgstr ""
+
+#: ..\core\lint_yaml.go:78
+msgid "インデントにタブは使えません（空白を使います）"
+msgstr ""
+
+#: ..\core\lint_toml.go:395
+msgid "インラインテーブルの ',' か '}' が必要です（1 行で書きます）"
+msgstr ""
+
+#: ..\core\lint_toml.go:387
+msgid "インラインテーブルの最後に ',' は置けません"
+msgstr ""
+
+#: cp_debug.go:316
+msgid "ウォッチ"
+msgstr ""
+
+#: gen_activity.go:30
+msgid "エクスプローラー"
+msgstr ""
+
+#: gen_tree.go:207
+msgid "エクスプローラーで表示"
+msgstr ""
+
+#: ..\core\lint_toml.go:253
+msgid "エスケープが途中で終わっています"
+msgstr ""
+
+#: ui_settings.go:385
+msgid "エディター"
+msgstr ""
+
+#: ui_settings.go:482
+msgid "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。"
+msgstr ""
+
+#: ui_menubar.go:176
+msgid "エディターを上下に分割"
+msgstr ""
+
+#: ui_menubar.go:86
+msgid "エディターを中央に寄せる"
+msgstr ""
+
+#: ui_menubar.go:174
+msgid "エディターを左右に分割"
+msgstr ""
+
+#: ui_menubar.go:111
+msgid "エディターを閉じる"
+msgstr ""
+
+#: gen_problems.go:88
+msgid "エラー"
+msgstr ""
+
+#: gen_typst.go:275
+msgid "エラー  "
+msgstr ""
+
+#: ui_statusbar.go:136
+#, c-format
+msgid "エラー %d  警告 %d"
+msgstr ""
+
+#: radgix_ui.go:260
+msgid "エラー: "
+msgstr ""
+
+#: ui_settings.go:385
+msgid "エラーと補完"
+msgstr ""
+
+#: cp_vizview.go:124
+msgid "カスタム"
+msgstr ""
+
+#: cp_debug.go:23
+msgid "カスタム入力（実行タブ）"
+msgstr ""
+
+#: gen_refs.go:15
+msgid "カーソルの位置に名前がありません"
+msgstr ""
+
+#: gen_kernel.go:205
+msgid "カーネルが停止しました: "
+msgstr ""
+
+#: ..\jupyter\kernel.go:207
+msgid "カーネルが応答しません"
+msgstr ""
+
+#: ..\jupyter\kernel.go:179
+msgid "カーネルが終了しました"
+msgstr ""
+
+#: ..\jupyter\kernel.go:201
+#, c-format
+msgid "カーネルが終了しました: %v %s"
+msgstr ""
+
+#: ..\jupyter\kernel.go:162
+msgid "カーネルが起動直後に終了しました: "
+msgstr ""
+
+#: gen_pyenv_manual.go:134
+#, c-format
+msgid "カーネルの起動に必要な %s が入っていません。ターミナルでインストールしますか？（pip install %s）"
+msgstr ""
+
+#: gen_notebook_draw.go:247
+msgid "カーネルの選択"
+msgstr ""
+
+#: gen_notebook_vars.go:86
+msgid "カーネルを起動すると、変数が出ます"
+msgstr ""
+
+#: gen_kernel.go:166
+msgid "カーネルを起動できません: "
+msgstr ""
+
+#: gen_kernel.go:174
+msgid "カーネルを起動できません（詳しくは「ログ」タブ）"
+msgstr ""
+
+#: gen_kernel.go:141
+msgid "カーネルを選んでください"
+msgstr ""
+
+#: radgix_install.go:224
+msgid "キャンセル"
+msgstr ""
+
+#: ..\core\lint_toml.go:133
+#, c-format
+msgid "キー '%s' が重複しています"
+msgstr ""
+
+#: ..\core\lint_yaml.go:136
+#, c-format
+msgid "キー '%s' が重複しています（%d 行目にもあります）"
+msgstr ""
+
+#: ..\core\lint_toml.go:201
+msgid "キーがありません"
+msgstr ""
+
+#: ..\core\lint_toml.go:214
+msgid "キーに使えない文字です"
+msgstr ""
+
+#: ..\core\lint_yaml.go:123
+msgid "キーの後に ':' が必要です（'key: value' の形で書きます）"
+msgstr ""
+
+#: ui_menubar.go:137
+msgid "クイック フィックス（import を追加）"
+msgstr ""
+
+#: ml_logchart.go:166
+msgid "クリア"
+msgstr ""
+
+#: cp_vizview.go:130
+msgid "グラフ"
+msgstr ""
+
+#: cp_vizparse.go:337
+#, c-format
+msgid "グラフ: 頂点 %d, 辺 %d, %d-indexed"
+msgstr ""
+
+#: cp_vizparse.go:107
+msgid "グラフとして読めません（「N M」+ 辺の行、または「N」+ N-1 本の辺）"
+msgstr ""
+
+#: cp_vizview.go:130
+msgid "グリッド"
+msgstr ""
+
+#: cp_vizparse.go:157
+#, c-format
+msgid "グリッド %d × %d"
+msgstr ""
+
+#: cp_vizparse.go:109
+msgid "グリッドとして読めません（「H W」+ H 行）"
+msgstr ""
+
+#: cp_panels.go:248
+msgid "ケースがありません。上の「問題」に abc300a のようなIDかURLを入れて取得するか、手で追加します。"
+msgstr ""
+
+#: gen_drop.go:89
+msgid "コピー"
+msgstr ""
+
+#: ..\editor\hover.go:318
+msgid "コピーしました"
+msgstr ""
+
+#: gen_gitcommit.go:84
+msgid "コミットしました: "
+msgstr ""
+
+#: gen_gitcommit.go:71
+msgid "コミットのメッセージを書いてください"
+msgstr ""
+
+#: gen_gitgraph.go:132
+msgid "コミットはまだありません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:214
+msgid "コメント /* が閉じていません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:58
+msgid "コメント <# が閉じていません（#> が必要です）"
+msgstr ""
+
+#: ..\core\lint_markup.go:147
+msgid "コメントが閉じていません"
+msgstr ""
+
+#: ..\core\tasks.go:100
+#, c-format
+msgid "コンテストが見つかりません: %s"
+msgstr ""
+
+#: ..\core\tasks.go:161
+#, c-format
+msgid "コンテストが見つかりません（開催中ならログインが必要かもしれません）: %s"
+msgstr ""
+
+#: ui.go:759
+msgid "コンテスト開始の待機をやめました"
+msgstr ""
+
+#: ui_settings.go:426
+msgid "コンパイラ"
+msgstr ""
+
+#: cp_panels.go:532
+msgid "コンパイラとデバッガの出力がここに出ます。"
+msgstr ""
+
+#: gen_typst.go:100
+msgid "コンパイルしています…"
+msgstr ""
+
+#: cp_actions.go:226
+msgid "コンパイルして実行中…"
+msgstr ""
+
+#: cp_actions.go:169
+msgid "コンパイルとテストを実行中…"
+msgstr ""
+
+#: gen_typst.go:273
+msgid "コンパイルに失敗しました"
+msgstr ""
+
+#: ui_settings.go:428
+msgid "コンパイルのフラグ"
+msgstr ""
+
+#: cp_actions.go:134
+msgid "コンパイルエラー"
+msgstr ""
+
+#: ..\dap\jdb.go:663
+msgid "コンパイルエラー:\n"
+msgstr ""
+
+#: cp_stress.go:280
+msgid "コンパイルエラー（ログを見てください）"
+msgstr ""
+
+#: gen_typst.go:282
+#, c-format
+msgid "コンパイル済み（%.1f 秒）"
+msgstr ""
+
+#: gen_notebook_draw.go:223
+msgid "コード"
+msgstr ""
+
+#: ui.go:287
+msgid "コードが変更されました。デバッグを再起動すると反映されます"
+msgstr ""
+
+#: gen_bpinfo.go:63
+msgid "コードのファイルを開いてください"
+msgstr ""
+
+#: gen_outline.go:73
+msgid "コードのファイルを開くと、関数やクラスの一覧が出ます"
+msgstr ""
+
+#: ui_settings.go:447
+msgid "コードのフォント"
+msgstr ""
+
+#: ui_menubar.go:139
+msgid "コードの整理（未使用 import・行末の空白）"
+msgstr ""
+
+#: ui_settings.go:443
+msgid "コードの文字の大きさです（8〜40）。"
+msgstr ""
+
+#: cp_submit.go:51
+msgid "コードをコピーしました"
+msgstr ""
+
+#: cp_submit.go:47
+msgid "コードをコピーしました。提出ページを開きます（貼り付けて提出してください）"
+msgstr ""
+
+#: gen_cleanup.go:33
+msgid "コードを整えました"
+msgstr ""
+
+#: ..\winassoc\winassoc_windows.go:91
+msgid "コードエディタ Radgin"
+msgstr ""
+
+#: gen_debug.go:455
+msgid "コール スタック"
+msgstr ""
+
+#: cp_debug.go:338
+msgid "コールスタック"
+msgstr ""
+
+#: cp_vizview.go:122
+msgid "サンプル"
+msgstr ""
+
+#: cp_debug.go:25
+#, c-format
+msgid "サンプル %d"
+msgstr ""
+
+#: ..\jupyter\remote.go:97
+msgid "サーバーからカーネルの ID が返りません"
+msgstr ""
+
+#: ..\jupyter\remote.go:72
+#, c-format
+msgid "サーバーがエラーを返しました: %s %s"
+msgstr ""
+
+#: ..\jupyter\remote.go:69
+msgid "サーバーに入れません（トークンが違うか、ありません）"
+msgstr ""
+
+#: ..\jupyter\remote.go:35
+msgid "サーバーの URL を読めません"
+msgstr ""
+
+#: ..\core\lint_shell.go:43
+#, c-format
+msgid "シェル: %s"
+msgstr ""
+
+#: cp_debug.go:125
+msgid "シグナル "
+msgstr ""
+
+#: ..\core\debug.go:197
+msgid "シグナルで終了: "
+msgstr ""
+
+#: i18n.go:33
+msgid "システムの言語"
+msgstr ""
+
+#: gen_layout.go:336
+msgid "ショートカット"
+msgstr ""
+
+#: gen_wssym.go:105
+msgid "シンボルを集めています…"
+msgstr ""
+
+#: ui_settings.go:488
+msgid "スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。"
+msgstr ""
+
+#: ..\core\run.go:79
+msgid "スタックオーバーフロー (0xC00000FD)"
+msgstr ""
+
+#: ..\core\run.go:85
+msgid "スタックバッファ破壊/abort (0xC0000409)"
+msgstr ""
+
+#: ui_settings.go:488
+msgid "スティッキー スクロール"
+msgstr ""
+
+#: cp_debug.go:124
+msgid "ステップ"
+msgstr ""
+
+#: ui_menubar.go:193
+msgid "ステップ アウト"
+msgstr ""
+
+#: ui_menubar.go:192
+msgid "ステップ イン"
+msgstr ""
+
+#: ui_menubar.go:191
+msgid "ステップ オーバー"
+msgstr ""
+
+#: cp_debug.go:125
+msgid "ステップアウト"
+msgstr ""
+
+#: ui_settings.go:476
+msgid "ステータスバーに GPU の使用率・メモリ（VRAM）・温度を出します。NVIDIA の GPU（nvidia-smi）が必要です。ウィンドウが前にあるときだけ 3 秒ごとに調べます。"
+msgstr ""
+
+#: ui_body.go:66
+msgid "ストレス"
+msgstr ""
+
+#: cp_stress.go:146
+#, c-format
+msgid "ストレステスト: %d 件すべて一致"
+msgstr ""
+
+#: cp_stress.go:142
+#, c-format
+msgid "ストレステスト: %d 件目で %s"
+msgstr ""
+
+#: cp_stress.go:117
+msgid "ストレステスト: コンパイル中…"
+msgstr ""
+
+#: cp_stress.go:144
+#, c-format
+msgid "ストレステストを止めました（%d 件 OK）"
+msgstr ""
+
+#: cp_stress.go:150
+msgid "ストレステスト実行中…"
+msgstr ""
+
+#: ui_settings.go:102
+msgid "スニペットの JSON が読めません: "
+msgstr ""
+
+#: ui_settings.go:453
+msgid "スニペット（JSON）"
+msgstr ""
+
+#: ..\sense\memory_go.go:16
+msgid "スライス"
+msgstr ""
+
+#: ui_statusbar.go:164
+#, c-format
+msgid "ズーム %d%%   "
+msgstr ""
+
+#: gen_view.go:37
+#, c-format
+msgid "ズーム %d%%（文字の大きさ %d）"
+msgstr ""
+
+#: ui_menubar.go:166
+msgid "ズームをもとに戻す"
+msgstr ""
+
+#: ui_menubar.go:164
+msgid "ズームを大きく"
+msgstr ""
+
+#: ui_menubar.go:165
+msgid "ズームを小さく"
+msgstr ""
+
+#: radgix_ui.go:86
+msgid "セーフモード: 拡張機能は読み込まれていません（--radgix-safe）"
+msgstr ""
+
+#: ..\core\run.go:83
+msgid "ゼロ除算 (0xC0000094)"
+msgstr ""
+
+#: cp_debug.go:131
+msgid "ソース外  "
+msgstr ""
+
+#: gen_activity.go:32
+msgid "ソース管理"
+msgstr ""
+
+#: ..\core\lint_markup.go:232
+#, c-format
+msgid "タグ <%s が閉じていません（'>' がありません）"
+msgstr ""
+
+#: ui_palette.go:249
+msgid "タスク: tasks.json を開く（なければ作る）"
+msgstr ""
+
+#: ui_palette.go:248
+msgid "タスク: タスクを実行…"
+msgstr ""
+
+#: ui_palette.go:247
+msgid "タスク: ビルドタスクを実行"
+msgstr ""
+
+#: gen_tasks.go:281
+#, c-format
+msgid "タスク「%s」には実行するコマンドがありません"
+msgstr ""
+
+#: gen_tasks.go:194
+#, c-format
+msgid "タスク「%s」の dependsOn がぐるぐるつながっています"
+msgstr ""
+
+#: gen_tasks.go:284
+#, c-format
+msgid "タスク「%s」を実行します"
+msgstr ""
+
+#: gen_tasks.go:294
+msgid "タスクを使うにはフォルダーを開いてください"
+msgstr ""
+
+#: ui_menubar.go:207
+msgid "タスクを実行…"
+msgstr ""
+
+#: ui_menubar.go:161
+msgid "タスク一覧（TODO・FIXME）"
+msgstr ""
+
+#: gen_layout.go:287
+msgid "タブを閉じる / 切り替え"
+msgstr ""
+
+#: gen_panel.go:117
+msgid "ターミナル"
+msgstr ""
+
+#: ml_logchart.go:136
+msgid "ターミナルで学習を走らせると、出力の「loss=0.12」「val_acc: 0.9」「lr 3e-4」のような値をここにグラフで出します。"
+msgstr ""
+
+#: gen_termview.go:627
+msgid "ターミナルのコマンド"
+msgstr ""
+
+#: ui_settings.go:478
+msgid "ターミナルのコマンドや Notebook のセルが 10 秒以上かかって終わったとき、Radgin が前にないなら Windows の通知を出し、タスクバーを点滅させます。"
+msgstr ""
+
+#: ui_menubar.go:240
+msgid "ターミナルの表示切り替え"
+msgstr ""
+
+#: gen_terminal.go:79
+msgid "ターミナルを開けません: "
+msgstr ""
+
+#: ..\core\typst.go:182
+msgid "ダウンロードが大きすぎます"
+msgstr ""
+
+#: ..\core\typst.go:167
+#, c-format
+msgid "ダウンロードできません: %s"
+msgstr ""
+
+#: gen_notebook_md.go:127
+msgid "ダブルクリックして Markdown を編集"
+msgstr ""
+
+#: ..\core\typst.go:196
+msgid "チェックサムが合いません。入れませんでした"
+msgstr ""
+
+#: ..\core\typst.go:143
+msgid "チェックサムを確認できないため、入れません"
+msgstr ""
+
+#: radgix_install.go:170
+msgid "チェックサム（SHA-256）"
+msgstr ""
+
+#: gen_dataview.go:566
+msgid "テキストとして開く"
+msgstr ""
+
+#: ui_body.go:66
+msgid "テスト"
+msgstr ""
+
+#: ui_settings.go:428
+msgid "テストの実行と提出前のビルドで g++ に渡すフラグです。"
+msgstr ""
+
+#: cp_stress.go:161
+#, c-format
+msgid "テストケース %d として追加しました"
+msgstr ""
+
+#: cp_actions.go:159
+msgid "テストケースがありません"
+msgstr ""
+
+#: cp_stress.go:330
+msgid "テストケースに追加"
+msgstr ""
+
+#: ui_settings.go:436
+msgid "テストケースの実行をこの時間で打ち切り、TLE と表示します。"
+msgstr ""
+
+#: gen_dataview.go:340
+#, c-format
+msgid "テンソル %d 個　パラメータ %s（%d）　重み %s"
+msgstr ""
+
+#: ui_settings.go:440
+msgid "テンプレート"
+msgstr ""
+
+#: cp_stress.go:213
+msgid "テンプレートに戻す"
+msgstr ""
+
+#: ui_settings.go:432
+msgid "デバッガ。空なら PATH から探します。"
+msgstr ""
+
+#: ..\dap\session.go:246
+msgid "デバッガが応答しません"
+msgstr ""
+
+#: ..\dap\session.go:450
+msgid "デバッガが終了しました"
+msgstr ""
+
+#: ui_settings.go:430
+msgid "デバッガで動かす時のビルドに使うフラグです。"
+msgstr ""
+
+#: ..\dap\client.go:100
+msgid "デバッガとの接続が切れました"
+msgstr ""
+
+#: ui_body.go:66
+msgid "デバッグ"
+msgstr ""
+
+#: gen_panel.go:121
+msgid "デバッグ コンソール"
+msgstr ""
+
+#: ui_palette.go:257
+msgid "デバッグ: launch.json を開く（なければ作る）"
+msgstr ""
+
+#: ui_palette.go:253
+msgid "デバッグ: ヒット回数…"
+msgstr ""
+
+#: ui_palette.go:256
+msgid "デバッグ: プロセスにアタッチ"
+msgstr ""
+
+#: ui_palette.go:252
+msgid "デバッグ: ログポイント…"
+msgstr ""
+
+#: ui_palette.go:255
+msgid "デバッグ: 例外で停止の切り替え"
+msgstr ""
+
+#: ui_palette.go:251
+msgid "デバッグ: 条件付きブレークポイント…"
+msgstr ""
+
+#: ui_palette.go:250
+msgid "デバッグ: 起動構成を選ぶ（launch.json）"
+msgstr ""
+
+#: ui_palette.go:254
+msgid "デバッグ: 関数ブレークポイント…"
+msgstr ""
+
+#: gen_debug.go:109
+msgid "デバッグするファイルを開いてください（Python, Go, C/C++, Java）"
+msgstr ""
+
+#: ui_menubar.go:187
+msgid "デバッグなしで実行"
+msgstr ""
+
+#: ui_menubar.go:189
+msgid "デバッグの停止"
+msgstr ""
+
+#: ui_menubar.go:186
+msgid "デバッグの開始"
+msgstr ""
+
+#: ..\core\debug.go:505
+msgid "デバッグを停止しました"
+msgstr ""
+
+#: gen_debug.go:252
+msgid "デバッグを終了しました"
+msgstr ""
+
+#: gen_debug.go:158
+msgid "デバッグを開始しています…"
+msgstr ""
+
+#: gen_debug.go:188
+msgid "デバッグを開始できません"
+msgstr ""
+
+#: ..\core\debug.go:76
+msgid "デバッグセッションがありません"
+msgstr ""
+
+#: cp_debug.go:48
+msgid "デバッグビルド中…"
+msgstr ""
+
+#: cp_debug.go:67
+msgid "デバッグ中"
+msgstr ""
+
+#: gen_debug.go:199
+msgid "デバッグ中 — F5 続行 · F10 ステップオーバー · F11 ステップイン · Shift+F5 停止"
+msgstr ""
+
+#: gen_attach.go:23
+msgid "デバッグ中です。先に停止してください（Shift+F5）"
+msgstr ""
+
+#: ui_settings.go:430
+msgid "デバッグ用のフラグ"
+msgstr ""
+
+#: cp_workspace.go:188
+msgid "デバッグ／ストレステスト中は問題を切り替えられません"
+msgstr ""
+
+#: ui_menubar.go:138
+msgid "ドキュメントの整形"
+msgstr ""
+
+#: ..\core\lint_brackets.go:226
+#, c-format
+msgid "ドル引用符 %s が閉じていません"
+msgstr ""
+
+#: gen_notebook.go:228
+msgid "ノートブックはエクスプローラーで .ipynb ファイルを作って開いてください"
+msgstr ""
+
+#: ..\jupyter\ipynb.go:80
+msgid "ノートブックを読めません: "
+msgstr ""
+
+#: ml_models.go:650
+#, c-format
+msgid "ノード %d 個: %s"
+msgstr ""
+
+#: ml_graph.go:197
+#, c-format
+msgid "ノードが多いので、最初の %d 個だけ描いています"
+msgstr ""
+
+#: ..\sense\memory_py.go:82
+msgid "バイト"
+msgstr ""
+
+#: ..\core\lint_shell.go:369
+msgid "バッククォート ` が閉じていません"
+msgstr ""
+
+#: version.go:52
+msgid "バージョン"
+msgstr ""
+
+#: ui_menubar.go:250
+msgid "バージョン情報"
+msgstr ""
+
+#: version.go:78
+msgid "バージョン情報をコピーしました"
+msgstr ""
+
+#: gen_tree.go:223
+msgid "パスのコピー"
+msgstr ""
+
+#: gen_tree.go:574
+msgid "パスをコピーしました: "
+msgstr ""
+
+#: gen_termview.go:668
+msgid "パスをターミナルに入力しました"
+msgstr ""
+
+#: sys_folder_windows.go:65
+msgid "パスを取得できません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:71
+#, c-format
+msgid "ヒアストリング @%[1]c が閉じていません（%[1]c@ が必要です）"
+msgstr ""
+
+#: ..\core\lint_shell.go:117
+#, c-format
+msgid "ヒアドキュメントの終端 '%s' がありません"
+msgstr ""
+
+#: gen_bpinfo.go:114
+msgid "ヒット回数: "
+msgstr ""
+
+#: ui_menubar.go:202
+msgid "ヒット回数…"
+msgstr ""
+
+#: gen_bpinfo.go:85
+msgid "ヒット回数は 5・>=5・>5 のように数字で書いてください"
+msgstr ""
+
+#: gen_bpinfo.go:73
+msgid "ヒット回数（例: 5 は 5 回目から止まる、>5 は 6 回目から）。空にすると外します"
+msgstr ""
+
+#: ui_menubar.go:219
+msgid "ビルド"
+msgstr ""
+
+#: ui_menubar.go:206
+msgid "ビルドタスクを実行（tasks.json）"
+msgstr ""
+
+#: gen_tasks.go:358
+msgid "ビルドタスクを選んでください"
+msgstr ""
+
+#: cp_actions.go:250
+msgid "ビルド中…"
+msgstr ""
+
+#: version.go:53
+msgid "ビルド日時"
+msgstr ""
+
+#: ui_menubar.go:127
+msgid "ファイル"
+msgstr ""
+
+#: ui_palette.go:243
+msgid "ファイル: ファイル名で開く"
+msgstr ""
+
+#: ui_palette.go:245
+msgid "ファイル: ワークスペースにフォルダーを追加"
+msgstr ""
+
+#: ui_palette.go:246
+msgid "ファイル: ワークスペースを保存"
+msgstr ""
+
+#: ui_palette.go:234
+msgid "ファイル: 文字コードを指定して開き直す・保存"
+msgstr ""
+
+#: ..\jupyter\pyenv.go:295
+#, c-format
+msgid "ファイルがありません: %s"
+msgstr ""
+
+#: ..\core\lint_markup.go:76
+msgid "ファイルが途中で終わっています（閉じていないタグがあります）"
+msgstr ""
+
+#: gen_files.go:243
+msgid "ファイルのパスを取得できませんでした"
+msgstr ""
+
+#: ..\core\typst.go:146
+#, c-format
+msgid "ファイルの大きさが想定外です（%d バイト）"
+msgstr ""
+
+#: gen_assoc.go:20
+msgid "ファイルの種類を登録できませんでした: "
+msgstr ""
+
+#: sys_discord.go:161
+msgid "ファイルを選んでいます"
+msgstr ""
+
+#: gen_encoding.go:114
+msgid "ファイルを開いているタブで使えます"
+msgstr ""
+
+#: gen_encoding.go:177
+msgid "ファイルを開いてください"
+msgstr ""
+
+#: gen_layout.go:284
+msgid "ファイルを開く"
+msgstr ""
+
+#: ui_menubar.go:102
+msgid "ファイルを開く…"
+msgstr ""
+
+#: sys_pdf_windows.go:178
+#, c-format
+msgid "ファイルを開けません: %v"
+msgstr ""
+
+#: ui_palette.go:495
+msgid "ファイルを集めています…"
+msgstr ""
+
+#: radgix_install.go:158
+msgid "ファイル名"
+msgstr ""
+
+#: ui_palette.go:482
+msgid "ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）"
+msgstr ""
+
+#: gen_workspace.go:193
+msgid "ファイル名に使えない文字が入っています"
+msgstr ""
+
+#: sys_folder_other.go:14
+msgid "ファイル選択はこの OS では未対応です"
+msgstr ""
+
+#: gen_tree.go:306
+#, c-format
+msgid "フォルダ「%s」を中身ごとごみ箱に移しますか？"
+msgstr ""
+
+#: gen_layout.go:110
+msgid "フォルダなし"
+msgstr ""
+
+#: gen_tree.go:598
+msgid "フォルダを自分の中には移動できません"
+msgstr ""
+
+#: gen_folder_mem.go:80
+msgid "フォルダを開きました: "
+msgstr ""
+
+#: gen_files.go:254
+msgid "フォルダを開く"
+msgstr ""
+
+#: gen_layout.go:148
+msgid "フォルダを開くと、ここにファイルの一覧が出ます。"
+msgstr ""
+
+#: gen_typst_fonts.go:72
+msgid "フォルダーを作れません: "
+msgstr ""
+
+#: ui_menubar.go:103
+msgid "フォルダーを開く…"
+msgstr ""
+
+#: gen_wssym.go:135
+msgid "フォルダーを開くと、TODO・FIXME をまとめて探せます"
+msgstr ""
+
+#: ui_palette.go:497
+msgid "フォルダーを開くと、ファイル名で探せます（> でコマンド）"
+msgstr ""
+
+#: gen_search.go:199
+msgid "フォルダーを開くと、中のファイルをまとめて検索できます"
+msgstr ""
+
+#: gen_wssym.go:102
+msgid "フォルダーを開くと、中の関数・クラスを探せます"
+msgstr ""
+
+#: gen_git.go:232
+msgid "フォルダーを開くと、変更したファイルが出ます"
+msgstr ""
+
+#: ui_menubar.go:160
+msgid "フォルダー内のシンボルへ移動"
+msgstr ""
+
+#: sys_folder_other.go:10
+msgid "フォルダ選択はこの OS では未対応です"
+msgstr ""
+
+#: gen_typst_fonts.go:24
+msgid "フォント (*.ttf, *.otf, *.ttc, *.otc)"
+msgstr ""
+
+#: ui_settings.go:94
+#, c-format
+msgid "フォント「%s」が見つかりません"
+msgstr ""
+
+#: ..\core\typst_fonts.go:107
+msgid "フォントのファイルではありません"
+msgstr ""
+
+#: gen_typst_fonts.go:25
+msgid "フォントのファイルのパス"
+msgstr ""
+
+#: ..\core\typst_fonts.go:96
+msgid "フォントのファイル（.ttf .otf .ttc .otc）が見つかりません"
+msgstr ""
+
+#: gen_typst_fonts.go:32
+msgid "フォントのフォルダーのパス"
+msgstr ""
+
+#: gen_typst_fonts.go:86
+msgid "フォントの一覧を調べています…"
+msgstr ""
+
+#: gen_typst_fonts.go:94
+msgid "フォントの一覧を調べられませんでした: "
+msgstr ""
+
+#: gen_typst_fonts.go:32
+msgid "フォントの入ったフォルダーを選ぶ"
+msgstr ""
+
+#: gen_typst_fonts.go:48
+#, c-format
+msgid "フォントを %d 個追加しました%s"
+msgstr ""
+
+#: gen_typst_fonts.go:46
+#, c-format
+msgid "フォントを %d 個追加しました。%s"
+msgstr ""
+
+#: ui_settings.go:297
+msgid "フォントを変更しました"
+msgstr ""
+
+#: ui_settings.go:289
+msgid "フォントを読み込み中…"
+msgstr ""
+
+#: gen_typst_fonts.go:40
+msgid "フォントを追加しています…"
+msgstr ""
+
+#: ui_settings.go:443
+msgid "フォントサイズ"
+msgstr ""
+
+#: ui_settings.go:86
+msgid "フォントサイズは 8〜40 で指定してください"
+msgstr ""
+
+#: cp_problem.go:64
+msgid "ブラウザ"
+msgstr ""
+
+#: cp_debug.go:124
+msgid "ブレークポイント"
+msgstr ""
+
+#: ui_menubar.go:195
+msgid "ブレークポイントの切り替え"
+msgstr ""
+
+#: gen_bpinfo.go:100
+msgid "ブレークポイントの条件を外しました"
+msgstr ""
+
+#: ui_settings.go:489
+msgid "ブロックの先頭行を上に固定する"
+msgstr ""
+
+#: gen_gitcommit.go:106
+msgid "プッシュしました"
+msgstr ""
+
+#: ui_settings.go:438
+msgid "プリコンパイル済みヘッダー"
+msgstr ""
+
+#: ..\core\debug.go:192
+msgid "プログラムが正常終了しました"
+msgstr ""
+
+#: ..\core\debug.go:194
+msgid "プログラムが終了しました: "
+msgstr ""
+
+#: ..\dap\jdb.go:709
+msgid "プログラムが起動直後に終了しました"
+msgstr ""
+
+#: ..\dap\jdb.go:711
+msgid "プログラムの起動を待てませんでした"
+msgstr ""
+
+#: gen_newproject.go:237
+msgid "プロジェクトのファイルを開いてください"
+msgstr ""
+
+#: gen_project.go:155
+msgid "プロジェクトの種類がわかりません"
+msgstr ""
+
+#: ui_menubar.go:205
+msgid "プロジェクトをビルド"
+msgstr ""
+
+#: gen_newproject.go:227
+msgid "プロジェクトを作りました: "
+msgstr ""
+
+#: gen_newproject.go:204
+msgid "プロジェクトを作るフォルダ"
+msgstr ""
+
+#: gen_newproject.go:246
+msgid "プロジェクト（.csproj・pom.xml・build.gradle）が見つかりません"
+msgstr ""
+
+#: ..\dap\gdb.go:570
+#, c-format
+msgid "プロセス %d にアタッチできません: %v"
+msgstr ""
+
+#: ..\dap\gdb.go:558
+msgid "プロセス ID がありません"
+msgstr ""
+
+#: ui_menubar.go:188
+msgid "プロセスにアタッチ…"
+msgstr ""
+
+#: gen_attach.go:45
+msgid "プロセスの一覧を取得しています…"
+msgstr ""
+
+#: gen_attach.go:50
+msgid "プロセスの一覧を取得できません: "
+msgstr ""
+
+#: ui_menubar.go:248
+msgid "ヘルプ"
+msgstr ""
+
+#: sys_pdf_windows.go:261
+msgid "ページがありません"
+msgstr ""
+
+#: sys_ssh.go:80
+msgid "ホスト名に使えない文字があります: "
+msgstr ""
+
+#: sys_ssh.go:96
+msgid "ポート転送を始めました。リモートで jupyter lab を起動し、Notebook のカーネル選択で「リモートの Jupyter サーバーに接続…」から http://localhost:8888/?token=… を入れてください"
+msgstr ""
+
+#: gen_notebook_draw.go:225
+msgid "マークダウン"
+msgstr ""
+
+#: ui_settings.go:482
+msgid "ミニマップ"
+msgstr ""
+
+#: ui_settings.go:483
+msgid "ミニマップを表示する"
+msgstr ""
+
+#: gen_gitcommit.go:110
+msgid "メッセージ（Ctrl+Enter でコミット）"
+msgstr ""
+
+#: ui_settings.go:449
+msgid "メニューやボタンの文字のフォントです。空なら自動で選びます。"
+msgstr ""
+
+#: ..\sense\memory.go:116
+#, c-format
+msgid "メモリ: %s（大きさが実行時に決まるので合計は出せません）"
+msgstr ""
+
+#: ..\sense\memory.go:111
+#, c-format
+msgid "メモリ: 約 %s（%s）"
+msgstr ""
+
+#: cp_problem.go:53
+#, c-format
+msgid "メモリ制限 %d MiB"
+msgstr ""
+
+#: ui_statusbar.go:199
+msgid "ライブ プレビュー"
+msgstr ""
+
+#: gen_notebook_keys.go:268
+msgid "リモート: "
+msgstr ""
+
+#: gen_kernel.go:35
+msgid "リモートの Jupyter サーバーに接続…"
+msgstr ""
+
+#: ..\jupyter\remote.go:136
+msgid "リモートのカーネルが応答しません"
+msgstr ""
+
+#: ..\jupyter\remote.go:164
+msgid "リモートのカーネルとの接続が切れました: "
+msgstr ""
+
+#: ..\core\typst.go:130
+#, c-format
+msgid "リリースに %s がありません"
+msgstr ""
+
+#: gen_panel.go:129
+msgid "ログ"
+msgstr ""
+
+#: gen_panel.go:131
+msgid "ログ ●"
+msgstr ""
+
+#: gen_bpinfo.go:117
+msgid "ログ: "
+msgstr ""
+
+#: gen_logpanel.go:186
+msgid "ログをすべてコピーしました"
+msgstr ""
+
+#: gen_logpanel.go:188
+msgid "ログをコピーしました"
+msgstr ""
+
+#: ..\core\tasks.go:83
+msgid "ログインが必要です。設定の「AtCoder セッション」にブラウザの REVEL_SESSION を入れてください"
+msgstr ""
+
+#: cp_wait.go:146
+msgid "ログインしていません（セッションが古いか、値が違います）"
+msgstr ""
+
+#: ui_menubar.go:201
+msgid "ログポイント…"
+msgstr ""
+
+#: gen_bpinfo.go:95
+msgid "ログポイントと条件・ヒット回数を一緒に使うと、その条件のときだけ表示します"
+msgstr ""
+
+#: gen_bpinfo.go:75
+msgid "ログポイント（例: i = {i}）— 止まらずにメッセージを出す。空にすると外します"
+msgstr ""
+
+#: ..\dap\gdb.go:459
+msgid "ローカル"
+msgstr ""
+
+#: gen_history.go:155
+#, c-format
+msgid "ローカル履歴: %s（%d 件）"
+msgstr ""
+
+#: ui_menubar.go:140
+msgid "ローカル履歴…"
+msgstr ""
+
+#: gen_layout.go:112
+msgid "ワークスペース"
+msgstr ""
+
+#: sys_discord.go:173
+msgid "ワークスペース: "
+msgstr ""
+
+#: gen_tree.go:210
+msgid "ワークスペースからフォルダーを削除"
+msgstr ""
+
+#: gen_workspace.go:84
+msgid "ワークスペースから外しました: "
+msgstr ""
+
+#: gen_tree.go:212
+msgid "ワークスペースにフォルダーを追加…"
+msgstr ""
+
+#: gen_workspace.go:61
+msgid "ワークスペースに追加しました: "
+msgstr ""
+
+#: gen_workspace.go:99
+msgid "ワークスペースに追加するフォルダー"
+msgstr ""
+
+#: gen_workspace.go:146
+msgid "ワークスペースのファイルを読めません: "
+msgstr ""
+
+#: gen_workspace.go:190
+msgid "ワークスペースのファイル名"
+msgstr ""
+
+#: gen_workspace.go:51
+msgid "ワークスペースの別のフォルダーの中（または外）にあるので追加できません"
+msgstr ""
+
+#: ui_menubar.go:105
+msgid "ワークスペースを保存…"
+msgstr ""
+
+#: gen_workspace.go:205
+msgid "ワークスペースを保存しました: "
+msgstr ""
+
+#: gen_workspace.go:134
+msgid "ワークスペースを開きました: "
+msgstr ""
+
+#: gen_debug.go:213
+msgid "一時停止"
+msgstr ""
+
+#: cp_debug.go:138
+msgid "一時停止中  "
+msgstr ""
+
+#: gen_debug.go:584
+msgid "一時停止中だけ式を評価できます\n"
+msgstr ""
+
+#: radgix_install.go:181
+msgid "一致しました"
+msgstr ""
+
+#: radgix_install.go:183
+msgid "一致しません。別のファイルか、改ざんされた可能性があります"
+msgstr ""
+
+#: gen_tabdrop.go:71
+msgid "上に分割"
+msgstr ""
+
+#: cp_problem.go:35
+msgid "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"
+msgstr ""
+
+#: radgix_install.go:211
+msgid "上記を理解し、自分の責任でインストールします"
+msgstr ""
+
+#: gen_tabdrop.go:71
+msgid "下に分割"
+msgstr ""
+
+#: gen_datastats.go:341
+msgid "下の表の □ を押すと、その列のグラフが出ます"
+msgstr ""
+
+#: ..\core\run.go:81
+msgid "不正なメモリアクセス (0xC0000005) — 配列外参照など"
+msgstr ""
+
+#: cp_vizview.go:148
+msgid "並べ直す"
+msgstr ""
+
+#: gen_hex.go:576
+#, c-format
+msgid "位置 0x%X (%d) / %d バイト　　u8 %d　i8 %d"
+msgstr ""
+
+#: gen_tree.go:269
+msgid "作れませんでした: "
+msgstr ""
+
+#: radgix.go:180
+msgid "作れませんでした（id は英小文字・数字・. _ - の 2〜64 文字）: "
+msgstr ""
+
+#: ml_models.go:618
+msgid "作成: "
+msgstr ""
+
+#: gen_typst_fonts.go:99
+msgid "使うときは  #set text(font: \"名前\")  と書く。\n\n追加したフォントの置き場所:\n"
+msgstr ""
+
+#: ..\core\lint_toml.go:267
+#, c-format
+msgid "使えないエスケープ \\%c です"
+msgstr ""
+
+#: sys_gpu.go:212
+#, c-format
+msgid "使用率 %d%%　メモリ %.1f / %.1f GB　%d°C"
+msgstr ""
+
+#: gen_debug.go:214
+msgid "例外"
+msgstr ""
+
+#: gen_bpinfo.go:176
+msgid "例外が投げられたときに止まります（C++ の throw・Python の例外）"
+msgstr ""
+
+#: gen_bpinfo.go:178
+msgid "例外では止まらないようにしました"
+msgstr ""
+
+#: ui_menubar.go:183
+msgid "例外で停止"
+msgstr ""
+
+#: ui_menubar.go:106
+msgid "保存"
+msgstr ""
+
+#: gen_layout.go:286
+msgid "保存 / 名前を付けて保存"
+msgstr ""
+
+#: ..\editor\bigfile.go:152
+msgid "保存されていた変更が壊れています"
+msgstr ""
+
+#: cp_actions.go:38
+msgid "保存されていない変更があります。破棄して新規作成しますか？"
+msgstr ""
+
+#: cp_actions.go:74
+msgid "保存されていない変更があります。破棄して開きますか？"
+msgstr ""
+
+#: gen_history.go:140
+msgid "保存したファイルを開いてください（履歴は保存のたびに残ります）"
+msgstr ""
+
+#: gen_files.go:319
+msgid "保存しています…"
+msgstr ""
+
+#: cp_actions.go:90
+msgid "保存しました"
+msgstr ""
+
+#: cp_actions.go:121
+msgid "保存しました: "
+msgstr ""
+
+#: ui_settings.go:486
+msgid "保存時に整形"
+msgstr ""
+
+#: ..\core\lint_toml.go:415
+#, c-format
+msgid "値 '%s' を読めません（文字列は \" で囲みます）"
+msgstr ""
+
+#: ..\core\lint_toml.go:327
+msgid "値がありません"
+msgstr ""
+
+#: cp_debug.go:127
+msgid "停止"
+msgstr ""
+
+#: radgix_ui.go:304
+msgid "停止: "
+msgstr ""
+
+#: radgix_ui.go:183
+msgid "停止中"
+msgstr ""
+
+#: gen_debug.go:221
+#, c-format
+msgid "停止中（%s）"
+msgstr ""
+
+#: cp_stress.go:284
+#, c-format
+msgid "停止（%d 件 一致）"
+msgstr ""
+
+#: ui_menubar.go:129
+msgid "元に戻す"
+msgstr ""
+
+#: gen_history.go:267
+msgid "元に戻せる一括置換はありません"
+msgstr ""
+
+#: gen_debug.go:115
+msgid "先にファイルを保存してください"
+msgstr ""
+
+#: gen_typst_cmd.go:65
+msgid "先にファイルを保存してください（PDF は同じフォルダーに作ります）"
+msgstr ""
+
+#: gen_tasks.go:411
+msgid "先にフォルダーを開いてください"
+msgstr ""
+
+#: gen_search_replace.go:54
+msgid "先に検索してください（検索が終わってから置換できます）"
+msgstr ""
+
+#: cp_panels.go:165
+#, c-format
+msgid "先頭 %d 行だけ表示しています"
+msgstr ""
+
+#: ..\core\typst_fonts.go:70
+msgid "入れられなかったファイル: "
+msgstr ""
+
+#: cp_debug.go:290
+msgid "入力"
+msgstr ""
+
+#: ml_graph.go:186
+msgid "入力 "
+msgstr ""
+
+#: ml_graph.go:211
+msgid "入力  "
+msgstr ""
+
+#: cp_vizparse.go:86
+msgid "入力が空です"
+msgstr ""
+
+#: ui_settings.go:457
+msgid "入力中にエラー・警告を表示する"
+msgstr ""
+
+#: ui_settings.go:456
+msgid "入力中のエラー表示"
+msgstr ""
+
+#: gen_search.go:193
+msgid "全置換"
+msgstr ""
+
+#: gen_dataview.go:268
+msgid "内容"
+msgstr ""
+
+#: gen_notebook_draw.go:337
+msgid "再検索"
+msgstr ""
+
+#: cp_wait.go:95
+msgid "再試行待ち…"
+msgstr ""
+
+#: gen_notebook_draw.go:229
+msgid "再起動"
+msgstr ""
+
+#: cp_panels.go:403
+msgid "出力"
+msgstr ""
+
+#: ml_graph.go:231
+msgid "出力 "
+msgstr ""
+
+#: ml_graph.go:215
+msgid "出力  "
+msgstr ""
+
+#: cp_panels.go:424
+msgid "出力 — "
+msgstr ""
+
+#: gen_notebook_draw.go:233
+msgid "出力をクリア"
+msgstr ""
+
+#: gen_notebook_draw.go:177
+msgid "出力をコピーしました"
+msgstr ""
+
+#: gen_split.go:48
+msgid "分割するには、タブを 2 つ以上開いてください"
+msgstr ""
+
+#: gen_tree.go:215
+msgid "切り取り"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "列"
+msgstr ""
+
+#: ui_settings.go:829
+msgid "初期値を読み込みました（保存するまで反映されません）"
+msgstr ""
+
+#: ui_settings.go:766
+msgid "初期値を読み込む"
+msgstr ""
+
+#: gen_tree.go:229
+msgid "削除"
+msgstr ""
+
+#: gen_tree.go:311
+msgid "削除できませんでした: "
+msgstr ""
+
+#: ui_menubar.go:157
+msgid "前の問題へ"
+msgstr ""
+
+#: gen_notebook_draw.go:231
+msgid "割り込み"
+msgstr ""
+
+#: ..\sense\memory_go.go:18
+msgid "参照"
+msgstr ""
+
+#: ..\sense\memory_py.go:12
+msgid "参照 8 B"
+msgstr ""
+
+#: ui_settings.go:494
+msgid "参照の数"
+msgstr ""
+
+#: gen_refs.go:19
+msgid "参照を探すにはフォルダーを開いてください"
+msgstr ""
+
+#: sys_pdf_windows.go:127
+msgid "取り消されました"
+msgstr ""
+
+#: ui_toolbar.go:55
+msgid "取得"
+msgstr ""
+
+#: gen_tabdrop.go:71
+msgid "右に分割"
+msgstr ""
+
+#: gen_dataview.go:264
+msgid "名前"
+msgstr ""
+
+#: ui_settings.go:451
+msgid "名前の付いたファイルだけが対象です。"
+msgstr ""
+
+#: gen_tree.go:228
+msgid "名前の変更…"
+msgstr ""
+
+#: gen_newproject.go:44
+msgid "名前は英字で始め、英数字と _ - だけで 64 文字まで"
+msgstr ""
+
+#: ui_menubar.go:107
+msgid "名前を付けて保存…"
+msgstr ""
+
+#: gen_tree.go:292
+msgid "名前を変えられませんでした: "
+msgstr ""
+
+#: gen_panel.go:137
+msgid "問題"
+msgstr ""
+
+#: gen_panel.go:139
+#, c-format
+msgid "問題 %d"
+msgstr ""
+
+#: ui_settings.go:471
+msgid "問題の取得と提出に使うログイン情報（REVEL_SESSION の値）です。ブラウザの Cookie からコピーします。"
+msgstr ""
+
+#: gen_problems.go:85
+msgid "問題は見つかりませんでした"
+msgstr ""
+
+#: cp_actions.go:338
+msgid "問題を取得中…"
+msgstr ""
+
+#: ..\core\tasks.go:168
+#, c-format
+msgid "問題一覧が空です（開催前のコンテストかもしれません）: %s"
+msgstr ""
+
+#: ..\core\tasks.go:164
+#, c-format
+msgid "問題一覧の取得失敗: HTTP %d"
+msgstr ""
+
+#: cp_problem.go:82
+msgid "問題文が保存されていません。もう一度「取得」すると表示されます。"
+msgstr ""
+
+#: cp_stress.go:243
+msgid "回数"
+msgstr ""
+
+#: ui_body.go:66
+msgid "図"
+msgstr ""
+
+#: gen_dataview.go:264
+msgid "型"
+msgstr ""
+
+#: gen_dataview.go:237
+msgid "型: "
+msgstr ""
+
+#: gen_dataview.go:347
+msgid "型ごと: "
+msgstr ""
+
+#: gen_cleanup.go:99
+#, c-format
+msgid "型ブラウザー: %s（%d 型）"
+msgstr ""
+
+#: gen_cleanup.go:71
+#, c-format
+msgid "型ブラウザー: 名前空間を選ぶ（%d）"
+msgstr ""
+
+#: radgix_ui.go:255
+msgid "場所"
+msgstr ""
+
+#: cp_debug.go:297
+msgid "変数"
+msgstr ""
+
+#: gen_notebook_vars.go:92
+msgid "変数はまだありません"
+msgstr ""
+
+#: gen_notebook_vars.go:65
+msgid "変数を読めませんでした"
+msgstr ""
+
+#: gen_git.go:236
+msgid "変更 "
+msgstr ""
+
+#: gen_encoding.go:118
+msgid "変更が保存されていません。保存するか元に戻してから開き直してください"
+msgstr ""
+
+#: ui_settings.go:452
+msgid "変更するとすぐ自動で保存する"
+msgstr ""
+
+#: ui_settings.go:739
+msgid "変更済み"
+msgstr ""
+
+#: ui_settings.go:112
+msgid "外部チェッカー: "
+msgstr ""
+
+#: ui_settings.go:108
+msgid "外部チェッカーの JSON が読めません: "
+msgstr ""
+
+#: ui_settings.go:466
+msgid "外部チェッカーの追加（JSON）"
+msgstr ""
+
+#: gen_bigfile.go:17
+#, c-format
+msgid "大きいファイルを準備しています…（%s）"
+msgstr ""
+
+#: gen_dataview.go:264
+msgid "大きさ"
+msgstr ""
+
+#: gen_dataview.go:237
+msgid "大きさ: "
+msgstr ""
+
+#: ..\core\typst_fonts.go:119
+msgid "大きすぎるか、ファイルではありません"
+msgstr ""
+
+#: cp_vizview.go:527
+msgid "大きすぎるので描きません"
+msgstr ""
+
+#: ui_settings.go:492
+msgid "字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。"
+msgstr ""
+
+#: ui_settings.go:493
+msgid "字下げの縦線を表示する"
+msgstr ""
+
+#: gen_panel.go:125
+msgid "学習グラフ"
+msgstr ""
+
+#: gen_lsp.go:278
+msgid "定義が見つかりませんでした"
+msgstr ""
+
+#: ui_settings.go:495
+msgid "定義の横に参照の数を表示する"
+msgstr ""
+
+#: ..\editor\menu.go:64
+msgid "定義へ移動"
+msgstr ""
+
+#: ui_settings.go:460
+msgid "定義へ移動（F12・Ctrl+クリック、戻るは Alt+←）、型に基づく補完、エラー表示。その言語のファイルを開いた時だけ起動し、3 分使わないと止まります（動いている間は 1 つで数百 MB 使います）。"
+msgstr ""
+
+#: cp_panels.go:487
+msgid "実行"
+msgstr ""
+
+#: gen_tasks.go:323
+msgid "実行するタスクを選んでください"
+msgstr ""
+
+#: gen_activity.go:33
+msgid "実行とデバッグ"
+msgstr ""
+
+#: ui_palette.go:221
+#, c-format
+msgid "実行とデバッグに使う Python: %s"
+msgstr ""
+
+#: gen_debug.go:197
+msgid "実行中"
+msgstr ""
+
+#: cp_debug.go:148
+msgid "実行中…"
+msgstr ""
+
+#: gen_attach.go:35
+msgid "実行中のプロセスに接続します"
+msgstr ""
+
+#: cp_actions.go:240
+msgid "実行完了 "
+msgstr ""
+
+#: cp_debug.go:136
+msgid "実行時エラー: "
+msgstr ""
+
+#: cp_problem.go:50
+#, c-format
+msgid "実行時間制限 %g 秒"
+msgstr ""
+
+#: ..\dap\gdb.go:423
+msgid "実行開始に失敗: "
+msgstr ""
+
+#: ..\core\debug.go:466
+#, c-format
+msgid "実行開始に失敗: %v"
+msgstr ""
+
+#: cp_panels.go:138
+msgid "実際の出力"
+msgstr ""
+
+#: ui_settings.go:458
+msgid "実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。"
+msgstr ""
+
+#: ..\core\lint_markup.go:334
+msgid "宣言に ':' がありません"
+msgstr ""
+
+#: ui_settings.go:490
+msgid "対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。"
+msgstr ""
+
+#: ui_menubar.go:152
+msgid "展開する"
+msgstr ""
+
+#: ml_graph.go:218
+msgid "属性  "
+msgstr ""
+
+#: ..\core\lint_markup.go:230
+msgid "属性の引用符が閉じていません"
+msgstr ""
+
+#: ml_graph.go:309
+#, c-format
+msgid "層が多いので、最初の %d 行だけ描いています"
+msgstr ""
+
+#: gen_history.go:168
+msgid "履歴 "
+msgstr ""
+
+#: gen_gitgraph.go:127
+msgid "履歴（グラフ）"
+msgstr ""
+
+#: gen_tabdrop.go:71
+msgid "左に分割"
+msgstr ""
+
+#: radgix_tab.go:94
+msgid "左の一覧から拡張機能を選ぶと、ここに詳細が出ます。.rep ファイルをウィンドウにドロップしても入れられます。"
+msgstr ""
+
+#: gen_layout.go:289
+msgid "左上のロゴ"
+msgstr ""
+
+#: gen_diffview.go:238
+msgid "差分はありません"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "平均"
+msgstr ""
+
+#: gen_debug.go:637
+msgid "式を入力して Enter（一時停止中）"
+msgstr ""
+
+#: ..\core\lint_shell.go:244
+msgid "引用符 \" が閉じていません"
+msgstr ""
+
+#: ..\core\lint_shell.go:397
+msgid "引用符 $' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_shell.go:236
+msgid "引用符 ' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_shell.go:314
+msgid "引用符が閉じていません"
+msgstr ""
+
+#: ..\core\lint_yaml.go:162
+msgid "引用符で囲んだ値の後に余計な文字があります"
+msgstr ""
+
+#: gen_dataview.go:264
+msgid "形"
+msgstr ""
+
+#: gen_dataview.go:237
+msgid "形: "
+msgstr ""
+
+#: cp_vizparse.go:113
+msgid "形式を判別できませんでした。上のボタンで種類を選んでください"
+msgstr ""
+
+#: cp_stress.go:130
+msgid "愚直解"
+msgstr ""
+
+#: cp_stress.go:354
+msgid "愚直解の出力"
+msgstr ""
+
+#: ..\jupyter\pyenv.go:102
+msgid "手動"
+msgstr ""
+
+#: gen_pyenv_manual.go:75
+msgid "手動で追加した Python の環境を消しました"
+msgstr ""
+
+#: gen_pyenv_manual.go:69
+msgid "手動で追加した Python はありません"
+msgstr ""
+
+#: ui_settings.go:487
+msgid "手動の保存で整形する"
+msgstr ""
+
+#: ui_menubar.go:151
+msgid "折りたたむ"
+msgstr ""
+
+#: ui_menubar.go:82
+msgid "折り返し"
+msgstr ""
+
+#: ui_viewtoggles.go:15
+msgid "折り返し: オフ"
+msgstr ""
+
+#: ui_viewtoggles.go:13
+msgid "折り返し: オン"
+msgstr ""
+
+#: gen_split.go:169
+msgid "押すとこちらで開きます"
+msgstr ""
+
+#: radgix.go:167
+msgid "拡張パック (*.rep)"
+msgstr ""
+
+#: radgix_install.go:149
+msgid "拡張パックのインストール"
+msgstr ""
+
+#: radgix_install.go:151
+#, c-format
+msgid "拡張パックの更新（%s → %s）"
+msgstr ""
+
+#: radgix_install.go:58
+msgid "拡張パックを読めません。\n\n"
+msgstr ""
+
+#: radgix.go:167
+msgid "拡張パック（.rep）のパス"
+msgstr ""
+
+#: radgix.go:167
+msgid "拡張パック（.rep）を選ぶ"
+msgstr ""
+
+#: ui_settings.go:466
+msgid "拡張子ごとに内蔵の表へ足す・置き換えます。${file} はファイルのパス、\"stdin\": true なら入力中にも動きます。見つかった内蔵チェッカー: "
+msgstr ""
+
+#: gen_debug.go:659
+msgid "拡張機能"
+msgstr ""
+
+#: radgix_ui.go:228
+#, c-format
+msgid "拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n"
+msgstr ""
+
+#: radgix_install.go:274
+#, c-format
+msgid "拡張機能「%s」をインストールしました"
+msgstr ""
+
+#: radgix.go:187
+#, c-format
+msgid "拡張機能「%s」を作りました。main.js を保存すると、パネルとコマンドに出ます（「拡張機能を再読み込み」）"
+msgstr ""
+
+#: radgix_ui.go:200
+#, c-format
+msgid "拡張機能「%s」を削除しました"
+msgstr ""
+
+#: radgix_ui.go:193
+#, c-format
+msgid "拡張機能「%s」を削除しますか？（フォルダーごと消えます）"
+msgstr ""
+
+#: radgix.go:153
+msgid "拡張機能を読み込み直しました"
+msgstr ""
+
+#: gen_activity.go:37
+msgid "拡張機能（Radgix）"
+msgstr ""
+
+#: ..\core\lint_yaml.go:178
+msgid "括弧が閉じていません"
+msgstr ""
+
+#: ..\core\lint_yaml.go:307
+msgid "括弧の後に余計な文字があります"
+msgstr ""
+
+#: ui_settings.go:490
+msgid "括弧の色分け"
+msgstr ""
+
+#: ui_settings.go:491
+msgid "括弧を深さごとに色分けする"
+msgstr ""
+
+#: ui_settings.go:235
+msgid "探しています…"
+msgstr ""
+
+#: sys_ssh.go:103
+msgid "接続先（ユーザー@ホスト、または ~/.ssh/config の Host 名）"
+msgstr ""
+
+#: ml_graphview.go:93
+msgid "描くものがありません"
+msgstr ""
+
+#: ui_menubar.go:121
+msgid "提出用にコピー"
+msgstr ""
+
+#: ui_settings.go:500
+msgid "提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。"
+msgstr ""
+
+#: ui_settings.go:501
+msgid "提出用コピーで ACL を展開する"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "数値"
+msgstr ""
+
+#: gen_cleanup.go:38
+msgid "整えるところはありませんでした"
+msgstr ""
+
+#: gen_format.go:48
+msgid "整形している間に編集されたので、反映しませんでした"
+msgstr ""
+
+#: gen_format.go:51
+msgid "整形しました"
+msgstr ""
+
+#: gen_format.go:40
+#, c-format
+msgid "整形するには %s をインストールしてください"
+msgstr ""
+
+#: gen_format.go:46
+msgid "整形できませんでした: "
+msgstr ""
+
+#: ..\sense\memory_py.go:63
+msgid "文字"
+msgstr ""
+
+#: ui_menubar.go:108
+msgid "文字コード…"
+msgstr ""
+
+#: gen_encoding.go:188
+msgid "文字コードを指定して保存: Shift_JIS"
+msgstr ""
+
+#: gen_encoding.go:186
+msgid "文字コードを指定して保存: UTF-8"
+msgstr ""
+
+#: gen_encoding.go:187
+msgid "文字コードを指定して保存: UTF-8 (BOM 付き)"
+msgstr ""
+
+#: gen_encoding.go:185
+msgid "文字コードを指定して開き直す: Shift_JIS"
+msgstr ""
+
+#: gen_encoding.go:184
+msgid "文字コードを指定して開き直す: UTF-8"
+msgstr ""
+
+#: gen_encoding.go:183
+msgid "文字コード（今は "
+msgstr ""
+
+#: ..\core\lint_brackets.go:180
+msgid "文字列 \" が閉じていません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:298
+#, c-format
+msgid "文字列 %c が閉じていません"
+msgstr ""
+
+#: ..\core\lint_brackets.go:82
+msgid "文字列 ' が閉じていません"
+msgstr ""
+
+#: ..\core\lint_markup.go:358
+msgid "文字列が閉じていません"
+msgstr ""
+
+#: ..\core\lint_toml.go:239
+msgid "文字列に使えない制御文字があります"
+msgstr ""
+
+#: ui_menubar.go:100
+msgid "新しい Jupyter Notebook…"
+msgstr ""
+
+#: ui_menubar.go:231
+msgid "新しいターミナル"
+msgstr ""
+
+#: gen_layout.go:283
+msgid "新しいファイル"
+msgstr ""
+
+#: gen_tree.go:205
+msgid "新しいファイル…"
+msgstr ""
+
+#: ui_settings.go:440
+msgid "新しいファイルの初めの中身です。$0 がカーソルの位置になります。"
+msgstr ""
+
+#: gen_tree.go:206
+msgid "新しいフォルダ…"
+msgstr ""
+
+#: ui_palette.go:484
+msgid "新しい名前"
+msgstr ""
+
+#: radgix.go:172
+msgid "新しい拡張の id（英小文字・数字・. _ - の 2〜64 文字）"
+msgstr ""
+
+#: radgix_tab.go:103
+msgid "新しい拡張を作る"
+msgstr ""
+
+#: sys_update.go:145
+#, c-format
+msgid "新しい版 %s があります。インストーラを起動します…"
+msgstr ""
+
+#: sys_update.go:148
+#, c-format
+msgid "新しい版 %s があります（今は v%s）。ダウンロードのページを開きました"
+msgstr ""
+
+#: ui_settings.go:481
+msgid "新しい版を確認する"
+msgstr ""
+
+#: ui_menubar.go:117
+msgid "新規"
+msgstr ""
+
+#: ui_menubar.go:101
+msgid "新規プロジェクト…"
+msgstr ""
+
+#: gen_newproject.go:196
+msgid "新規プロジェクトの種類"
+msgstr ""
+
+#: radgix_ui.go:81
+msgid "新規作成"
+msgstr ""
+
+#: ui_menubar.go:109
+msgid "既定のアプリに設定…"
+msgstr ""
+
+#: ..\core\run.go:119
+#, c-format
+msgid "時間制限 %d ms 超過"
+msgstr ""
+
+#: ui_settings.go:81
+msgid "時間制限は 100 以上の整数で指定してください"
+msgstr ""
+
+#: ui_settings.go:436
+msgid "時間制限（ミリ秒）"
+msgstr ""
+
+#: ui_settings.go:480
+msgid "更新の確認"
+msgstr ""
+
+#: sys_update.go:40
+msgid "更新の確認はインストーラで入れた Radgin だけでできます"
+msgstr ""
+
+#: version.go:121
+msgid "更新を確認"
+msgstr ""
+
+#: ui_menubar.go:249
+msgid "更新を確認…"
+msgstr ""
+
+#: sys_update.go:56
+msgid "更新を確認しています…"
+msgstr ""
+
+#: sys_update.go:141
+msgid "更新を確認できませんでした: "
+msgstr ""
+
+#: radgix.go:208
+msgid "書き出しました: "
+msgstr ""
+
+#: radgix.go:215
+msgid "書き出す拡張機能（.rep）"
+msgstr ""
+
+#: radgix.go:205
+msgid "書き出せませんでした: "
+msgstr ""
+
+#: radgix.go:212
+msgid "書き出せる拡張機能がありません"
+msgstr ""
+
+#: ui_settings.go:438
+msgid "最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "最大"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "最小"
+msgstr ""
+
+#: gen_workspace.go:69
+msgid "最後のフォルダーは、メニューの「フォルダを閉じる」で閉じます"
+msgstr ""
+
+#: ui_menubar.go:141
+msgid "最後の一括置換を元に戻す"
+msgstr ""
+
+#: ui_menubar.go:158
+msgid "最後の編集位置へ"
+msgstr ""
+
+#: sys_update.go:143
+msgid "最新の版です（v"
+msgstr ""
+
+#: radgix_ui.go:185
+msgid "有効"
+msgstr ""
+
+#: radgix_tab.go:128
+msgid "有効にする"
+msgstr ""
+
+#: cp_vizview.go:148
+msgid "有向"
+msgstr ""
+
+#: cp_panels.go:138
+msgid "期待出力"
+msgstr ""
+
+#: ..\editor\bigfile.go:80
+msgid "未保存の変更の元になるコピーが見つかりません"
+msgstr ""
+
+#: radgix_install.go:179
+msgid "未入力（比較しません）"
+msgstr ""
+
+#: cp_wait.go:131
+msgid "未設定です（開催中でも公開されている問題は取得できます）"
+msgstr ""
+
+#: gen_bpinfo.go:111
+msgid "条件: "
+msgstr ""
+
+#: ..\dap\jdb.go:871
+#, c-format
+msgid "条件「%s」を評価できません: %v"
+msgstr ""
+
+#: ui_menubar.go:200
+msgid "条件付きブレークポイント…"
+msgstr ""
+
+#: gen_bpinfo.go:71
+msgid "条件（例: i == 100）— この式が真のときだけ止まる。空にすると外します"
+msgstr ""
+
+#: gen_debug.go:653
+msgid "検索"
+msgstr ""
+
+#: gen_layout.go:288
+msgid "検索 / 置換"
+msgstr ""
+
+#: gen_search.go:204
+#, c-format
+msgid "検索中… %d 件"
+msgstr ""
+
+#: gen_activity.go:31
+msgid "検索（Ctrl+Shift+F）"
+msgstr ""
+
+#: ml_graphview.go:91
+msgid "構造を組み立てています…"
+msgstr ""
+
+#: gen_dataview.go:530
+msgid "構造（図）"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "標準偏差"
+msgstr ""
+
+#: radgix_ui.go:262
+msgid "権限（外すと、その API は使えなくなります）"
+msgstr ""
+
+#: gen_datastats.go:253
+msgid "欠損"
+msgstr ""
+
+#: ui_menubar.go:156
+msgid "次の問題へ"
+msgstr ""
+
+#: gen_search.go:78
+msgid "正規表現が正しくありません: "
+msgstr ""
+
+#: ui_palette.go:242
+msgid "比較: 現在のファイルを別のファイルと比較…"
+msgstr ""
+
+#: ui_palette.go:237
+msgid "比較: 現在のファイルを最後のコミットと比較"
+msgstr ""
+
+#: ui_statusbar.go:34
+msgid "汎用"
+msgstr ""
+
+#: ui_menubar.go:90
+msgid "汎用モード"
+msgstr ""
+
+#: gen_layout.go:312
+msgid "汎用モード  ·  v"
+msgstr ""
+
+#: gen_mode.go:387
+msgid "汎用モード — ロゴを押すと競プロモードに戻ります"
+msgstr ""
+
+#: ui.go:330
+msgid "汎用モード — 左上のロゴで競プロモードに切り替え"
+msgstr ""
+
+#: ui_palette.go:326
+msgid "決定: "
+msgstr ""
+
+#: sys_gpu.go:224
+#, c-format
+msgid "注意: VRAM が 90% を超えています（OOM に注意）"
+msgstr ""
+
+#: sys_gpu.go:219
+#, c-format
+msgid "注意: このままだと約 %.0f 秒で VRAM が一杯"
+msgstr ""
+
+#: ui_viewtoggles.go:43
+msgid "滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）"
+msgstr ""
+
+#: ui_viewtoggles.go:41
+msgid "滑らかな描画: オン（ディスプレイと同じ回数だけ描き直します）"
+msgstr ""
+
+#: cp_vizview.go:130
+msgid "点"
+msgstr ""
+
+#: cp_vizparse.go:288
+#, c-format
+msgid "点 %d 個"
+msgstr ""
+
+#: cp_vizparse.go:111
+msgid "点の集まりとして読めません（「N」+ N 行の「x y」）"
+msgstr ""
+
+#: radgix_ui.go:187
+msgid "無効"
+msgstr ""
+
+#: radgix_tab.go:130
+msgid "無効にする"
+msgstr ""
+
+#: gen_diffview.go:184
+msgid "無題"
+msgstr ""
+
+#: gen_history.go:167
+msgid "現在との差分を見る"
+msgstr ""
+
+#: gen_notebook_draw.go:333
+msgid "環境を探しています…"
+msgstr ""
+
+#: gen_pyenv_manual.go:44
+msgid "環境を追加しました: "
+msgstr ""
+
+#: cp_stress.go:130
+msgid "生成プログラム"
+msgstr ""
+
+#: cp_stress.go:266
+msgid "生成プログラムが作ったランダムな入力で、エディタの解答と愚直解の出力を比べます。違いが出たらその入力を表示します。"
+msgstr ""
+
+#: ..\editor\livemd.go:88
+msgid "画像: "
+msgstr ""
+
+#: i18n.go:48
+msgid "画面の言語"
+msgstr ""
+
+#: ui_settings.go:445
+msgid "画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"
+msgstr ""
+
+#: ..\core\run.go:90
+#, c-format
+msgid "異常終了 (0x%08X)"
+msgstr ""
+
+#: radgix_install.go:163
+msgid "発行元"
+msgstr ""
+
+#: sys_gpu.go:239
+msgid "直近 10 分"
+msgstr ""
+
+#: gen_tree.go:224
+msgid "相対パスをコピー"
+msgstr ""
+
+#: cp_wait.go:163
+msgid "確認"
+msgstr ""
+
+#: cp_wait.go:144
+msgid "確認できません: "
+msgstr ""
+
+#: cp_wait.go:134
+msgid "確認中…"
+msgstr ""
+
+#: gen_drop.go:89
+msgid "移動"
+msgstr ""
+
+#: ui_palette.go:267
+msgid "移動: C# の型ブラウザー（DLL の型を開く）"
+msgstr ""
+
+#: ui_palette.go:276
+msgid "移動: ファイル内の関数・クラスへ移動"
+msgstr ""
+
+#: ui_palette.go:277
+msgid "移動: フォルダー内の関数・クラスへ移動"
+msgstr ""
+
+#: ui_palette.go:260
+msgid "移動: 前の問題へ"
+msgstr ""
+
+#: ui_palette.go:258
+msgid "移動: 参照を検索"
+msgstr ""
+
+#: ui_palette.go:262
+msgid "移動: 戻る"
+msgstr ""
+
+#: ui_palette.go:263
+msgid "移動: 最後の編集位置へ"
+msgstr ""
+
+#: ui_palette.go:259
+msgid "移動: 次の問題へ"
+msgstr ""
+
+#: ui_palette.go:244
+msgid "移動: 行へ移動"
+msgstr ""
+
+#: ui_palette.go:261
+msgid "移動: 進む"
+msgstr ""
+
+#: cp_vizview.go:134
+msgid "種類"
+msgstr ""
+
+#: ui_settings.go:464
+msgid "空なら自動で探します。"
+msgstr ""
+
+#: ..\sense\memory_rust.go:30
+msgid "空の Vec 24 B"
+msgstr ""
+
+#: gen_hex.go:569
+msgid "空のファイル（0 バイト）"
+msgstr ""
+
+#: ..\sense\memory_py.go:49
+msgid "空のリスト 56 B"
+msgstr ""
+
+#: sys_discord.go:176
+msgid "競プロ"
+msgstr ""
+
+#: version.go:93
+msgid "競プロ & 汎用エディタ  ·  v"
+msgstr ""
+
+#: sys_discord.go:178
+msgid "競プロ: "
+msgstr ""
+
+#: ui_menubar.go:88
+msgid "競プロモード"
+msgstr ""
+
+#: gen_mode.go:389
+msgid "競プロモード — F5 テスト · F6 実行 · F8 デバッグ"
+msgstr ""
+
+#: ui_settings.go:463
+msgid "競プロモードで clangd を使う"
+msgstr ""
+
+#: gen_layout.go:289
+msgid "競プロモードに戻る"
+msgstr ""
+
+#: ui_settings.go:447
+msgid "等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"
+msgstr ""
+
+#: ui_settings.go:478
+msgid "終わったときの通知"
+msgstr ""
+
+#: ui_menubar.go:78
+msgid "終了"
+msgstr ""
+
+#: ..\core\run.go:92
+#, c-format
+msgid "終了コード %d"
+msgstr ""
+
+#: ..\core\lint_markup.go:174
+#, c-format
+msgid "終了タグ </%s が閉じていません"
+msgstr ""
+
+#: gen_dataview.go:526
+msgid "統計・グラフ"
+msgstr ""
+
+#: ui_menubar.go:190
+msgid "続行"
+msgstr ""
+
+#: ui_menubar.go:128
+msgid "編集"
+msgstr ""
+
+#: ui_palette.go:283
+msgid "編集: クイック フィックス（import を追加）"
+msgstr ""
+
+#: ui_palette.go:264
+msgid "編集: コードの整理（未使用 import・行末の空白・整形）"
+msgstr ""
+
+#: ui_palette.go:284
+msgid "編集: ドキュメントの整形"
+msgstr ""
+
+#: ui_palette.go:265
+msgid "編集: ローカル履歴（保存した版を見る・戻す）"
+msgstr ""
+
+#: ui_palette.go:282
+msgid "編集: 名前の変更"
+msgstr ""
+
+#: ui_palette.go:266
+msgid "編集: 最後の一括置換を元に戻す"
+msgstr ""
+
+#: ui_findbar.go:222
+msgid "置換"
+msgstr ""
+
+#: ui_findbar.go:227
+msgid "置換後"
+msgstr ""
+
+#: gen_search.go:190
+msgid "置換（正規表現なら $1 が使えます）"
+msgstr ""
+
+#: i18n.go:25
+#, c-format
+msgid "翻訳ファイルの %d 件を使えませんでした（書式が原文と違います）: %s"
+msgstr ""
+
+#: i18n.go:23
+#, c-format
+msgid "翻訳ファイルを読めません: %v"
+msgstr ""
+
+#: cp_vizview.go:130
+msgid "自動"
+msgstr ""
+
+#: ui_settings.go:417
+msgid "自動: "
+msgstr ""
+
+#: ui_menubar.go:80
+msgid "自動保存"
+msgstr ""
+
+#: ui_autosave.go:49
+msgid "自動保存: オフ"
+msgstr ""
+
+#: ui_autosave.go:47
+msgid "自動保存: オン（変更するとすぐ保存）"
+msgstr ""
+
+#: ui_settings.go:450
+msgid "自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）"
+msgstr ""
+
+#: ui_settings.go:448
+msgid "自動（HackGen35 Console → Cascadia Mono → Consolas）"
+msgstr ""
+
+#: ui_settings.go:415
+msgid "自動（PATH → C:\\Program Files\\LLVM）"
+msgstr ""
+
+#: cp_extras.go:73
+msgid "苦手な問題に記録しました（コマンドパレットの「AtCoder: 苦手な問題」で見られます）"
+msgstr ""
+
+#: gen_typst.go:262
+#, c-format
+msgid "行 %d: %s"
+msgstr ""
+
+#: ..\core\lint_toml.go:90
+msgid "行の終わりに余計な文字があります"
+msgstr ""
+
+#: ui_menubar.go:145
+msgid "行を複製"
+msgstr ""
+
+#: ui_menubar.go:136
+msgid "行コメントの切り替え"
+msgstr ""
+
+#: ui_palette.go:341
+msgid "行番号を入力してください"
+msgstr ""
+
+#: ..\core\lint_toml.go:189
+#, c-format
+msgid "表 [%s] が重複しています"
+msgstr ""
+
+#: gen_dataview.go:528
+msgid "表に戻る"
+msgstr ""
+
+#: cp_vizview.go:157
+msgid "表示"
+msgstr ""
+
+#: ui_palette.go:235
+msgid "表示: Markdown のライブ表示の切り替え"
+msgstr ""
+
+#: ui_palette.go:268
+msgid "表示: Zen モードの切り替え"
+msgstr ""
+
+#: ui_palette.go:288
+msgid "表示: すべて展開する"
+msgstr ""
+
+#: ui_palette.go:287
+msgid "表示: すべて折りたたむ"
+msgstr ""
+
+#: ui_palette.go:280
+msgid "表示: アウトライン"
+msgstr ""
+
+#: ui_palette.go:216
+msgid "表示: エディターを上下に分割"
+msgstr ""
+
+#: ui_palette.go:269
+msgid "表示: エディターを中央に寄せる"
+msgstr ""
+
+#: ui_palette.go:215
+msgid "表示: エディターを左右に分割"
+msgstr ""
+
+#: ui_palette.go:272
+msgid "表示: ズームをもとに戻す"
+msgstr ""
+
+#: ui_palette.go:270
+msgid "表示: ズームを大きく"
+msgstr ""
+
+#: ui_palette.go:271
+msgid "表示: ズームを小さく"
+msgstr ""
+
+#: ui_palette.go:281
+msgid "表示: ソース管理"
+msgstr ""
+
+#: ui_palette.go:278
+msgid "表示: タスク一覧（TODO・FIXME）"
+msgstr ""
+
+#: ui_palette.go:279
+msgid "表示: フォルダー内を検索"
+msgstr ""
+
+#: ui_palette.go:217
+msgid "表示: ログを表示"
+msgstr ""
+
+#: ui_palette.go:273
+msgid "表示: 問題パネルを開く"
+msgstr ""
+
+#: ui_palette.go:286
+msgid "表示: 展開する"
+msgstr ""
+
+#: ui_palette.go:285
+msgid "表示: 折りたたむ"
+msgstr ""
+
+#: ui_palette.go:233
+msgid "表示: 折り返しの切り替え"
+msgstr ""
+
+#: ui_palette.go:236
+msgid "表示: 滑らかな描画（ディスプレイと同じ fps）の切り替え"
+msgstr ""
+
+#: ui_palette.go:213
+msgid "表示: 設定を開く"
+msgstr ""
+
+#: ui_settings.go:485
+msgid "補完の確定で import を足す"
+msgstr ""
+
+#: ui_settings.go:484
+msgid "補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。"
+msgstr ""
+
+#: ..\core\lint_toml.go:317
+msgid "複数行の文字列が閉じていません"
+msgstr ""
+
+#: ..\sense\memory_jsts.go:63
+msgid "要素"
+msgstr ""
+
+#: ..\sense\memory_jsts.go:103
+msgid "要素 8 B"
+msgstr ""
+
+#: gen_dataview.go:264
+msgid "要素数"
+msgstr ""
+
+#: gen_dataview.go:237
+msgid "要素数: "
+msgstr ""
+
+#: gen_search.go:206
+msgid "見つかりません"
+msgstr ""
+
+#: ui_settings.go:692
+msgid "見つかりませんでした"
+msgstr ""
+
+#: ui_settings.go:245
+#, c-format
+msgid "見つかりません（%s）"
+msgstr ""
+
+#: cp_stress.go:130
+msgid "解答"
+msgstr ""
+
+#: cp_extras.go:91
+msgid "解説"
+msgstr ""
+
+#: ui_settings.go:445
+msgid "言語"
+msgstr ""
+
+#: ui_settings.go:474
+msgid "言語のアイコン、開いているファイルとフォルダの名前、経過時間を VS Code と同じように表示します。"
+msgstr ""
+
+#: ui_settings.go:460
+msgid "言語サーバー"
+msgstr ""
+
+#: ui_settings.go:125
+msgid "言語サーバー: "
+msgstr ""
+
+#: ui_settings.go:121
+msgid "言語サーバーの JSON が読めません: "
+msgstr ""
+
+#: ui_settings.go:468
+msgid "言語サーバーの追加（JSON）"
+msgstr ""
+
+#: cp_extras.go:104
+msgid "計算量の目安: "
+msgstr ""
+
+#: gen_activity.go:40
+msgid "設定"
+msgstr ""
+
+#: radgix_install.go:48
+msgid "設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。"
+msgstr ""
+
+#: radgix_install.go:46
+msgid "設定は有効になっています。Radgin を再起動すると使えるようになります。"
+msgstr ""
+
+#: ui_settings.go:193
+msgid "設定を保存しました"
+msgstr ""
+
+#: ui_settings.go:195
+msgid "設定を保存しました。Radgix（拡張機能）の設定は、Radgin を再起動すると反映されます"
+msgstr ""
+
+#: gen_view.go:69
+msgid "設定を保存できませんでした: "
+msgstr ""
+
+#: ui_settings.go:582
+msgid "設定を検索（例: フォント、エラー、clangd）"
+msgstr ""
+
+#: version.go:57
+msgid "設定フォルダ"
+msgstr ""
+
+#: radgix_ui.go:234
+msgid "許可して有効にする"
+msgstr ""
+
+#: radgix_install.go:166
+msgid "説明"
+msgstr ""
+
+#: gen_problems.go:90
+msgid "警告"
+msgstr ""
+
+#: gen_tree.go:220
+msgid "貼り付け"
+msgstr ""
+
+#: ui_settings.go:480
+msgid "起動時に 1 日 1 回、新しい版がないか GitHub を確認します（インストーラで入れた場合）。"
+msgstr ""
+
+#: gen_launch.go:139
+msgid "起動構成を使うにはフォルダーを開いてください"
+msgstr ""
+
+#: ui_menubar.go:208
+msgid "起動構成を選ぶ（launch.json）"
+msgstr ""
+
+#: gen_quickfix.go:10
+msgid "追加しました: "
+msgstr ""
+
+#: gen_quickfix.go:13
+msgid "追加できる import はありません（カーソルの位置の名前に足りないものがありません）"
+msgstr ""
+
+#: ui_settings.go:462
+msgid "通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。"
+msgstr ""
+
+#: ui_settings.go:385
+msgid "連携"
+msgstr ""
+
+#: gen_bpinfo.go:130
+msgid "選ぶと削除"
+msgstr ""
+
+#: gen_diffview.go:196
+msgid "選んだファイル"
+msgstr ""
+
+#: ui_menubar.go:143
+msgid "選択"
+msgstr ""
+
+#: ui_palette.go:274
+msgid "選択: 選択範囲を拡大"
+msgstr ""
+
+#: ui_palette.go:275
+msgid "選択: 選択範囲を縮小"
+msgstr ""
+
+#: gen_hex.go:342
+msgid "選択したバイトを 16 進数でコピーしました"
+msgstr ""
+
+#: sys_folder_windows.go:35
+msgid "選択ダイアログを開けません"
+msgstr ""
+
+#: ui_menubar.go:146
+msgid "選択範囲を拡大"
+msgstr ""
+
+#: ui_menubar.go:147
+msgid "選択範囲を縮小"
+msgstr ""
+
+#: ..\core\lint_toml.go:439
+msgid "配列が閉じていません"
+msgstr ""
+
+#: ..\core\lint_toml.go:362
+msgid "配列の ',' か ']' が必要です"
+msgstr ""
+
+#: radgix_install.go:174
+msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
+msgstr ""
+
+#: ui_settings.go:479
+msgid "長い処理が終わったら知らせる"
+msgstr ""
+
+#: ui_settings.go:496
+msgid "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。"
+msgstr ""
+
+#: ui_settings.go:497
+msgid "長い行をウィンドウ内で折り返す"
+msgstr ""
+
+#: version.go:129
+msgid "閉じる"
+msgstr ""
+
+#: gen_problems.go:114
+msgid "開いているファイルに問題は見つかっていません"
+msgstr ""
+
+#: ui_settings.go:475
+msgid "開いているファイルを Discord のプロフィールに表示する"
+msgstr ""
+
+#: cp_actions.go:68
+msgid "開きました: "
+msgstr ""
+
+#: gen_tree.go:202
+msgid "開く"
+msgstr ""
+
+#: ui_menubar.go:118
+msgid "開く…"
+msgstr ""
+
+#: cp_wait.go:169
+msgid "開催中のコンテストを取得するためのものです。ブラウザで AtCoder にログインし、開発者ツール（F12）→ Application → Cookies → atcoder.jp の REVEL_SESSION の値を貼り付けます。パスワードと同じくらい大事な値なので、人に見せないでください。"
+msgstr ""
+
+#: cp_stress.go:234
+msgid "開始"
+msgstr ""
+
+#: gen_debug.go:214
+msgid "開始時"
+msgstr ""
+
+#: ..\core\tasks.go:109
+#, c-format
+msgid "開始時刻が読めません: %s"
+msgstr ""
+
+#: gen_bpinfo.go:146
+#, c-format
+msgid "関数 %s にブレークポイントを置きました"
+msgstr ""
+
+#: gen_bpinfo.go:157
+#, c-format
+msgid "関数 %s のブレークポイントを外しました"
+msgstr ""
+
+#: gen_outline.go:80
+msgid "関数やクラスが見つかりません"
+msgstr ""
+
+#: gen_bpinfo.go:132
+msgid "関数ブレークポイント"
+msgstr ""
+
+#: ui_menubar.go:203
+msgid "関数ブレークポイント…"
+msgstr ""
+
+#: ui_settings.go:494
+msgid "関数・クラス・メソッドなどの定義の行の右端に、「N 個の参照」と出します（そのファイルの中で、名前が使われている数）。押すと参照の一覧が開きます。大きなファイル（512 KB 超）では出しません。"
+msgstr ""
+
+#: gen_bpinfo.go:126
+msgid "関数名（例: main, Solver::solve）"
+msgstr ""
+
+#: gen_datastats.go:198
+msgid "集計しています…"
+msgstr ""
+
+#: cp_vizview.go:150
+msgid "順に線で結ぶ"
+msgstr ""
+
+#: radgix_install.go:158
+#, c-format
+msgid "（%.1f KB、%d ファイル）"
+msgstr ""
+
+#: ..\jupyter\ipynb.go:174
+#, c-format
+msgid "（%s の出力は表示できません）"
+msgstr ""
+
+#: ..\core\lint_markup.go:82
+msgid "（'&' は &amp; と書きます）"
+msgstr ""
+
+#: gen_dataview.go:252
+msgid "（1 MB を超える行なので整形しません）"
+msgstr ""
+
+#: ..\dap\jdb.go:387
+msgid "（1000 個まで表示）"
+msgstr ""
+
+#: gen_dataview.go:256
+msgid "（JSON として読めません）"
+msgstr ""
+
+#: gen_launch.go:150
+msgid "（Radgin では使われません）"
+msgstr ""
+
+#: gen_hex.go:597
+msgid "（Tab で切替）"
+msgstr ""
+
+#: gen_pyenv_manual.go:46
+msgid "（ipykernel はまだ入っていません）"
+msgstr ""
+
+#: cp_panels.go:95
+msgid "（なし）"
+msgstr ""
+
+#: ..\editor\hover.go:311
+#, c-format
+msgid "（ほか %d 件）"
+msgstr ""
+
+#: gen_typst.go:270
+#, c-format
+msgid "（ほか %s）"
+msgstr ""
+
+#: ml_graphview.go:290
+msgid "（ほかの情報はありません）"
+msgstr ""
+
+#: ml_graph.go:422
+msgid "（サブグラフ）"
+msgstr ""
+
+#: ml_graph.go:420
+msgid "（テンソル）"
+msgstr ""
+
+#: gen_hex.go:586
+msgid "（リトルエンディアン）"
+msgstr ""
+
+#: gen_lsp.go:335
+msgid "（休止中）"
+msgstr ""
+
+#: gen_cleanup.go:36
+#, c-format
+msgid "（使われていない import を %d 件消しました: %s）"
+msgstr ""
+
+#: cp_actions.go:360
+msgid "（保存していたコードを開きました）"
+msgstr ""
+
+#: gen_typst.go:287
+msgid "（保存すると反映）"
+msgstr ""
+
+#: gen_folder_mem.go:82
+#, c-format
+msgid "（前回のタブ %d 個を開きました）"
+msgstr ""
+
+#: gen_cleanup.go:63
+msgid "（名前空間なし）"
+msgstr ""
+
+#: gen_search.go:210
+msgid "（多すぎるので打ち切りました）"
+msgstr ""
+
+#: gen_lsp.go:331
+msgid "（失敗）"
+msgstr ""
+
+#: gen_debug.go:450
+msgid "（実行中）"
+msgstr ""
+
+#: ..\core\lint_markup.go:80
+msgid "（対応する開始タグがありません）"
+msgstr ""
+
+#: ..\core\run.go:121
+msgid "（強制終了）"
+msgstr ""
+
+#: ui_settings.go:250
+msgid "（探しています…）"
+msgstr ""
+
+#: ml_graph.go:331
+msgid "（最上位）"
+msgstr ""
+
+#: gen_mdpreview.go:60
+msgid "（空のファイル）"
+msgstr ""
+
+#: cp_problem.go:140
+msgid "（空）"
+msgstr ""
+
+#: cp_vizparse.go:266
+msgid "（親の列）"
+msgstr ""
+
+#: gen_lsp.go:333
+msgid "（起動中）"
+msgstr ""
+
+#: ml_graph.go:158
+msgid "（重み）"
+msgstr ""
+
+#: gen_search_replace.go:112
+#, c-format
+msgid "（開いているタブの %d 個はまだ保存していません）"
+msgstr ""
+
+#: ..\core\lint_markup.go:78
+msgid "（開始タグと終了タグが対応していません）"
+msgstr ""
+
+#: gen_termview.go:66
+msgid "＋ で新しいターミナルを開きます"
+msgstr ""
+
+#: gen_bpinfo.go:125
+msgid "＋ 関数ブレークポイントを追加…"
+msgstr ""
+

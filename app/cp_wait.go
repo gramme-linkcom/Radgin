@@ -37,14 +37,14 @@ func (u *UI) waitIfNotStarted(err error, query string) bool {
 		if u.waitTries > 0 && u.waitTries < waitMaxTries {
 			u.waitTries++
 			u.wait = &contestWait{query: query, start: time.Now().Add(waitRetry - waitDelay)}
-			u.status(fmt.Sprintf("まだ問題が見えません。再試行します（%d/%d）", u.waitTries, waitMaxTries), msgNormal)
+			u.status(fmt.Sprintf(tr("まだ問題が見えません。再試行します（%d/%d）"), u.waitTries, waitMaxTries), msgNormal)
 			return true
 		}
 		u.waitTries = 0
 		return false
 	}
 	u.wait = &contestWait{query: query, contest: ns.Contest, start: ns.Start}
-	u.status(fmt.Sprintf("%s の開始（%s）を待っています。始まったら自動で取得します（Esc でやめる）",
+	u.status(fmt.Sprintf(tr("%s の開始（%s）を待っています。始まったら自動で取得します（Esc でやめる）"),
 		ns.Contest, ns.Start.Local().Format("1/2 15:04")), msgNormal)
 	return true
 }
@@ -92,13 +92,13 @@ func (u *UI) waitLabel(gtx layout.Context) layout.Dimensions {
 	var s string
 	switch {
 	case w.contest == "":
-		s = "再試行待ち…"
+		s = tr("再試行待ち…")
 	case left <= 0:
-		s = w.contest + " 開始！取得中…"
+		s = trf("%s 開始！取得中…", w.contest)
 	case left >= 24*time.Hour:
-		s = fmt.Sprintf("%s 開始まで %d日 %s", w.contest, int(left.Hours())/24, clock(left%(24*time.Hour)))
+		s = fmt.Sprintf(tr("%s 開始まで %d日 %s"), w.contest, int(left.Hours())/24, clock(left%(24*time.Hour)))
 	default:
-		s = fmt.Sprintf("%s 開始まで %s", w.contest, clock(left))
+		s = fmt.Sprintf(tr("%s 開始まで %s"), w.contest, clock(left))
 	}
 	h := gtx.Dp(28)
 	d := centerY(gtx, h, func(gtx layout.Context) layout.Dimensions {
@@ -128,10 +128,10 @@ func cleanSession(s string) string {
 func (u *UI) checkLogin() {
 	sess := cleanSession(u.sEd["session"].Text())
 	if sess == "" {
-		u.sWho = "未設定です（開催中でも公開されている問題は取得できます）"
+		u.sWho = tr("未設定です（開催中でも公開されている問題は取得できます）")
 		return
 	}
-	u.sWho = "確認中…"
+	u.sWho = tr("確認中…")
 	go func() {
 		e := core.New()
 		s := u.eng.GetSettings()
@@ -141,11 +141,11 @@ func (u *UI) checkLogin() {
 		u.post(func() {
 			switch {
 			case err != nil:
-				u.sWho = "確認できません: " + err.Error()
+				u.sWho = tr("確認できません: ") + err.Error()
 			case name == "":
-				u.sWho = "ログインしていません（セッションが古いか、値が違います）"
+				u.sWho = tr("ログインしていません（セッションが古いか、値が違います）")
 			default:
-				u.sWho = "✓ " + name + " としてログイン中"
+				u.sWho = trf("✓ %s としてログイン中", name)
 			}
 		})
 	}()
@@ -156,22 +156,22 @@ func (u *UI) sessionRow(gtx layout.Context) layout.Dimensions {
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-					return u.field(gtx, u.sEd["session"], fieldOpt{mono: true, size: 12, hint: "REVEL_SESSION の値（空なら未ログイン）"})
+					return u.field(gtx, u.sEd["session"], fieldOpt{mono: true, size: 12, hint: tr("REVEL_SESSION の値（空なら未ログイン）")})
 				}),
 				hspace(8),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &u.bSWho, btnOpt{kind: bkKey, text: "確認", textSz: 12})
+					return u.button(gtx, &u.bSWho, btnOpt{kind: bkKey, text: tr("確認"), textSz: 12})
 				}),
 			)
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			c := theme.Fg3
-			txt := "開催中のコンテストを取得するためのものです。ブラウザで AtCoder にログインし、開発者ツール（F12）→ Application → Cookies → atcoder.jp の REVEL_SESSION の値を貼り付けます。パスワードと同じくらい大事な値なので、人に見せないでください。"
+			txt := tr("開催中のコンテストを取得するためのものです。ブラウザで AtCoder にログインし、開発者ツール（F12）→ Application → Cookies → atcoder.jp の REVEL_SESSION の値を貼り付けます。パスワードと同じくらい大事な値なので、人に見せないでください。")
 			if u.sWho != "" {
 				txt = u.sWho
 				if strings.HasPrefix(u.sWho, "✓") {
 					c = theme.AC
-				} else if u.sWho != "確認中…" {
+				} else if u.sWho != tr("確認中…") {
 					c = theme.WA
 				}
 			}

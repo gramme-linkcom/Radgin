@@ -7,8 +7,8 @@ func (u *UI) quickFix() {
 		return
 	}
 	if desc, ok := ed.AddImportAtCaret(); ok {
-		u.status("追加しました: "+desc, msgNormal)
+		u.status(tr("追加しました: ")+desc, msgNormal)
 		return
 	}
-	u.status("追加できる import はありません（カーソルの位置の名前に足りないものがありません）", msgNormal)
+	u.status(tr("追加できる import はありません（カーソルの位置の名前に足りないものがありません）"), msgNormal)
 }

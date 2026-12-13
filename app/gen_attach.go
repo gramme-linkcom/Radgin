@@ -20,7 +20,7 @@ import (
 func (u *UI) attachProcess() {
 	d := &u.gdbg
 	if d.active || d.starting {
-		u.status("デバッグ中です。先に停止してください（Shift+F5）", msgBad)
+		u.status(tr("デバッグ中です。先に停止してください（Shift+F5）"), msgBad)
 		return
 	}
 	first := "cpp"
@@ -32,22 +32,22 @@ func (u *UI) attachProcess() {
 		for _, k := range dap.AttachKinds {
 			k := k
 			if (k.Lang == first) == (pass == 0) {
-				items = append(items, palItem{label: k.Label, detail: "実行中のプロセスに接続します",
+				items = append(items, palItem{label: k.Label, detail: tr("実行中のプロセスに接続します"),
 					run: func(layout.Context) { u.pickProcess(k.Lang, k.Label) }})
 			}
 		}
 	}
-	u.pickFrom("アタッチするプログラムの種類", items)
+	u.pickFrom(tr("アタッチするプログラムの種類"), items)
 }
 
 // pickProcess lists the running processes (found in the background).
 func (u *UI) pickProcess(lang, label string) {
-	u.status("プロセスの一覧を取得しています…", msgNormal)
+	u.status(tr("プロセスの一覧を取得しています…"), msgNormal)
 	go func() {
 		ps, err := dap.Processes()
 		u.post(func() {
 			if err != nil {
-				u.status("プロセスの一覧を取得できません: "+err.Error(), msgBad)
+				u.status(tr("プロセスの一覧を取得できません: ")+err.Error(), msgBad)
 				return
 			}
 			me := os.Getpid()
@@ -61,7 +61,7 @@ func (u *UI) pickProcess(lang, label string) {
 					run: func(layout.Context) { u.attachTo(lang, p) }})
 			}
 			u.status("", msgNormal)
-			u.pickFrom(label+": アタッチするプロセス（名前や PID で絞り込めます）", items)
+			u.pickFrom(label+tr(": アタッチするプロセス（名前や PID で絞り込めます）"), items)
 		})
 	}()
 }
@@ -86,9 +86,9 @@ func (u *UI) attachTo(lang string, p dap.Proc) {
 		}
 	}
 	u.resetDebugView()
-	u.dbgLog("console", "▶ "+p.Name+"（PID "+strconv.Itoa(p.PID)+"）にアタッチします\n")
+	u.dbgLog("console", trf("▶ %s（PID %d）にアタッチします\n", p.Name, p.PID))
 	if len(bps) == 0 {
-		u.dbgLog("console", "  ブレークポイントがありません。ソースの行番号の左をクリックして付けてください（停止は Shift+F5 でアタッチを解除します）\n")
+		u.dbgLog("console", tr("  ブレークポイントがありません。ソースの行番号の左をクリックして付けてください（停止は Shift+F5 でアタッチを解除します）\n"))
 	}
 	u.beginSession(func(setup func(*dap.Session)) (*dap.Session, error) {
 		return dap.StartAttach(p.PID, lang, bps, opt, setup)

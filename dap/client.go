@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"radgin/i18n"
 	"strconv"
 	"strings"
 	"sync"
@@ -96,7 +97,7 @@ func (c *dapClient) readLoop() {
 		c.pending = map[int]func(*Message){}
 		c.mu.Unlock()
 		for _, fn := range p {
-			fn(&Message{Type: "response", Success: false, Message: "デバッガとの接続が切れました"})
+			fn(&Message{Type: "response", Success: false, Message: i18n.T("デバッガとの接続が切れました")})
 		}
 		if c.onClose != nil {
 			c.onClose(err)

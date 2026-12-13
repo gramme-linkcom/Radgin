@@ -54,7 +54,7 @@ func parseLaunch(data []byte) ([]launchCfg, error) {
 		} `json:"configurations"`
 	}
 	if err := json.Unmarshal(core.StripJSONC(data), &f); err != nil {
-		return nil, errors.New("launch.json を読めません: " + err.Error())
+		return nil, errors.New(tr("launch.json を読めません: ") + err.Error())
 	}
 	var out []launchCfg
 	for _, c := range f.Configurations {
@@ -136,10 +136,10 @@ func (u *UI) pickLaunch() {
 		u.status(err.Error(), msgBad)
 		return
 	case u.gen.root == "":
-		u.status("起動構成を使うにはフォルダーを開いてください", msgNormal)
+		u.status(tr("起動構成を使うにはフォルダーを開いてください"), msgNormal)
 		return
 	case len(cfgs) == 0:
-		u.askConfirm("このフォルダーには launch.json（または構成）がありません。雛形を作って開きますか？", u.openLaunchFile)
+		u.askConfirm(tr("このフォルダーには launch.json（または構成）がありません。雛形を作って開きますか？"), u.openLaunchFile)
 		return
 	}
 	var items []palItem
@@ -147,18 +147,18 @@ func (u *UI) pickLaunch() {
 		c := c
 		detail := c.Type
 		if c.Lang == "" {
-			detail += "（Radgin では使われません）"
+			detail += tr("（Radgin では使われません）")
 		}
 		if c.Name == u.S.Launch {
-			detail += "  ✓ 選択中"
+			detail += tr("  ✓ 選択中")
 		}
 		items = append(items, palItem{label: c.Name, detail: detail, run: func(layout.Context) {
 			u.S.Launch = c.Name
 			u.stateDirty = true
-			u.status("F5 の起動構成: "+c.Name, msgNormal)
+			u.status(tr("F5 の起動構成: ")+c.Name, msgNormal)
 		}})
 	}
-	u.pickFrom("F5 で使う起動構成を選んでください", items)
+	u.pickFrom(tr("F5 で使う起動構成を選んでください"), items)
 }
 
 const launchTemplate = `{

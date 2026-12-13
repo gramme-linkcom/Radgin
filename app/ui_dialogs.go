@@ -80,7 +80,7 @@ func (u *UI) confirmDialog(gtx layout.Context) {
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return u.button(gtx, &c.bNo, btnOpt{text: "キャンセル"})
+							return u.button(gtx, &c.bNo, btnOpt{text: tr("キャンセル")})
 						}),
 						hspace(6),
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {

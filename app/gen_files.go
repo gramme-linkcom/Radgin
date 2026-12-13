@@ -29,10 +29,10 @@ func readTextFile(path string) (text []byte, crlf, bom bool, err error) {
 		return nil, false, false, err
 	}
 	if fi.IsDir() {
-		return nil, false, false, fmt.Errorf("%s はフォルダです", filepath.Base(path))
+		return nil, false, false, fmt.Errorf(tr("%s はフォルダです"), filepath.Base(path))
 	}
 	if fi.Size() > maxOpenBytes {
-		return nil, false, false, fmt.Errorf("%s は大きすぎます（%d MB まで）", filepath.Base(path), maxOpenBytes>>20)
+		return nil, false, false, fmt.Errorf(tr("%s は大きすぎます（%d MB まで）"), filepath.Base(path), maxOpenBytes>>20)
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -157,7 +157,7 @@ func (u *UI) openPath(path string) {
 		return
 	}
 	u.addTab(t)
-	u.status("開きました: "+path, msgNormal)
+	u.status(tr("開きました: ")+path, msgNormal)
 }
 
 // addTab shows a newly opened tab.
@@ -240,7 +240,7 @@ func (u *UI) genOpenFile() {
 		rc.Close()
 		u.post(func() {
 			if name == "" {
-				u.status("ファイルのパスを取得できませんでした", msgBad)
+				u.status(tr("ファイルのパスを取得できませんでした"), msgBad)
 				return
 			}
 			u.openPath(name)
@@ -251,7 +251,7 @@ func (u *UI) genOpenFile() {
 func (u *UI) genOpenFolder() {
 	hwnd := u.hwnd
 	go func() {
-		dir, err := pickFolder(hwnd, "フォルダを開く")
+		dir, err := pickFolder(hwnd, tr("フォルダを開く"))
 		u.post(func() {
 			if err != nil {
 				if err != errCancelled {
@@ -302,7 +302,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 		if err := t.hex.save(); err != nil {
 			u.status(err.Error(), msgBad)
 		} else if !quiet {
-			u.status("保存しました", msgNormal)
+			u.status(tr("保存しました"), msgNormal)
 		}
 		return
 	}
@@ -316,7 +316,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 	path := t.path
 	big := t.ed.Buf.NBytes > 8<<20
 	if big {
-		u.status("保存しています…", msgNormal)
+		u.status(tr("保存しています…"), msgNormal)
 	}
 	if len(historyList(path)) == 0 {
 		historyKeep(path, 0) // the first save also keeps what the file was
@@ -340,7 +340,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 			u.rgxEmit("save", path)
 			u.stateDirty = true
 			if !quiet {
-				u.status("保存しました", msgNormal)
+				u.status(tr("保存しました"), msgNormal)
 			}
 		})
 	}
@@ -390,7 +390,7 @@ func (u *UI) saveTabAs(t *genTab) {
 			t.ed.Relex()
 			u.refreshDirOf(name)
 			u.stateDirty = true
-			u.status("保存しました: "+name, msgNormal)
+			u.status(tr("保存しました: ")+name, msgNormal)
 		})
 	}()
 }
@@ -433,7 +433,7 @@ func (u *UI) closeTab(i int) {
 		u.stateDirty = true
 	}
 	if g.tabs[i].dirty() {
-		u.askConfirm(g.tabs[i].name()+" は保存されていません。変更を破棄して閉じますか？", do)
+		u.askConfirm(trf("%s は保存されていません。変更を破棄して閉じますか？", g.tabs[i].name()), do)
 		return
 	}
 	do()

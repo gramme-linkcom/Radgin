@@ -70,12 +70,12 @@ func (u *UI) problemMeta(gtx layout.Context, p *Problem) layout.Dimensions {
 	if x.bWeak.Clicked(gtx) {
 		x.weak = core.ToggleWeak(core.Weak{Title: p.Title, URL: p.URL, Diff: x.diff, At: time.Now()})
 		if x.weak {
-			u.status("苦手な問題に記録しました（コマンドパレットの「AtCoder: 苦手な問題」で見られます）", msgGood)
+			u.status(tr("苦手な問題に記録しました（コマンドパレットの「AtCoder: 苦手な問題」で見られます）"), msgGood)
 		}
 	}
-	weakText := "☆ 苦手に記録"
+	weakText := tr("☆ 苦手に記録")
 	if x.weak {
-		weakText = "★ 苦手に記録済み"
+		weakText = tr("★ 苦手に記録済み")
 	}
 	return layout.Inset{Top: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
@@ -88,7 +88,7 @@ func (u *UI) problemMeta(gtx layout.Context, p *Problem) layout.Dimensions {
 						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, diffColor(x.diff), fmt.Sprintf("● Diff %d（%s）  ", x.diff, core.ColorOf(x.diff)))
 					}),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &x.bEditorial, btnOpt{text: "解説", icon: theme.IconExt, iconPx: 12, textSz: 11.5, iconRight: true})
+						return u.button(gtx, &x.bEditorial, btnOpt{text: tr("解説"), icon: theme.IconExt, iconPx: 12, textSz: 11.5, iconRight: true})
 					}),
 					hspace(6),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -101,7 +101,7 @@ func (u *UI) problemMeta(gtx layout.Context, p *Problem) layout.Dimensions {
 					return layout.Dimensions{}
 				}
 				return layout.Inset{Top: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, "計算量の目安: "+x.hint)
+					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, tr("計算量の目安: ")+x.hint)
 				})
 			}),
 		)

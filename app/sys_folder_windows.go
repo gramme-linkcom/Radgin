@@ -32,7 +32,7 @@ func pickPath(owner uintptr, title string, folder bool, filterName, filter strin
 	hr, _, _ := ole32.NewProc("CoCreateInstance").Call(uintptr(unsafe.Pointer(&clsid)), 0, 1, // CLSCTX_INPROC_SERVER
 		uintptr(unsafe.Pointer(&iid)), uintptr(unsafe.Pointer(&dlg)))
 	if hr != 0 || dlg == nil {
-		return "", errors.New("選択ダイアログを開けません")
+		return "", errors.New(tr("選択ダイアログを開けません"))
 	}
 	defer comCall(dlg, 2) // Release
 
@@ -62,7 +62,7 @@ func pickPath(owner uintptr, title string, folder bool, filterName, filter strin
 	defer comCall(item, 2)
 	var str *uint16
 	if comCall(item, 5, 0x80058000, uintptr(unsafe.Pointer(&str))) != 0 || str == nil { // GetDisplayName(SIGDN_FILESYSPATH)
-		return "", errors.New("パスを取得できません")
+		return "", errors.New(tr("パスを取得できません"))
 	}
 	path := syscall.UTF16ToString(unsafe.Slice(str, 32768))
 	ole32.NewProc("CoTaskMemFree").Call(uintptr(unsafe.Pointer(str)))

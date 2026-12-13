@@ -1,5 +1,7 @@
 package sense
 
+import "radgin/i18n"
+
 // ---- JavaScript and TypeScript
 
 var typedArrays = map[string]float64{"Int8Array": 1, "Uint8Array": 1, "Uint8ClampedArray": 1, "Int16Array": 2,
@@ -58,11 +60,11 @@ func (m *memScan) js(v []tok, name string, depth int) (mem, bool) {
 		if len(args) == 2 {
 			return m.jsMap(args[1], n, depth)
 		}
-		return leaf("要素", 8).times(n, 0, 16), true
+		return leaf(i18n.T("要素"), 8).times(n, 0, 16), true
 	default:
 		return mem{}, false
 	}
-	r := leaf("要素", 8).times(n, 0, 16)
+	r := leaf(i18n.T("要素"), 8).times(n, 0, 16)
 	for _, l := range links[1:] {
 		g, ga, ok := call(l)
 		switch {
@@ -74,7 +76,7 @@ func (m *memScan) js(v []tok, name string, depth int) (mem, bool) {
 				fill = ga[0]
 			}
 			if el, ok := m.js(trimParens(fill), "", depth+1); ok && len(fill) > 0 {
-				r = el.shared(n, 8, 16, "⚠ 全部の行が同じ配列です（Array.from({length: n}, () => …) で作りましょう）")
+				r = el.shared(n, 8, 16, i18n.T("⚠ 全部の行が同じ配列です（Array.from({length: n}, () => …) で作りましょう）"))
 			}
 		case g == "map" && len(ga) == 1:
 			return m.jsMap(ga[0], n, depth)
@@ -97,8 +99,8 @@ func (m *memScan) jsMap(f []tok, n count, depth int) (mem, bool) {
 	body := trimParens(f[k+1:])
 	el, ok := m.js(body, "", depth+1)
 	if !ok {
-		el = leaf("要素", 0)
-		el.elem = "要素 8 B"
+		el = leaf(i18n.T("要素"), 0)
+		el.elem = i18n.T("要素 8 B")
 	}
 	return el.times(n, 8, 16), true
 }

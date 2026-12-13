@@ -1,10 +1,10 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strconv"
 	"strings"
 )
@@ -43,7 +43,7 @@ func dotnetSDKMajor() int {
 	return best
 }
 
-var errNoSDK = errors.New(".NET SDK が見つかりません（ランタイムだけでは C# をビルドできません）。https://dotnet.microsoft.com/download から SDK を入れてください")
+var errNoSDK = i18n.Err(i18n.N(".NET SDK が見つかりません（ランタイムだけでは C# をビルドできません）。https://dotnet.microsoft.com/download から SDK を入れてください"))
 
 // dotnetFileCommand is the command line that runs one .cs file.
 func dotnetFileCommand(path string, sh shell) (string, error) {

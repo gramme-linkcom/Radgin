@@ -20,9 +20,9 @@ import (
 
 func (u *UI) debugInputName() string {
 	if u.S.DebugInput < 0 || u.S.DebugInput >= len(u.S.Tests) {
-		return "カスタム入力（実行タブ）"
+		return tr("カスタム入力（実行タブ）")
 	}
-	return fmt.Sprintf("サンプル %d", u.S.DebugInput+1)
+	return fmt.Sprintf(tr("サンプル %d"), u.S.DebugInput+1)
 }
 
 func (u *UI) debugInputText() string {
@@ -45,9 +45,9 @@ func (u *UI) startDebug(input *string) {
 	code := u.ed.Text()
 	u.busy = true
 	u.tab = tabDebug
-	u.dbg = debugState{code: code, status: "デバッグビルド中…", statusKind: "running", last: map[string]string{}}
+	u.dbg = debugState{code: code, status: tr("デバッグビルド中…"), statusKind: "running", last: map[string]string{}}
 	u.dbgOut.SetText("")
-	u.status("デバッグビルド中…", msgNormal)
+	u.status(tr("デバッグビルド中…"), msgNormal)
 	bps := u.ed.Breakpoints()
 	info := u.cpBreakpointSpecs()
 	go func() {
@@ -60,11 +60,11 @@ func (u *UI) startDebug(input *string) {
 				return
 			}
 			if !u.applyCompile(c) {
-				u.dbg.status, u.dbg.statusKind = "コンパイルエラー", "error"
+				u.dbg.status, u.dbg.statusKind = tr("コンパイルエラー"), "error"
 				return
 			}
 			u.dbg.active = true
-			u.status("デバッグ中", msgNormal)
+			u.status(tr("デバッグ中"), msgNormal)
 		})
 	}()
 }
@@ -121,21 +121,21 @@ func (u *UI) onEngineEvent(name string, data interface{}) {
 		for _, v := range st.Locals {
 			u.dbg.now["L0:"+v.Name] = v.Value
 		}
-		why := map[string]string{"breakpoint-hit": "ブレークポイント", "end-stepping-range": "ステップ",
-			"function-finished": "ステップアウト", "signal-received": "シグナル " + st.Signal}[st.Reason]
+		why := map[string]string{"breakpoint-hit": tr("ブレークポイント"), "end-stepping-range": tr("ステップ"),
+			"function-finished": tr("ステップアウト"), "signal-received": tr("シグナル ") + st.Signal}[st.Reason]
 		if why == "" {
-			why = "停止"
+			why = tr("停止")
 		}
 		where := fmt.Sprintf("main.cpp:%d  %s", st.Line, st.Func)
 		if !st.InMain {
-			where = "ソース外  " + st.Func
+			where = tr("ソース外  ") + st.Func
 		}
 		u.dbg.status, u.dbg.statusKind = why+"  ·  "+where, "paused"
 		if st.Reason == "signal-received" {
 			u.dbg.statusKind = "error"
-			u.status("実行時エラー: "+st.Signal, msgBad)
+			u.status(tr("実行時エラー: ")+st.Signal, msgBad)
 		} else {
-			u.status("一時停止中  "+where, msgNormal)
+			u.status(tr("一時停止中  ")+where, msgNormal)
 		}
 		if st.InMain {
 			u.ed.SetDebugLine(st.Line)
@@ -145,7 +145,7 @@ func (u *UI) onEngineEvent(name string, data interface{}) {
 		u.refreshWatches()
 	case "debug:running":
 		u.dbg.paused = false
-		u.dbg.status, u.dbg.statusKind = "実行中…", "running"
+		u.dbg.status, u.dbg.statusKind = tr("実行中…"), "running"
 	case "debug:exited":
 		ex, _ := data.(core.DebugExit)
 		u.dbg.active, u.dbg.paused = false, false
@@ -287,14 +287,14 @@ func (u *UI) debugPanel(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
-					layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, "入力", theme.Fg3) }),
+					layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, tr("入力"), theme.Fg3) }),
 					hspace(10),
 					layout.Rigid(u.debugInputSelect),
 				)
 			}),
 			vspace(10),
 			layout.Rigid(u.debugStatusBox),
-			u.cap("変数"),
+			u.cap(tr("変数")),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				if len(u.dbg.locals) == 0 {
 					return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12, theme.Fg4, "—")
@@ -313,7 +313,7 @@ func (u *UI) debugPanel(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
 				})
 			}),
-			u.cap("ウォッチ"),
+			u.cap(tr("ウォッチ")),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				var ch []layout.FlexChild
 				for i, w := range u.S.Watches {
@@ -329,13 +329,13 @@ func (u *UI) debugPanel(gtx layout.Context) layout.Dimensions {
 					}))
 				}
 				ch = append(ch, vspace(6), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.field(gtx, &u.watchEd, fieldOpt{hint: "+ 式を追加して Enter", mono: true, size: 12})
+					return u.field(gtx, &u.watchEd, fieldOpt{hint: tr("+ 式を追加して Enter"), mono: true, size: 12})
 				}))
 				return dim(gtx, stale, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
 				})
 			}),
-			u.cap("コールスタック"),
+			u.cap(tr("コールスタック")),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				if len(u.dbg.frames) == 0 {
 					return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12, theme.Fg4, "—")
@@ -349,7 +349,7 @@ func (u *UI) debugPanel(gtx layout.Context) layout.Dimensions {
 				}
 				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
 			}),
-			u.cap("stdout（フラッシュ済みの分）"),
+			u.cap(tr("stdout（フラッシュ済みの分）")),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.outBox(gtx, &u.dbgOut, false, theme.Fg) }),
 		)
 	})
@@ -402,7 +402,7 @@ func (u *UI) frameRow(gtx layout.Context, b *widget.Clickable, f core.DebugFrame
 func (u *UI) debugStatusBox(gtx layout.Context) layout.Dimensions {
 	s := u.dbg.status
 	if s == "" {
-		s = "F9 か行番号クリックでブレークポイント、F8 で開始"
+		s = tr("F9 か行番号クリックでブレークポイント、F8 で開始")
 	}
 	bar, tc := theme.Line2, theme.Fg3
 	switch u.dbg.statusKind {
@@ -455,9 +455,9 @@ func (u *UI) debugInputSelect(gtx layout.Context) layout.Dimensions {
 	theme.FillRound(gtx, r, gtx.Dp(5), theme.Bg3)
 	theme.StrokeRound(gtx, r, gtx.Dp(5), 1, theme.Line2)
 	for k, o := range opts {
-		name := "カスタム入力（実行タブ）"
+		name := tr("カスタム入力（実行タブ）")
 		if o >= 0 {
-			name = fmt.Sprintf("サンプル %d", o+1)
+			name = fmt.Sprintf(tr("サンプル %d"), o+1)
 		}
 		cur := o == u.S.DebugInput || (o == -1 && (u.S.DebugInput < 0 || u.S.DebugInput >= len(u.S.Tests)))
 		theme.At(gtx, gtx.Dp(4), gtx.Dp(4)+k*rowH, func(gtx layout.Context) layout.Dimensions {

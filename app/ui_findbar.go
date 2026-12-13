@@ -144,7 +144,7 @@ func (u *UI) findBar(gtx layout.Context) layout.Dimensions {
 	if fb.bAll.Clicked(gtx) {
 		u.cur().SetSearch(fb.query.Text(), fb.matchCase)
 		if n := u.cur().ReplaceAll(fb.with.Text()); n > 0 {
-			u.status(fmt.Sprintf("%d 件置換しました", n), msgNormal)
+			u.status(fmt.Sprintf(tr("%d 件置換しました"), n), msgNormal)
 		}
 	}
 	if fb.bClose.Clicked(gtx) {
@@ -179,9 +179,9 @@ func (u *UI) findBar(gtx layout.Context) layout.Dimensions {
 	switch {
 	case fb.query.Len() == 0:
 	case total == 0:
-		count, countC = "見つかりません", theme.WA
+		count, countC = tr("見つかりません"), theme.WA
 	case cur == 0:
-		count = fmt.Sprintf("%d 件", total)
+		count = fmt.Sprintf(tr("%d 件"), total)
 	default:
 		count = fmt.Sprintf("%d / %d", cur, total)
 	}
@@ -208,7 +208,7 @@ func (u *UI) findBar(gtx layout.Context) layout.Dimensions {
 		caseC = theme.Amber
 	}
 	rows := []layout.FlexChild{row(
-		fieldBox(&fb.query, "検索"),
+		fieldBox(&fb.query, tr("検索")),
 		hspace(4),
 		b(&fb.bCase, btnOpt{text: "Aa", color: caseC, h: 26}),
 		b(&fb.bPrev, btnOpt{kind: bkIcon, icon: theme.IconUp, h: 26, iconPx: 14, off: total == 0}),
@@ -219,15 +219,15 @@ func (u *UI) findBar(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, countC, count)
 		}),
 		layout.Flexed(1, layout.Spacer{}.Layout),
-		b(&fb.bShowRep, btnOpt{text: "置換", subtle: !fb.repl, h: 26}),
+		b(&fb.bShowRep, btnOpt{text: tr("置換"), subtle: !fb.repl, h: 26}),
 		b(&fb.bClose, btnOpt{kind: bkIcon, icon: theme.IconX, h: 26, iconPx: 14, color: theme.Fg3}),
 	)}
 	if fb.repl {
 		rows = append(rows, row(
-			fieldBox(&fb.with, "置換後"),
+			fieldBox(&fb.with, tr("置換後")),
 			hspace(4),
-			b(&fb.bRepl, btnOpt{text: "置換", h: 26, off: total == 0}),
-			b(&fb.bAll, btnOpt{text: "すべて置換", h: 26, off: total == 0}),
+			b(&fb.bRepl, btnOpt{text: tr("置換"), h: 26, off: total == 0}),
+			b(&fb.bAll, btnOpt{text: tr("すべて置換"), h: 26, off: total == 0}),
 		))
 	}
 	m := op.Record(gtx.Ops)

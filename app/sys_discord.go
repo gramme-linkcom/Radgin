@@ -158,9 +158,9 @@ func (u *UI) presenceNow() presence {
 	p := presence{off: u.cfg.NoDiscord}
 	if !p.off {
 		if u.mode == modeGen {
-			p.details = "ファイルを選んでいます"
+			p.details = tr("ファイルを選んでいます")
 			if t := u.curTab(); t != nil {
-				p.details = t.name() + " を編集中"
+				p.details = trf("%s を編集中", t.name())
 				p.iconText = t.ed.Language().Name
 				if t.nb != nil {
 					p.iconText = "Jupyter"
@@ -170,12 +170,12 @@ func (u *UI) presenceNow() presence {
 				}
 			}
 			if u.gen.root != "" {
-				p.state = "ワークスペース: " + filepath.Base(u.gen.root)
+				p.state = tr("ワークスペース: ") + filepath.Base(u.gen.root)
 			}
 		} else {
-			p.details = "競プロ"
+			p.details = tr("競プロ")
 			if pr := u.S.Problem; pr != nil && pr.Title != "" {
-				p.details = "競プロ: " + pr.Title
+				p.details = tr("競プロ: ") + pr.Title
 			}
 			p.state, p.icon, p.iconText = "AtCoder", "cpp", "C++"
 		}

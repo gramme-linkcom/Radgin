@@ -60,7 +60,7 @@ func (u *UI) syncBreakpoints(path string, ed *editor.CodeEditor) {
 func (u *UI) editBreakpoint(kind string) {
 	ed := u.cur()
 	if ed == nil || u.mode == modeGen && (u.curTab() == nil || u.curTab().nb != nil) {
-		u.status("コードのファイルを開いてください", msgNormal)
+		u.status(tr("コードのファイルを開いてください"), msgNormal)
 		return
 	}
 	line := ed.CaretLine() + 1
@@ -68,11 +68,11 @@ func (u *UI) editBreakpoint(kind string) {
 	hint, initial := "", ""
 	switch kind {
 	case "cond":
-		hint, initial = "条件（例: i == 100）— この式が真のときだけ止まる。空にすると外します", cur.Cond
+		hint, initial = tr("条件（例: i == 100）— この式が真のときだけ止まる。空にすると外します"), cur.Cond
 	case "hit":
-		hint, initial = "ヒット回数（例: 5 は 5 回目から止まる、>5 は 6 回目から）。空にすると外します", cur.Hit
+		hint, initial = tr("ヒット回数（例: 5 は 5 回目から止まる、>5 は 6 回目から）。空にすると外します"), cur.Hit
 	default:
-		hint, initial = "ログポイント（例: i = {i}）— 止まらずにメッセージを出す。空にすると外します", cur.Log
+		hint, initial = tr("ログポイント（例: i = {i}）— 止まらずにメッセージを出す。空にすると外します"), cur.Log
 	}
 	u.askText(hint, initial, func(v string) {
 		v = strings.TrimSpace(v)
@@ -82,7 +82,7 @@ func (u *UI) editBreakpoint(kind string) {
 		case "hit":
 			if v != "" {
 				if _, ok := (core.BPSpec{Hit: v}).HitSkip(); !ok {
-					u.status("ヒット回数は 5・>=5・>5 のように数字で書いてください", msgBad)
+					u.status(tr("ヒット回数は 5・>=5・>5 のように数字で書いてください"), msgBad)
 					return
 				}
 			}
@@ -92,12 +92,12 @@ func (u *UI) editBreakpoint(kind string) {
 		}
 		if cur.Log != "" && (cur.Cond != "" || cur.Hit != "") && kind == "log" {
 			// a logpoint with a condition prints only when the condition holds
-			u.status("ログポイントと条件・ヒット回数を一緒に使うと、その条件のときだけ表示します", msgNormal)
+			u.status(tr("ログポイントと条件・ヒット回数を一緒に使うと、その条件のときだけ表示します"), msgNormal)
 		}
 		ed.SetBreakpointInfo(line, cur)
 		u.stateDirty = true
 		if cur.Plain() {
-			u.status("ブレークポイントの条件を外しました", msgNormal)
+			u.status(tr("ブレークポイントの条件を外しました"), msgNormal)
 		} else {
 			u.status(strings.TrimSpace(strings.Join(bpWords(cur), " ・ ")), msgNormal)
 		}
@@ -108,13 +108,13 @@ func (u *UI) editBreakpoint(kind string) {
 func bpWords(b editor.BPInfo) []string {
 	var w []string
 	if b.Cond != "" {
-		w = append(w, "条件: "+b.Cond)
+		w = append(w, tr("条件: ")+b.Cond)
 	}
 	if b.Hit != "" {
-		w = append(w, "ヒット回数: "+b.Hit)
+		w = append(w, tr("ヒット回数: ")+b.Hit)
 	}
 	if b.Log != "" {
-		w = append(w, "ログ: "+b.Log)
+		w = append(w, tr("ログ: ")+b.Log)
 	}
 	return w
 }
@@ -122,14 +122,14 @@ func bpWords(b editor.BPInfo) []string {
 // pickFuncBreakpoints lists the function breakpoints (choose one to remove
 // it) and offers to add one.
 func (u *UI) pickFuncBreakpoints() {
-	items := []palItem{{label: "＋ 関数ブレークポイントを追加…", run: func(layout.Context) {
-		u.askText("関数名（例: main, Solver::solve）", "", func(v string) { u.addFuncBreakpoint(v) })
+	items := []palItem{{label: tr("＋ 関数ブレークポイントを追加…"), run: func(layout.Context) {
+		u.askText(tr("関数名（例: main, Solver::solve）"), "", func(v string) { u.addFuncBreakpoint(v) })
 	}}}
 	for _, n := range u.S.FuncBPs {
 		n := n
-		items = append(items, palItem{label: n, detail: "選ぶと削除", run: func(layout.Context) { u.removeFuncBreakpoint(n) }})
+		items = append(items, palItem{label: n, detail: tr("選ぶと削除"), run: func(layout.Context) { u.removeFuncBreakpoint(n) }})
 	}
-	u.pickFrom("関数ブレークポイント", items)
+	u.pickFrom(tr("関数ブレークポイント"), items)
 }
 
 func (u *UI) addFuncBreakpoint(name string) {
@@ -143,7 +143,7 @@ func (u *UI) addFuncBreakpoint(name string) {
 		}
 	}
 	u.S.FuncBPs = append(u.S.FuncBPs, name)
-	u.afterFuncBreakpoints("関数 " + name + " にブレークポイントを置きました")
+	u.afterFuncBreakpoints(trf("関数 %s にブレークポイントを置きました", name))
 }
 
 func (u *UI) removeFuncBreakpoint(name string) {
@@ -154,7 +154,7 @@ func (u *UI) removeFuncBreakpoint(name string) {
 		}
 	}
 	u.S.FuncBPs = keep
-	u.afterFuncBreakpoints("関数 " + name + " のブレークポイントを外しました")
+	u.afterFuncBreakpoints(trf("関数 %s のブレークポイントを外しました", name))
 }
 
 func (u *UI) afterFuncBreakpoints(msg string) {
@@ -173,8 +173,8 @@ func (u *UI) toggleStopOnException() {
 		s.SetExceptionBreakpoints(u.S.StopOnException)
 	}
 	if u.S.StopOnException {
-		u.status("例外が投げられたときに止まります（C++ の throw・Python の例外）", msgNormal)
+		u.status(tr("例外が投げられたときに止まります（C++ の throw・Python の例外）"), msgNormal)
 	} else {
-		u.status("例外では止まらないようにしました", msgNormal)
+		u.status(tr("例外では止まらないようにしました"), msgNormal)
 	}
 }

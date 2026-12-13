@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"regexp"
 	"sort"
 	"strconv"
@@ -72,7 +73,7 @@ type gdbSession struct {
 	stopSeqM sync.Mutex
 }
 
-var errNoSession = errors.New("デバッグセッションがありません")
+var errNoSession = error(i18n.Err(i18n.N("デバッグセッションがありません")))
 
 func (s *gdbSession) send(cmd string) (miRecord, error) {
 	s.pmu.Lock()
@@ -95,9 +96,9 @@ func (s *gdbSession) send(cmd string) (miRecord, error) {
 		}
 		return r, nil
 	case <-s.done:
-		return miRecord{}, errors.New("gdb が終了しました")
+		return miRecord{}, errors.New(i18n.T("gdb が終了しました"))
 	case <-time.After(20 * time.Second):
-		return miRecord{}, fmt.Errorf("gdb 応答タイムアウト: %s", cmd)
+		return miRecord{}, i18n.Errorf("gdb 応答タイムアウト: %s", cmd)
 	}
 }
 
@@ -175,7 +176,7 @@ func (s *gdbSession) readOutput() string {
 	}
 	const max = 64 << 10
 	if len(b) > max {
-		return "…(先頭省略)\n" + string(b[len(b)-max:])
+		return i18n.T("…(先頭省略)\n") + string(b[len(b)-max:])
 	}
 	return string(b)
 }
@@ -188,12 +189,12 @@ func (s *gdbSession) onStopped(rec miRecord, seq int) {
 			v, _ := strconv.ParseInt(ec, 8, 64) // gdb prints exit codes in octal
 			code = int(v)
 		}
-		msg := "プログラムが正常終了しました"
+		msg := i18n.T("プログラムが正常終了しました")
 		if code != 0 {
-			msg = "プログラムが終了しました: " + describeExit(code)
+			msg = i18n.T("プログラムが終了しました: ") + describeExit(code)
 		}
 		if reason == "exited-signalled" {
-			msg = "シグナルで終了: " + miStr(rec.results, "signal-meaning")
+			msg = i18n.T("シグナルで終了: ") + miStr(rec.results, "signal-meaning")
 		}
 		s.finish(DebugExit{Reason: reason, ExitCode: code, Output: s.readOutput(), Message: msg})
 		return
@@ -434,7 +435,7 @@ func (a *Engine) DebugStart(src, input string, breakpoints []int, info map[int]B
 		pending: map[int]chan miRecord{}, bps: map[int]string{}, logs: map[string]string{}, done: make(chan struct{})}
 	cmd.Stderr = &s.stderr
 	if err := cmd.Start(); err != nil {
-		return c, fmt.Errorf("gdb を起動できません (%s): %v", a.cfg().GDB, err)
+		return c, i18n.Errorf("gdb を起動できません (%s): %v", a.cfg().GDB, err)
 	}
 	go s.reader(stdout)
 
@@ -462,7 +463,7 @@ func (a *Engine) DebugStart(src, input string, breakpoints []int, info map[int]B
 	a.dbgMu.Unlock()
 	if _, err := s.send("-exec-run"); err != nil {
 		s.kill()
-		return c, fmt.Errorf("実行開始に失敗: %v", err)
+		return c, i18n.Errorf("実行開始に失敗: %v", err)
 	}
 	return c, nil
 }
@@ -501,7 +502,7 @@ func (s *gdbSession) logHit(msg string) {
 }
 
 func (s *gdbSession) kill() {
-	s.finish(DebugExit{Reason: "stopped", ExitCode: -1, Output: s.readOutput(), Message: "デバッグを停止しました"})
+	s.finish(DebugExit{Reason: "stopped", ExitCode: -1, Output: s.readOutput(), Message: i18n.T("デバッグを停止しました")})
 }
 
 func (a *Engine) DebugStop() {
@@ -529,7 +530,7 @@ func (a *Engine) DebugCommand(action string) error {
 	}
 	_, err := s.send(c)
 	if err != nil && action == "finish" && strings.Contains(err.Error(), "outermost") {
-		return errors.New("main 関数からはステップアウトできません")
+		return errors.New(i18n.T("main 関数からはステップアウトできません"))
 	}
 	return err
 }
@@ -560,7 +561,7 @@ func (a *Engine) DebugSetBreakpoint(line int, on bool, spec BPSpec) error {
 func (a *Engine) DebugEval(expr string) string {
 	s := a.session()
 	if s == nil {
-		return "<未実行>"
+		return i18n.T("<未実行>")
 	}
 	t, err := s.typeOf(expr)
 	if err != nil {
@@ -580,5 +581,3 @@ func (a *Engine) DebugSelectFrame(level int) ([]DebugVar, error) {
 	}
 	return s.locals(), nil
 }
-
-func (a *Engine) DebugActive() bool { return a.session() != nil }

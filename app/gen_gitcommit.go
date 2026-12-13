@@ -68,7 +68,7 @@ func (u *UI) gitCommit() {
 	gc := &u.git.commit
 	msg := strings.TrimSpace(gc.msg.Text())
 	if msg == "" {
-		u.status("コミットのメッセージを書いてください", msgNormal)
+		u.status(tr("コミットのメッセージを書いてください"), msgNormal)
 		return
 	}
 	staged := false
@@ -81,7 +81,7 @@ func (u *UI) gitCommit() {
 	}
 	steps = append(steps, []string{"commit", "-m", msg})
 	gc.msg.SetText("")
-	u.gitRun("コミットしました: "+firstLine(msg), steps...)
+	u.gitRun(tr("コミットしました: ")+firstLine(msg), steps...)
 }
 
 // gitCommitBox draws the message box and buttons; it returns its height.
@@ -103,23 +103,23 @@ func (u *UI) gitCommitBox(gtx layout.Context, y int) int {
 		u.gitCommit()
 	}
 	if gc.bPush.Clicked(gtx) {
-		u.gitRun("プッシュしました", []string{"push"})
+		u.gitRun(tr("プッシュしました"), []string{"push"})
 	}
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints.Max.X = size.X - 2*pad
-		return u.field(gtx, &gc.msg, fieldOpt{size: 12.5, hint: "メッセージ（Ctrl+Enter でコミット）"})
+		return u.field(gtx, &gc.msg, fieldOpt{size: 12.5, hint: tr("メッセージ（Ctrl+Enter でコミット）")})
 	})
 	y += gtx.Dp(32)
-	label := "✓ コミット"
+	label := tr("✓ コミット")
 	if gc.running {
-		label = "実行中…"
+		label = tr("実行中…")
 	}
 	bw := size.X - 2*pad - gtx.Dp(76)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
 		return u.button(gtx, &gc.bCommit, btnOpt{text: label, textSz: 12, minW: unit.Dp(float32(bw) / gtx.Metric.PxPerDp), kind: bkSolid})
 	})
 	theme.At(gtx, size.X-pad-gtx.Dp(70), y, func(gtx layout.Context) layout.Dimensions {
-		return u.button(gtx, &gc.bPush, btnOpt{text: "↑ プッシュ", textSz: 11.5, minW: 70})
+		return u.button(gtx, &gc.bPush, btnOpt{text: tr("↑ プッシュ"), textSz: 11.5, minW: 70})
 	})
 	return gtx.Dp(32) + gtx.Dp(32)
 }

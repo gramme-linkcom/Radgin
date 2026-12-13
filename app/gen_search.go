@@ -75,7 +75,7 @@ func (u *UI) startSearch(q string, matchCase bool) {
 	re, err := searchRe(q, matchCase, s.reOn.Value, s.wordOn.Value)
 	s.err = ""
 	if err != nil {
-		s.err, s.running = "正規表現が正しくありません: "+err.Error(), false
+		s.err, s.running = tr("正規表現が正しくありません: ")+err.Error(), false
 		return
 	}
 	go func() {
@@ -179,7 +179,7 @@ func (u *UI) searchPanel(gtx layout.Context) {
 	y := gtx.Dp(4)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(90)
-		return u.field(gtx, &s.ed, fieldOpt{size: 12.5, hint: "検索"})
+		return u.field(gtx, &s.ed, fieldOpt{size: 12.5, hint: tr("検索")})
 	})
 	u.toggleBtn(gtx, &s.caseOn, "Aa", size.X-pad-gtx.Dp(84), y+gtx.Dp(3))
 	u.toggleBtn(gtx, &s.wordOn, "ab", size.X-pad-gtx.Dp(56), y+gtx.Dp(3))
@@ -187,27 +187,27 @@ func (u *UI) searchPanel(gtx layout.Context) {
 	y += gtx.Dp(34)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(62)
-		return u.field(gtx, &s.repl, fieldOpt{size: 12.5, hint: "置換（正規表現なら $1 が使えます）"})
+		return u.field(gtx, &s.repl, fieldOpt{size: 12.5, hint: tr("置換（正規表現なら $1 が使えます）")})
 	})
 	theme.At(gtx, size.X-pad-gtx.Dp(56), y+gtx.Dp(2), func(gtx layout.Context) layout.Dimensions {
-		return u.button(gtx, &s.bRepl, btnOpt{text: "全置換", textSz: 11.5})
+		return u.button(gtx, &s.bRepl, btnOpt{text: tr("全置換"), textSz: 11.5})
 	})
 	y += gtx.Dp(36)
 	msg := ""
 	switch {
 	case u.gen.root == "":
-		msg = "フォルダーを開くと、中のファイルをまとめて検索できます"
+		msg = tr("フォルダーを開くと、中のファイルをまとめて検索できます")
 	case s.err != "":
 		msg = s.err
 	case s.lastQ == "":
 	case s.running:
-		msg = "検索中… " + strconv.Itoa(len(s.hits)) + " 件"
+		msg = trf("検索中… %d 件", len(s.hits))
 	case len(s.hits) == 0:
-		msg = "見つかりません"
+		msg = tr("見つかりません")
 	default:
-		msg = strconv.Itoa(s.files) + " ファイルで " + strconv.Itoa(len(s.hits)) + " 件"
+		msg = trf("%d ファイルで %d 件", s.files, len(s.hits))
 		if len(s.hits) >= maxHits {
-			msg += "（多すぎるので打ち切りました）"
+			msg += tr("（多すぎるので打ち切りました）")
 		}
 	}
 	if msg != "" {

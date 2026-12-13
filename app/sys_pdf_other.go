@@ -15,11 +15,11 @@ type pdfDoc struct{ sizes []pdfSize }
 type pdfSize struct{ W, H float32 }
 
 func openPDF(path string) (*pdfDoc, error) {
-	return nil, errors.New("PDF の表示は Windows 10 以降でのみ使えます")
+	return nil, errors.New(tr("PDF の表示は Windows 10 以降でのみ使えます"))
 }
 
 func (d *pdfDoc) render(i, w int, still func() bool) (image.Image, error) {
-	return nil, errors.New("PDF の表示は Windows でのみ使えます")
+	return nil, errors.New(tr("PDF の表示は Windows でのみ使えます"))
 }
 
 func (d *pdfDoc) close() {}

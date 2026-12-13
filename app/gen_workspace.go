@@ -44,11 +44,11 @@ func (u *UI) addRoot(dir string) {
 	}
 	for _, r := range u.roots() {
 		if strings.EqualFold(r, dir) {
-			u.status("このフォルダーはすでにワークスペースにあります", msgNormal)
+			u.status(tr("このフォルダーはすでにワークスペースにあります"), msgNormal)
 			return
 		}
 		if inside(dir, r) || inside(r, dir) {
-			u.status("ワークスペースの別のフォルダーの中（または外）にあるので追加できません", msgNormal)
+			u.status(tr("ワークスペースの別のフォルダーの中（または外）にあるので追加できません"), msgNormal)
 			return
 		}
 	}
@@ -58,7 +58,7 @@ func (u *UI) addRoot(dir string) {
 	g.extra = append(g.extra, dir)
 	g.expanded[dir] = true
 	u.afterRootsChange()
-	u.status("ワークスペースに追加しました: "+dir, msgNormal)
+	u.status(tr("ワークスペースに追加しました: ")+dir, msgNormal)
 }
 
 // removeRoot takes dir out of the workspace (the files stay where they are).
@@ -66,7 +66,7 @@ func (u *UI) removeRoot(dir string) {
 	g := &u.gen
 	rs := u.roots()
 	if len(rs) <= 1 {
-		u.status("最後のフォルダーは、メニューの「フォルダを閉じる」で閉じます", msgNormal)
+		u.status(tr("最後のフォルダーは、メニューの「フォルダを閉じる」で閉じます"), msgNormal)
 		return
 	}
 	var keep []string
@@ -81,7 +81,7 @@ func (u *UI) removeRoot(dir string) {
 	g.root, g.extra = keep[0], keep[1:]
 	delete(g.expanded, dir)
 	u.afterRootsChange()
-	u.status("ワークスペースから外しました: "+dir, msgNormal)
+	u.status(tr("ワークスペースから外しました: ")+dir, msgNormal)
 }
 
 func (u *UI) afterRootsChange() {
@@ -96,7 +96,7 @@ func (u *UI) afterRootsChange() {
 func (u *UI) genAddFolder() {
 	hwnd := u.hwnd
 	go func() {
-		dir, err := pickFolder(hwnd, "ワークスペースに追加するフォルダー")
+		dir, err := pickFolder(hwnd, tr("ワークスペースに追加するフォルダー"))
 		u.post(func() {
 			if err != nil {
 				if err != errCancelled {
@@ -124,14 +124,14 @@ func (u *UI) openWorkspaceFile(path string) {
 		return
 	}
 	if len(dirs) == 0 {
-		u.status("このワークスペースには開けるフォルダーがありません", msgBad)
+		u.status(tr("このワークスペースには開けるフォルダーがありません"), msgBad)
 		return
 	}
 	u.setRoot(dirs[0])
 	for _, d := range dirs[1:] {
 		u.addRoot(d)
 	}
-	u.status("ワークスペースを開きました: "+filepath.Base(path), msgNormal)
+	u.status(tr("ワークスペースを開きました: ")+filepath.Base(path), msgNormal)
 }
 
 // parseWorkspace lists the folders of a .code-workspace file that exist;
@@ -143,7 +143,7 @@ func parseWorkspace(data []byte, base string) ([]string, error) {
 		} `json:"folders"`
 	}
 	if err := json.Unmarshal(core.StripJSONC(data), &f); err != nil {
-		return nil, errors.New("ワークスペースのファイルを読めません: " + err.Error())
+		return nil, errors.New(tr("ワークスペースのファイルを読めません: ") + err.Error())
 	}
 	var out []string
 	for _, e := range f.Folders {
@@ -184,13 +184,13 @@ func workspaceJSON(folders []string, base string) string {
 func (u *UI) saveWorkspace() {
 	rs := u.roots()
 	if len(rs) == 0 {
-		u.status("先にフォルダーを開いてください", msgNormal)
+		u.status(tr("先にフォルダーを開いてください"), msgNormal)
 		return
 	}
-	u.askText("ワークスペースのファイル名", filepath.Base(rs[0]), func(name string) {
+	u.askText(tr("ワークスペースのファイル名"), filepath.Base(rs[0]), func(name string) {
 		name = strings.TrimSpace(name)
 		if name == "" || strings.ContainsAny(name, `\/:*?"<>|`) {
-			u.status("ファイル名に使えない文字が入っています", msgBad)
+			u.status(tr("ファイル名に使えない文字が入っています"), msgBad)
 			return
 		}
 		if !strings.HasSuffix(strings.ToLower(name), workspaceExt) {
@@ -202,7 +202,7 @@ func (u *UI) saveWorkspace() {
 			return
 		}
 		u.refreshDirOf(p)
-		u.status("ワークスペースを保存しました: "+p, msgNormal)
+		u.status(tr("ワークスペースを保存しました: ")+p, msgNormal)
 	})
 }
 

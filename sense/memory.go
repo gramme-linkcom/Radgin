@@ -2,6 +2,7 @@ package sense
 
 import (
 	"fmt"
+	"radgin/i18n"
 	"strings"
 )
 
@@ -96,7 +97,7 @@ func (v mem) times(n count, slot, head float64) mem {
 // shared is n slots all holding the one v.
 func (v mem) shared(n count, slot, head float64, note string) mem {
 	r := mem{bytes: head + n.v*slot + v.bytes, known: v.known && n.ok, elem: v.elem,
-		dims: append([]string{n.text + "（同じもの）"}, v.dims...), note: note}
+		dims: append([]string{i18n.Tf("%s（同じもの）", n.text)}, v.dims...), note: note}
 	return r
 }
 
@@ -107,12 +108,12 @@ func (v mem) line() string {
 	}
 	var s string
 	if v.known {
-		s = "メモリ: 約 " + fmtBytes(v.bytes) + "（" + how + "）"
+		s = i18n.Tf("メモリ: 約 %s（%s）", fmtBytes(v.bytes), how)
 		if v.bytes > 1024*1024*1024 {
-			s += "\n⚠ AtCoder の上限 1024 MB を超えます"
+			s += i18n.T("\n⚠ AtCoder の上限 1024 MB を超えます")
 		}
 	} else {
-		s = "メモリ: " + how + "（大きさが実行時に決まるので合計は出せません）"
+		s = i18n.Tf("メモリ: %s（大きさが実行時に決まるので合計は出せません）", how)
 	}
 	if v.note != "" {
 		s += "\n" + v.note

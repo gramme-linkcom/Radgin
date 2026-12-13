@@ -210,84 +210,84 @@ func (u *UI) extraCommands() []palItem {
 	add := func(label, kbd string, f func()) {
 		out = append(out, palItem{label: label, kbd: kbd, run: func(layout.Context) { f() }})
 	}
-	add("表示: 設定を開く", "", u.openSettings)
-	add("Radgin: 更新を確認", "", u.checkUpdateNow)
-	add("表示: エディターを左右に分割", "Ctrl+\\", func() { u.splitAs(false) })
-	add("表示: エディターを上下に分割", "", func() { u.splitAs(true) })
-	add("表示: ログを表示", "", u.showLog)
-	add("Python: インタープリターのパスを指定…", "", func() {
+	add(tr("表示: 設定を開く"), "", u.openSettings)
+	add(tr("Radgin: 更新を確認"), "", u.checkUpdateNow)
+	add(tr("表示: エディターを左右に分割"), "Ctrl+\\", func() { u.splitAs(false) })
+	add(tr("表示: エディターを上下に分割"), "", func() { u.splitAs(true) })
+	add(tr("表示: ログを表示"), "", u.showLog)
+	add(tr("Python: インタープリターのパスを指定…"), "", func() {
 		u.pickPythonPath(func(e jupyter.PyEnv) {
 			u.S.PyEnv, u.stateDirty = e.Path, true
-			u.status("実行とデバッグに使う Python: "+e.Label(), msgNormal)
+			u.status(trf("実行とデバッグに使う Python: %s", e.Label()), msgNormal)
 		})
 	})
-	add("Python: 手動で追加したパスを消す", "", u.clearPyPaths)
-	add("Markdown: プレビューを横に表示", "Ctrl+Shift+V", u.toggleMDPreview)
-	add("Typst: PDF のライブ プレビューを横に表示", "Ctrl+Shift+V", u.toggleTypstPreview)
-	add("Typst: PDF に書き出す", "", u.typstExport)
-	add("Typst: Typst を入れる・最新版にする", "", func() { u.askTypstInstall(nil) })
-	add("Typst: フォントを追加（ファイルを選ぶ）", "", u.typstAddFontFile)
-	add("Typst: フォントを追加（フォルダーから）", "", u.typstAddFontFolder)
-	add("Typst: 使えるフォントの一覧", "", u.typstListFonts)
-	add("Typst: 追加したフォントのフォルダーを開く", "", u.typstOpenFontDir)
-	add("表示: 折り返しの切り替え", "", u.toggleWrap)
-	add("ファイル: 文字コードを指定して開き直す・保存", "", u.chooseEncoding)
-	add("表示: Markdown のライブ表示の切り替え", "", u.toggleLiveMD)
-	add("表示: 滑らかな描画（ディスプレイと同じ fps）の切り替え", "", u.toggleSmoothFrames)
-	add("比較: 現在のファイルを最後のコミットと比較", "", func() {
+	add(tr("Python: 手動で追加したパスを消す"), "", u.clearPyPaths)
+	add(tr("Markdown: プレビューを横に表示"), "Ctrl+Shift+V", u.toggleMDPreview)
+	add(tr("Typst: PDF のライブ プレビューを横に表示"), "Ctrl+Shift+V", u.toggleTypstPreview)
+	add(tr("Typst: PDF に書き出す"), "", u.typstExport)
+	add(tr("Typst: Typst を入れる・最新版にする"), "", func() { u.askTypstInstall(nil) })
+	add(tr("Typst: フォントを追加（ファイルを選ぶ）"), "", u.typstAddFontFile)
+	add(tr("Typst: フォントを追加（フォルダーから）"), "", u.typstAddFontFolder)
+	add(tr("Typst: 使えるフォントの一覧"), "", u.typstListFonts)
+	add(tr("Typst: 追加したフォントのフォルダーを開く"), "", u.typstOpenFontDir)
+	add(tr("表示: 折り返しの切り替え"), "", u.toggleWrap)
+	add(tr("ファイル: 文字コードを指定して開き直す・保存"), "", u.chooseEncoding)
+	add(tr("表示: Markdown のライブ表示の切り替え"), "", u.toggleLiveMD)
+	add(tr("表示: 滑らかな描画（ディスプレイと同じ fps）の切り替え"), "", u.toggleSmoothFrames)
+	add(tr("比較: 現在のファイルを最後のコミットと比較"), "", func() {
 		if t := u.curTab(); t != nil && t.path != "" {
 			u.diffWithHead(t.path)
 		}
 	})
-	add("比較: 現在のファイルを別のファイルと比較…", "", u.diffWithChosen)
-	add("ファイル: ファイル名で開く", "Ctrl+P", func() { u.openPalette("") })
-	add("移動: 行へ移動", "Ctrl+G", func() { u.openPalette(":") })
-	add("ファイル: ワークスペースにフォルダーを追加", "", u.genAddFolder)
-	add("ファイル: ワークスペースを保存", "", u.saveWorkspace)
-	add("タスク: ビルドタスクを実行", "Ctrl+Shift+B", u.runBuildTask)
-	add("タスク: タスクを実行…", "", u.pickTaskToRun)
-	add("タスク: tasks.json を開く（なければ作る）", "", u.openTasksFile)
-	add("デバッグ: 起動構成を選ぶ（launch.json）", "", u.pickLaunch)
-	add("デバッグ: 条件付きブレークポイント…", "", func() { u.editBreakpoint("cond") })
-	add("デバッグ: ログポイント…", "", func() { u.editBreakpoint("log") })
-	add("デバッグ: ヒット回数…", "", func() { u.editBreakpoint("hit") })
-	add("デバッグ: 関数ブレークポイント…", "", u.pickFuncBreakpoints)
-	add("デバッグ: 例外で停止の切り替え", "", u.toggleStopOnException)
-	add("デバッグ: プロセスにアタッチ", "Ctrl+Alt+P", u.attachProcess)
-	add("デバッグ: launch.json を開く（なければ作る）", "", u.openLaunchFile)
-	add("移動: 参照を検索", "Shift+F12", u.findRefs)
-	add("移動: 次の問題へ", "Alt+F8", func() { u.nextProblem(1) })
-	add("移動: 前の問題へ", "Shift+Alt+F8", func() { u.nextProblem(-1) })
-	add("移動: 進む", "Alt+→", u.jumpForward)
-	add("移動: 戻る", "Alt+←", u.jumpBack)
-	add("移動: 最後の編集位置へ", "", u.goLastEdit)
-	add("編集: コードの整理（未使用 import・行末の空白・整形）", "", u.cleanupCmd)
-	add("編集: ローカル履歴（保存した版を見る・戻す）", "", u.showHistory)
-	add("編集: 最後の一括置換を元に戻す", "", u.undoBatch)
-	add("移動: C# の型ブラウザー（DLL の型を開く）", "", u.pickType)
-	add("表示: Zen モードの切り替え", "Ctrl+K Z", u.toggleZen)
-	add("表示: エディターを中央に寄せる", "", u.toggleCentered)
-	add("表示: ズームを大きく", "Ctrl+=", func() { u.zoom(1) })
-	add("表示: ズームを小さく", "Ctrl+-", func() { u.zoom(-1) })
-	add("表示: ズームをもとに戻す", "Ctrl+0", func() { u.zoom(0) })
-	add("表示: 問題パネルを開く", "Ctrl+Shift+M", u.showProblems)
-	add("選択: 選択範囲を拡大", "Shift+Alt+→", func() { u.cur().ExpandSelection() })
-	add("選択: 選択範囲を縮小", "Shift+Alt+←", func() { u.cur().ShrinkSelection() })
-	add("移動: ファイル内の関数・クラスへ移動", "", func() { u.openPalette("@") })
-	add("移動: フォルダー内の関数・クラスへ移動", "Ctrl+T", func() { u.openPalette("#") })
-	add("表示: タスク一覧（TODO・FIXME）", "", u.openTaskList)
-	add("表示: フォルダー内を検索", "Ctrl+Shift+F", u.openSearch)
-	add("表示: アウトライン", "", func() { u.showSide(sideOutline) })
-	add("表示: ソース管理", "", func() { u.showSide(sideGit) })
-	add("編集: 名前の変更", "F2", u.openRename)
-	add("編集: クイック フィックス（import を追加）", "Ctrl+.", u.quickFix)
-	add("編集: ドキュメントの整形", "Shift+Alt+F", u.formatCmd)
-	add("表示: 折りたたむ", "Ctrl+Shift+[", func() { u.foldCmd(true) })
-	add("表示: 展開する", "Ctrl+Shift+]", func() { u.foldCmd(false) })
-	add("表示: すべて折りたたむ", "", func() { u.foldAll(true) })
-	add("表示: すべて展開する", "", func() { u.foldAll(false) })
-	add("ML: Python の環境チェック（バージョン・CUDA・GPU）", "", u.envCheck)
-	add("AtCoder: 苦手な問題の一覧", "", func() { u.openPalette(""); u.pal.weak = true; u.pal.lastQ = "\x00" })
+	add(tr("比較: 現在のファイルを別のファイルと比較…"), "", u.diffWithChosen)
+	add(tr("ファイル: ファイル名で開く"), "Ctrl+P", func() { u.openPalette("") })
+	add(tr("移動: 行へ移動"), "Ctrl+G", func() { u.openPalette(":") })
+	add(tr("ファイル: ワークスペースにフォルダーを追加"), "", u.genAddFolder)
+	add(tr("ファイル: ワークスペースを保存"), "", u.saveWorkspace)
+	add(tr("タスク: ビルドタスクを実行"), "Ctrl+Shift+B", u.runBuildTask)
+	add(tr("タスク: タスクを実行…"), "", u.pickTaskToRun)
+	add(tr("タスク: tasks.json を開く（なければ作る）"), "", u.openTasksFile)
+	add(tr("デバッグ: 起動構成を選ぶ（launch.json）"), "", u.pickLaunch)
+	add(tr("デバッグ: 条件付きブレークポイント…"), "", func() { u.editBreakpoint("cond") })
+	add(tr("デバッグ: ログポイント…"), "", func() { u.editBreakpoint("log") })
+	add(tr("デバッグ: ヒット回数…"), "", func() { u.editBreakpoint("hit") })
+	add(tr("デバッグ: 関数ブレークポイント…"), "", u.pickFuncBreakpoints)
+	add(tr("デバッグ: 例外で停止の切り替え"), "", u.toggleStopOnException)
+	add(tr("デバッグ: プロセスにアタッチ"), "Ctrl+Alt+P", u.attachProcess)
+	add(tr("デバッグ: launch.json を開く（なければ作る）"), "", u.openLaunchFile)
+	add(tr("移動: 参照を検索"), "Shift+F12", u.findRefs)
+	add(tr("移動: 次の問題へ"), "Alt+F8", func() { u.nextProblem(1) })
+	add(tr("移動: 前の問題へ"), "Shift+Alt+F8", func() { u.nextProblem(-1) })
+	add(tr("移動: 進む"), "Alt+→", u.jumpForward)
+	add(tr("移動: 戻る"), "Alt+←", u.jumpBack)
+	add(tr("移動: 最後の編集位置へ"), "", u.goLastEdit)
+	add(tr("編集: コードの整理（未使用 import・行末の空白・整形）"), "", u.cleanupCmd)
+	add(tr("編集: ローカル履歴（保存した版を見る・戻す）"), "", u.showHistory)
+	add(tr("編集: 最後の一括置換を元に戻す"), "", u.undoBatch)
+	add(tr("移動: C# の型ブラウザー（DLL の型を開く）"), "", u.pickType)
+	add(tr("表示: Zen モードの切り替え"), "Ctrl+K Z", u.toggleZen)
+	add(tr("表示: エディターを中央に寄せる"), "", u.toggleCentered)
+	add(tr("表示: ズームを大きく"), "Ctrl+=", func() { u.zoom(1) })
+	add(tr("表示: ズームを小さく"), "Ctrl+-", func() { u.zoom(-1) })
+	add(tr("表示: ズームをもとに戻す"), "Ctrl+0", func() { u.zoom(0) })
+	add(tr("表示: 問題パネルを開く"), "Ctrl+Shift+M", u.showProblems)
+	add(tr("選択: 選択範囲を拡大"), "Shift+Alt+→", func() { u.cur().ExpandSelection() })
+	add(tr("選択: 選択範囲を縮小"), "Shift+Alt+←", func() { u.cur().ShrinkSelection() })
+	add(tr("移動: ファイル内の関数・クラスへ移動"), "", func() { u.openPalette("@") })
+	add(tr("移動: フォルダー内の関数・クラスへ移動"), "Ctrl+T", func() { u.openPalette("#") })
+	add(tr("表示: タスク一覧（TODO・FIXME）"), "", u.openTaskList)
+	add(tr("表示: フォルダー内を検索"), "Ctrl+Shift+F", u.openSearch)
+	add(tr("表示: アウトライン"), "", func() { u.showSide(sideOutline) })
+	add(tr("表示: ソース管理"), "", func() { u.showSide(sideGit) })
+	add(tr("編集: 名前の変更"), "F2", u.openRename)
+	add(tr("編集: クイック フィックス（import を追加）"), "Ctrl+.", u.quickFix)
+	add(tr("編集: ドキュメントの整形"), "Shift+Alt+F", u.formatCmd)
+	add(tr("表示: 折りたたむ"), "Ctrl+Shift+[", func() { u.foldCmd(true) })
+	add(tr("表示: 展開する"), "Ctrl+Shift+]", func() { u.foldCmd(false) })
+	add(tr("表示: すべて折りたたむ"), "", func() { u.foldAll(true) })
+	add(tr("表示: すべて展開する"), "", func() { u.foldAll(false) })
+	add(tr("ML: Python の環境チェック（バージョン・CUDA・GPU）"), "", u.envCheck)
+	add(tr("AtCoder: 苦手な問題の一覧"), "", func() { u.openPalette(""); u.pal.weak = true; u.pal.lastQ = "\x00" })
 	out = append(out, u.sshCommands()...)
 	out = append(out, u.rgxCommands()...)
 	return out
@@ -317,13 +317,13 @@ func (u *UI) refreshPalette() {
 		old, nw := p.rename, strings.TrimSpace(q)
 		if ed := u.cur(); ed != nil && nw != "" {
 			n := ed.RenameCount(old)
-			all = append(all, scored{palItem{label: "「" + old + "」を「" + nw + "」に変更（" + strconv.Itoa(n) + " か所）", run: func(layout.Context) { ed.Rename(old, nw) }}, 0})
+			all = append(all, scored{palItem{label: trf("「%s」を「%s」に変更（%d か所）", old, nw, n), run: func(layout.Context) { ed.Rename(old, nw) }}, 0})
 		}
 	}
 	if p.askFn != nil {
 		if s := strings.TrimSpace(q); s != "" {
 			fn := p.askFn
-			all = append(all, scored{palItem{label: "決定: " + s, run: func(layout.Context) { fn(s) }}, 0})
+			all = append(all, scored{palItem{label: tr("決定: ") + s, run: func(layout.Context) { fn(s) }}, 0})
 		}
 	}
 	switch {
@@ -338,9 +338,9 @@ func (u *UI) refreshPalette() {
 	case strings.HasPrefix(q, ":"):
 		n, err := strconv.Atoi(strings.TrimSpace(q[1:]))
 		if ed := u.cur(); ed != nil {
-			label := "行番号を入力してください"
+			label := tr("行番号を入力してください")
 			if err == nil {
-				label = strconv.Itoa(n) + " 行目へ移動"
+				label = trf("%d 行目へ移動", n)
 			}
 			all = append(all, scored{palItem{label: label, run: func(layout.Context) {
 				if err == nil {
@@ -479,9 +479,9 @@ func (u *UI) paletteView(gtx layout.Context) {
 		p.focus = false
 		gtx.Execute(key.FocusCmd{Tag: &p.ed})
 	}
-	hint := "ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）"
+	hint := tr("ファイル名で探す（> コマンド、@ 関数・クラス、: 行番号）")
 	if p.rename != "" {
-		hint = "新しい名前"
+		hint = tr("新しい名前")
 	} else if p.askFn != nil || p.choices != nil {
 		hint = p.askHint
 	}
@@ -490,11 +490,11 @@ func (u *UI) paletteView(gtx layout.Context) {
 		return u.field(gtx, &p.ed, fieldOpt{size: 13, hint: hint})
 	})
 	if len(p.items) == 0 {
-		msg := "見つかりません"
+		msg := tr("見つかりません")
 		if p.walking {
-			msg = "ファイルを集めています…"
+			msg = tr("ファイルを集めています…")
 		} else if u.gen.root == "" && !strings.HasPrefix(p.ed.Text(), ">") && !strings.HasPrefix(p.ed.Text(), "@") && !strings.HasPrefix(p.ed.Text(), "#") && !strings.HasPrefix(p.ed.Text(), ":") {
-			msg = "フォルダーを開くと、ファイル名で探せます（> でコマンド）"
+			msg = tr("フォルダーを開くと、ファイル名で探せます（> でコマンド）")
 		}
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(44)+gtx.Dp(6), func(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, msg)

@@ -31,8 +31,8 @@ func (u *UI) fetchBox(gtx layout.Context) layout.Dimensions {
 	theme.FillRound(gtx, r, gtx.Dp(4), theme.Bg1)
 	layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, "問題", theme.Fg3) })
-			theme.At(gtx, gtx.Dp(9), (h-d.Size.Y)/2, func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, "問題", theme.Fg3) })
+			d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, tr("問題"), theme.Fg3) })
+			theme.At(gtx, gtx.Dp(9), (h-d.Size.Y)/2, func(gtx layout.Context) layout.Dimensions { return u.caption(gtx, tr("問題"), theme.Fg3) })
 			x := d.Size.X + gtx.Dp(18)
 			theme.Fill(gtx, image.Rect(x-1, 0, x, h), theme.Line)
 			return layout.Dimensions{Size: image.Pt(x, h)}
@@ -52,7 +52,7 @@ func (u *UI) fetchBox(gtx layout.Context) layout.Dimensions {
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			theme.Fill(gtx, image.Rect(0, 0, 1, h), theme.Line)
-			return u.button(gtx, &u.bFetch, btnOpt{text: "取得", off: u.busy})
+			return u.button(gtx, &u.bFetch, btnOpt{text: tr("取得"), off: u.busy})
 		}),
 	)
 	theme.StrokeRound(gtx, r, gtx.Dp(4), 1, bd)

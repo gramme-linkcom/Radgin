@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"runtime"
 	"strings"
 	"time"
@@ -101,7 +102,7 @@ func TypstAssetName() string {
 func TypstLatest(ctx context.Context) (tag string, a typstAsset, err error) {
 	name := TypstAssetName()
 	if name == "" {
-		return "", a, errors.New("この環境用の Typst は用意されていません（Windows のみ）")
+		return "", a, errors.New(i18n.T("この環境用の Typst は用意されていません（Windows のみ）"))
 	}
 	req, _ := http.NewRequestWithContext(ctx, "GET", typstReleaseAPI, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
@@ -126,7 +127,7 @@ func TypstLatest(ctx context.Context) (tag string, a typstAsset, err error) {
 			return r.Tag, x, nil
 		}
 	}
-	return "", a, errors.New("リリースに " + name + " がありません")
+	return "", a, errors.New(i18n.Tf("リリースに %s がありません", name))
 }
 
 // TypstInstall downloads Typst into TypstDir. progress is told the bytes
@@ -139,10 +140,10 @@ func TypstInstall(ctx context.Context, progress func(done, total int64)) (string
 	}
 	want, ok := strings.CutPrefix(a.Digest, "sha256:")
 	if !ok || len(want) != 64 {
-		return "", errors.New("チェックサムを確認できないため、入れません")
+		return "", errors.New(i18n.T("チェックサムを確認できないため、入れません"))
 	}
 	if a.Size <= 0 || a.Size > typstMaxZip {
-		return "", fmt.Errorf("ファイルの大きさが想定外です（%d バイト）", a.Size)
+		return "", i18n.Errorf("ファイルの大きさが想定外です（%d バイト）", a.Size)
 	}
 	dir := TypstDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -163,7 +164,7 @@ func TypstInstall(ctx context.Context, progress func(done, total int64)) (string
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("ダウンロードできません: %s", res.Status)
+		return "", i18n.Errorf("ダウンロードできません: %s", res.Status)
 	}
 	h := sha256.New()
 	body := io.LimitReader(res.Body, typstMaxZip+1)
@@ -178,7 +179,7 @@ func TypstInstall(ctx context.Context, progress func(done, total int64)) (string
 			}
 			done += int64(n)
 			if done > typstMaxZip {
-				return "", errors.New("ダウンロードが大きすぎます")
+				return "", errors.New(i18n.T("ダウンロードが大きすぎます"))
 			}
 			if progress != nil {
 				progress(done, a.Size)
@@ -192,7 +193,7 @@ func TypstInstall(ctx context.Context, progress func(done, total int64)) (string
 		}
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != want {
-		return "", errors.New("チェックサムが合いません。入れませんでした")
+		return "", errors.New(i18n.T("チェックサムが合いません。入れませんでした"))
 	}
 	if err := tmp.Close(); err != nil {
 		return "", err
@@ -220,7 +221,7 @@ func extractTypstZip(zipPath, dir string) error {
 			continue
 		}
 		if f.UncompressedSize64 > typstMaxZip*2 {
-			return errors.New("zip の中身が大きすぎます")
+			return errors.New(i18n.T("zip の中身が大きすぎます"))
 		}
 		rc, err := f.Open()
 		if err != nil {
@@ -253,7 +254,7 @@ func extractTypstZip(zipPath, dir string) error {
 		}
 	}
 	if !found {
-		return errors.New("zip に typst.exe がありません")
+		return errors.New(i18n.T("zip に typst.exe がありません"))
 	}
 	return nil
 }

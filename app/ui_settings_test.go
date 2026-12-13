@@ -13,6 +13,7 @@ import (
 
 	"radgin/core"
 	"radgin/editor"
+	"radgin/i18n"
 )
 
 // The settings screen: よく使う first, a category shows its own settings,
@@ -72,4 +73,49 @@ func TestSettingsScreen(t *testing.T) {
 	if u.settingsOpen || eng.GetSettings().FontSize != 18 {
 		t.Fatalf("not saved: %q", u.sErr)
 	}
+}
+
+// The language setting: choosing English changes the screen's texts at
+// once on save, "" follows the system, and it is kept in the settings.
+func TestSettingsLanguage(t *testing.T) {
+	t.Setenv("RADGIN_LANG_DIR", t.TempDir())
+	defer i18n.Set("ja")
+	eng := core.New()
+	u := &UI{mode: modeGen, w: new(app.Window), eng: eng, f: loadFonts("", "")}
+	u.cfg = eng.GetSettings()
+	u.ed, u.st.gen, u.st.brute = editor.NewCodeEditor(u.f), editor.NewCodeEditor(u.f), editor.NewCodeEditor(u.f)
+	u.openSettings()
+	title := func() string {
+		var ops op.Ops
+		for _, it := range u.setItems(layout.Context{Ops: &ops}) {
+			if it.cat == 1 && it.common {
+				return it.title
+			}
+		}
+		return ""
+	}
+	i18n.Set("ja")
+	if title() != "コンパイルのフラグ" {
+		t.Fatalf("ja: %q", title())
+	}
+	u.sLang = "en"
+	u.saveSettings()
+	if title() != "Compile flags" || tr(setCats[0]) != "Common" {
+		t.Errorf("en: %q %q", title(), tr(setCats[0]))
+	}
+	if got := eng.GetSettings().Language; got != "en" {
+		t.Errorf("not kept: %q", got)
+	}
+	u.openSettings()
+	if u.sLang != "en" {
+		t.Errorf("not shown again: %q", u.sLang)
+	}
+	u.sLang = ""
+	u.saveSettings()
+	if eng.GetSettings().Language != "" {
+		t.Error("system language not kept")
+	}
+	i18n.Set("en")
+	u.openSettings()
+	shot(t, "settings_en", image.Pt(1100, 700), func(gtx layout.Context) { u.settingsDialog(gtx) })
 }

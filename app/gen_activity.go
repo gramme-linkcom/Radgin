@@ -27,17 +27,17 @@ type activityItem struct {
 func (u *UI) activityItems() (top, bottom []activityItem) {
 	g := &u.gen
 	top = []activityItem{
-		{&g.bSideTabs[sideExplorer], theme.IconFiles, "エクスプローラー", sideExplorer, nil},
-		{&g.bSideTabs[sideSearch], theme.IconSearch, "検索（Ctrl+Shift+F）", sideSearch, nil},
-		{&g.bSideTabs[sideGit], theme.IconGit, "ソース管理", sideGit, nil},
-		{&g.bSideTabs[sideDebug], theme.IconRunDebug, "実行とデバッグ", sideDebug, nil},
-		{&g.bSideTabs[sideOutline], theme.IconOutline, "アウトライン", sideOutline, nil},
+		{&g.bSideTabs[sideExplorer], theme.IconFiles, tr("エクスプローラー"), sideExplorer, nil},
+		{&g.bSideTabs[sideSearch], theme.IconSearch, tr("検索（Ctrl+Shift+F）"), sideSearch, nil},
+		{&g.bSideTabs[sideGit], theme.IconGit, tr("ソース管理"), sideGit, nil},
+		{&g.bSideTabs[sideDebug], theme.IconRunDebug, tr("実行とデバッグ"), sideDebug, nil},
+		{&g.bSideTabs[sideOutline], theme.IconOutline, tr("アウトライン"), sideOutline, nil},
 	}
 	if u.rgx != nil {
-		top = append(top, activityItem{&g.bSideTabs[sideExt], theme.IconExtensions, "拡張機能（Radgix）", sideExt, nil})
+		top = append(top, activityItem{&g.bSideTabs[sideExt], theme.IconExtensions, tr("拡張機能（Radgix）"), sideExt, nil})
 	}
 	bottom = []activityItem{
-		{&g.bActSettings, theme.IconGear, "設定", -1, u.openSettings},
+		{&g.bActSettings, theme.IconGear, tr("設定"), -1, u.openSettings},
 	}
 	return top, bottom
 }

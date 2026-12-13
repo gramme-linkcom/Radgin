@@ -62,7 +62,7 @@ func (u *UI) refreshVars(nb *notebook) {
 		u.post(func() {
 			v.busy = false
 			if !ok || !good {
-				v.err = "変数を読めませんでした"
+				v.err = tr("変数を読めませんでした")
 				return
 			}
 			v.vars, v.err = vars, ""
@@ -83,16 +83,16 @@ func (u *UI) varsPanel(gtx layout.Context, nb *notebook) layout.Dimensions {
 	msg := ""
 	switch {
 	case nb.k == nil:
-		msg = "カーネルを起動すると、変数が出ます"
+		msg = tr("カーネルを起動すると、変数が出ます")
 	case !strings.Contains(strings.ToLower(nb.kLang), "python"):
-		msg = "Python のカーネルだけで使えます"
+		msg = tr("Python のカーネルだけで使えます")
 	case v.err != "":
 		msg = v.err
 	case len(v.vars) == 0:
-		msg = "変数はまだありません"
+		msg = tr("変数はまだありません")
 	}
 	theme.At(gtx, pad, gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-		return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Fg2, "変数")
+		return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Fg2, tr("変数"))
 	})
 	if msg != "" {
 		theme.At(gtx, pad, gtx.Dp(32), func(gtx layout.Context) layout.Dimensions {

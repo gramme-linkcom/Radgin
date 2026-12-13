@@ -13,13 +13,13 @@ import (
 func (u *UI) setDefaultApp() {
 	exe, err := os.Executable()
 	if err != nil {
-		u.status("Radgin の場所がわかりません: "+err.Error(), msgBad)
+		u.status(tr("Radgin の場所がわかりません: ")+err.Error(), msgBad)
 		return
 	}
 	if err := winassoc.Register(winassoc.Software, exe); err != nil {
-		u.status("ファイルの種類を登録できませんでした: "+err.Error(), msgBad)
+		u.status(tr("ファイルの種類を登録できませんでした: ")+err.Error(), msgBad)
 		return
 	}
 	winassoc.OpenDefaultApps()
-	u.status("Windows の設定が開きました。コードの種類ごとに Radgin を選んでください", msgNormal)
+	u.status(tr("Windows の設定が開きました。コードの種類ごとに Radgin を選んでください"), msgNormal)
 }

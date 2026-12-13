@@ -82,14 +82,14 @@ func (u *UI) nextProblem(dir int) {
 	}
 	p, ok := e.NextProblem(dir)
 	if !ok {
-		u.status("問題は見つかりませんでした", msgGood)
+		u.status(tr("問題は見つかりませんでした"), msgGood)
 		return
 	}
-	mark := "エラー"
+	mark := tr("エラー")
 	if p.Sev != "error" {
-		mark = "警告"
+		mark = tr("警告")
 	}
-	u.status(fmt.Sprintf("%s %d 行目: %s", mark, p.Line, p.Msg), msgNormal)
+	u.status(fmt.Sprintf(tr("%s %d 行目: %s"), mark, p.Line, p.Msg), msgNormal)
 }
 
 // goToProblem opens the file of a listed problem at its place.
@@ -111,7 +111,7 @@ func (u *UI) problemsBody(gtx layout.Context) layout.Dimensions {
 	rows := u.allProblems()
 	if len(rows) == 0 {
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "開いているファイルに問題は見つかっていません")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("開いているファイルに問題は見つかっていません"))
 		})
 		return layout.Dimensions{Size: size}
 	}
@@ -126,9 +126,9 @@ func (u *UI) problemsBody(gtx layout.Context) layout.Dimensions {
 	pp.list.Axis = layout.Vertical
 	return pp.list.Layout(gtx, len(rows), func(gtx layout.Context, i int) layout.Dimensions {
 		r := rows[i]
-		col, mark := theme.TLE, "警告"
+		col, mark := theme.TLE, tr("警告")
 		if r.p.Sev == "error" {
-			col, mark = theme.WA, "エラー"
+			col, mark = theme.WA, tr("エラー")
 		}
 		where := fmt.Sprintf("%s [%d, %d]", filepath.Base(r.path), r.p.Line, r.p.Col)
 		if r.path == "" {
@@ -213,7 +213,7 @@ func (u *UI) goLastEdit() {
 		}
 	}
 	if best < 0 {
-		u.status("まだ編集していません", msgNormal)
+		u.status(tr("まだ編集していません"), msgNormal)
 		return
 	}
 	off, _ := eds[best].LastEdit()

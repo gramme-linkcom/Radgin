@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"radgin/i18n"
 	"slices"
 	"strconv"
 	"strings"
@@ -77,12 +78,12 @@ func (u *UI) saveSettings() {
 	s.DotnetConfig = strings.TrimSpace(u.sEd["dotnetConfig"].Text())
 	tl, err := strconv.Atoi(strings.TrimSpace(u.sEd["tl"].Text()))
 	if err != nil || tl < 100 {
-		u.sErr = "時間制限は 100 以上の整数で指定してください"
+		u.sErr = tr("時間制限は 100 以上の整数で指定してください")
 		return
 	}
 	fs, err := strconv.Atoi(strings.TrimSpace(u.sEd["font"].Text()))
 	if err != nil || fs < 8 || fs > 40 {
-		u.sErr = "フォントサイズは 8〜40 で指定してください"
+		u.sErr = tr("フォントサイズは 8〜40 で指定してください")
 		return
 	}
 	s.TimeLimitMs, s.FontSize = tl, fs
@@ -90,7 +91,7 @@ func (u *UI) saveSettings() {
 	s.UIFont = strings.TrimSpace(u.sEd["uiFont"].Text())
 	for _, n := range []string{s.CodeFont, s.UIFont} {
 		if _, ok := theme.FindFont(n, 400); n != "" && !ok {
-			u.sErr = "フォント「" + n + "」が見つかりません"
+			u.sErr = trf("フォント「%s」が見つかりません", n)
 			return
 		}
 	}
@@ -98,17 +99,17 @@ func (u *UI) saveSettings() {
 	s.Template = u.sEd["template"].Text()
 	var sn []core.Snippet
 	if err := json.Unmarshal([]byte(u.sEd["snippets"].Text()), &sn); err != nil {
-		u.sErr = "スニペットの JSON が読めません: " + err.Error()
+		u.sErr = tr("スニペットの JSON が読めません: ") + err.Error()
 		return
 	}
 	s.Snippets = sn
 	var lt []core.LintTool
 	if err := json.Unmarshal([]byte(u.sEd["lintTools"].Text()), &lt); err != nil {
-		u.sErr = "外部チェッカーの JSON が読めません: " + err.Error()
+		u.sErr = tr("外部チェッカーの JSON が読めません: ") + err.Error()
 		return
 	}
 	if err := core.CheckLintTools(lt); err != nil {
-		u.sErr = "外部チェッカー: " + err.Error()
+		u.sErr = tr("外部チェッカー: ") + err.Error()
 		return
 	}
 	if len(lt) == 0 {
@@ -117,11 +118,11 @@ func (u *UI) saveSettings() {
 	s.LintTools = lt
 	var ls []core.LSPServer
 	if err := json.Unmarshal([]byte(u.sEd["lspServers"].Text()), &ls); err != nil {
-		u.sErr = "言語サーバーの JSON が読めません: " + err.Error()
+		u.sErr = tr("言語サーバーの JSON が読めません: ") + err.Error()
 		return
 	}
 	if err := core.CheckLSPServers(ls); err != nil {
-		u.sErr = "言語サーバー: " + err.Error()
+		u.sErr = tr("言語サーバー: ") + err.Error()
 		return
 	}
 	if len(ls) == 0 {
@@ -138,6 +139,7 @@ func (u *UI) saveSettings() {
 	s.UseClangd = u.sClangd.Value
 	s.NoLiveCheck = !u.sLive.Value
 	s.Radgix = u.sRadgix.Value
+	s.Language = u.sLang
 	s.NoDiscord = !u.sDiscord.Value
 	s.NoGPU = !u.sGPU.Value
 	s.NoNotify = !u.sNotify.Value
@@ -153,7 +155,7 @@ func (u *UI) saveSettings() {
 	s.AutoSave = u.sAutoSave.Value
 	s.Clangd = strings.TrimSpace(u.sEd["clangd"].Text())
 	if s.UseClangd && core.FindClangd(s.Clangd) == "" {
-		u.sErr = "clangd が見つかりません。LLVM をインストールするか、clangd.exe のパスを指定してください"
+		u.sErr = tr("clangd が見つかりません。LLVM をインストールするか、clangd.exe のパスを指定してください")
 		return
 	}
 	clangdChanged := s.UseClangd != u.cfg.UseClangd || s.Clangd != u.cfg.Clangd || s.Flags != u.cfg.Flags
@@ -187,9 +189,10 @@ func (u *UI) saveSettings() {
 	u.lc.doneVer = -1 // check again with the new flags
 	u.applyFontSize()
 	u.settingsOpen = false
-	u.status("設定を保存しました", msgNormal)
+	u.applyLanguage(s.Language)
+	u.status(tr("設定を保存しました"), msgNormal)
 	if s.Radgix != (u.rgx != nil) {
-		u.status("設定を保存しました。Radgix（拡張機能）の設定は、Radgin を再起動すると反映されます", msgNormal)
+		u.status(tr("設定を保存しました。Radgix（拡張機能）の設定は、Radgin を再起動すると反映されます"), msgNormal)
 	}
 	if fontChanged {
 		u.reloadFonts(s.CodeFont, s.UIFont)
@@ -229,7 +232,7 @@ func (u *UI) openSettings() {
 	set("lspServers", lspServersJSON(u.cfg.LSPServers), false)
 	u.sLSP = nil
 	for _, l := range core.LSPLangs {
-		o := &lspOpt{lang: l, found: "探しています…"}
+		o := &lspOpt{lang: l, found: tr("探しています…")}
 		o.on.Value = slices.Contains(u.cfg.LSPOn, l.ID)
 		u.sLSP = append(u.sLSP, o)
 	}
@@ -239,16 +242,16 @@ func (u *UI) openSettings() {
 		u.post(func() {
 			for _, o := range opts {
 				if o.found = found[o.lang.ID]; o.found == "" {
-					o.found = "見つかりません（" + strings.Join(core.LSPCandidates(o.lang.ID), " / ") + "）"
+					o.found = trf("見つかりません（%s）", strings.Join(core.LSPCandidates(o.lang.ID), " / "))
 				}
 			}
 		})
 	}()
-	u.sLintFound = "（探しています…）"
+	u.sLintFound = tr("（探しています…）")
 	go func() {
 		found := strings.Join(u.eng.LintToolsFound(), "、")
 		if found == "" {
-			found = "なし"
+			found = tr("なし")
 		}
 		u.post(func() { u.sLintFound = found })
 	}()
@@ -256,6 +259,7 @@ func (u *UI) openSettings() {
 	u.sClangd.Value = u.cfg.UseClangd
 	u.sLive.Value = !u.cfg.NoLiveCheck
 	u.sRadgix.Value = u.cfg.Radgix
+	u.sLang = u.cfg.Language
 	u.sDiscord.Value = !u.cfg.NoDiscord
 	u.sGPU.Value = !u.cfg.NoGPU
 	u.sNotify.Value = !u.cfg.NoNotify
@@ -275,14 +279,14 @@ func (u *UI) openSettings() {
 	u.sSearch.SetText("")
 	u.sCat, u.sFocus = 0, true
 	u.sList.Axis, u.sList.Position = layout.Vertical, layout.Position{}
-	u.sErr = ""
+	u.sErr, u.sInfo = "", false
 	u.settingsOpen = true
 }
 
 // reloadFonts parses the new fonts off the UI goroutine, then swaps them in.
 // Every widget holds the same *fonts, so replacing its contents is enough.
 func (u *UI) reloadFonts(code, ui string) {
-	u.status("フォントを読み込み中…", msgNormal)
+	u.status(tr("フォントを読み込み中…"), msgNormal)
 	go func() {
 		nf := loadFonts(code, ui)
 		u.post(func() {
@@ -290,7 +294,7 @@ func (u *UI) reloadFonts(code, ui string) {
 			u.ed.ResetMetrics()
 			u.st.gen.ResetMetrics()
 			u.st.brute.ResetMetrics()
-			u.status("フォントを変更しました", msgNormal)
+			u.status(tr("フォントを変更しました"), msgNormal)
 		})
 	}()
 }
@@ -378,7 +382,7 @@ func (u *UI) fontPicker(gtx layout.Context, k string, slot int, hint string) lay
 // what it does and its control. A setting changed from its default has an
 // amber bar on its left. Searching shows the matches of every category.
 
-var setCats = []string{"よく使う", "実行とデバッグ", "エディター", "エラーと補完", "AtCoder", "連携"}
+var setCats = []string{i18n.N("よく使う"), i18n.N("実行とデバッグ"), i18n.N("エディター"), i18n.N("エラーと補完"), "AtCoder", i18n.N("連携")}
 
 // setItem is one setting on the screen.
 type setItem struct {
@@ -408,9 +412,9 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 	check := func(b *widget.Bool, text string) layout.Widget {
 		return func(gtx layout.Context) layout.Dimensions { return u.checkbox(gtx, b, text) }
 	}
-	clangdHint := "自動（PATH → C:\\Program Files\\LLVM）"
+	clangdHint := tr("自動（PATH → C:\\Program Files\\LLVM）")
 	if p := core.FindClangd(""); p != "" {
-		clangdHint = "自動: " + p
+		clangdHint = tr("自動: ") + p
 	}
 	lspOn := 0
 	for _, o := range u.sLSP {
@@ -419,80 +423,82 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 		}
 	}
 	return []setItem{
-		{cat: 1, title: "コンパイラ", desc: "C++ のコンパイラ（g++）の場所。空なら PATH から探します。",
+		{cat: 1, title: tr("コンパイラ"), desc: tr("C++ のコンパイラ（g++）の場所。空なら PATH から探します。"),
 			ctl: fld("compiler", 520, "g++"), changed: txt("compiler") != d.Compiler},
-		{cat: 1, common: true, title: "コンパイルのフラグ", desc: "テストの実行と提出前のビルドで g++ に渡すフラグです。",
+		{cat: 1, common: true, title: tr("コンパイルのフラグ"), desc: tr("テストの実行と提出前のビルドで g++ に渡すフラグです。"),
 			ctl: fld("flags", 620, ""), changed: txt("flags") != d.Flags},
-		{cat: 1, title: "デバッグ用のフラグ", desc: "デバッガで動かす時のビルドに使うフラグです。",
+		{cat: 1, title: tr("デバッグ用のフラグ"), desc: tr("デバッガで動かす時のビルドに使うフラグです。"),
 			ctl: fld("debugFlags", 620, ""), changed: txt("debugFlags") != d.DebugFlags},
-		{cat: 1, title: "gdb の場所", desc: "デバッガ。空なら PATH から探します。",
+		{cat: 1, title: tr("gdb の場所"), desc: tr("デバッガ。空なら PATH から探します。"),
 			ctl: fld("gdb", 520, "gdb"), changed: txt("gdb") != d.GDB},
-		{cat: 1, title: "C# のビルド構成", desc: "C# の .csproj の Condition を読むときの Configuration（Debug、Release など）。空なら、bin に最後にできたほうです。",
+		{cat: 1, title: tr("C# のビルド構成"), desc: tr("C# の .csproj の Condition を読むときの Configuration（Debug、Release など）。空なら、bin に最後にできたほうです。"),
 			ctl: fld("dotnetConfig", 220, "Debug"), changed: txt("dotnetConfig") != d.DotnetConfig},
-		{cat: 1, common: true, title: "時間制限（ミリ秒）", desc: "テストケースの実行をこの時間で打ち切り、TLE と表示します。",
+		{cat: 1, common: true, title: tr("時間制限（ミリ秒）"), desc: tr("テストケースの実行をこの時間で打ち切り、TLE と表示します。"),
 			ctl: fld("tl", 140, ""), changed: strings.TrimSpace(txt("tl")) != fmt.Sprint(d.TimeLimitMs)},
-		{cat: 1, title: "プリコンパイル済みヘッダー", desc: "最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。",
-			ctl: check(&u.sPCH, "bits/stdc++.h をプリコンパイルする"), changed: u.sPCH.Value != d.UsePCH},
-		{cat: 1, title: "テンプレート", desc: "新しいファイルの初めの中身です。$0 がカーソルの位置になります。",
+		{cat: 1, title: tr("プリコンパイル済みヘッダー"), desc: tr("最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。"),
+			ctl: check(&u.sPCH, tr("bits/stdc++.h をプリコンパイルする")), changed: u.sPCH.Value != d.UsePCH},
+		{cat: 1, title: tr("テンプレート"), desc: tr("新しいファイルの初めの中身です。$0 がカーソルの位置になります。"),
 			ctl: big("template", 6, ""), changed: txt("template") != d.Template},
 
-		{cat: 2, common: true, title: "フォントサイズ", desc: "コードの文字の大きさです（8〜40）。",
+		{cat: 2, common: true, title: tr("フォントサイズ"), desc: tr("コードの文字の大きさです（8〜40）。"),
 			ctl: fld("font", 120, ""), changed: strings.TrimSpace(txt("font")) != fmt.Sprint(d.FontSize)},
-		{cat: 2, title: "コードのフォント", desc: "等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。",
-			ctl: u.fontPicker(gtx, "codeFont", 0, "自動（HackGen35 Console → Cascadia Mono → Consolas）"), changed: txt("codeFont") != d.CodeFont},
-		{cat: 2, title: "UI のフォント", desc: "メニューやボタンの文字のフォントです。空なら自動で選びます。",
-			ctl: u.fontPicker(gtx, "uiFont", 1, "自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）"), changed: txt("uiFont") != d.UIFont},
-		{cat: 2, common: true, title: "自動保存", desc: "名前の付いたファイルだけが対象です。",
-			ctl: check(&u.sAutoSave, "変更するとすぐ自動で保存する"), changed: u.sAutoSave.Value != d.AutoSave},
-		{cat: 2, title: "スニペット（JSON）", desc: "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。",
+		{cat: 2, common: true, title: tr("言語") + " / Language", desc: tr("画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"),
+			ctl: u.languageButton(), changed: u.sLang != d.Language},
+		{cat: 2, title: tr("コードのフォント"), desc: tr("等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"),
+			ctl: u.fontPicker(gtx, "codeFont", 0, tr("自動（HackGen35 Console → Cascadia Mono → Consolas）")), changed: txt("codeFont") != d.CodeFont},
+		{cat: 2, title: tr("UI のフォント"), desc: tr("メニューやボタンの文字のフォントです。空なら自動で選びます。"),
+			ctl: u.fontPicker(gtx, "uiFont", 1, tr("自動（BIZ UDPGothic → Yu Gothic UI → Meiryo UI）")), changed: txt("uiFont") != d.UIFont},
+		{cat: 2, common: true, title: tr("自動保存"), desc: tr("名前の付いたファイルだけが対象です。"),
+			ctl: check(&u.sAutoSave, tr("変更するとすぐ自動で保存する")), changed: u.sAutoSave.Value != d.AutoSave},
+		{cat: 2, title: tr("スニペット（JSON）"), desc: tr("${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。"),
 			ctl: big("snippets", 6, ""), changed: txt("snippets") != snippetsJSON(d.Snippets)},
 
-		{cat: 3, common: true, title: "入力中のエラー表示", desc: "Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。",
-			ctl: check(&u.sLive, "入力中にエラー・警告を表示する"), changed: u.sLive.Value == d.NoLiveCheck},
-		{cat: 3, title: "Radgix（拡張機能）", desc: "実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。",
-			ctl: check(&u.sRadgix, "Radgix（拡張機能）を有効にする"), changed: u.sRadgix.Value != d.Radgix},
-		{cat: 3, common: true, title: "言語サーバー", desc: "定義へ移動（F12・Ctrl+クリック、戻るは Alt+←）、型に基づく補完、エラー表示。その言語のファイルを開いた時だけ起動し、3 分使わないと止まります（動いている間は 1 つで数百 MB 使います）。",
+		{cat: 3, common: true, title: tr("入力中のエラー表示"), desc: tr("Ruff・gofmt・g++ などが入っていれば使い、なければ内蔵のチェックを使います。波線にマウスを置くと原因が出ます。"),
+			ctl: check(&u.sLive, tr("入力中にエラー・警告を表示する")), changed: u.sLive.Value == d.NoLiveCheck},
+		{cat: 3, title: tr("Radgix（拡張機能）"), desc: tr("実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。"),
+			ctl: check(&u.sRadgix, tr("Radgix（拡張機能）を有効にする")), changed: u.sRadgix.Value != d.Radgix},
+		{cat: 3, common: true, title: tr("言語サーバー"), desc: tr("定義へ移動（F12・Ctrl+クリック、戻るは Alt+←）、型に基づく補完、エラー表示。その言語のファイルを開いた時だけ起動し、3 分使わないと止まります（動いている間は 1 つで数百 MB 使います）。"),
 			ctl: u.lspRow, changed: lspOn > 0},
-		{cat: 3, title: "clangd（競プロモード）", desc: "通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。",
-			ctl: check(&u.sClangd, "競プロモードで clangd を使う"), changed: u.sClangd.Value != d.UseClangd},
-		{cat: 3, title: "clangd の場所", desc: "空なら自動で探します。",
+		{cat: 3, title: tr("clangd（競プロモード）"), desc: tr("通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。"),
+			ctl: check(&u.sClangd, tr("競プロモードで clangd を使う")), changed: u.sClangd.Value != d.UseClangd},
+		{cat: 3, title: tr("clangd の場所"), desc: tr("空なら自動で探します。"),
 			ctl: fld("clangd", 520, clangdHint), changed: txt("clangd") != d.Clangd},
-		{cat: 3, title: "外部チェッカーの追加（JSON）", desc: "拡張子ごとに内蔵の表へ足す・置き換えます。${file} はファイルのパス、\"stdin\": true なら入力中にも動きます。見つかった内蔵チェッカー: " + u.sLintFound,
+		{cat: 3, title: tr("外部チェッカーの追加（JSON）"), desc: tr("拡張子ごとに内蔵の表へ足す・置き換えます。${file} はファイルのパス、\"stdin\": true なら入力中にも動きます。見つかった内蔵チェッカー: ") + u.sLintFound,
 			ctl: big("lintTools", 3, `[{"ext": ["lua"], "cmd": "luacheck", "args": ["--formatter", "plain", "-"], "stdin": true}]`), changed: txt("lintTools") != lintToolsJSON(d.LintTools)},
-		{cat: 3, title: "言語サーバーの追加（JSON）", desc: "ここに書いたものは常に使います。拡張子ごとに内蔵の表を置き換え、\"cmd\": \"\" でその拡張子には使いません。",
+		{cat: 3, title: tr("言語サーバーの追加（JSON）"), desc: tr("ここに書いたものは常に使います。拡張子ごとに内蔵の表を置き換え、\"cmd\": \"\" でその拡張子には使いません。"),
 			ctl: big("lspServers", 3, `[{"ext": ["lua"], "cmd": "lua-language-server"}]`), changed: txt("lspServers") != lspServersJSON(d.LSPServers)},
 
-		{cat: 4, title: "AtCoder セッション", desc: "問題の取得と提出に使うログイン情報（REVEL_SESSION の値）です。ブラウザの Cookie からコピーします。",
+		{cat: 4, title: tr("AtCoder セッション"), desc: tr("問題の取得と提出に使うログイン情報（REVEL_SESSION の値）です。ブラウザの Cookie からコピーします。"),
 			ctl: u.sessionRow, changed: strings.TrimSpace(txt("session")) != ""},
 
-		{cat: 5, title: "Discord", desc: "言語のアイコン、開いているファイルとフォルダの名前、経過時間を VS Code と同じように表示します。",
-			ctl: check(&u.sDiscord, "開いているファイルを Discord のプロフィールに表示する"), changed: u.sDiscord.Value == d.NoDiscord},
-		{cat: 5, title: "GPU の表示", desc: "ステータスバーに GPU の使用率・メモリ（VRAM）・温度を出します。NVIDIA の GPU（nvidia-smi）が必要です。ウィンドウが前にあるときだけ 3 秒ごとに調べます。",
-			ctl: check(&u.sGPU, "GPU の状態をステータスバーに表示する"), changed: u.sGPU.Value == d.NoGPU},
-		{cat: 5, title: "終わったときの通知", desc: "ターミナルのコマンドや Notebook のセルが 10 秒以上かかって終わったとき、Radgin が前にないなら Windows の通知を出し、タスクバーを点滅させます。",
-			ctl: check(&u.sNotify, "長い処理が終わったら知らせる"), changed: u.sNotify.Value == d.NoNotify},
-		{cat: 0, title: "更新の確認", desc: "起動時に 1 日 1 回、新しい版がないか GitHub を確認します（インストーラで入れた場合）。",
-			ctl: check(&u.sUpdate, "新しい版を確認する"), changed: u.sUpdate.Value == d.NoUpdateCheck},
-		{cat: 2, title: "ミニマップ", desc: "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。",
-			ctl: check(&u.sMinimap, "ミニマップを表示する"), changed: u.sMinimap.Value == d.NoMinimap},
-		{cat: 2, title: "import の自動追加", desc: "補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。",
-			ctl: check(&u.sAutoImport, "補完の確定で import を足す"), changed: u.sAutoImport.Value == d.NoAutoImport},
-		{cat: 2, title: "保存時に整形", desc: "Ctrl+S で保存するとき、先に言語の整形ツールで整えます（Go と JSON は Radgin の中で、C/C++・Java・C# は clang-format、Python は ruff か black、Rust は rustfmt、JS/TS・CSS・HTML・Markdown・YAML は prettier が PATH にあれば使います）。自動保存では整形しません。Shift+Alt+F でいつでも整形できます。",
-			ctl: check(&u.sFormatSave, "手動の保存で整形する"), changed: u.sFormatSave.Value != d.FormatOnSave},
-		{cat: 2, title: "スティッキー スクロール", desc: "スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。",
-			ctl: check(&u.sSticky, "ブロックの先頭行を上に固定する"), changed: u.sSticky.Value == d.NoSticky},
-		{cat: 2, title: "括弧の色分け", desc: "対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。",
-			ctl: check(&u.sBracket, "括弧を深さごとに色分けする"), changed: u.sBracket.Value == d.NoBracketColors},
-		{cat: 2, title: "インデント ガイド", desc: "字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。",
-			ctl: check(&u.sGuides, "字下げの縦線を表示する"), changed: u.sGuides.Value == d.NoIndentGuides},
-		{cat: 2, title: "参照の数", desc: "関数・クラス・メソッドなどの定義の行の右端に、「N 個の参照」と出します（そのファイルの中で、名前が使われている数）。押すと参照の一覧が開きます。大きなファイル（512 KB 超）では出しません。",
-			ctl: check(&u.sLens, "定義の横に参照の数を表示する"), changed: u.sLens.Value == d.NoRefLens},
-		{cat: 2, title: "折り返し", desc: "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。",
-			ctl: check(&u.sWrap, "長い行をウィンドウ内で折り返す"), changed: u.sWrap.Value != d.WordWrap},
-		{cat: 2, title: "Markdown のライブ表示", desc: "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。",
-			ctl: check(&u.sLiveMD, "Markdown を書いたそばから整形して表示する"), changed: u.sLiveMD.Value == d.NoLiveMarkdown},
-		{cat: 4, title: "ACL の展開", desc: "提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。",
-			ctl: check(&u.sACL, "提出用コピーで ACL を展開する"), changed: u.sACL.Value != d.ExpandACL},
+		{cat: 5, title: "Discord", desc: tr("言語のアイコン、開いているファイルとフォルダの名前、経過時間を VS Code と同じように表示します。"),
+			ctl: check(&u.sDiscord, tr("開いているファイルを Discord のプロフィールに表示する")), changed: u.sDiscord.Value == d.NoDiscord},
+		{cat: 5, title: tr("GPU の表示"), desc: tr("ステータスバーに GPU の使用率・メモリ（VRAM）・温度を出します。NVIDIA の GPU（nvidia-smi）が必要です。ウィンドウが前にあるときだけ 3 秒ごとに調べます。"),
+			ctl: check(&u.sGPU, tr("GPU の状態をステータスバーに表示する")), changed: u.sGPU.Value == d.NoGPU},
+		{cat: 5, title: tr("終わったときの通知"), desc: tr("ターミナルのコマンドや Notebook のセルが 10 秒以上かかって終わったとき、Radgin が前にないなら Windows の通知を出し、タスクバーを点滅させます。"),
+			ctl: check(&u.sNotify, tr("長い処理が終わったら知らせる")), changed: u.sNotify.Value == d.NoNotify},
+		{cat: 0, title: tr("更新の確認"), desc: tr("起動時に 1 日 1 回、新しい版がないか GitHub を確認します（インストーラで入れた場合）。"),
+			ctl: check(&u.sUpdate, tr("新しい版を確認する")), changed: u.sUpdate.Value == d.NoUpdateCheck},
+		{cat: 2, title: tr("ミニマップ"), desc: tr("エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。"),
+			ctl: check(&u.sMinimap, tr("ミニマップを表示する")), changed: u.sMinimap.Value == d.NoMinimap},
+		{cat: 2, title: tr("import の自動追加"), desc: tr("補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。"),
+			ctl: check(&u.sAutoImport, tr("補完の確定で import を足す")), changed: u.sAutoImport.Value == d.NoAutoImport},
+		{cat: 2, title: tr("保存時に整形"), desc: tr("Ctrl+S で保存するとき、先に言語の整形ツールで整えます（Go と JSON は Radgin の中で、C/C++・Java・C# は clang-format、Python は ruff か black、Rust は rustfmt、JS/TS・CSS・HTML・Markdown・YAML は prettier が PATH にあれば使います）。自動保存では整形しません。Shift+Alt+F でいつでも整形できます。"),
+			ctl: check(&u.sFormatSave, tr("手動の保存で整形する")), changed: u.sFormatSave.Value != d.FormatOnSave},
+		{cat: 2, title: tr("スティッキー スクロール"), desc: tr("スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。"),
+			ctl: check(&u.sSticky, tr("ブロックの先頭行を上に固定する")), changed: u.sSticky.Value == d.NoSticky},
+		{cat: 2, title: tr("括弧の色分け"), desc: tr("対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。"),
+			ctl: check(&u.sBracket, tr("括弧を深さごとに色分けする")), changed: u.sBracket.Value == d.NoBracketColors},
+		{cat: 2, title: tr("インデント ガイド"), desc: tr("字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。"),
+			ctl: check(&u.sGuides, tr("字下げの縦線を表示する")), changed: u.sGuides.Value == d.NoIndentGuides},
+		{cat: 2, title: tr("参照の数"), desc: tr("関数・クラス・メソッドなどの定義の行の右端に、「N 個の参照」と出します（そのファイルの中で、名前が使われている数）。押すと参照の一覧が開きます。大きなファイル（512 KB 超）では出しません。"),
+			ctl: check(&u.sLens, tr("定義の横に参照の数を表示する")), changed: u.sLens.Value == d.NoRefLens},
+		{cat: 2, title: tr("折り返し"), desc: tr("長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。"),
+			ctl: check(&u.sWrap, tr("長い行をウィンドウ内で折り返す")), changed: u.sWrap.Value != d.WordWrap},
+		{cat: 2, title: tr("Markdown のライブ表示"), desc: tr("Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。"),
+			ctl: check(&u.sLiveMD, tr("Markdown を書いたそばから整形して表示する")), changed: u.sLiveMD.Value == d.NoLiveMarkdown},
+		{cat: 4, title: tr("ACL の展開"), desc: tr("提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。"),
+			ctl: check(&u.sACL, tr("提出用コピーで ACL を展開する")), changed: u.sACL.Value != d.ExpandACL},
 	}
 }
 
@@ -530,7 +536,7 @@ func (u *UI) settingsDialog(gtx layout.Context) {
 	for _, it := range all {
 		switch {
 		case q != "":
-			if strings.Contains(strings.ToLower(it.title+" "+it.desc+" "+setCats[it.cat]), q) {
+			if strings.Contains(strings.ToLower(it.title+" "+it.desc+" "+tr(setCats[it.cat])), q) {
 				shown = append(shown, it)
 			}
 		case u.sCat == 0 && it.common || u.sCat == it.cat:
@@ -566,14 +572,14 @@ func (u *UI) setHeader(gtx layout.Context) layout.Dimensions {
 	return layout.Inset{Left: 20, Right: 12, Top: 12, Bottom: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				d := theme.Label(gtx, u.f.Shaper, u.f.UIBold, 15, theme.Fg, "設定")
+				d := theme.Label(gtx, u.f.Shaper, u.f.UIBold, 15, theme.Fg, tr("設定"))
 				d.Size.X = max(d.Size.X, gtx.Dp(176))
 				return d
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(520))
 				gtx.Constraints.Min.X = gtx.Constraints.Max.X
-				d := u.field(gtx, &u.sSearch, fieldOpt{size: 13, padX: 30, padY: 7, hint: "設定を検索（例: フォント、エラー、clangd）"})
+				d := u.field(gtx, &u.sSearch, fieldOpt{size: 13, padX: 30, padY: 7, hint: tr("設定を検索（例: フォント、エラー、clangd）")})
 				theme.At(gtx, gtx.Dp(10), (d.Size.Y-gtx.Dp(14))/2, func(gtx layout.Context) layout.Dimensions {
 					searchIcon(gtx, gtx.Dp(14), theme.Fg3)
 					return layout.Dimensions{}
@@ -601,7 +607,7 @@ func (u *UI) setNav(gtx layout.Context, all []setItem, searching bool) layout.Di
 		for _, it := range all {
 			in := it.cat == i || i == 0 && it.common
 			if searching {
-				in = in && strings.Contains(strings.ToLower(it.title+" "+it.desc+" "+setCats[it.cat]), q)
+				in = in && strings.Contains(strings.ToLower(it.title+" "+it.desc+" "+tr(setCats[it.cat])), q)
 			}
 			if in {
 				n++
@@ -631,10 +637,10 @@ func (u *UI) setNav(gtx layout.Context, all []setItem, searching bool) layout.Di
 					col = theme.Fg4
 				}
 				d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, font, 13, col, name)
+					return theme.Label(gtx, u.f.Shaper, font, 13, col, tr(name))
 				})
 				theme.At(gtx, gtx.Dp(22), (rowH-d.Size.Y)/2, func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, font, 13, col, name)
+					return theme.Label(gtx, u.f.Shaper, font, 13, col, tr(name))
 				})
 				// the count, and an amber dot when something in it was changed
 				cnt := fmt.Sprint(n)
@@ -664,9 +670,9 @@ func (u *UI) setPane(gtx layout.Context, items []setItem, q string) layout.Dimen
 	size := gtx.Constraints.Max
 	gtx.Constraints = layout.Exact(size)
 	var rows []layout.Widget
-	title := setCats[u.sCat]
+	title := tr(setCats[u.sCat])
 	if q != "" {
-		title = fmt.Sprintf("「%s」の検索結果　%d 件", strings.TrimSpace(u.sSearch.Text()), len(items))
+		title = fmt.Sprintf(tr("「%s」の検索結果　%d 件"), strings.TrimSpace(u.sSearch.Text()), len(items))
 	}
 	rows = append(rows, func(gtx layout.Context) layout.Dimensions {
 		return layout.Inset{Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
@@ -676,14 +682,14 @@ func (u *UI) setPane(gtx layout.Context, items []setItem, q string) layout.Dimen
 	if q == "" && u.sCat == 0 {
 		rows = append(rows, func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "よく変える設定を集めています。左の一覧から分類ごとに、上の検索から名前で探せます。")
+				return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("よく変える設定を集めています。左の一覧から分類ごとに、上の検索から名前で探せます。"))
 			})
 		})
 	}
 	if len(items) == 0 {
 		rows = append(rows, func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Top: 18}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, theme.Fg3, "見つかりませんでした")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, theme.Fg3, tr("見つかりませんでした"))
 			})
 		})
 	}
@@ -691,7 +697,7 @@ func (u *UI) setPane(gtx layout.Context, items []setItem, q string) layout.Dimen
 	for _, it := range items {
 		if q != "" && it.cat != lastCat {
 			lastCat = it.cat
-			name := setCats[it.cat]
+			name := tr(setCats[it.cat])
 			rows = append(rows, func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Fg3, name)
@@ -720,7 +726,7 @@ func (u *UI) setRow(gtx layout.Context, it setItem, crumbs bool) layout.Dimensio
 						if !crumbs {
 							return layout.Dimensions{}
 						}
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 13.5, theme.Fg3, setCats[it.cat]+" › ")
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 13.5, theme.Fg3, tr(setCats[it.cat])+" › ")
 					}),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 13.5, theme.Fg, it.title)
@@ -730,7 +736,7 @@ func (u *UI) setRow(gtx layout.Context, it setItem, crumbs bool) layout.Dimensio
 							return layout.Dimensions{}
 						}
 						return layout.Inset{Left: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Amber, "変更済み")
+							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Amber, tr("変更済み"))
 						})
 					}),
 				)
@@ -757,7 +763,7 @@ func (u *UI) setFooter(gtx layout.Context) layout.Dimensions {
 	return layout.Inset{Left: 20, Right: 16, Top: 10, Bottom: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &u.bSReset, btnOpt{text: "初期値を読み込む", subtle: true})
+				return u.button(gtx, &u.bSReset, btnOpt{text: tr("初期値を読み込む"), subtle: true})
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				if u.sErr == "" {
@@ -765,18 +771,18 @@ func (u *UI) setFooter(gtx layout.Context) layout.Dimensions {
 				}
 				return layout.Inset{Left: 14, Right: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					col := theme.WA
-					if strings.HasPrefix(u.sErr, "初期値") {
+					if u.sInfo {
 						col = theme.Fg2
 					}
 					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, col, u.sErr)
 				})
 			}),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &u.bSCancel, btnOpt{text: "キャンセル"})
+				return u.button(gtx, &u.bSCancel, btnOpt{text: tr("キャンセル")})
 			}),
 			hspace(6),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.button(gtx, &u.bSSave, btnOpt{kind: bkSolid, text: "保存", minW: 80})
+				return u.button(gtx, &u.bSSave, btnOpt{kind: bkSolid, text: tr("保存"), minW: 80})
 			}),
 		)
 	})
@@ -805,6 +811,7 @@ func (u *UI) loadDefaults() {
 	u.sClangd.Value = d.UseClangd
 	u.sLive.Value = !d.NoLiveCheck
 	u.sRadgix.Value = d.Radgix
+	u.sLang = d.Language
 	u.sDiscord.Value = !d.NoDiscord
 	u.sGPU.Value = !d.NoGPU
 	u.sNotify.Value = !d.NoNotify
@@ -819,7 +826,7 @@ func (u *UI) loadDefaults() {
 	u.sUpdate.Value = !d.NoUpdateCheck
 	u.sAutoSave.Value = d.AutoSave
 	u.sEd["clangd"].SetText(d.Clangd)
-	u.sErr = "初期値を読み込みました（保存するまで反映されません）"
+	u.sErr, u.sInfo = tr("初期値を読み込みました（保存するまで反映されません）"), true
 }
 
 // searchIcon is a magnifying glass s wide.

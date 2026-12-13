@@ -2,6 +2,7 @@ package main
 
 import (
 	"image"
+	"radgin/i18n"
 	"slices"
 	"time"
 
@@ -67,7 +68,7 @@ func zoneRect(z int, sz image.Point) image.Rectangle {
 	return image.Rectangle{}
 }
 
-var zoneText = map[int]string{zoneLeft: "左に分割", zoneRight: "右に分割", zoneTop: "上に分割", zoneBottom: "下に分割"}
+var zoneText = map[int]string{zoneLeft: i18n.N("左に分割"), zoneRight: i18n.N("右に分割"), zoneTop: i18n.N("上に分割"), zoneBottom: i18n.N("下に分割")}
 
 // tabDropHint draws the suggested half over the editor area.
 func (u *UI) tabDropHint(gtx layout.Context) {
@@ -106,9 +107,9 @@ func (u *UI) tabDropHint(gtx layout.Context) {
 	if k < 1 {
 		return
 	}
-	label := zoneText[z]
+	label := tr(zoneText[z])
 	if t := u.gen.tabDrag.t; t != nil {
-		label = t.name() + " を" + label
+		label = trf("%s を%s", t.name(), label)
 	}
 	m := op.Record(gtx.Ops)
 	d := theme.Label(gtx, u.f.Shaper, u.f.UIBold, 13, theme.Ink, label)

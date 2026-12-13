@@ -2,6 +2,7 @@ package sense
 
 import (
 	"math"
+	"radgin/i18n"
 	"strings"
 )
 
@@ -26,7 +27,7 @@ func (m *memScan) rust(v, typ []tok, depth int) (mem, bool) {
 		if len(x) >= 3 && x[0].s == "vec" && x[1].is("!") && x[2].is("[") {
 			parts := split(x[3:match(x, 2)], ";")
 			if len(parts) == 0 {
-				return mem{bytes: 24, known: true, elem: "空の Vec 24 B"}, true
+				return mem{bytes: 24, known: true, elem: i18n.T("空の Vec 24 B")}, true
 			}
 			if len(parts) != 2 {
 				return mem{}, false
@@ -54,7 +55,7 @@ func (m *memScan) rust(v, typ []tok, depth int) (mem, bool) {
 			if len(args) == 1 {
 				return leaf(elemT, rustSizes[elemT]).times(m.count(args[0], depth), 0, 24), true
 			}
-			return mem{bytes: 24, known: true, elem: "空の Vec 24 B"}, true
+			return mem{bytes: 24, known: true, elem: i18n.T("空の Vec 24 B")}, true
 		}
 		return m.rustScalar(x, elemT)
 	}

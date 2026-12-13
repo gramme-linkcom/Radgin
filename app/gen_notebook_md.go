@@ -73,7 +73,7 @@ func (u *UI) mdSpans(s string, size unit.Sp, bold bool) []rich.SpanStyle {
 			if j := strings.Index(s[i:], "]("); j > 0 {
 				if k := strings.IndexByte(s[i+j:], ')'); k > 0 {
 					flush()
-					out = append(out, rich.SpanStyle{Font: style().Font, Size: size, Color: mdLink, Content: "[画像: " + s[i+2:i+j] + "]"})
+					out = append(out, rich.SpanStyle{Font: style().Font, Size: size, Color: mdLink, Content: tr("[画像: ") + s[i+2:i+j] + "]"})
 					i += j + k
 					continue
 				}
@@ -124,7 +124,7 @@ func (u *UI) mdPara(gtx layout.Context, s string, size unit.Sp, bold bool) layou
 // quotes, tables, code blocks and rules.
 func (u *UI) renderMarkdown(gtx layout.Context, src string) layout.Dimensions {
 	if strings.TrimSpace(src) == "" {
-		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg4, "ダブルクリックして Markdown を編集")
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg4, tr("ダブルクリックして Markdown を編集"))
 	}
 	var ch []layout.FlexChild
 	add := func(top, bottom unit.Dp, w layout.Widget) {

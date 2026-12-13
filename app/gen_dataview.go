@@ -234,7 +234,7 @@ func (d *dataView) details(i int64) []string {
 	switch d.kind {
 	case dataST:
 		t := d.tens[i]
-		return []string{t.name, "型: " + t.dtype, "形: " + shapeText(t.shape), "要素数: " + strconv.FormatInt(t.params, 10), "大きさ: " + humanBytes(t.bytes)}
+		return []string{t.name, tr("型: ") + t.dtype, tr("形: ") + shapeText(t.shape), tr("要素数: ") + strconv.FormatInt(t.params, 10), tr("大きさ: ") + humanBytes(t.bytes)}
 	case dataCSV:
 		f := d.fields(d.line(i + 1))
 		var out []string
@@ -249,11 +249,11 @@ func (d *dataView) details(i int64) []string {
 	}
 	l := d.line(i)
 	if len(l) > 1<<20 {
-		return []string{"（1 MB を超える行なので整形しません）", string(l[:4096]) + "…"}
+		return []string{tr("（1 MB を超える行なので整形しません）"), string(l[:4096]) + "…"}
 	}
 	var b bytes.Buffer
 	if json.Indent(&b, l, "", "  ") != nil {
-		return []string{"（JSON として読めません）", string(l)}
+		return []string{tr("（JSON として読めません）"), string(l)}
 	}
 	return strings.Split(b.String(), "\n")
 }
@@ -261,11 +261,11 @@ func (d *dataView) details(i int64) []string {
 func (d *dataView) columns() []string {
 	switch d.kind {
 	case dataST:
-		return []string{"名前", "型", "形", "要素数", "大きさ"}
+		return []string{tr("名前"), tr("型"), tr("形"), tr("要素数"), tr("大きさ")}
 	case dataCSV:
 		return d.header
 	}
-	return []string{"内容"}
+	return []string{tr("内容")}
 }
 
 // ---------------------------------------------------------------- safetensors
@@ -279,12 +279,12 @@ func (d *dataView) readST() {
 	defer f.Close()
 	var hl [8]byte
 	if _, err := f.ReadAt(hl[:], 0); err != nil {
-		d.err = "safetensors のヘッダを読めません"
+		d.err = tr("safetensors のヘッダを読めません")
 		return
 	}
 	n := binary.LittleEndian.Uint64(hl[:])
 	if n == 0 || n > 100<<20 || int64(n)+8 > d.size {
-		d.err = "safetensors のヘッダの長さがおかしいです"
+		d.err = tr("safetensors のヘッダの長さがおかしいです")
 		return
 	}
 	hb := make([]byte, n)
@@ -304,7 +304,7 @@ var stDtypeBytes = map[string]int64{"F64": 8, "I64": 8, "U64": 8, "F32": 4, "I32
 func parseST(hb []byte) ([]stTensor, []string, error) {
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(hb, &raw); err != nil {
-		return nil, nil, fmt.Errorf("safetensors のヘッダを読めません: %v", err)
+		return nil, nil, fmt.Errorf(tr("safetensors のヘッダを読めません: %v"), err)
 	}
 	var ts []stTensor
 	var meta map[string]string
@@ -337,14 +337,14 @@ func parseST(hb []byte) ([]stTensor, []string, error) {
 		types[t.Dtype] += p
 	}
 	sort.Slice(ts, func(i, j int) bool { return naturalLess(ts[i].name, ts[j].name) })
-	sum := []string{fmt.Sprintf("テンソル %d 個　パラメータ %s（%d）　重み %s", len(ts), humanCount(total), total, humanBytes(totalB))}
+	sum := []string{fmt.Sprintf(tr("テンソル %d 個　パラメータ %s（%d）　重み %s"), len(ts), humanCount(total), total, humanBytes(totalB))}
 	var tl []string
 	for k, v := range types {
 		tl = append(tl, fmt.Sprintf("%s %s", k, humanCount(v)))
 	}
 	sort.Strings(tl)
 	if len(tl) > 0 {
-		sum = append(sum, "型ごと: "+strings.Join(tl, "　"))
+		sum = append(sum, tr("型ごと: ")+strings.Join(tl, "　"))
 	}
 	var mk []string
 	for k, v := range meta {
@@ -509,9 +509,9 @@ func (u *UI) dataView(gtx layout.Context, t *genTab) layout.Dimensions {
 	default:
 		n := strconv.FormatInt(d.count(), 10)
 		if !d.done.Load() {
-			n += " 行以上（数えています…）"
+			n += tr(" 行以上（数えています…）")
 		} else {
-			n += " 行"
+			n += tr(" 行")
 		}
 		info = n + "　" + humanBytes(d.size)
 	}
@@ -523,11 +523,11 @@ func (u *UI) dataView(gtx layout.Context, t *genTab) layout.Dimensions {
 	}
 	if d.kind != dataST || len(d.tens) > 0 {
 		bw := gtx.Dp(110)
-		label := "統計・グラフ"
+		label := tr("統計・グラフ")
 		if d.stats.on {
-			label = "表に戻る"
+			label = tr("表に戻る")
 		} else if d.kind == dataST {
-			label = "構造（図）"
+			label = tr("構造（図）")
 		}
 		theme.At(gtx, size.X-bw-gtx.Dp(140)-pad, gtx.Dp(4), func(gtx layout.Context) layout.Dimensions {
 			return d.stats.bTog.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
@@ -563,7 +563,7 @@ func (u *UI) dataView(gtx layout.Context, t *genTab) layout.Dimensions {
 				}
 				theme.FillRound(gtx, r, gtx.Dp(4), c)
 				theme.At(gtx, gtx.Dp(10), (r.Dy()-gtx.Dp(15))/2, func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg, "テキストとして開く")
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg, tr("テキストとして開く"))
 				})
 				return layout.Dimensions{Size: r.Size()}
 			})

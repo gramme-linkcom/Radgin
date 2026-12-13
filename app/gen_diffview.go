@@ -181,7 +181,7 @@ func (u *UI) diffWithChosen() {
 	}
 	cur, name := t.ed.Buf.String(), t.path
 	if name == "" {
-		name = "無題"
+		name = tr("無題")
 	}
 	go func() {
 		rc, err := u.expl.ChooseFile()
@@ -193,7 +193,7 @@ func (u *UI) diffWithChosen() {
 		}
 		defer rc.Close()
 		b, _ := io.ReadAll(io.LimitReader(rc, 16<<20))
-		other := "選んだファイル"
+		other := tr("選んだファイル")
 		if f, ok := rc.(*os.File); ok {
 			other = f.Name()
 		}
@@ -235,7 +235,7 @@ func (u *UI) diffTabView(gtx layout.Context, t *genTab) layout.Dimensions {
 	}
 	stat := "+" + strconv.Itoa(d.adds) + "  −" + strconv.Itoa(d.dels)
 	if d.adds+d.dels == 0 {
-		stat = "差分はありません"
+		stat = tr("差分はありません")
 	}
 	theme.At(gtx, size.X-gtx.Dp(180), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12, theme.Fg3, stat)

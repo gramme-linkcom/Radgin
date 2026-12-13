@@ -181,7 +181,7 @@ func (u *UI) gitStatus() {
 		var files []gitFile
 		branch, msg := "", ""
 		if err != nil {
-			msg = "Git のリポジトリではありません（または git が見つかりません）"
+			msg = tr("Git のリポジトリではありません（または git が見つかりません）")
 		}
 		for _, l := range strings.Split(string(out), "\n") {
 			if strings.HasPrefix(l, "## ") {
@@ -229,11 +229,11 @@ func (u *UI) gitPanel(gtx layout.Context) {
 	pad := gtx.Dp(12)
 	if u.gen.root == "" {
 		theme.At(gtx, pad, gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "フォルダーを開くと、変更したファイルが出ます")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("フォルダーを開くと、変更したファイルが出ます"))
 		})
 		return
 	}
-	head := "変更 " + strconv.Itoa(len(gi.files))
+	head := tr("変更 ") + strconv.Itoa(len(gi.files))
 	if gi.branch != "" {
 		head = gi.branch + " ・ " + head
 	}

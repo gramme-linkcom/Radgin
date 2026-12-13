@@ -103,5 +103,5 @@ func fracSummary(s, code string) string {
 		}
 		parts = append(parts, h.from+" = "+h.frac)
 	}
-	return "mod " + strconv.FormatInt(p, 10) + " を分数に: " + strings.Join(parts, ",  ")
+	return trf("mod %s を分数に: %s", strconv.FormatInt(p, 10), strings.Join(parts, ",  "))
 }

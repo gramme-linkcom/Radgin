@@ -56,9 +56,9 @@ func (u *UI) contestTimer(gtx layout.Context) layout.Dimensions {
 	if left < 10*time.Minute {
 		col = theme.WA
 	}
-	s := fmt.Sprintf("%s 残り %s", c, clock(left))
+	s := fmt.Sprintf(tr("%s 残り %s"), c, clock(left))
 	if left >= 24*time.Hour {
-		s = fmt.Sprintf("%s 残り %d日 %s", c, int(left.Hours())/24, clock(left%(24*time.Hour)))
+		s = fmt.Sprintf(tr("%s 残り %d日 %s"), c, int(left.Hours())/24, clock(left%(24*time.Hour)))
 	}
 	gtx.Execute(op.InvalidateCmd{At: now.Truncate(time.Second).Add(time.Second)})
 	h := gtx.Dp(28)

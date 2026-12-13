@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -78,12 +77,12 @@ func (u *UI) setRoot(dir string) {
 	kept := u.closeCleanTabs()
 	u.setRootOnly(dir)
 	n := u.reopenFolder(dir)
-	msg := "フォルダを開きました: " + dir
+	msg := tr("フォルダを開きました: ") + dir
 	if n > 0 {
-		msg += "（前回のタブ " + strconv.Itoa(n) + " 個を開きました）"
+		msg += trf("（前回のタブ %d 個を開きました）", n)
 	}
 	if kept > 0 {
-		msg += "。保存していない " + strconv.Itoa(kept) + " 個のタブは残しました"
+		msg += trf("。保存していない %d 個のタブは残しました", kept)
 	}
 	u.status(msg, msgNormal)
 }
@@ -133,5 +132,5 @@ func (u *UI) setRootOnly(dir string) {
 	g.expanded = map[string]bool{}
 	g.treeList.Position = layout.Position{}
 	u.stateDirty = true
-	u.status("フォルダを開きました: "+g.root, msgNormal)
+	u.status(tr("フォルダを開きました: ")+g.root, msgNormal)
 }

@@ -124,11 +124,11 @@ func await(op rtObj) error {
 		case 1:
 			return nil
 		case 2:
-			return errors.New("取り消されました")
+			return errors.New(tr("取り消されました"))
 		case 3:
 			var code int32
 			info.call(8, uintptr(unsafe.Pointer(&code)))
-			return fmt.Errorf("PDF を読めません (0x%08X)", uint32(code))
+			return fmt.Errorf(tr("PDF を読めません (0x%08X)"), uint32(code))
 		}
 		time.Sleep(wait)
 		wait = min(wait+200*time.Microsecond, 5*time.Millisecond)
@@ -175,12 +175,12 @@ func loadPDF(path string) (rtObj, error) {
 	var stream rtObj
 	r, _, _ := procCreateRandomAccessStreamOnFile.Call(uintptr(unsafe.Pointer(p)), 0, uintptr(unsafe.Pointer(&iidRandomAccessStream)), uintptr(unsafe.Pointer(&stream)))
 	if err := hresult(r); err != nil {
-		return 0, fmt.Errorf("ファイルを開けません: %v", err)
+		return 0, fmt.Errorf(tr("ファイルを開けません: %v"), err)
 	}
 	defer stream.release()
 	statics, err := activationFactory("Windows.Data.Pdf.PdfDocument", &iidPdfDocumentStatics)
 	if err != nil {
-		return 0, fmt.Errorf("この Windows では PDF を表示できません: %v", err)
+		return 0, fmt.Errorf(tr("この Windows では PDF を表示できません: %v"), err)
 	}
 	defer statics.release()
 	var op rtObj
@@ -241,7 +241,7 @@ func (d *pdfDoc) render(i, w int, still func() bool) (img image.Image, err error
 	res := make(chan out, 1)
 	defer func() {
 		if recover() != nil { // the document was closed meanwhile
-			img, err = nil, errors.New("PDF は閉じられています")
+			img, err = nil, errors.New(tr("PDF は閉じられています"))
 		}
 	}()
 	d.req <- func() {
@@ -258,7 +258,7 @@ func (d *pdfDoc) render(i, w int, still func() bool) (img image.Image, err error
 
 func (d *pdfDoc) renderNow(i, w int) (image.Image, error) {
 	if i < 0 || i >= len(d.sizes) {
-		return nil, errors.New("ページがありません")
+		return nil, errors.New(tr("ページがありません"))
 	}
 	pg, err := getPage(d.doc, i)
 	if err != nil {

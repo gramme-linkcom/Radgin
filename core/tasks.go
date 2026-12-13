@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"radgin/i18n"
 	"regexp"
 	"strings"
 	"time"
@@ -72,14 +73,14 @@ type NotStartedError struct {
 }
 
 func (e *NotStartedError) Error() string {
-	return fmt.Sprintf("%s はまだ始まっていません（開始 %s）", e.Contest, e.Start.Local().Format("1/2 15:04"))
+	return fmt.Sprintf(i18n.T("%s はまだ始まっていません（開始 %s）"), e.Contest, e.Start.Local().Format("1/2 15:04"))
 }
 
 var (
 	startTimeRe = regexp.MustCompile(`var startTime = moment\("([^"]+)"\)`)
 	endTimeRe   = regexp.MustCompile(`var endTime = moment\("([^"]+)"\)`)
 	userNameRe  = regexp.MustCompile(`var userScreenName = "([^"]*)"`)
-	errLogin    = fmt.Errorf("ログインが必要です。設定の「AtCoder セッション」にブラウザの REVEL_SESSION を入れてください")
+	errLogin    = error(i18n.Err(i18n.N("ログインが必要です。設定の「AtCoder セッション」にブラウザの REVEL_SESSION を入れてください")))
 )
 
 // ContestStart reads the start time from the contest's top page.
@@ -96,7 +97,7 @@ func (a *Engine) ContestTimes(contest string) (start, end time.Time, err error) 
 		return start, end, err
 	}
 	if code != 200 {
-		return start, end, fmt.Errorf("コンテストが見つかりません: %s", contest)
+		return start, end, i18n.Errorf("コンテストが見つかりません: %s", contest)
 	}
 	return ParseContestTimes(page, contest)
 }
@@ -105,7 +106,7 @@ func (a *Engine) ContestTimes(contest string) (start, end time.Time, err error) 
 func ParseContestTimes(page, contest string) (start, end time.Time, err error) {
 	m := startTimeRe.FindStringSubmatch(page)
 	if m == nil {
-		return start, end, fmt.Errorf("開始時刻が読めません: %s", contest)
+		return start, end, i18n.Errorf("開始時刻が読めません: %s", contest)
 	}
 	if start, err = time.Parse(time.RFC3339, m[1]); err != nil {
 		return start, end, err
@@ -157,14 +158,14 @@ func (a *Engine) FetchTasks(contest string) ([]TaskRef, error) {
 		if e := a.whyMissing(contest); e != nil {
 			return nil, e
 		}
-		return nil, fmt.Errorf("コンテストが見つかりません（開催中ならログインが必要かもしれません）: %s", contest)
+		return nil, i18n.Errorf("コンテストが見つかりません（開催中ならログインが必要かもしれません）: %s", contest)
 	}
 	if code != 200 {
-		return nil, fmt.Errorf("問題一覧の取得失敗: HTTP %d", code)
+		return nil, i18n.Errorf("問題一覧の取得失敗: HTTP %d", code)
 	}
 	tasks := ParseTasks(page)
 	if len(tasks) == 0 {
-		return nil, fmt.Errorf("問題一覧が空です（開催前のコンテストかもしれません）: %s", contest)
+		return nil, i18n.Errorf("問題一覧が空です（開催前のコンテストかもしれません）: %s", contest)
 	}
 	return tasks, nil
 }

@@ -69,7 +69,7 @@ func parseTasks(data []byte) ([]taskDef, error) {
 		Tasks []rawTask `json:"tasks"`
 	}
 	if err := json.Unmarshal(core.StripJSONC(data), &f); err != nil {
-		return nil, errors.New("tasks.json を読めません: " + err.Error())
+		return nil, errors.New(tr("tasks.json を読めません: ") + err.Error())
 	}
 	var out []taskDef
 	for _, r := range f.Tasks {
@@ -191,7 +191,7 @@ func order(all []taskDef, t taskDef) ([]taskDef, error) {
 	visit = func(t taskDef) error {
 		switch seen[t.Label] {
 		case 1:
-			return errors.New("タスク「" + t.Label + "」の dependsOn がぐるぐるつながっています")
+			return errors.New(trf("タスク「%s」の dependsOn がぐるぐるつながっています", t.Label))
 		case 2:
 			return nil
 		}
@@ -207,7 +207,7 @@ func order(all []taskDef, t taskDef) ([]taskDef, error) {
 				}
 			}
 			if !found {
-				return errors.New("dependsOn のタスク「" + d + "」が見つかりません")
+				return errors.New(trf("dependsOn のタスク「%s」が見つかりません", d))
 			}
 		}
 		seen[t.Label] = 2
@@ -278,10 +278,10 @@ func (u *UI) runTask(all []taskDef, t taskDef) {
 	}
 	line := chain(lines, cmd)
 	if line == "" {
-		u.status("タスク「"+t.Label+"」には実行するコマンドがありません", msgBad)
+		u.status(trf("タスク「%s」には実行するコマンドがありません", t.Label), msgBad)
 		return
 	}
-	u.status("タスク「"+t.Label+"」を実行します", msgNormal)
+	u.status(trf("タスク「%s」を実行します", t.Label), msgNormal)
 	u.runInTerminal(line)
 }
 
@@ -291,7 +291,7 @@ func (u *UI) noTasks(err error) bool {
 	case err != nil:
 		u.status(err.Error(), msgBad)
 	case u.gen.root == "":
-		u.status("タスクを使うにはフォルダーを開いてください", msgNormal)
+		u.status(tr("タスクを使うにはフォルダーを開いてください"), msgNormal)
 	default:
 		return false
 	}
@@ -305,7 +305,7 @@ func (u *UI) pickTaskToRun() {
 		return
 	}
 	if len(all) == 0 {
-		u.askConfirm("このフォルダーには tasks.json がありません。雛形を作って開きますか？", u.openTasksFile)
+		u.askConfirm(tr("このフォルダーには tasks.json がありません。雛形を作って開きますか？"), u.openTasksFile)
 		return
 	}
 	var items []palItem
@@ -320,7 +320,7 @@ func (u *UI) pickTaskToRun() {
 		}
 		items = append(items, palItem{label: t.Label, detail: detail, run: func(layout.Context) { u.runTask(all, t) }})
 	}
-	u.pickFrom("実行するタスクを選んでください", items)
+	u.pickFrom(tr("実行するタスクを選んでください"), items)
 }
 
 // runBuildTask (Ctrl+Shift+B) runs the default build task; with several
@@ -331,7 +331,7 @@ func (u *UI) runBuildTask() {
 		return
 	}
 	if len(all) == 0 {
-		u.askConfirm("このフォルダーには tasks.json がありません。雛形を作って開きますか？", u.openTasksFile)
+		u.askConfirm(tr("このフォルダーには tasks.json がありません。雛形を作って開きますか？"), u.openTasksFile)
 		return
 	}
 	var builds []taskDef
@@ -355,7 +355,7 @@ func (u *UI) runBuildTask() {
 			t := t
 			items = append(items, palItem{label: t.Label, detail: t.Command, run: func(layout.Context) { u.runTask(all, t) }})
 		}
-		u.pickFrom("ビルドタスクを選んでください", items)
+		u.pickFrom(tr("ビルドタスクを選んでください"), items)
 	}
 }
 
@@ -408,7 +408,7 @@ func (u *UI) openTasksFile() { u.openOrCreateConfig("tasks.json", tasksTemplate(
 // template first when it does not exist.
 func (u *UI) openOrCreateConfig(name, template string) {
 	if u.gen.root == "" {
-		u.status("先にフォルダーを開いてください", msgNormal)
+		u.status(tr("先にフォルダーを開いてください"), msgNormal)
 		return
 	}
 	p := u.vscodeFile(name)

@@ -225,7 +225,7 @@ func (nb *notebook) encode() []byte {
 func (u *UI) saveNotebook(t *genTab, quiet bool) {
 	nb := t.nb
 	if t.path == "" {
-		u.status("ノートブックはエクスプローラーで .ipynb ファイルを作って開いてください", msgBad)
+		u.status(tr("ノートブックはエクスプローラーで .ipynb ファイルを作って開いてください"), msgBad)
 		return
 	}
 	ver := nb.ver
@@ -237,7 +237,7 @@ func (u *UI) saveNotebook(t *genTab, quiet bool) {
 	u.refreshDirOf(t.path)
 	u.stateDirty = true
 	if !quiet {
-		u.status("保存しました", msgNormal)
+		u.status(tr("保存しました"), msgNormal)
 	}
 }
 

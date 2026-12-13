@@ -184,6 +184,8 @@ type UI struct {
 	sPCH                               widget.Bool
 	sClangd                            widget.Bool
 	sLive                              widget.Bool
+	sLang                              string // the language chosen in settings ("" = the system's)
+	bLang                              widget.Clickable
 	sRadgix                            widget.Bool
 	rgx                                *rgxState  // nil unless Radgix was on at startup
 	rgxDlg                             *rgxDialog // the install prompt, or a notice
@@ -225,6 +227,7 @@ type UI struct {
 	sLSP                               []*lspOpt
 	bSSave, bSCancel, bSReset, bSClose widget.Clickable
 	sErr                               string
+	sInfo                              bool // sErr is a note, not an error
 	sList                              layout.List
 	sSearch                            widget.Editor // the settings screen's search
 	sCat                               int           // its category shown
@@ -261,6 +264,7 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 		}
 		return ""
 	}
+	u.applyLanguage(u.cfg.Language)
 	u.initRadgix()       // only when the setting is on
 	u.syncPyPaths(false) // before the first scan
 	u.ed = editor.NewCodeEditor(f)
@@ -280,7 +284,7 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 			u.S.Dirty = true
 		}
 		if u.dbg.active && u.ed.Text() != u.dbg.code {
-			u.status("コードが変更されました。デバッグを再起動すると反映されます", msgNormal)
+			u.status(tr("コードが変更されました。デバッグを再起動すると反映されます"), msgNormal)
 		}
 		u.stateDirty = true
 	}
@@ -321,9 +325,9 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 	u.applyClangdSetting()
 	u.mode = u.S.Mode
 	u.initGen()
-	u.status("F5 テスト · F6 実行 · F8 デバッグ · F9 ブレークポイント", msgNormal)
+	u.status(tr("F5 テスト · F6 実行 · F8 デバッグ · F9 ブレークポイント"), msgNormal)
 	if u.mode == modeGen {
-		u.status("汎用モード — 左上のロゴで競プロモードに切り替え", msgNormal)
+		u.status(tr("汎用モード — 左上のロゴで競プロモードに切り替え"), msgNormal)
 	}
 	return u
 }
@@ -379,7 +383,7 @@ func (u *UI) rebuildCards() {
 }
 
 func (u *UI) updateTitle() {
-	name := "無題"
+	name := tr("無題")
 	if u.S.Path != "" {
 		name = filepath.Base(u.S.Path)
 	}
@@ -576,7 +580,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		}
 		if k.Name == "K" {
 			u.chordAt = time.Now()
-			u.status("Ctrl+K を押しました — Z: Zen モード、Q: 最後の編集位置", msgNormal)
+			u.status(tr("Ctrl+K を押しました — Z: Zen モード、Q: 最後の編集位置"), msgNormal)
 			continue
 		}
 		switch {
@@ -752,7 +756,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 			u.dbgMenuOpen, u.pickOpen = false, false
 			if u.wait != nil {
 				u.wait = nil
-				u.status("コンテスト開始の待機をやめました", msgNormal)
+				u.status(tr("コンテスト開始の待機をやめました"), msgNormal)
 			}
 		}
 	}

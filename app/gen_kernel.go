@@ -32,8 +32,8 @@ func (u *UI) kernelChoices() ([]kernelChoice, bool) {
 	for _, s := range u.S.Remotes {
 		out = append(out, remoteChoice(s))
 	}
-	out = append(out, kernelChoice{key: "remote-new", label: "リモートの Jupyter サーバーに接続…", detail: "http://ホスト:8888/?token=… の URL で", lang: "python"})
-	out = append(out, kernelChoice{key: "py-manual", label: "Python のパスを指定…", detail: "python.exe を選んで環境に加えます", lang: "python"})
+	out = append(out, kernelChoice{key: "remote-new", label: tr("リモートの Jupyter サーバーに接続…"), detail: tr("http://ホスト:8888/?token=… の URL で"), lang: "python"})
+	out = append(out, kernelChoice{key: "py-manual", label: tr("Python のパスを指定…"), detail: tr("python.exe を選んで環境に加えます"), lang: "python"})
 	return out, done
 }
 
@@ -69,7 +69,7 @@ func (u *UI) chooseKernel(nb *notebook, c kernelChoice) {
 		return
 	}
 	if c.key == "remote-new" {
-		u.askText("Jupyter サーバーの URL（例: http://192.168.0.10:8888/lab?token=…）", "", func(s string) {
+		u.askText(tr("Jupyter サーバーの URL（例: http://192.168.0.10:8888/lab?token=…）"), "", func(s string) {
 			if _, _, err := jupyter.ParseServer(s); err != nil {
 				u.status(err.Error(), msgBad)
 				return
@@ -81,11 +81,11 @@ func (u *UI) chooseKernel(nb *notebook, c kernelChoice) {
 	}
 	if c.py != nil && !c.py.HasIPyKernel {
 		py := c.py.Path
-		u.askConfirm(c.label+" には ipykernel がありません。ターミナルでインストールしますか？（pip install ipykernel）", func() {
+		u.askConfirm(trf("%s には ipykernel がありません。ターミナルでインストールしますか？（pip install ipykernel）", c.label), func() {
 			cmd := u.runCommandPip(py, "ipykernel")
 			u.runInTerminal(cmd)
 			jupyter.Scan(u.gen.root, true, func() { u.w.Invalidate() })
-			u.status("インストールが終わったら、もう一度カーネルを選んでください", msgNormal)
+			u.status(tr("インストールが終わったら、もう一度カーネルを選んでください"), msgNormal)
 		})
 		return
 	}
@@ -138,7 +138,7 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 		}
 		if c == nil {
 			nb.kMenu = true
-			u.status("カーネルを選んでください", msgNormal)
+			u.status(tr("カーネルを選んでください"), msgNormal)
 			return
 		}
 	}
@@ -163,15 +163,15 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 					x.state = cellIdle
 				}
 				nb.pending = nil
-				detail := "カーネルを起動できません: " + label
+				detail := tr("カーネルを起動できません: ") + label
 				if isRemote {
-					detail += "\nサーバー: " + serverBase(server)
+					detail += tr("\nサーバー: ") + serverBase(server)
 				} else {
-					detail += "\nコマンド: " + strings.Join(argv, " ")
+					detail += tr("\nコマンド: ") + strings.Join(argv, " ")
 				}
 				u.appLog("Jupyter", detail+"\n"+err.Error())
 				u.showLog()
-				u.status("カーネルを起動できません（詳しくは「ログ」タブ）", msgBad)
+				u.status(tr("カーネルを起動できません（詳しくは「ログ」タブ）"), msgBad)
 				if mod := missingModule(err.Error()); mod != "" && !isRemote && len(argv) > 0 {
 					u.offerModule(argv[0], mod)
 				}
@@ -202,8 +202,8 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 					for _, x := range nb.cells {
 						x.state = cellIdle
 					}
-					u.appLog("Jupyter", "カーネルが停止しました: "+nb.kLabel+"\n"+strings.TrimSpace(err.Error()))
-					u.status("カーネルが停止しました: "+strings.TrimSpace(err.Error()), msgBad)
+					u.appLog("Jupyter", tr("カーネルが停止しました: ")+nb.kLabel+"\n"+strings.TrimSpace(err.Error()))
+					u.status(tr("カーネルが停止しました: ")+strings.TrimSpace(err.Error()), msgBad)
 				})
 			}
 			p := nb.pending
@@ -230,7 +230,7 @@ func (u *UI) runCell(nb *notebook, c *nbCell) {
 		if !nb.starting {
 			if nb.choice == "" {
 				nb.kMenu = true
-				u.status("カーネルを選んでください", msgNormal)
+				u.status(tr("カーネルを選んでください"), msgNormal)
 				return
 			}
 			u.startNbKernel(nb, nil)
@@ -262,7 +262,7 @@ func (u *UI) execCell(nb *notebook, c *nbCell) {
 		u.post(func() {
 			c.state = cellIdle
 			u.w.Invalidate()
-			u.notifyDone(fmt.Sprintf("Notebook のセル [%d]", c.count), time.Since(began))
+			u.notifyDone(fmt.Sprintf(tr("Notebook のセル [%d]"), c.count), time.Since(began))
 			nb.vars.runs++
 		})
 	})

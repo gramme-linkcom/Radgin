@@ -147,10 +147,10 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	legend := func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0x4fc1ff), "━ 使用率  ")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0x4fc1ff), tr("━ 使用率  "))
 			}),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0xf0a04b), "━ メモリ")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.RGB(0xf0a04b), tr("━ メモリ"))
 			}),
 		)
 	}
@@ -206,22 +206,22 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	// the legend and a warning before memory runs out
 	var foot, warn string
 	if len(hist) == 0 {
-		foot = "まだデータがありません（3 秒ごとに記録します）"
+		foot = tr("まだデータがありません（3 秒ごとに記録します）")
 	} else {
 		last := hist[len(hist)-1]
-		foot = fmt.Sprintf("使用率 %d%%　メモリ %.1f / %.1f GB　%d°C", last.util, last.memUsed/1024, last.memAll/1024, last.temp)
+		foot = fmt.Sprintf(tr("使用率 %d%%　メモリ %.1f / %.1f GB　%d°C"), last.util, last.memUsed/1024, last.memAll/1024, last.temp)
 		if n := len(hist); n >= 10 {
 			// rising memory: the rate over the last samples, and when it would be full
 			a, b := hist[n-10], hist[n-1]
 			rate := (b.memUsed - a.memUsed) / 27 // MiB per second (9 steps of 3 s)
 			if rate > 1 && b.memUsed < b.memAll {
 				if sec := (b.memAll - b.memUsed) / rate; sec < 600 {
-					warn = fmt.Sprintf("注意: このままだと約 %.0f 秒で VRAM が一杯", sec)
+					warn = fmt.Sprintf(tr("注意: このままだと約 %.0f 秒で VRAM が一杯"), sec)
 				}
 			}
 		}
 		if mem(last) >= 90 {
-			warn = "注意: VRAM が 90% を超えています（OOM に注意）"
+			warn = tr("注意: VRAM が 90% を超えています（OOM に注意）")
 		}
 	}
 	theme.At(gtx, pad, h-gtx.Dp(46), func(gtx layout.Context) layout.Dimensions {
@@ -236,6 +236,6 @@ func (u *UI) gpuPopup(gtx layout.Context) {
 	}
 	// the time axis
 	theme.At(gtx, g.Max.X-gtx.Dp(52), g.Max.Y+gtx.Dp(2), func(gtx layout.Context) layout.Dimensions {
-		return theme.Label(gtx, u.f.Shaper, u.f.UI, 10, theme.Fg4, "直近 10 分")
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 10, theme.Fg4, tr("直近 10 分"))
 	})
 }

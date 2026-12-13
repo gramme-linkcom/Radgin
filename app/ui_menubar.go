@@ -75,95 +75,95 @@ func (u *UI) barMenus() []barMenu {
 	item := func(menu, text, kbd string, sep bool, f func()) menuItem {
 		return menuItem{c: u.btn(menu + text), text: text, kbd: kbd, sep: sep, do: act(f)}
 	}
-	quit := item("f", "終了", "Alt+F4", true, func() { u.w.Perform(system.ActionClose) })
+	quit := item("f", tr("終了"), "Alt+F4", true, func() { u.w.Perform(system.ActionClose) })
 	quit.do = func(layout.Context) { u.w.Perform(system.ActionClose) }
-	autoSave := item("f", "自動保存", "", false, u.toggleAutoSave)
+	autoSave := item("f", tr("自動保存"), "", false, u.toggleAutoSave)
 	autoSave.check = u.cfg.AutoSave
-	wrapItem := item("v", "折り返し", "", true, u.toggleWrap)
+	wrapItem := item("v", tr("折り返し"), "", true, u.toggleWrap)
 	wrapItem.check = u.cfg.WordWrap
-	zenItem := item("v", "Zen モード", "Ctrl+K Z", true, u.toggleZen)
+	zenItem := item("v", tr("Zen モード"), "Ctrl+K Z", true, u.toggleZen)
 	zenItem.check = u.zen
-	centerItem := item("v", "エディターを中央に寄せる", "", false, u.toggleCentered)
+	centerItem := item("v", tr("エディターを中央に寄せる"), "", false, u.toggleCentered)
 	centerItem.check = u.S.Centered
-	cpMode := item("v", "競プロモード", "", true, func() { u.setMode(modeCP) })
+	cpMode := item("v", tr("競プロモード"), "", true, func() { u.setMode(modeCP) })
 	cpMode.check = u.mode == modeCP
-	genMode := item("v", "汎用モード", "", false, func() { u.setMode(modeGen) })
+	genMode := item("v", tr("汎用モード"), "", false, func() { u.setMode(modeGen) })
 	genMode.check = u.mode == modeGen
-	liveItem := item("v", "Markdown のライブ表示", "", false, u.toggleLiveMD)
+	liveItem := item("v", tr("Markdown のライブ表示"), "", false, u.toggleLiveMD)
 	liveItem.check = !u.cfg.NoLiveMarkdown
 
 	var file []menuItem
 	if u.mode == modeGen {
 		g := &u.gen
 		file = []menuItem{
-			{c: &u.bNew, text: "新しいファイル", kbd: "Ctrl+N"},
-			item("f", "新しい Jupyter Notebook…", "", false, u.newNotebook),
-			item("f", "新規プロジェクト…", "", false, u.newProject),
-			{c: &u.bOpen, text: "ファイルを開く…", kbd: "Ctrl+O", sep: true},
-			{c: &g.bOpenFolder, text: "フォルダーを開く…", kbd: "Ctrl+Shift+O"},
-			item("f", "ワークスペースにフォルダーを追加…", "", false, u.genAddFolder),
-			item("f", "ワークスペースを保存…", "", false, u.saveWorkspace),
-			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
-			{c: &g.bSaveAs, text: "名前を付けて保存…", kbd: "Ctrl+Shift+S"},
-			item("f", "文字コード…", "", false, u.chooseEncoding),
-			item("f", "既定のアプリに設定…", "", false, u.setDefaultApp),
+			{c: &u.bNew, text: tr("新しいファイル"), kbd: "Ctrl+N"},
+			item("f", tr("新しい Jupyter Notebook…"), "", false, u.newNotebook),
+			item("f", tr("新規プロジェクト…"), "", false, u.newProject),
+			{c: &u.bOpen, text: tr("ファイルを開く…"), kbd: "Ctrl+O", sep: true},
+			{c: &g.bOpenFolder, text: tr("フォルダーを開く…"), kbd: "Ctrl+Shift+O"},
+			item("f", tr("ワークスペースにフォルダーを追加…"), "", false, u.genAddFolder),
+			item("f", tr("ワークスペースを保存…"), "", false, u.saveWorkspace),
+			{c: &u.bSave, text: tr("保存"), kbd: "Ctrl+S", sep: true},
+			{c: &g.bSaveAs, text: tr("名前を付けて保存…"), kbd: "Ctrl+Shift+S"},
+			item("f", tr("文字コード…"), "", false, u.chooseEncoding),
+			item("f", tr("既定のアプリに設定…"), "", false, u.setDefaultApp),
 			autoSave,
-			{c: &g.bCloseTab, text: "エディターを閉じる", kbd: "Ctrl+W", sep: true},
-			item("f", "設定", "", true, u.openSettings),
+			{c: &g.bCloseTab, text: tr("エディターを閉じる"), kbd: "Ctrl+W", sep: true},
+			item("f", tr("設定"), "", true, u.openSettings),
 			quit,
 		}
 	} else {
 		file = []menuItem{
-			{c: &u.bNew, text: "新規", kbd: "Ctrl+N"},
-			{c: &u.bOpen, text: "開く…", kbd: "Ctrl+O"},
-			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
+			{c: &u.bNew, text: tr("新規"), kbd: "Ctrl+N"},
+			{c: &u.bOpen, text: tr("開く…"), kbd: "Ctrl+O"},
+			{c: &u.bSave, text: tr("保存"), kbd: "Ctrl+S", sep: true},
 			autoSave,
-			{c: &u.bSubmit, text: "提出用にコピー", kbd: "Ctrl+Shift+C"},
-			item("f", "設定", "", true, u.openSettings),
+			{c: &u.bSubmit, text: tr("提出用にコピー"), kbd: "Ctrl+Shift+C"},
+			item("f", tr("設定"), "", true, u.openSettings),
 			quit,
 		}
 	}
 	menus := []barMenu{
-		{"ファイル", file},
-		{"編集", []menuItem{
-			edItem("e", "元に戻す", false),
-			edItem("e", "やり直し", false),
-			edItem("e", "切り取り", true),
-			edItem("e", "コピー", false),
-			edItem("e", "貼り付け", false),
-			item("e", "検索", "Ctrl+F", true, func() { u.openFind(false) }),
-			item("e", "置換", "Ctrl+H", false, func() { u.openFind(true) }),
-			edItem("e", "行コメントの切り替え", true),
-			item("e", "クイック フィックス（import を追加）", "Ctrl+.", false, u.quickFix),
-			item("e", "ドキュメントの整形", "Shift+Alt+F", false, u.formatCmd),
-			item("e", "コードの整理（未使用 import・行末の空白）", "", false, u.cleanupCmd),
-			item("e", "ローカル履歴…", "", true, u.showHistory),
-			item("e", "最後の一括置換を元に戻す", "", false, u.undoBatch),
+		{tr("ファイル"), file},
+		{tr("編集"), []menuItem{
+			edItem("e", tr("元に戻す"), false),
+			edItem("e", tr("やり直し"), false),
+			edItem("e", tr("切り取り"), true),
+			edItem("e", tr("コピー"), false),
+			edItem("e", tr("貼り付け"), false),
+			item("e", tr("検索"), "Ctrl+F", true, func() { u.openFind(false) }),
+			item("e", tr("置換"), "Ctrl+H", false, func() { u.openFind(true) }),
+			edItem("e", tr("行コメントの切り替え"), true),
+			item("e", tr("クイック フィックス（import を追加）"), "Ctrl+.", false, u.quickFix),
+			item("e", tr("ドキュメントの整形"), "Shift+Alt+F", false, u.formatCmd),
+			item("e", tr("コードの整理（未使用 import・行末の空白）"), "", false, u.cleanupCmd),
+			item("e", tr("ローカル履歴…"), "", true, u.showHistory),
+			item("e", tr("最後の一括置換を元に戻す"), "", false, u.undoBatch),
 		}},
-		{"選択", []menuItem{
-			edItem("s", "すべて選択", false),
-			edItem("s", "行を複製", true),
-			item("s", "選択範囲を拡大", "Shift+Alt+→", true, func() { u.cur().ExpandSelection() }),
-			item("s", "選択範囲を縮小", "Shift+Alt+←", false, func() { u.cur().ShrinkSelection() }),
+		{tr("選択"), []menuItem{
+			edItem("s", tr("すべて選択"), false),
+			edItem("s", tr("行を複製"), true),
+			item("s", tr("選択範囲を拡大"), "Shift+Alt+→", true, func() { u.cur().ExpandSelection() }),
+			item("s", tr("選択範囲を縮小"), "Shift+Alt+←", false, func() { u.cur().ShrinkSelection() }),
 		}},
-		{"表示", []menuItem{
-			item("v", "検索", "Ctrl+F", false, func() { u.openFind(false) }),
-			item("v", "折りたたむ", "Ctrl+Shift+[", true, func() { u.foldCmd(true) }),
-			item("v", "展開する", "Ctrl+Shift+]", false, func() { u.foldCmd(false) }),
-			item("v", "すべて折りたたむ", "", false, func() { u.foldAll(true) }),
-			item("v", "すべて展開する", "", false, func() { u.foldAll(false) }),
-			item("v", "問題", "Ctrl+Shift+M", true, u.showProblems),
-			item("v", "次の問題へ", "Alt+F8", false, func() { u.nextProblem(1) }),
-			item("v", "前の問題へ", "Shift+Alt+F8", false, func() { u.nextProblem(-1) }),
-			item("v", "最後の編集位置へ", "", false, u.goLastEdit),
-			item("v", "C# の型ブラウザー…", "", false, u.pickType),
-			item("v", "フォルダー内のシンボルへ移動", "Ctrl+T", false, func() { u.openPalette("#") }),
-			item("v", "タスク一覧（TODO・FIXME）", "", false, u.openTaskList),
+		{tr("表示"), []menuItem{
+			item("v", tr("検索"), "Ctrl+F", false, func() { u.openFind(false) }),
+			item("v", tr("折りたたむ"), "Ctrl+Shift+[", true, func() { u.foldCmd(true) }),
+			item("v", tr("展開する"), "Ctrl+Shift+]", false, func() { u.foldCmd(false) }),
+			item("v", tr("すべて折りたたむ"), "", false, func() { u.foldAll(true) }),
+			item("v", tr("すべて展開する"), "", false, func() { u.foldAll(false) }),
+			item("v", tr("問題"), "Ctrl+Shift+M", true, u.showProblems),
+			item("v", tr("次の問題へ"), "Alt+F8", false, func() { u.nextProblem(1) }),
+			item("v", tr("前の問題へ"), "Shift+Alt+F8", false, func() { u.nextProblem(-1) }),
+			item("v", tr("最後の編集位置へ"), "", false, u.goLastEdit),
+			item("v", tr("C# の型ブラウザー…"), "", false, u.pickType),
+			item("v", tr("フォルダー内のシンボルへ移動"), "Ctrl+T", false, func() { u.openPalette("#") }),
+			item("v", tr("タスク一覧（TODO・FIXME）"), "", false, u.openTaskList),
 			zenItem,
 			centerItem,
-			item("v", "ズームを大きく", "Ctrl+=", true, func() { u.zoom(1) }),
-			item("v", "ズームを小さく", "Ctrl+-", false, func() { u.zoom(-1) }),
-			item("v", "ズームをもとに戻す", "Ctrl+0", false, func() { u.zoom(0) }),
+			item("v", tr("ズームを大きく"), "Ctrl+=", true, func() { u.zoom(1) }),
+			item("v", tr("ズームを小さく"), "Ctrl+-", false, func() { u.zoom(-1) }),
+			item("v", tr("ズームをもとに戻す"), "Ctrl+0", false, func() { u.zoom(0) }),
 			cpMode,
 			genMode,
 			wrapItem,
@@ -171,64 +171,64 @@ func (u *UI) barMenus() []barMenu {
 		}},
 	}
 	if u.mode == modeGen {
-		lr := item("v", "エディターを左右に分割", "Ctrl+\\", true, func() { u.splitAs(false) })
+		lr := item("v", tr("エディターを左右に分割"), "Ctrl+\\", true, func() { u.splitAs(false) })
 		lr.check = u.splitEd.on && !u.S.SplitVert
-		tb := item("v", "エディターを上下に分割", "", false, func() { u.splitAs(true) })
+		tb := item("v", tr("エディターを上下に分割"), "", false, func() { u.splitAs(true) })
 		tb.check = u.splitEd.on && u.S.SplitVert
-		menus[3].items = append(menus[3].items, lr, tb, item("v", "ログ", "", true, u.showLog))
+		menus[3].items = append(menus[3].items, lr, tb, item("v", tr("ログ"), "", true, u.showLog))
 	}
 	if u.mode == modeGen {
 		gd := u.gdbg.active
 		gp := gd && u.gdbg.paused
-		exc := item("r", "例外で停止", "", false, u.toggleStopOnException)
+		exc := item("r", tr("例外で停止"), "", false, u.toggleStopOnException)
 		exc.check = u.S.StopOnException
 		run := []menuItem{
-			item("r", "デバッグの開始", "F5", false, u.startGenDebug),
-			item("r", "デバッグなしで実行", "Ctrl+F5", false, u.runActiveFile),
-			item("r", "プロセスにアタッチ…", "Ctrl+Alt+P", false, u.attachProcess),
-			item("r", "デバッグの停止", "Shift+F5", false, func() { u.dbgCmd("stop") }),
-			item("r", "続行", "F5", true, func() { u.dbgCmd("continue") }),
-			item("r", "ステップ オーバー", "F10", false, func() { u.dbgCmd("next") }),
-			item("r", "ステップ イン", "F11", false, func() { u.dbgCmd("stepIn") }),
-			item("r", "ステップ アウト", "Shift+F11", false, func() { u.dbgCmd("stepOut") }),
-			item("r", "一時停止", "F6", false, func() { u.dbgCmd("pause") }),
-			item("r", "ブレークポイントの切り替え", "F9", true, func() {
+			item("r", tr("デバッグの開始"), "F5", false, u.startGenDebug),
+			item("r", tr("デバッグなしで実行"), "Ctrl+F5", false, u.runActiveFile),
+			item("r", tr("プロセスにアタッチ…"), "Ctrl+Alt+P", false, u.attachProcess),
+			item("r", tr("デバッグの停止"), "Shift+F5", false, func() { u.dbgCmd("stop") }),
+			item("r", tr("続行"), "F5", true, func() { u.dbgCmd("continue") }),
+			item("r", tr("ステップ オーバー"), "F10", false, func() { u.dbgCmd("next") }),
+			item("r", tr("ステップ イン"), "F11", false, func() { u.dbgCmd("stepIn") }),
+			item("r", tr("ステップ アウト"), "Shift+F11", false, func() { u.dbgCmd("stepOut") }),
+			item("r", tr("一時停止"), "F6", false, func() { u.dbgCmd("pause") }),
+			item("r", tr("ブレークポイントの切り替え"), "F9", true, func() {
 				if t := u.curTab(); t != nil && t.nb == nil {
 					t.ed.ToggleBreakpointAtCaret()
 				}
 			}),
-			item("r", "条件付きブレークポイント…", "", false, func() { u.editBreakpoint("cond") }),
-			item("r", "ログポイント…", "", false, func() { u.editBreakpoint("log") }),
-			item("r", "ヒット回数…", "", false, func() { u.editBreakpoint("hit") }),
-			item("r", "関数ブレークポイント…", "", false, u.pickFuncBreakpoints),
+			item("r", tr("条件付きブレークポイント…"), "", false, func() { u.editBreakpoint("cond") }),
+			item("r", tr("ログポイント…"), "", false, func() { u.editBreakpoint("log") }),
+			item("r", tr("ヒット回数…"), "", false, func() { u.editBreakpoint("hit") }),
+			item("r", tr("関数ブレークポイント…"), "", false, u.pickFuncBreakpoints),
 			exc,
-			item("r", "プロジェクトをビルド", "", true, u.buildProject),
-			item("r", "ビルドタスクを実行（tasks.json）", "Ctrl+Shift+B", false, u.runBuildTask),
-			item("r", "タスクを実行…", "", false, u.pickTaskToRun),
-			item("r", "起動構成を選ぶ（launch.json）", "", true, u.pickLaunch),
+			item("r", tr("プロジェクトをビルド"), "", true, u.buildProject),
+			item("r", tr("ビルドタスクを実行（tasks.json）"), "Ctrl+Shift+B", false, u.runBuildTask),
+			item("r", tr("タスクを実行…"), "", false, u.pickTaskToRun),
+			item("r", tr("起動構成を選ぶ（launch.json）"), "", true, u.pickLaunch),
 		}
 		run[0].off, run[2].off = gd || u.gdbg.starting, !gd
 		run[3].off, run[4].off, run[5].off, run[6].off, run[7].off = !gp, !gp, !gp, !gp, !gd || gp
-		menus = append(menus, barMenu{"実行", run})
+		menus = append(menus, barMenu{tr("実行"), run})
 	}
 	if u.mode == modeCP {
 		d := u.dbg.active
 		run := []menuItem{
-			item("r", "テスト", "F5", false, func() { u.runTests(nil) }),
-			item("r", "実行", "F6", false, u.runCustom),
-			item("r", "ビルド", "F7", false, u.build),
-			item("r", "デバッグの開始", "F8", true, func() { u.startDebug(nil) }),
-			item("r", "デバッグの停止", "Shift+F5", false, func() { go u.eng.DebugStop() }),
-			item("r", "ブレークポイントの切り替え", "F9", true, func() { u.ed.ToggleBreakpointAtCaret() }),
-			item("r", "条件付きブレークポイント…", "", false, func() { u.editBreakpoint("cond") }),
-			item("r", "ログポイント…", "", false, func() { u.editBreakpoint("log") }),
-			item("r", "ヒット回数…", "", false, func() { u.editBreakpoint("hit") }),
+			item("r", tr("テスト"), "F5", false, func() { u.runTests(nil) }),
+			item("r", tr("実行"), "F6", false, u.runCustom),
+			item("r", tr("ビルド"), "F7", false, u.build),
+			item("r", tr("デバッグの開始"), "F8", true, func() { u.startDebug(nil) }),
+			item("r", tr("デバッグの停止"), "Shift+F5", false, func() { go u.eng.DebugStop() }),
+			item("r", tr("ブレークポイントの切り替え"), "F9", true, func() { u.ed.ToggleBreakpointAtCaret() }),
+			item("r", tr("条件付きブレークポイント…"), "", false, func() { u.editBreakpoint("cond") }),
+			item("r", tr("ログポイント…"), "", false, func() { u.editBreakpoint("log") }),
+			item("r", tr("ヒット回数…"), "", false, func() { u.editBreakpoint("hit") }),
 		}
 		run[0].off, run[1].off, run[3].off, run[4].off = d, d, d, !d
-		menus = append(menus, barMenu{"実行", run})
+		menus = append(menus, barMenu{tr("実行"), run})
 	}
-	menus = append(menus, barMenu{"ターミナル", []menuItem{
-		{c: u.btn("t新しいターミナル"), text: "新しいターミナル", kbd: "Ctrl+Shift+@", do: func(gtx layout.Context) {
+	menus = append(menus, barMenu{tr("ターミナル"), []menuItem{
+		{c: u.btn("t新しいターミナル"), text: tr("新しいターミナル"), kbd: "Ctrl+Shift+@", do: func(gtx layout.Context) {
 			if u.mode != modeGen {
 				u.setMode(modeGen)
 			}
@@ -237,17 +237,17 @@ func (u *UI) barMenus() []barMenu {
 				gtx.Execute(key.FocusCmd{Tag: s})
 			}
 		}},
-		{c: u.btn("tターミナルの表示切替"), text: "ターミナルの表示切り替え", kbd: "Ctrl+@", do: func(gtx layout.Context) {
+		{c: u.btn("tターミナルの表示切替"), text: tr("ターミナルの表示切り替え"), kbd: "Ctrl+@", do: func(gtx layout.Context) {
 			if u.mode != modeGen {
 				u.setMode(modeGen)
 			}
 			u.toggleTerminal(gtx)
 		}},
-		{c: u.btn("tアクティブなファイルの実行"), text: "アクティブなファイルの実行", kbd: "Ctrl+F5", sep: true, off: u.mode != modeGen || u.curTab() == nil, do: func(layout.Context) { u.runActiveFile() }},
+		{c: u.btn("tアクティブなファイルの実行"), text: tr("アクティブなファイルの実行"), kbd: "Ctrl+F5", sep: true, off: u.mode != modeGen || u.curTab() == nil, do: func(layout.Context) { u.runActiveFile() }},
 	}})
-	menus = append(menus, barMenu{"ヘルプ", []menuItem{
-		item("h", "更新を確認…", "", false, u.checkUpdateNow),
-		item("h", "バージョン情報", "", false, func() { u.about.open = true }),
+	menus = append(menus, barMenu{tr("ヘルプ"), []menuItem{
+		item("h", tr("更新を確認…"), "", false, u.checkUpdateNow),
+		item("h", tr("バージョン情報"), "", false, func() { u.about.open = true }),
 	}})
 	return menus
 }

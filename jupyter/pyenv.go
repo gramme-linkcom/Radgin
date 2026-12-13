@@ -2,10 +2,10 @@ package jupyter
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"runtime"
 	"sort"
 	"strings"
@@ -99,7 +99,7 @@ func scanPythons(root string, manual []string) []PyEnv {
 	type cand struct{ path, where string }
 	var cands []cand
 	for _, p := range manual {
-		cands = append(cands, cand{p, "手動"})
+		cands = append(cands, cand{p, i18n.T("手動")})
 	}
 	if root != "" {
 		for _, d := range []string{".venv", "venv", "env", ".env"} {
@@ -292,10 +292,10 @@ func SetManual(paths []string) {
 // is not (for the log).
 func Probe(path string) (PyEnv, error) {
 	if !isFile(path) {
-		return PyEnv{}, fmt.Errorf("ファイルがありません: %s", path)
+		return PyEnv{}, i18n.Errorf("ファイルがありません: %s", path)
 	}
 	if e, ok := probePython(path); ok {
-		e.Where = "手動"
+		e.Where = i18n.T("手動")
 		return e, nil
 	}
 	c := exec.Command(path, "--version")
@@ -305,5 +305,5 @@ func Probe(path string) (PyEnv, error) {
 	if err != nil {
 		msg = strings.TrimSpace(msg + " " + err.Error())
 	}
-	return PyEnv{}, fmt.Errorf("Python として起動できません: %s\n%s", path, msg)
+	return PyEnv{}, i18n.Errorf("Python として起動できません: %s\n%s", path, msg)
 }

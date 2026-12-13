@@ -114,24 +114,24 @@ func (u *UI) vizPanel(gtx layout.Context) layout.Dimensions {
 				ch := []layout.FlexChild{
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						return layout.Inset{Right: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, "入力")
+							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, tr("入力"))
 						})
 					}),
 				}
 				for i := range u.cards {
-					ch = append(ch, chip(&v.srcBtns[i+1], "サンプル"+strconv.Itoa(i+1), v.src == i))
+					ch = append(ch, chip(&v.srcBtns[i+1], tr("サンプル")+strconv.Itoa(i+1), v.src == i))
 				}
-				ch = append(ch, chip(&v.srcBtns[0], "カスタム", v.src == -1))
+				ch = append(ch, chip(&v.srcBtns[0], tr("カスタム"), v.src == -1))
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx, ch...)
 			})
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Left: 10, Right: 10, Top: 2}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				names := []string{"自動", "グラフ", "グリッド", "点"}
+				names := []string{tr("自動"), tr("グラフ"), tr("グリッド"), tr("点")}
 				ch := []layout.FlexChild{
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						return layout.Inset{Right: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, "種類")
+							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, tr("種類"))
 						})
 					}),
 				}
@@ -145,16 +145,16 @@ func (u *UI) vizPanel(gtx layout.Context) layout.Dimensions {
 			var opts []layout.FlexChild
 			switch v.data.kind {
 			case vizGraph:
-				opts = []layout.FlexChild{chip(&v.bDir, "有向", v.directed), chip(&v.bLayout, "並べ直す", false)}
+				opts = []layout.FlexChild{chip(&v.bDir, tr("有向"), v.directed), chip(&v.bLayout, tr("並べ直す"), false)}
 			case vizPoints:
-				opts = []layout.FlexChild{chip(&v.bConn, "順に線で結ぶ", v.connect)}
+				opts = []layout.FlexChild{chip(&v.bConn, tr("順に線で結ぶ"), v.connect)}
 			default:
 				return layout.Dimensions{}
 			}
 			return layout.Inset{Left: 10, Right: 10, Top: 2}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				ch := []layout.FlexChild{layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Right: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, "表示")
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg4, tr("表示"))
 					})
 				})}
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx, append(ch, opts...)...)
@@ -524,7 +524,7 @@ func (u *UI) drawGrid(gtx layout.Context, size image.Point) {
 	w := len(cells[0])
 	if h*w > 400000 {
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(14), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "大きすぎるので描きません")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("大きすぎるので描きません"))
 		})
 		return
 	}

@@ -17,7 +17,7 @@ import (
 
 // askTypstInstall asks before anything is downloaded.
 func (u *UI) askTypstInstall(after func()) {
-	u.askConfirm("Typst が入っていません。Typst の公式の配布（GitHub の typst/typst、約 22 MB）をダウンロードして、Radgin 専用のフォルダーに入れますか？ 入れたものはコンパイルのときだけ動き、チェックサムを確かめてから入れます。",
+	u.askConfirm(tr("Typst が入っていません。Typst の公式の配布（GitHub の typst/typst、約 22 MB）をダウンロードして、Radgin 専用のフォルダーに入れますか？ 入れたものはコンパイルのときだけ動き、チェックサムを確かめてから入れます。"),
 		func() { u.installTypst(after) })
 }
 
@@ -26,7 +26,7 @@ func (u *UI) installTypst(after func()) {
 		return
 	}
 	u.typInstalling = true
-	u.status("Typst をダウンロードしています…", msgNormal)
+	u.status(tr("Typst をダウンロードしています…"), msgNormal)
 	go func() {
 		var last time.Time
 		tag, err := core.TypstInstall(context.Background(), func(done, total int64) {
@@ -35,16 +35,16 @@ func (u *UI) installTypst(after func()) {
 			}
 			last = time.Now()
 			u.post(func() {
-				u.status(fmt.Sprintf("Typst をダウンロードしています… %.1f / %.1f MB", float64(done)/1e6, float64(total)/1e6), msgNormal)
+				u.status(fmt.Sprintf(tr("Typst をダウンロードしています… %.1f / %.1f MB"), float64(done)/1e6, float64(total)/1e6), msgNormal)
 			})
 		})
 		u.post(func() {
 			u.typInstalling = false
 			if err != nil {
-				u.status("Typst を入れられませんでした: "+err.Error(), msgBad)
+				u.status(tr("Typst を入れられませんでした: ")+err.Error(), msgBad)
 				return
 			}
-			u.status("Typst "+tag+" を入れました", msgGood)
+			u.status(trf("Typst %s を入れました", tag), msgGood)
 			if after != nil {
 				after()
 			}
@@ -58,11 +58,11 @@ func (u *UI) installTypst(after func()) {
 func (u *UI) typstExport() {
 	t := u.curTab()
 	if !isTypstTab(t) {
-		u.status("Typst のファイル (.typ) を開いてから使ってください", msgNormal)
+		u.status(tr("Typst のファイル (.typ) を開いてから使ってください"), msgNormal)
 		return
 	}
 	if t.path == "" {
-		u.status("先にファイルを保存してください（PDF は同じフォルダーに作ります）", msgNormal)
+		u.status(tr("先にファイルを保存してください（PDF は同じフォルダーに作ります）"), msgNormal)
 		return
 	}
 	exe := core.TypstExe()
@@ -73,7 +73,7 @@ func (u *UI) typstExport() {
 	path := t.path
 	out := strings.TrimSuffix(path, filepath.Ext(path)) + ".pdf"
 	src, v, ws := []byte(t.ed.Text()), t.ed.Buf.Version, u.gen.root
-	u.status("PDF を書き出しています…", msgNormal)
+	u.status(tr("PDF を書き出しています…"), msgNormal)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
@@ -85,21 +85,21 @@ func (u *UI) typstExport() {
 		u.post(func() {
 			switch {
 			case err != nil:
-				u.status("typst を実行できません: "+err.Error(), msgBad)
+				u.status(tr("typst を実行できません: ")+err.Error(), msgBad)
 			case !r.OK:
 				if t.ed.Buf.Version == v {
 					t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
 				}
 				msg := r.Other
 				if len(r.Diags) > 0 {
-					msg = fmt.Sprintf("行 %d: %s", r.Diags[0].Line, r.Diags[0].Message)
+					msg = fmt.Sprintf(tr("行 %d: %s"), r.Diags[0].Line, r.Diags[0].Message)
 				}
-				u.status("PDF を書き出せません  "+msg, msgBad)
+				u.status(tr("PDF を書き出せません  ")+msg, msgBad)
 			default:
 				if t.ed.Buf.Version == v {
 					t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
 				}
-				u.status("PDF を書き出しました: "+filepath.Base(out), msgGood)
+				u.status(tr("PDF を書き出しました: ")+filepath.Base(out), msgGood)
 				u.dropOpen([]string{out})
 			}
 		})

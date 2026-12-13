@@ -44,9 +44,9 @@ func (u *UI) toggleAutoSave() {
 		u.status(err.Error(), msgBad)
 	}
 	if u.cfg.AutoSave {
-		u.status("自動保存: オン（変更するとすぐ保存）", msgNormal)
+		u.status(tr("自動保存: オン（変更するとすぐ保存）"), msgNormal)
 	} else {
-		u.status("自動保存: オフ", msgNormal)
+		u.status(tr("自動保存: オフ"), msgNormal)
 	}
 }
 

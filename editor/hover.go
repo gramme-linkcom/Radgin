@@ -4,8 +4,8 @@ import (
 	"image"
 	"image/color"
 	"io"
+	"radgin/i18n"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -303,19 +303,19 @@ func (e *CodeEditor) drawHover(gtx layout.Context) {
 	if len(h.probs) > 0 {
 		// the problems: a coloured heading with the copy button, then the
 		// messages as selectable text
-		col, what := theme.WA, "エラー"
+		col, what := theme.WA, i18n.T("エラー")
 		if h.probs[0].sev != "error" {
-			col, what = theme.TLE, "警告"
+			col, what = theme.TLE, i18n.T("警告")
 		}
 		if n := len(h.probs); n > 1 {
-			what += "（ほか " + strconv.Itoa(n-1) + " 件）"
+			what += i18n.Tf("（ほか %d 件）", n-1)
 		}
 		head := theme.At(lg, pad, y, func(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, e.f.Shaper, e.f.UIBold, e.FontSize*0.72, col, what)
 		})
-		label := "コピー"
+		label := i18n.T("コピー")
 		if gtx.Now.Sub(h.copied) < 1500*time.Millisecond {
-			label = "コピーしました"
+			label = i18n.T("コピーしました")
 			gtx.Execute(op.InvalidateCmd{At: h.copied.Add(1500 * time.Millisecond)})
 		}
 		bd := theme.Measure(lg, func(gtx layout.Context) layout.Dimensions {

@@ -410,7 +410,7 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 		}
 	}
 	if errMsg != "" || sizes == nil {
-		msg := "PDF を読み込んでいます…"
+		msg := tr("PDF を読み込んでいます…")
 		c := theme.Fg3
 		if errMsg != "" {
 			msg, c = errMsg, theme.WA
@@ -438,7 +438,7 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 	theme.At(gtx, pad, (headH-gtx.Dp(16))/2, func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg2, info)
 	})
-	hint := "Ctrl+ホイールで拡大縮小　Ctrl+0 で幅に合わせる"
+	hint := tr("Ctrl+ホイールで拡大縮小　Ctrl+0 で幅に合わせる")
 	theme.At(gtx, size.X/2, (headH-gtx.Dp(16))/2, func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, hint)
 	})

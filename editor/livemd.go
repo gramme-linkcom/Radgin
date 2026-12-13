@@ -3,6 +3,7 @@ package editor
 import (
 	"image"
 	"image/color"
+	"radgin/i18n"
 	"strings"
 
 	"gioui.org/font"
@@ -84,7 +85,7 @@ func (e *CodeEditor) liveSpans(s string, size unit.Sp, bold bool, col color.NRGB
 			}
 			b.WriteByte(c)
 		case c == '!' && i+1 < len(s) && s[i+1] == '[':
-			if end := link(i+1, "画像: "); end >= 0 {
+			if end := link(i+1, i18n.T("画像: ")); end >= 0 {
 				i = end
 				continue
 			}

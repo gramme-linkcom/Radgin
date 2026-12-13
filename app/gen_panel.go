@@ -114,29 +114,29 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 			hspace(8),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomTerminal], "ターミナル", u.bottomTab == bottomTerminal)
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomTerminal], tr("ターミナル"), u.bottomTab == bottomTerminal)
 			}),
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomDebug], "デバッグ コンソール", u.bottomTab == bottomDebug)
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomDebug], tr("デバッグ コンソール"), u.bottomTab == bottomDebug)
 			}),
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomChart], "学習グラフ", u.bottomTab == bottomChart)
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomChart], tr("学習グラフ"), u.bottomTab == bottomChart)
 			}),
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				t := "ログ"
+				t := tr("ログ")
 				if u.logs.unseen && u.bottomTab != bottomLog {
-					t = "ログ ●" // something new
+					t = tr("ログ ●") // something new
 				}
 				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomLog], t, u.bottomTab == bottomLog)
 			}),
 			hspace(4),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				t := "問題"
+				t := tr("問題")
 				if e, w := u.problemCounts(); e+w > 0 {
-					t = fmt.Sprintf("問題 %d", e+w)
+					t = fmt.Sprintf(tr("問題 %d"), e+w)
 				}
 				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomProblems], t, u.bottomTab == bottomProblems)
 			}),
@@ -149,7 +149,7 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 				}
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &u.logs.bCopy, btnOpt{kind: bkGhost, text: "すべてコピー", h: 22, textSz: 11.5, color: theme.Fg3})
+						return u.button(gtx, &u.logs.bCopy, btnOpt{kind: bkGhost, text: tr("すべてコピー"), h: 22, textSz: 11.5, color: theme.Fg3})
 					}),
 					hspace(2),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {

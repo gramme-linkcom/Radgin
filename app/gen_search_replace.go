@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
@@ -52,7 +51,7 @@ func (u *UI) toggleBtn(gtx layout.Context, b *widget.Bool, text string, x, y int
 func (u *UI) confirmReplace() {
 	s := &u.srch
 	if len(s.hits) == 0 || s.running {
-		u.status("先に検索してください（検索が終わってから置換できます）", msgNormal)
+		u.status(tr("先に検索してください（検索が終わってから置換できます）"), msgNormal)
 		return
 	}
 	files := map[string]bool{}
@@ -60,7 +59,7 @@ func (u *UI) confirmReplace() {
 		files[filepath.Join(h.root, h.rel)] = true
 	}
 	q, to := s.lastQ, s.repl.Text()
-	u.askConfirm(strconv.Itoa(len(files))+" ファイルの「"+q+"」を「"+to+"」に置き換えますか？", func() {
+	u.askConfirm(trf("%d ファイルの「%s」を「%s」に置き換えますか？", len(files), q, to), func() {
 		u.replaceInFiles(files, q, to)
 	})
 }
@@ -80,7 +79,7 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 		return re.ReplaceAllLiteralString(src, to)
 	}
 	n, inTabs := 0, 0
-	op := newUndoOp("「" + q + "」→「" + to + "」の置換")
+	op := newUndoOp(trf("「%s」→「%s」の置換", q, to))
 	for p := range files {
 		if t := u.tabOfPath(p); t != nil {
 			old := t.ed.Buf.String()
@@ -108,9 +107,9 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 		}
 	}
 	op.commit()
-	msg := strconv.Itoa(n) + " ファイルを置き換えました（編集 > 最後の一括置換を元に戻す で戻せます）"
+	msg := trf("%d ファイルを置き換えました（編集 > 最後の一括置換を元に戻す で戻せます）", n)
 	if inTabs > 0 {
-		msg += "（開いているタブの " + strconv.Itoa(inTabs) + " 個はまだ保存していません）"
+		msg += trf("（開いているタブの %d 個はまだ保存していません）", inTabs)
 	}
 	u.status(msg, msgGood)
 	u.startSearch(s.ed.Text(), s.caseOn.Value)

@@ -1,8 +1,8 @@
 package core
 
 import (
+	"radgin/i18n"
 	"regexp"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -75,7 +75,7 @@ func lintYAML(src string) []Diagnostic {
 		}
 		ws := line[:len(line)-len(trim)]
 		if strings.Contains(ws, "\t") {
-			p.add(ln, strings.IndexByte(line, '\t'), "インデントにタブは使えません（空白を使います）")
+			p.add(ln, strings.IndexByte(line, '\t'), i18n.T("インデントにタブは使えません（空白を使います）"))
 			continue
 		}
 		if trim == "---" || trim == "..." || strings.HasPrefix(trim, "--- ") || strings.HasPrefix(trim, "... ") {
@@ -120,7 +120,7 @@ func lintYAML(src string) []Diagnostic {
 			default:
 				// a line of a mapping that is no key
 				if top := len(ctxs) - 1; top >= 0 && ctxs[top].indent == col && ctxs[top].keys != nil && !strings.ContainsAny(rest[:1], "&*!|>@`") {
-					p.add(ln, col, "キーの後に ':' が必要です（'key: value' の形で書きます）")
+					p.add(ln, col, i18n.T("キーの後に ':' が必要です（'key: value' の形で書きます）"))
 				}
 			}
 			continue
@@ -133,7 +133,7 @@ func lintYAML(src string) []Diagnostic {
 		}
 		if key != "<<" {
 			if first, dup := ctxs[len(ctxs)-1].keys[key]; dup {
-				p.add(ln, col, "キー '"+key+"' が重複しています（"+strconv.Itoa(first+1)+" 行目にもあります）")
+				p.add(ln, col, i18n.Tf("キー '%s' が重複しています（%d 行目にもあります）", key, first+1))
 			} else {
 				ctxs[len(ctxs)-1].keys[key] = ln
 			}
@@ -159,23 +159,23 @@ func lintYAML(src string) []Diagnostic {
 			if j := yamlQuoteEnd(line, vcol+1, val[0]); j < 0 {
 				quote, qLine, qCol = val[0], ln, vcol
 			} else if tail := strings.TrimSpace(yamlStripComment(line[j:])); tail != "" {
-				p.add(ln, j, "引用符で囲んだ値の後に余計な文字があります")
+				p.add(ln, j, i18n.T("引用符で囲んだ値の後に余計な文字があります"))
 			}
 		case '*':
 		case '@', '`':
-			p.add(ln, vcol, "'"+string(val[0])+"' で始まる値は引用符で囲みます")
+			p.add(ln, vcol, i18n.Tf("'%s' で始まる値は引用符で囲みます", string(val[0])))
 		default:
 			plain := yamlStripComment(val)
 			if k := yamlColonInPlain(plain); k >= 0 {
-				p.add(ln, vcol+k, "ここに ':' は使えません（':' を含む値は引用符で囲みます）")
+				p.add(ln, vcol+k, i18n.T("ここに ':' は使えません（':' を含む値は引用符で囲みます）"))
 			}
 		}
 	}
 	if quote != 0 {
-		p.add(qLine, qCol, "引用符が閉じていません")
+		p.add(qLine, qCol, i18n.T("引用符が閉じていません"))
 	}
 	for _, at := range flowAt {
-		p.add(at[0], at[1], "括弧が閉じていません")
+		p.add(at[0], at[1], i18n.T("括弧が閉じていません"))
 		break
 	}
 	return p.ds
@@ -290,7 +290,7 @@ func (p *yamlP) flowScan(ln int, line string, from int, open []byte, at [][2]int
 			at = append(at, [2]int{ln, j})
 		case c == ']' || c == '}':
 			if len(open) == 0 {
-				p.add(ln, j, "'"+string(c)+"' に対応する開き括弧がありません")
+				p.add(ln, j, i18n.Tf("'%s' に対応する開き括弧がありません", string(c)))
 				return nil, nil, 0, len(line)
 			}
 			want := byte('[')
@@ -298,13 +298,13 @@ func (p *yamlP) flowScan(ln int, line string, from int, open []byte, at [][2]int
 				want = '{'
 			}
 			if open[len(open)-1] != want {
-				p.add(ln, j, "'"+string(open[len(open)-1])+"' を '"+string(c)+"' で閉じています")
+				p.add(ln, j, i18n.Tf("'%s' を '%s' で閉じています", string(open[len(open)-1]), string(c)))
 				return nil, nil, 0, len(line)
 			}
 			open, at = open[:len(open)-1], at[:len(at)-1]
 			if len(open) == 0 {
 				if tail := strings.TrimSpace(yamlStripComment(line[j+1:])); tail != "" && !strings.HasPrefix(tail, ",") && !strings.HasPrefix(tail, ":") {
-					p.add(ln, j+1, "括弧の後に余計な文字があります")
+					p.add(ln, j+1, i18n.T("括弧の後に余計な文字があります"))
 				}
 				return nil, nil, 0, len(line)
 			}

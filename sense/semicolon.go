@@ -1,5 +1,7 @@
 package sense
 
+import "radgin/i18n"
+
 // ---------------------------------------------------------------- a missing ";"
 //
 // In Java, C# and Rust a statement ends with ";". When a line ends where a
@@ -83,7 +85,7 @@ func (a *an) missingSemicolons() {
 			continue
 		}
 		last := t[i-1]
-		a.r.Diags = append(a.r.Diags, Diag{Pos: last.pos + tokLen(last), Error: true, Msg: "';' が必要です"})
+		a.r.Diags = append(a.r.Diags, Diag{Pos: last.pos + tokLen(last), Error: true, Msg: i18n.T("';' が必要です")})
 	}
 }
 

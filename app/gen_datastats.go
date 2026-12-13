@@ -195,7 +195,7 @@ func (u *UI) statsView(gtx layout.Context, d *dataView, top int) {
 	if s.st == nil {
 		u.ensureStats(d)
 		theme.At(gtx, gtx.Dp(12), top+gtx.Dp(10), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "集計しています…")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("集計しています…"))
 		})
 		return
 	}
@@ -243,14 +243,14 @@ func (u *UI) statsView(gtx layout.Context, d *dataView, top int) {
 				if s.cmp.Value {
 					mark = "☑"
 				}
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, mark+" 開いている他のログと比較")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, trf("%s 開いている他のログと比較", mark))
 			})
 		})
 		y += graphH
 	}
 	// the table: one row per column
 	rowH := gtx.Dp(24)
-	head := []string{"列", "欠損", "数値", "最小", "最大", "平均", "標準偏差", "種類"}
+	head := []string{tr("列"), tr("欠損"), tr("数値"), tr("最小"), tr("最大"), tr("平均"), tr("標準偏差"), tr("種類")}
 	xs := []int{0, 160, 215, 275, 365, 455, 545, 635}
 	colX := func(k int) int { return pad + gtx.Dp(14) + gtx.Dp(unit.Dp(xs[k])) }
 	theme.Fill(gtx, image.Rect(0, y, size.X, y+rowH), theme.Bg2)
@@ -338,7 +338,7 @@ func (u *UI) plotSeries(gtx layout.Context, r image.Rectangle, cols []*colStats,
 	theme.StrokeRound(gtx, r, 0, 1, theme.Line)
 	if !any {
 		theme.At(gtx, r.Min.X+gtx.Dp(10), r.Min.Y+gtx.Dp(10), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "下の表の □ を押すと、その列のグラフが出ます")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("下の表の □ を押すと、その列のグラフが出ます"))
 		})
 		return
 	}

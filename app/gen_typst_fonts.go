@@ -21,15 +21,15 @@ const typstFontNote = "（Typst のコンパイルだけで使われ、PC には
 
 // typstAddFontFile asks for a font file and adds it.
 func (u *UI) typstAddFontFile() {
-	u.pickOrType(false, "Typst で使うフォントのファイルを選ぶ", "フォント (*.ttf, *.otf, *.ttc, *.otc)", "*.ttf;*.otf;*.ttc;*.otc",
-		"フォントのファイルのパス", func(p string) {
+	u.pickOrType(false, tr("Typst で使うフォントのファイルを選ぶ"), tr("フォント (*.ttf, *.otf, *.ttc, *.otc)"), "*.ttf;*.otf;*.ttc;*.otc",
+		tr("フォントのファイルのパス"), func(p string) {
 			u.typstAddFonts(func() ([]string, error) { return core.TypstAddFonts([]string{p}) })
 		})
 }
 
 // typstAddFontFolder asks for a folder and adds the fonts in it.
 func (u *UI) typstAddFontFolder() {
-	u.pickOrType(true, "フォントの入ったフォルダーを選ぶ", "", "", "フォントのフォルダーのパス", func(p string) {
+	u.pickOrType(true, tr("フォントの入ったフォルダーを選ぶ"), "", "", tr("フォントのフォルダーのパス"), func(p string) {
 		u.typstAddFonts(func() ([]string, error) { return core.TypstAddFontDir(p) })
 	})
 }
@@ -37,15 +37,15 @@ func (u *UI) typstAddFontFolder() {
 // typstAddFonts runs add (the copying, which may be large) off the UI thread,
 // then reports and compiles the open previews again with the new fonts.
 func (u *UI) typstAddFonts(add func() ([]string, error)) {
-	u.status("フォントを追加しています…", msgNormal)
+	u.status(tr("フォントを追加しています…"), msgNormal)
 	go func() {
 		added, err := add()
 		u.post(func() {
 			switch {
 			case len(added) > 0 && err != nil:
-				u.status(fmt.Sprintf("フォントを %d 個追加しました。%s", len(added), err.Error()), msgBad)
+				u.status(fmt.Sprintf(tr("フォントを %d 個追加しました。%s"), len(added), err.Error()), msgBad)
 			case len(added) > 0:
-				u.status(fmt.Sprintf("フォントを %d 個追加しました%s", len(added), typstFontNote), msgGood)
+				u.status(fmt.Sprintf(tr("フォントを %d 個追加しました%s"), len(added), typstFontNote), msgGood)
 			case err != nil:
 				u.status(err.Error(), msgBad)
 			}
@@ -69,7 +69,7 @@ func (u *UI) typstRecompileAll() {
 func (u *UI) typstOpenFontDir() {
 	dir := core.TypstFontDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		u.status("フォルダーを作れません: "+err.Error(), msgBad)
+		u.status(tr("フォルダーを作れません: ")+err.Error(), msgBad)
 		return
 	}
 	openFolder(dir)
@@ -83,7 +83,7 @@ func (u *UI) typstListFonts() {
 		return
 	}
 	ws := u.gen.root
-	u.status("フォントの一覧を調べています…", msgNormal)
+	u.status(tr("フォントの一覧を調べています…"), msgNormal)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
@@ -91,15 +91,15 @@ func (u *UI) typstListFonts() {
 		fam, err := core.TypstFonts(ctx, exe, fonts)
 		u.post(func() {
 			if err != nil {
-				u.status("フォントの一覧を調べられませんでした: "+err.Error(), msgBad)
+				u.status(tr("フォントの一覧を調べられませんでした: ")+err.Error(), msgBad)
 				return
 			}
 			var b strings.Builder
-			fmt.Fprintf(&b, "Typst で使えるフォント（%d 種類）\n", len(fam))
-			b.WriteString("使うときは  #set text(font: \"名前\")  と書く。\n\n追加したフォントの置き場所:\n")
+			fmt.Fprintf(&b, tr("Typst で使えるフォント（%d 種類）\n"), len(fam))
+			b.WriteString(tr("使うときは  #set text(font: \"名前\")  と書く。\n\n追加したフォントの置き場所:\n"))
 			b.WriteString("  " + core.TypstFontDir() + "\n")
 			if ws != "" {
-				b.WriteString("  " + ws + "\\fonts（開いているフォルダーの中の fonts フォルダーも、あれば使われる）\n")
+				b.WriteString("  " + ws + tr("\\fonts（開いているフォルダーの中の fonts フォルダーも、あれば使われる）\n"))
 			}
 			b.WriteString("\n")
 			for _, f := range fam {

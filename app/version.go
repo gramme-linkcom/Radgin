@@ -19,7 +19,7 @@ import (
 // ---------------------------------------------------------------- version
 
 // appVersion is the release number (also in winres/app.rc).
-const appVersion = "0.9.1"
+const appVersion = "0.10.0"
 
 // buildDate can be set with -ldflags "-X main.buildDate=2026-12-07";
 // otherwise the exe's modification time is shown.
@@ -49,12 +49,12 @@ func versionLines() [][2]string {
 		}
 	}
 	return [][2]string{
-		{"バージョン", appVersion},
-		{"ビルド日時", date},
+		{tr("バージョン"), appVersion},
+		{tr("ビルド日時"), date},
 		{"Go", runtime.Version()},
 		{"Gio", gio},
 		{"OS", runtime.GOOS + "/" + runtime.GOARCH},
-		{"設定フォルダ", core.ConfigDir()},
+		{tr("設定フォルダ"), core.ConfigDir()},
 	}
 }
 
@@ -75,7 +75,7 @@ func (u *UI) aboutDialog(gtx layout.Context) {
 			fmt.Fprintf(&sb, "%s: %s\n", l[0], l[1])
 		}
 		gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(sb.String()))})
-		u.status("バージョン情報をコピーしました", msgGood)
+		u.status(tr("バージョン情報をコピーしました"), msgGood)
 	}
 	u.modal(gtx, 480, func(gtx layout.Context) layout.Dimensions {
 		return layout.UniformInset(26).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
@@ -90,7 +90,7 @@ func (u *UI) aboutDialog(gtx layout.Context) {
 									return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 18, theme.Fg, "Radgin")
 								}),
 								layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-									return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "競プロ & 汎用エディタ  ·  v"+appVersion)
+									return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("競プロ & 汎用エディタ  ·  v")+appVersion)
 								}),
 							)
 						}),
@@ -118,15 +118,15 @@ func (u *UI) aboutDialog(gtx layout.Context) {
 			rows = append(rows, vspace(24), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &a.bUpdate, btnOpt{text: "更新を確認", minW: 72})
+						return u.button(gtx, &a.bUpdate, btnOpt{text: tr("更新を確認"), minW: 72})
 					}),
 					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &a.bCopy, btnOpt{text: "コピー", minW: 72})
+						return u.button(gtx, &a.bCopy, btnOpt{text: tr("コピー"), minW: 72})
 					}),
 					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &a.bClose, btnOpt{kind: bkSolid, text: "閉じる", minW: 72})
+						return u.button(gtx, &a.bClose, btnOpt{kind: bkSolid, text: tr("閉じる"), minW: 72})
 					}),
 				)
 			}))

@@ -28,14 +28,14 @@ func (u *UI) newFile() {
 	if u.S.Problem != nil {
 		// the problem's code stays in its own slot; only the untitled slot is reset
 		if w, ok := loadWS(untitledKey); ok && strings.TrimSpace(w.Code) != "" && w.Code != u.cfg.Template {
-			u.askConfirm("「無題」のコードを破棄して新規作成しますか？（問題ごとのコードは残ります）", do)
+			u.askConfirm(tr("「無題」のコードを破棄して新規作成しますか？（問題ごとのコードは残ります）"), do)
 			return
 		}
 		do()
 		return
 	}
 	if u.S.Dirty {
-		u.askConfirm("保存されていない変更があります。破棄して新規作成しますか？", do)
+		u.askConfirm(tr("保存されていない変更があります。破棄して新規作成しますか？"), do)
 		return
 	}
 	do()
@@ -65,13 +65,13 @@ func (u *UI) openFile() {
 				u.ed.SetText(string(b))
 				u.S.Path, u.S.Dirty = name, false
 				u.stateDirty = true
-				u.status("開きました: "+name, msgNormal)
+				u.status(tr("開きました: ")+name, msgNormal)
 				u.ed.Focus()
 			})
 		}()
 	}
 	if u.S.Dirty {
-		u.askConfirm("保存されていない変更があります。破棄して開きますか？", do)
+		u.askConfirm(tr("保存されていない変更があります。破棄して開きますか？"), do)
 		return
 	}
 	do()
@@ -87,7 +87,7 @@ func (u *UI) writeCPFile(quiet bool) {
 	u.S.Dirty = false
 	u.stateDirty = true
 	if !quiet {
-		u.status("保存しました", msgNormal)
+		u.status(tr("保存しました"), msgNormal)
 	}
 }
 
@@ -118,7 +118,7 @@ func (u *UI) saveFile() {
 			}
 			u.S.Path, u.S.Dirty = name, false
 			u.stateDirty = true
-			u.status("保存しました: "+name, msgNormal)
+			u.status(tr("保存しました: ")+name, msgNormal)
 		})
 	}()
 }
@@ -131,7 +131,7 @@ func (u *UI) applyCompile(c core.CompileResult) bool {
 	}
 	if !c.OK {
 		u.tab = tabLog
-		u.status("コンパイルエラー", msgBad)
+		u.status(tr("コンパイルエラー"), msgBad)
 	}
 	return c.OK
 }
@@ -156,7 +156,7 @@ func (u *UI) runTests(idx []int) {
 	u.syncTests()
 	if len(u.S.Tests) == 0 {
 		u.tab = tabTests
-		u.status("テストケースがありません", msgBad)
+		u.status(tr("テストケースがありません"), msgBad)
 		return
 	}
 	if idx == nil {
@@ -166,7 +166,7 @@ func (u *UI) runTests(idx []int) {
 	}
 	u.busy = true
 	u.tab = tabTests
-	u.status("コンパイルとテストを実行中…", msgNormal)
+	u.status(tr("コンパイルとテストを実行中…"), msgNormal)
 	cases := make([]core.TestCase, len(idx))
 	for k, i := range idx {
 		cases[k] = u.S.Tests[i]
@@ -223,7 +223,7 @@ func (u *UI) runCustom() {
 	u.busy = true
 	u.tab = tabRun
 	u.runRes = nil
-	u.status("コンパイルして実行中…", msgNormal)
+	u.status(tr("コンパイルして実行中…"), msgNormal)
 	code, in := u.ed.Text(), u.runIn.Text()
 	go func() {
 		res := u.eng.Run(code, in)
@@ -237,7 +237,7 @@ func (u *UI) runCustom() {
 			u.runOut.SetText(r.Stdout)
 			u.runErr.SetText(r.Stderr)
 			s, _ := u.usage(&r)
-			u.status("実行完了 "+s, msgNormal)
+			u.status(tr("実行完了 ")+s, msgNormal)
 		})
 	}()
 }
@@ -247,7 +247,7 @@ func (u *UI) build() {
 		return
 	}
 	u.busy = true
-	u.status("ビルド中…", msgNormal)
+	u.status(tr("ビルド中…"), msgNormal)
 	code := u.ed.Text()
 	go func() {
 		c := u.eng.Compile(code)
@@ -292,7 +292,7 @@ func (u *UI) listOrProblem(c, q string) {
 		return
 	}
 	u.busy = true
-	u.status(c+" の問題一覧を取得中…", msgNormal)
+	u.status(trf("%s の問題一覧を取得中…", c), msgNormal)
 	go func() {
 		tasks, err := u.eng.FetchTasks(c)
 		u.post(func() {
@@ -315,7 +315,7 @@ func (u *UI) listOrProblem(c, q string) {
 			u.waitTries = 0
 			u.tasks, u.taskContest, u.pickOpen = tasks, c, true
 			u.refreshSaved()
-			u.status(fmt.Sprintf("%s — %d 問。問題を選んでください", c, len(tasks)), msgNormal)
+			u.status(fmt.Sprintf(tr("%s — %d 問。問題を選んでください"), c, len(tasks)), msgNormal)
 		})
 	}()
 }
@@ -335,7 +335,7 @@ func (u *UI) fetchProblem(q string) {
 		return
 	}
 	u.busy = true
-	u.status("問題を取得中…", msgNormal)
+	u.status(tr("問題を取得中…"), msgNormal)
 	go func() {
 		r, err := u.eng.FetchSamples(q)
 		u.post(func() {
@@ -355,9 +355,9 @@ func (u *UI) fetchProblem(q string) {
 			u.switchProblem(&Problem{Title: r.Title, URL: r.URL, TimeLimitMs: r.TimeLimitMs, MemoryMB: r.MemoryMB, Statement: r.Statement}, r.Tests)
 			u.fetchEd.SetText(taskKey(r.URL))
 			u.tab = tabProblem
-			msg := fmt.Sprintf("%s — サンプル %d 件", r.Title, len(r.Tests))
+			msg := fmt.Sprintf(tr("%s — サンプル %d 件"), r.Title, len(r.Tests))
 			if saved && !same {
-				msg += "（保存していたコードを開きました）"
+				msg += tr("（保存していたコードを開きました）")
 			}
 			u.status(msg, msgNormal)
 		})

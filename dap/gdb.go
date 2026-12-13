@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strconv"
 	"strings"
 	"sync"
@@ -95,7 +96,7 @@ func (g *gdbAdapter) mi(cmd string) (core.MIRecord, error) {
 	g.mu.Lock()
 	if g.stdin == nil {
 		g.mu.Unlock()
-		return core.MIRecord{}, fmt.Errorf("gdb が動いていません")
+		return core.MIRecord{}, i18n.Errorf("gdb が動いていません")
 	}
 	g.tok++
 	t := g.tok
@@ -113,9 +114,9 @@ func (g *gdbAdapter) mi(cmd string) (core.MIRecord, error) {
 		}
 		return r, nil
 	case <-g.done:
-		return core.MIRecord{}, fmt.Errorf("gdb が終了しました")
+		return core.MIRecord{}, i18n.Errorf("gdb が終了しました")
 	case <-time.After(20 * time.Second):
-		return core.MIRecord{}, fmt.Errorf("gdb が応答しません")
+		return core.MIRecord{}, i18n.Errorf("gdb が応答しません")
 	}
 }
 
@@ -198,7 +199,7 @@ func (g *gdbAdapter) async(r core.MIRecord) {
 			isCatch := g.catch != "" && core.MIStr(r.Results, "bkptno") == g.catch
 			g.mu.Unlock()
 			if isCatch { // the catchpoint of "stop on exceptions"
-				why, text = "exception", "C++ の例外が投げられました"
+				why, text = "exception", i18n.T("C++ の例外が投げられました")
 			}
 		}
 		if reason == "signal-received" {
@@ -419,7 +420,7 @@ func (g *gdbAdapter) request(m *Message) {
 				cmd = "-exec-continue" // the program is already there, stopped by gdb
 			}
 			if _, err := g.mi(cmd); err != nil {
-				g.fail(m, "実行開始に失敗: "+err.Error())
+				g.fail(m, i18n.T("実行開始に失敗: ")+err.Error())
 				return
 			}
 			ok(nil)
@@ -455,7 +456,7 @@ func (g *gdbAdapter) request(m *Message) {
 			ok(map[string]any{"stackFrames": frames, "totalFrames": len(frames)})
 		case "scopes":
 			id, _ := args["frameId"].(float64)
-			ok(map[string]any{"scopes": []map[string]any{{"name": "ローカル", "variablesReference": int(id), "expensive": false}}})
+			ok(map[string]any{"scopes": []map[string]any{{"name": i18n.T("ローカル"), "variablesReference": int(id), "expensive": false}}})
 		case "variables":
 			ref, _ := args["variablesReference"].(float64)
 			r, err := g.mi(fmt.Sprintf("-stack-list-variables --thread 1 --frame %d --all-values", int(ref)-1))
@@ -489,7 +490,7 @@ func (g *gdbAdapter) request(m *Message) {
 			if _, err := g.mi(c); err != nil {
 				msg := err.Error()
 				if m.Command == "stepOut" && strings.Contains(msg, "outermost") {
-					msg = "main 関数からはステップアウトできません"
+					msg = i18n.T("main 関数からはステップアウトできません")
 				}
 				g.fail(m, msg)
 				return
@@ -536,7 +537,7 @@ func (g *gdbAdapter) startGDB(prog, cwd, out string) error {
 		return err
 	}
 	if err := c.Start(); err != nil {
-		return fmt.Errorf("gdb を起動できません: %v", err)
+		return i18n.Errorf("gdb を起動できません: %v", err)
 	}
 	g.mu.Lock()
 	g.cmd, g.stdin, g.outPath = c, stdin, out
@@ -554,7 +555,7 @@ func (g *gdbAdapter) startGDB(prog, cwd, out string) error {
 // from the process itself unless prog says where they are.
 func (g *gdbAdapter) attach(pid int, prog string) error {
 	if pid <= 0 {
-		return fmt.Errorf("プロセス ID がありません")
+		return i18n.Errorf("プロセス ID がありません")
 	}
 	if err := g.startGDB(prog, "", ""); err != nil {
 		return err
@@ -566,7 +567,7 @@ func (g *gdbAdapter) attach(pid int, prog string) error {
 		g.mu.Lock()
 		g.skipStop = false
 		g.mu.Unlock()
-		return fmt.Errorf("プロセス %d にアタッチできません: %v", pid, err)
+		return i18n.Errorf("プロセス %d にアタッチできません: %v", pid, err)
 	}
 	return nil
 }

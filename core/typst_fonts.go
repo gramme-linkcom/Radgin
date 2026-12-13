@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"sort"
 	"strings"
 )
@@ -66,7 +67,7 @@ func TypstAddFonts(files []string) (added []string, err error) {
 		added = append(added, name)
 	}
 	if len(bad) > 0 {
-		err = errors.New("入れられなかったファイル: " + strings.Join(bad, "、"))
+		err = errors.New(i18n.T("入れられなかったファイル: ") + strings.Join(bad, "、"))
 	}
 	return added, err
 }
@@ -92,7 +93,7 @@ func TypstAddFontDir(folder string) (added []string, err error) {
 		return nil
 	})
 	if len(files) == 0 {
-		return nil, errors.New("フォントのファイル（.ttf .otf .ttc .otc）が見つかりません")
+		return nil, errors.New(i18n.T("フォントのファイル（.ttf .otf .ttc .otc）が見つかりません"))
 	}
 	return TypstAddFonts(files)
 }
@@ -103,7 +104,7 @@ func TypstAddFontDir(folder string) (added []string, err error) {
 func copyTypstFont(src, dir string) (string, error) {
 	name := filepath.Base(src)
 	if !IsTypstFontFile(name) {
-		return "", errors.New("フォントのファイルではありません")
+		return "", errors.New(i18n.T("フォントのファイルではありません"))
 	}
 	in, err := os.Open(src)
 	if err != nil {
@@ -115,7 +116,7 @@ func copyTypstFont(src, dir string) (string, error) {
 		return "", err
 	}
 	if fi.IsDir() || fi.Size() > typstFontMax {
-		return "", errors.New("大きすぎるか、ファイルではありません")
+		return "", errors.New(i18n.T("大きすぎるか、ファイルではありません"))
 	}
 	dst := filepath.Join(dir, name)
 	if same, _ := sameFile(src, dst); same {

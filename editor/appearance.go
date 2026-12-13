@@ -3,6 +3,7 @@ package editor
 import (
 	"image"
 	"image/color"
+	"radgin/i18n"
 	"strings"
 	"time"
 
@@ -277,7 +278,7 @@ func (e *CodeEditor) lensWanted() bool {
 // used elsewhere in the file.
 func lensText(count int) string {
 	n := max(count-1, 0)
-	return "  " + itoa(n) + " 個の参照"
+	return "  " + i18n.Tf("%d 個の参照", n)
 }
 
 // drawLens writes the count at the end of definition line i (row 0), and

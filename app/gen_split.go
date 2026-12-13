@@ -45,7 +45,7 @@ func (u *UI) toggleSplit() {
 	}
 	g := &u.gen
 	if len(g.tabs) < 2 {
-		u.status("分割するには、タブを 2 つ以上開いてください", msgNormal)
+		u.status(tr("分割するには、タブを 2 つ以上開いてください"), msgNormal)
 		return
 	}
 	s.other = g.tabs[(g.cur+len(g.tabs)-1)%len(g.tabs)]
@@ -166,7 +166,7 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 				t.ed.Layout(gtx)
 			} else {
 				theme.At(gtx, gtx.Dp(14), gtx.Dp(14), func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "押すとこちらで開きます")
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("押すとこちらで開きます"))
 				})
 			}
 		}()

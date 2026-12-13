@@ -70,14 +70,14 @@ func (u *UI) outlinePanel(gtx layout.Context) {
 	t := u.textTab()
 	if t == nil {
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "コードのファイルを開くと、関数やクラスの一覧が出ます")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("コードのファイルを開くと、関数やクラスの一覧が出ます"))
 		})
 		return
 	}
 	syms := t.ed.Symbols()
 	if len(syms) == 0 {
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(8), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "関数やクラスが見つかりません")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("関数やクラスが見つかりません"))
 		})
 		return
 	}

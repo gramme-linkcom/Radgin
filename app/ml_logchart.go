@@ -133,7 +133,7 @@ func (u *UI) logChart(gtx layout.Context) {
 		theme.At(gtx, pad, pad, func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Max.X = size.X - 2*pad
 			return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3,
-				"ターミナルで学習を走らせると、出力の「loss=0.12」「val_acc: 0.9」「lr 3e-4」のような値をここにグラフで出します。")
+				tr("ターミナルで学習を走らせると、出力の「loss=0.12」「val_acc: 0.9」「lr 3e-4」のような値をここにグラフで出します。"))
 		})
 		return
 	}
@@ -163,7 +163,7 @@ func (u *UI) logChart(gtx layout.Context) {
 		x += d.Size.X + gtx.Dp(14)
 	}
 	theme.At(gtx, size.X-pad-gtx.Dp(60), gtx.Dp(3), func(gtx layout.Context) layout.Dimensions {
-		return u.button(gtx, &lc.bClear, btnOpt{text: "クリア", textSz: 11.5})
+		return u.button(gtx, &lc.bClear, btnOpt{text: tr("クリア"), textSz: 11.5})
 	})
 	g := image.Rect(pad+gtx.Dp(6), gtx.Dp(32), size.X-pad, size.Y-gtx.Dp(10))
 	if g.Dx() < 20 || g.Dy() < 20 {

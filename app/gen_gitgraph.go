@@ -124,12 +124,12 @@ func (u *UI) graphView(gtx layout.Context, gg *gitGraph, y int) {
 	pad := gtx.Dp(12)
 	theme.Fill(gtx, image.Rect(0, y, size.X, y+1), theme.Line)
 	theme.At(gtx, pad, y+gtx.Dp(6), func(gtx layout.Context) layout.Dimensions {
-		return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 11.5, theme.Fg2, "履歴（グラフ）")
+		return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 11.5, theme.Fg2, tr("履歴（グラフ）"))
 	})
 	y += gtx.Dp(28)
 	if len(gg.rows) == 0 {
 		theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "コミットはまだありません")
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("コミットはまだありません"))
 		})
 		return
 	}

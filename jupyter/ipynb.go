@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"image"
+	"radgin/i18n"
 	"sort"
 	"strings"
 	"time"
@@ -76,7 +77,7 @@ func Parse(b []byte) (*File, error) {
 	if len(bytes.TrimSpace(b)) == 0 {
 		raw = map[string]any{}
 	} else if err := json.Unmarshal(b, &raw); err != nil {
-		return nil, errors.New("ノートブックを読めません: " + err.Error())
+		return nil, errors.New(i18n.T("ノートブックを読めません: ") + err.Error())
 	}
 	nb := &File{Raw: raw}
 	if cs, ok := raw["cells"].([]any); ok {
@@ -170,7 +171,7 @@ func DecodeOutput(raw map[string]any) *Output {
 				kinds = append(kinds, k)
 			}
 			sort.Strings(kinds)
-			o.Text = "（" + strings.Join(kinds, ", ") + " の出力は表示できません）"
+			o.Text = i18n.Tf("（%s の出力は表示できません）", strings.Join(kinds, ", "))
 			o.HTML = true
 		}
 	}

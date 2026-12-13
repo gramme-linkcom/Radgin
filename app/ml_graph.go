@@ -155,7 +155,7 @@ func onnxGraph(path string) (*modelGraph, error) {
 			case 5:
 				name, sh := onnxInit(g.b)
 				init[name] = true
-				shapes[name] = sh + "（重み）"
+				shapes[name] = sh + tr("（重み）")
 			case 11:
 				ins = append(ins, onnxValue(g.b))
 				noteShape(shapes, onnxValue(g.b))
@@ -183,7 +183,7 @@ func onnxGraph(path string) (*modelGraph, error) {
 		if init[name] {
 			continue
 		}
-		producer[name] = add(gNode{label: "入力 " + name, sub: typ, kind: gIO})
+		producer[name] = add(gNode{label: tr("入力 ") + name, sub: typ, kind: gIO})
 	}
 	const maxNodes = 20000
 	for _, nd := range nodes {
@@ -194,7 +194,7 @@ func onnxGraph(path string) (*modelGraph, error) {
 			continue
 		}
 		if len(g.nodes) >= maxNodes {
-			g.note = fmt.Sprintf("ノードが多いので、最初の %d 個だけ描いています", maxNodes)
+			g.note = fmt.Sprintf(tr("ノードが多いので、最初の %d 個だけ描いています"), maxNodes)
 			break
 		}
 		layer := 0
@@ -208,14 +208,14 @@ func onnxGraph(path string) (*modelGraph, error) {
 		var info []string
 		for _, in := range nd.in {
 			if in != "" {
-				info = append(info, "入力  "+in+"  "+shapes[in])
+				info = append(info, tr("入力  ")+in+"  "+shapes[in])
 			}
 		}
 		for _, o := range nd.out {
-			info = append(info, "出力  "+o+"  "+shapes[o])
+			info = append(info, tr("出力  ")+o+"  "+shapes[o])
 		}
 		for _, a := range nd.attrs {
-			info = append(info, "属性  "+a)
+			info = append(info, tr("属性  ")+a)
 		}
 		i := add(gNode{label: nd.op, sub: nd.name, layer: layer, info: info})
 		for _, p := range from {
@@ -228,7 +228,7 @@ func onnxGraph(path string) (*modelGraph, error) {
 	for _, s := range outs {
 		name, typ, _ := strings.Cut(s, ": ")
 		if p, ok := producer[name]; ok {
-			i := add(gNode{label: "出力 " + name, sub: typ, kind: gIO, layer: g.nodes[p].layer + 1})
+			i := add(gNode{label: tr("出力 ") + name, sub: typ, kind: gIO, layer: g.nodes[p].layer + 1})
 			g.edges = append(g.edges, gEdge{p, i})
 		}
 	}
@@ -306,7 +306,7 @@ func ptGraph(tens []stTensor) *modelGraph {
 	var open []string // the groups whose header is drawn
 	for _, l := range layers {
 		if len(g.nodes) >= maxRows {
-			g.note = fmt.Sprintf("層が多いので、最初の %d 行だけ描いています", maxRows)
+			g.note = fmt.Sprintf(tr("層が多いので、最初の %d 行だけ描いています"), maxRows)
 			break
 		}
 		parts := strings.Split(l.prefix, ".")
@@ -328,7 +328,7 @@ func ptGraph(tens []stTensor) *modelGraph {
 			name = parts[len(parts)-1]
 		}
 		if name == "" {
-			name = "（最上位）"
+			name = tr("（最上位）")
 		}
 		i := len(g.nodes)
 		g.nodes = append(g.nodes, gNode{label: layerKind(l.prefix, l.ps), sub: name + " ・ " + humanCount(l.params), layer: i, depth: len(parts) - 1})
@@ -417,9 +417,9 @@ func onnxAttr(b []byte) string {
 			list = true
 			val = append(val, strconv.Quote(string(a.b)))
 		case 5:
-			val = append(val, "（テンソル）")
+			val = append(val, tr("（テンソル）"))
 		case 6:
-			val = append(val, "（サブグラフ）")
+			val = append(val, tr("（サブグラフ）"))
 		}
 		return true
 	})

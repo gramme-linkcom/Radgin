@@ -24,7 +24,7 @@ type mdPreviewUI struct {
 func (u *UI) toggleMDPreview() {
 	p := &u.mdPrev
 	if !p.on && !isMDTab(u.curTab()) {
-		u.status("Markdown ファイル (.md) を開いてから使ってください", msgNormal)
+		u.status(tr("Markdown ファイル (.md) を開いてから使ってください"), msgNormal)
 		return
 	}
 	p.on = !p.on
@@ -57,7 +57,7 @@ func (u *UI) mdPreviewArea(gtx layout.Context) layout.Dimensions {
 	d := l.Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
 		return layout.Inset{Left: 28, Right: 28, Top: 20, Bottom: 40}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			if len(src) == 0 {
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg4, "（空のファイル）")
+				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg4, tr("（空のファイル）"))
 			}
 			return u.renderMarkdown(gtx, src)
 		})

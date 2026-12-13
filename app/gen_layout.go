@@ -107,9 +107,9 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 		g.expanded = map[string]bool{}
 		u.stateDirty = true
 	}
-	title := "フォルダなし"
+	title := tr("フォルダなし")
 	if u.multiRoot() {
-		title = "ワークスペース"
+		title = tr("ワークスペース")
 	} else if g.root != "" {
 		title = strings.ToUpper(filepath.Base(g.root))
 		if title == "" || title == "." || title == string(filepath.Separator) {
@@ -145,11 +145,11 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Left: 12, Right: 12, Top: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "フォルダを開くと、ここにファイルの一覧が出ます。")
+							return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("フォルダを開くと、ここにファイルの一覧が出ます。"))
 						}),
 						vspace(10),
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return u.button(gtx, &g.bTFolder, btnOpt{kind: bkSolid, text: "フォルダを開く"})
+							return u.button(gtx, &g.bTFolder, btnOpt{kind: bkSolid, text: tr("フォルダを開く")})
 						}),
 					)
 				})
@@ -280,13 +280,13 @@ func (u *UI) genWelcome(gtx layout.Context) layout.Dimensions {
 	size := gtx.Constraints.Max
 	theme.Fill(gtx, image.Rectangle{Max: size}, theme.Bg0)
 	keys := [][2]string{
-		{"新しいファイル", "Ctrl+N"},
-		{"ファイルを開く", "Ctrl+O"},
-		{"フォルダを開く", "Ctrl+Shift+O"},
-		{"保存 / 名前を付けて保存", "Ctrl+S / Ctrl+Shift+S"},
-		{"タブを閉じる / 切り替え", "Ctrl+W / Ctrl+Tab"},
-		{"検索 / 置換", "Ctrl+F / Ctrl+H"},
-		{"競プロモードに戻る", "左上のロゴ"},
+		{tr("新しいファイル"), "Ctrl+N"},
+		{tr("ファイルを開く"), "Ctrl+O"},
+		{tr("フォルダを開く"), "Ctrl+Shift+O"},
+		{tr("保存 / 名前を付けて保存"), "Ctrl+S / Ctrl+Shift+S"},
+		{tr("タブを閉じる / 切り替え"), "Ctrl+W / Ctrl+Tab"},
+		{tr("検索 / 置換"), "Ctrl+F / Ctrl+H"},
+		{tr("競プロモードに戻る"), tr("左上のロゴ")},
 	}
 	// the names form a column as wide as the longest, plus a gap
 	colW := 0
@@ -309,7 +309,7 @@ func (u *UI) genWelcome(gtx layout.Context) layout.Dimensions {
 							}),
 							vspace(4),
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-								return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "汎用モード  ·  v"+appVersion)
+								return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("汎用モード  ·  v")+appVersion)
 							}),
 						)
 					}),
@@ -319,21 +319,21 @@ func (u *UI) genWelcome(gtx layout.Context) layout.Dimensions {
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &g.bWNew, btnOpt{kind: bkKey, text: "新しいファイル", h: 32})
+						return u.button(gtx, &g.bWNew, btnOpt{kind: bkKey, text: tr("新しいファイル"), h: 32})
 					}),
 					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &g.bWOpen, btnOpt{kind: bkKey, text: "ファイルを開く", h: 32})
+						return u.button(gtx, &g.bWOpen, btnOpt{kind: bkKey, text: tr("ファイルを開く"), h: 32})
 					}),
 					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &g.bWFolder, btnOpt{kind: bkSolid, text: "フォルダを開く", h: 32})
+						return u.button(gtx, &g.bWFolder, btnOpt{kind: bkSolid, text: tr("フォルダを開く"), h: 32})
 					}),
 				)
 			}),
 			vspace(32),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 11, theme.Fg4, "ショートカット")
+				return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 11, theme.Fg4, tr("ショートカット"))
 			}),
 			vspace(6),
 		}

@@ -7,6 +7,7 @@
 package sense
 
 import (
+	"radgin/i18n"
 	"strings"
 	"unicode"
 )
@@ -138,7 +139,7 @@ func lex(sp *Spec, src []rune, close bool) *lexer {
 				l.i++
 			}
 			if l.i >= len(src) {
-				l.diag(start, true, "コメントが閉じていません")
+				l.diag(start, true, i18n.T("コメントが閉じていません"))
 			}
 			l.i += len([]rune(sp.blockEnd))
 		case unicode.IsDigit(c) || c == '.' && unicode.IsDigit(l.at(l.i+1)):
@@ -183,7 +184,7 @@ func lex(sp *Spec, src []rune, close bool) *lexer {
 	}
 	if !l.jsx {
 		for _, o := range l.stack {
-			l.diag(o.pos, true, "'"+o.s+"' が閉じていません")
+			l.diag(o.pos, true, i18n.Tf("'%s' が閉じていません", o.s))
 		}
 	}
 	if close {
@@ -236,10 +237,10 @@ found:
 				l.stack = l.stack[:n-1]
 			}
 		case n == 0:
-			l.diag(start, true, "'"+s+"' に対応する開き括弧がありません")
+			l.diag(start, true, i18n.Tf("'%s' に対応する開き括弧がありません", s))
 		case closer[l.stack[n-1].s] != s:
 			o := l.stack[n-1]
-			l.diag(start, true, "'"+o.s+"' を '"+s+"' で閉じています（'"+closer[o.s]+"' のはず）")
+			l.diag(start, true, i18n.Tf("'%s' を '%s' で閉じています（'%s' のはず）", o.s, s, closer[o.s]))
 			l.stack = l.stack[:n-1]
 		default:
 			l.stack = l.stack[:n-1]
@@ -302,7 +303,7 @@ func (l *lexer) str(start int, fstr, raw bool) {
 		l.i++
 	}
 	if !closed && !l.jsx {
-		l.diag(start, true, "文字列が閉じていません")
+		l.diag(start, true, i18n.T("文字列が閉じていません"))
 	}
 	t.s = string(src[start:min(l.i, len(src))])
 	l.push(t)
@@ -370,7 +371,7 @@ func (l *lexer) verbatimStr(start int) {
 		}
 		l.i++
 	}
-	l.diag(start, true, "文字列が閉じていません")
+	l.diag(start, true, i18n.T("文字列が閉じていません"))
 	l.push(tok{k: tStr, pos: start})
 }
 
@@ -394,7 +395,7 @@ func (l *lexer) rustRaw(start int) {
 		l.i++
 	}
 	if l.i >= len(src) {
-		l.diag(start, true, "文字列が閉じていません")
+		l.diag(start, true, i18n.T("文字列が閉じていません"))
 	}
 	l.i = min(len(src), l.i+len(end))
 	l.push(tok{k: tStr, s: string(src[start:l.i]), pos: start})

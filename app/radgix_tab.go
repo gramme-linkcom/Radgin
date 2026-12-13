@@ -41,7 +41,7 @@ func (u *UI) openRgxTab(id string) {
 	}
 	t := u.newTab("")
 	t.diff = newDiffTab("", "", "", "")
-	t.diffTitle = "拡張機能"
+	t.diffTitle = tr("拡張機能")
 	t.rgxTab = true
 	u.addTab(t)
 }
@@ -88,23 +88,23 @@ func (u *UI) rgxTabView(gtx layout.Context) layout.Dimensions {
 func (u *UI) rgxTabHome(gtx layout.Context, tb *rgxTabUI) layout.Dimensions {
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 18, theme.Fg, "拡張機能（Radgix）")
+			return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 18, theme.Fg, tr("拡張機能（Radgix）"))
 		}),
 		vspace(10),
-		layout.Rigid(u.rgxText("左の一覧から拡張機能を選ぶと、ここに詳細が出ます。.rep ファイルをウィンドウにドロップしても入れられます。", 13, theme.Fg2)),
+		layout.Rigid(u.rgxText(tr("左の一覧から拡張機能を選ぶと、ここに詳細が出ます。.rep ファイルをウィンドウにドロップしても入れられます。"), 13, theme.Fg2)),
 		vspace(16),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Flex{}.Layout(gtx,
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &tb.bIn, btnOpt{kind: bkSolid, text: "インストール…", minW: 100})
+					return u.button(gtx, &tb.bIn, btnOpt{kind: bkSolid, text: tr("インストール…"), minW: 100})
 				}),
 				hspace(8),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &tb.bNew, btnOpt{text: "新しい拡張を作る"})
+					return u.button(gtx, &tb.bNew, btnOpt{text: tr("新しい拡張を作る")})
 				}),
 				hspace(8),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &tb.bExp, btnOpt{text: ".rep に書き出す"})
+					return u.button(gtx, &tb.bExp, btnOpt{text: tr(".rep に書き出す")})
 				}),
 			)
 		}),
@@ -125,9 +125,9 @@ func (u *UI) rgxTabDetail(gtx layout.Context, it radgix.Installed) layout.Dimens
 		u.rgxDelete(it)
 	}
 	state, sc := u.rgxState(it)
-	toggleText := "有効にする"
+	toggleText := tr("有効にする")
 	if it.State.Enabled {
-		toggleText = "無効にする"
+		toggleText = tr("無効にする")
 	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -166,7 +166,7 @@ func (u *UI) rgxTabDetail(gtx layout.Context, it radgix.Installed) layout.Dimens
 				}),
 				hspace(8),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &del.click, btnOpt{text: "削除"})
+					return u.button(gtx, &del.click, btnOpt{text: tr("削除")})
 				}),
 			)
 		}),

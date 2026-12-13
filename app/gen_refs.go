@@ -12,11 +12,11 @@ func (u *UI) findRefs() {
 	}
 	w := strings.TrimSpace(ed.WordAtCaret())
 	if w == "" {
-		u.status("カーソルの位置に名前がありません", msgNormal)
+		u.status(tr("カーソルの位置に名前がありません"), msgNormal)
 		return
 	}
 	if u.gen.root == "" {
-		u.status("参照を探すにはフォルダーを開いてください", msgNormal)
+		u.status(tr("参照を探すにはフォルダーを開いてください"), msgNormal)
 		return
 	}
 	s := &u.srch

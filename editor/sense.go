@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"radgin/i18n"
 	"strings"
 	"time"
 	"unicode"
@@ -184,7 +185,7 @@ func (e *CodeEditor) memHover(off int) *cxx.Hover {
 	}
 	if mi, ok := sense.Memory(sp, e.Buf.runes(), off); ok {
 		if hv == nil {
-			hv = &cxx.Hover{Kind: "変数", Title: mi.Title}
+			hv = &cxx.Hover{Kind: i18n.T("変数"), Title: mi.Title}
 		}
 		hv.Doc = strings.TrimSpace(hv.Doc + "\n" + mi.Note)
 	}

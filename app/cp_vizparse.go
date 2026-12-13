@@ -83,7 +83,7 @@ func (ls vizLines) ints(i, n int) ([]int, bool) {
 func parseViz(input string, want vizKind) (vizData, string) {
 	ls := splitVizLines(input)
 	if len(ls) == 0 {
-		return vizData{}, "入力が空です"
+		return vizData{}, tr("入力が空です")
 	}
 	type try func(vizLines) (vizData, bool)
 	var order []try
@@ -104,13 +104,13 @@ func parseViz(input string, want vizKind) (vizData, string) {
 	}
 	switch want {
 	case vizGraph:
-		return vizData{}, "グラフとして読めません（「N M」+ 辺の行、または「N」+ N-1 本の辺）"
+		return vizData{}, tr("グラフとして読めません（「N M」+ 辺の行、または「N」+ N-1 本の辺）")
 	case vizGrid:
-		return vizData{}, "グリッドとして読めません（「H W」+ H 行）"
+		return vizData{}, tr("グリッドとして読めません（「H W」+ H 行）")
 	case vizPoints:
-		return vizData{}, "点の集まりとして読めません（「N」+ N 行の「x y」）"
+		return vizData{}, tr("点の集まりとして読めません（「N」+ N 行の「x y」）")
 	}
-	return vizData{}, "形式を判別できませんでした。上のボタンで種類を選んでください"
+	return vizData{}, tr("形式を判別できませんでした。上のボタンで種類を選んでください")
 }
 
 func parseGrid(ls vizLines) (vizData, bool) {
@@ -154,7 +154,7 @@ func parseGrid(ls vizLines) (vizData, bool) {
 		return vizData{}, false
 	}
 	d.numeric = numeric
-	d.note = fmt.Sprintf("グリッド %d × %d", h, w)
+	d.note = fmt.Sprintf(tr("グリッド %d × %d"), h, w)
 	return d, true
 }
 
@@ -263,7 +263,7 @@ func parseParents(ls vizLines) (vizData, bool) {
 		return vizData{}, false
 	}
 	d := vizData{kind: vizGraph, n: n, edges: es, base: base, tree: true}
-	d.note = graphNote(d) + "（親の列）"
+	d.note = graphNote(d) + tr("（親の列）")
 	return d, true
 }
 
@@ -285,7 +285,7 @@ func parsePoints(ls vizLines) (vizData, bool) {
 		}
 		d.xs, d.ys = append(d.xs, x), append(d.ys, y)
 	}
-	d.note = fmt.Sprintf("点 %d 個", n1[0])
+	d.note = fmt.Sprintf(tr("点 %d 個"), n1[0])
 	return d, true
 }
 
@@ -334,9 +334,9 @@ func isTree(n int, es []vEdge) bool {
 }
 
 func graphNote(d vizData) string {
-	s := fmt.Sprintf("グラフ: 頂点 %d, 辺 %d, %d-indexed", d.n, len(d.edges), d.base)
+	s := fmt.Sprintf(tr("グラフ: 頂点 %d, 辺 %d, %d-indexed"), d.n, len(d.edges), d.base)
 	if d.tree {
-		s += ", 木"
+		s += tr(", 木")
 	}
 	return s
 }

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 	"strings"
@@ -233,7 +234,7 @@ func (j *jdbAdapter) cmd(c string) ([]string, error) {
 	j.mu.Lock()
 	if j.stdin == nil {
 		j.mu.Unlock()
-		return nil, errors.New("jdb が動いていません")
+		return nil, errors.New(i18n.T("jdb が動いていません"))
 	}
 	j.wait, j.lines = ch, nil
 	_, err := io.WriteString(j.stdin, c+"\n")
@@ -245,12 +246,12 @@ func (j *jdbAdapter) cmd(c string) ([]string, error) {
 	case ls := <-ch:
 		return ls, nil
 	case <-j.done:
-		return nil, errors.New("jdb が終了しました")
+		return nil, errors.New(i18n.T("jdb が終了しました"))
 	case <-time.After(20 * time.Second):
 		j.mu.Lock()
 		j.wait, j.lines = nil, nil
 		j.mu.Unlock()
-		return nil, errors.New("jdb が応答しません")
+		return nil, errors.New(i18n.T("jdb が応答しません"))
 	}
 }
 
@@ -383,7 +384,7 @@ func (j *jdbAdapter) children(f int, expr string) ([]map[string]any, error) {
 	}
 	for i, v := range splitTop(strings.Join(body, " ")) {
 		if i >= 1000 {
-			out = append(out, map[string]any{"name": "…", "value": "（1000 個まで表示）", "variablesReference": 0})
+			out = append(out, map[string]any{"name": "…", "value": i18n.T("（1000 個まで表示）"), "variablesReference": 0})
 			break
 		}
 		out = append(out, j.value(fmt.Sprintf("[%d]", i), v, f, fmt.Sprintf("%s[%d]", expr, i)))
@@ -517,7 +518,7 @@ func (j *jdbAdapter) request(m *Message) {
 			ok(map[string]any{"breakpoints": res})
 		case "configurationDone":
 			if _, err := j.cmd("resume"); err != nil {
-				j.fail(m, "実行開始に失敗: "+err.Error())
+				j.fail(m, i18n.T("実行開始に失敗: ")+err.Error())
 				return
 			}
 			ok(nil)
@@ -528,7 +529,7 @@ func (j *jdbAdapter) request(m *Message) {
 			ok(map[string]any{"stackFrames": fs, "totalFrames": len(fs)})
 		case "scopes":
 			id, _ := args["frameId"].(float64)
-			ok(map[string]any{"scopes": []map[string]any{{"name": "ローカル", "variablesReference": j.ref(int(id), ""), "expensive": false}}})
+			ok(map[string]any{"scopes": []map[string]any{{"name": i18n.T("ローカル"), "variablesReference": j.ref(int(id), ""), "expensive": false}}})
 		case "variables":
 			r, _ := args["variablesReference"].(float64)
 			i := int(r) - 1
@@ -633,14 +634,14 @@ func (j *jdbAdapter) pause() {
 func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	javac, java, jdb := javaTool("javac"), javaTool("java"), javaTool("jdb")
 	if javac == "" || jdb == "" {
-		return errors.New("JDK（javac, jdb）が見つかりません。JDK を入れて PATH か JAVA_HOME を設定してください")
+		return errors.New(i18n.T("JDK（javac, jdb）が見つかりません。JDK を入れて PATH か JAVA_HOME を設定してください"))
 	}
 	// java from the same JDK as javac, so the class files fit it
 	if p := filepath.Join(filepath.Dir(javac), "java"+filepath.Ext(javac)); fileExists(p) {
 		java = p
 	}
 	if java == "" {
-		return errors.New("java が見つかりません")
+		return errors.New(i18n.T("java が見つかりません"))
 	}
 	j.file = file
 	j.dir = filepath.Dir(file)
@@ -659,7 +660,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 		if msg == "" {
 			msg = err.Error()
 		}
-		return errors.New("コンパイルエラー:\n" + msg)
+		return errors.New(i18n.T("コンパイルエラー:\n") + msg)
 	}
 
 	if cwd == "" {
@@ -682,7 +683,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 		return err
 	}
 	if err := j.java.Start(); err != nil {
-		return fmt.Errorf("java を起動できません: %v", err)
+		return i18n.Errorf("java を起動できません: %v", err)
 	}
 	port := make(chan string, 2)
 	go j.output(po, "stdout", port)
@@ -705,9 +706,9 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	select {
 	case p = <-port:
 	case <-j.done:
-		return errors.New("プログラムが起動直後に終了しました")
+		return errors.New(i18n.T("プログラムが起動直後に終了しました"))
 	case <-time.After(20 * time.Second):
-		return errors.New("プログラムの起動を待てませんでした")
+		return errors.New(i18n.T("プログラムの起動を待てませんでした"))
 	}
 
 	// JDK 19+ writes to a pipe in the console code page unless stdout.encoding
@@ -727,7 +728,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	}
 	j.jdb.Stderr = j.jdb.Stdout
 	if err := j.jdb.Start(); err != nil {
-		return fmt.Errorf("jdb を起動できません: %v", err)
+		return i18n.Errorf("jdb を起動できません: %v", err)
 	}
 	j.mu.Lock()
 	j.stdin = in
@@ -737,9 +738,9 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	case <-j.ready:
 		return nil
 	case <-j.done:
-		return errors.New("jdb が起動直後に終了しました")
+		return errors.New(i18n.T("jdb が起動直後に終了しました"))
 	case <-time.After(30 * time.Second):
-		return errors.New("jdb が応答しません")
+		return errors.New(i18n.T("jdb が応答しません"))
 	}
 }
 
@@ -867,7 +868,7 @@ func (j *jdbAdapter) conditional(key string, sp core.BPSpec) {
 	if c := strings.TrimSpace(sp.Cond); c != "" {
 		v, err := j.evalValue(c)
 		if err != nil { // an expression that cannot be evaluated is worth a look
-			j.event("output", map[string]any{"category": "console", "output": "条件「" + c + "」を評価できません: " + err.Error() + "\n"})
+			j.event("output", map[string]any{"category": "console", "output": i18n.Tf("条件「%s」を評価できません: %v", c, err) + "\n"})
 			stop()
 			return
 		}

@@ -19,7 +19,7 @@ func (u *UI) notifyDone(what string, took time.Duration) {
 		return
 	}
 	body := fmt.Sprintf("%s（%s）", what, took.Round(time.Second))
-	go sysNotify("Radgin: 終わりました", body)
+	go sysNotify(tr("Radgin: 終わりました"), body)
 	if u.hwnd != 0 {
 		h := u.hwnd
 		u.w.Run(func() { flashWindow(h) })

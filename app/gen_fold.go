@@ -14,9 +14,9 @@ func (u *UI) foldCmd(fold bool) {
 	}
 	if !ok {
 		if fold {
-			u.status("ここには折りたたみできるブロックがありません", msgNormal)
+			u.status(tr("ここには折りたたみできるブロックがありません"), msgNormal)
 		} else {
-			u.status("この行は折りたたまれていません", msgNormal)
+			u.status(tr("この行は折りたたまれていません"), msgNormal)
 		}
 	}
 }

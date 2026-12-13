@@ -3,6 +3,7 @@ package core
 import (
 	"encoding/xml"
 	"io"
+	"radgin/i18n"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -72,13 +73,13 @@ func lintXML(src string) []Diagnostic {
 func xmlMsg(m string) string {
 	switch {
 	case m == "unexpected EOF":
-		return "ファイルが途中で終わっています（閉じていないタグがあります）"
+		return i18n.T("ファイルが途中で終わっています（閉じていないタグがあります）")
 	case strings.HasPrefix(m, "element <") && strings.Contains(m, "> closed by </"):
-		return m + "（開始タグと終了タグが対応していません）"
+		return m + i18n.T("（開始タグと終了タグが対応していません）")
 	case strings.HasPrefix(m, "unexpected end element </"):
-		return m + "（対応する開始タグがありません）"
+		return m + i18n.T("（対応する開始タグがありません）")
 	case strings.HasPrefix(m, "invalid character entity"):
-		return m + "（'&' は &amp; と書きます）"
+		return m + i18n.T("（'&' は &amp; と書きます）")
 	}
 	return m
 }
@@ -143,7 +144,7 @@ func lintHTML(src string) []Diagnostic {
 		case strings.HasPrefix(rest, "<!--"):
 			e := strings.Index(rest[4:], "-->")
 			if e < 0 {
-				add(i, "error", "コメントが閉じていません")
+				add(i, "error", i18n.T("コメントが閉じていません"))
 				i = len(src)
 				continue
 			}
@@ -170,7 +171,7 @@ func lintHTML(src string) []Diagnostic {
 			name := strings.ToLower(rest[2:k])
 			e := strings.IndexByte(rest[k:], '>')
 			if e < 0 {
-				add(i, "error", "終了タグ </"+name+" が閉じていません")
+				add(i, "error", i18n.Tf("終了タグ </%s が閉じていません", name))
 				i = len(src)
 				continue
 			}
@@ -185,13 +186,13 @@ func lintHTML(src string) []Diagnostic {
 			}
 			if found < 0 {
 				if name != "p" && name != "br" && !htmlVoid[name] {
-					add(at, "warning", "</"+name+"> に対応する開始タグがありません")
+					add(at, "warning", i18n.Tf("</%s> に対応する開始タグがありません", name))
 				}
 				continue
 			}
 			for s := len(stack) - 1; s > found; s-- {
 				if !htmlOptional[stack[s].name] {
-					add(stack[s].off, "warning", "<"+stack[s].name+"> が閉じられていません（</"+name+"> で閉じています）")
+					add(stack[s].off, "warning", i18n.Tf("<%s> が閉じられていません（</%s> で閉じています）", stack[s].name, name))
 				}
 			}
 			stack = stack[:found]
@@ -226,9 +227,9 @@ func lintHTML(src string) []Diagnostic {
 			}
 			if end < 0 {
 				if quote != 0 {
-					add(i+qAt, "error", "属性の引用符が閉じていません")
+					add(i+qAt, "error", i18n.T("属性の引用符が閉じていません"))
 				} else {
-					add(i, "error", "タグ <"+name+" が閉じていません（'>' がありません）")
+					add(i, "error", i18n.Tf("タグ <%s が閉じていません（'>' がありません）", name))
 				}
 				i = len(src)
 				continue
@@ -271,7 +272,7 @@ func lintHTML(src string) []Diagnostic {
 			if htmlRaw[name] {
 				e := indexFold(src[i:], "</"+name)
 				if e < 0 {
-					add(at, "warning", "<"+name+"> が閉じられていません")
+					add(at, "warning", i18n.Tf("<%s> が閉じられていません", name))
 					i = len(src)
 					continue
 				}
@@ -284,7 +285,7 @@ func lintHTML(src string) []Diagnostic {
 	}
 	for _, o := range stack {
 		if !htmlOptional[o.name] {
-			add(o.off, "warning", "<"+o.name+"> が閉じられていません")
+			add(o.off, "warning", i18n.Tf("<%s> が閉じられていません", o.name))
 		}
 	}
 	sort.SliceStable(ds, func(a, b int) bool {
@@ -330,7 +331,7 @@ func lintCSS(src string) []Diagnostic {
 		if terminated && segText && !segColon {
 			s := strings.TrimSpace(src[segStart:at])
 			if s != "" && s[0] != '@' && s[0] != '$' && !strings.Contains(s, "{") && len(stack) > 0 && stack[len(stack)-1].c == '{' {
-				add(segStart+len(src[segStart:at])-len(strings.TrimLeft(src[segStart:at], " \t\r\n")), "warning", "宣言に ':' がありません")
+				add(segStart+len(src[segStart:at])-len(strings.TrimLeft(src[segStart:at], " \t\r\n")), "warning", i18n.T("宣言に ':' がありません"))
 			}
 		}
 		segStart, segColon, segText = at+1, false, false
@@ -341,7 +342,7 @@ func lintCSS(src string) []Diagnostic {
 		case c == '/' && i+1 < len(src) && src[i+1] == '*':
 			e := strings.Index(src[i+2:], "*/")
 			if e < 0 {
-				add(i, "error", "コメントが閉じていません")
+				add(i, "error", i18n.T("コメントが閉じていません"))
 				return ds
 			}
 			i += 2 + e + 1
@@ -354,7 +355,7 @@ func lintCSS(src string) []Diagnostic {
 				j++
 			}
 			if j >= len(src) || src[j] != c {
-				add(i, "error", "文字列が閉じていません")
+				add(i, "error", i18n.T("文字列が閉じていません"))
 				if j < len(src) {
 					i = j
 				} else {
@@ -373,7 +374,7 @@ func lintCSS(src string) []Diagnostic {
 					if k < len(src) && src[k] != '"' && src[k] != '\'' {
 						e := strings.IndexByte(src[k:], ')')
 						if e < 0 {
-							add(i, "error", "'(' が閉じていません")
+							add(i, "error", i18n.T("'(' が閉じていません"))
 							return ds
 						}
 						i = k + e
@@ -391,12 +392,12 @@ func lintCSS(src string) []Diagnostic {
 		case c == ')' || c == ']' || c == '}':
 			want := map[byte]byte{')': '(', ']': '[', '}': '{'}[c]
 			if len(stack) == 0 {
-				add(i, "error", "'"+string(c)+"' に対応する開き括弧がありません")
+				add(i, "error", i18n.Tf("'%s' に対応する開き括弧がありません", string(c)))
 				continue
 			}
 			top := stack[len(stack)-1]
 			if top.c != want {
-				add(i, "error", "'"+string(top.c)+"' を '"+string(c)+"' で閉じています")
+				add(i, "error", i18n.Tf("'%s' を '%s' で閉じています", string(top.c), string(c)))
 				continue
 			}
 			if c == '}' {
@@ -422,7 +423,7 @@ func lintCSS(src string) []Diagnostic {
 		}
 	}
 	for _, o := range stack {
-		add(o.off, "error", "'"+string(o.c)+"' が閉じていません")
+		add(o.off, "error", i18n.Tf("'%s' が閉じていません", string(o.c)))
 	}
 	sort.SliceStable(ds, func(a, b int) bool {
 		return ds[a].Line < ds[b].Line || ds[a].Line == ds[b].Line && ds[a].Col < ds[b].Col

@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"sync"
 	"time"
@@ -158,7 +159,7 @@ func StartKernel(argv []string, env map[string]string, intMode, dir string) (*Ke
 			if msg == "" && err != nil {
 				msg = err.Error()
 			}
-			return nil, errors.New("カーネルが起動直後に終了しました: " + lastLines(msg, 20))
+			return nil, errors.New(i18n.T("カーネルが起動直後に終了しました: ") + lastLines(msg, 20))
 		}
 	}
 	k.shell, k.control, k.iopub = socks[0], socks[1], socks[2]
@@ -175,7 +176,7 @@ func StartKernel(argv []string, env map[string]string, intMode, dir string) (*Ke
 		k.mu.Unlock()
 		if !wasDead && cb != nil {
 			if err == nil {
-				err = errors.New("カーネルが終了しました")
+				err = errors.New(i18n.T("カーネルが終了しました"))
 			}
 			cb(errors.New(lastLines(strings.TrimSpace(stderr.String()), 20) + " " + err.Error()))
 		}
@@ -197,13 +198,13 @@ func StartKernel(argv []string, env map[string]string, intMode, dir string) (*Ke
 			return k, nil
 		case err := <-exited:
 			os.Remove(cf)
-			return nil, fmt.Errorf("カーネルが終了しました: %v %s", err, lastLines(stderr.String(), 20))
+			return nil, i18n.Errorf("カーネルが終了しました: %v %s", err, lastLines(stderr.String(), 20))
 		case <-time.After(1500 * time.Millisecond):
 			k.forget(id)
 		}
 	}
 	k.Kill()
-	return nil, errors.New("カーネルが応答しません")
+	return nil, errors.New(i18n.T("カーネルが応答しません"))
 }
 
 func lastLines(s string, n int) string {

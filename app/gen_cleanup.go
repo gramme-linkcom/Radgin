@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strconv"
 	"strings"
 
 	"gioui.org/layout"
@@ -31,12 +30,12 @@ func (u *UI) cleanupCmd() {
 	out, removed := core.Cleanup(path, ed.Text())
 	changed := ed.ReplaceText(out)
 	finish := func() {
-		msg := "コードを整えました"
+		msg := tr("コードを整えました")
 		switch {
 		case len(removed) > 0:
-			msg += "（使われていない import を " + strconv.Itoa(len(removed)) + " 件消しました: " + strings.Join(removed, ", ") + "）"
+			msg += trf("（使われていない import を %d 件消しました: %s）", len(removed), strings.Join(removed, ", "))
 		case !changed:
-			msg = "整えるところはありませんでした"
+			msg = tr("整えるところはありませんでした")
 		}
 		u.status(msg, msgGood)
 	}
@@ -53,7 +52,7 @@ func (u *UI) cleanupCmd() {
 // the one chosen, and opens the chosen type as C# declarations.
 func (u *UI) pickType() {
 	if !sense.ExtActive() {
-		u.status("C# のファイルを開くと、そのプロジェクトの DLL の型を一覧できます", msgNormal)
+		u.status(tr("C# のファイルを開くと、そのプロジェクトの DLL の型を一覧できます"), msgNormal)
 		return
 	}
 	var items []palItem
@@ -61,15 +60,15 @@ func (u *UI) pickType() {
 		ns := ns
 		label := ns
 		if ns == "" {
-			label = "（名前空間なし）"
+			label = tr("（名前空間なし）")
 		}
 		items = append(items, palItem{label: label, run: func(layout.Context) { u.pickTypeIn(ns) }})
 	}
 	if len(items) == 0 {
-		u.status("DLL の型はまだ読み込めていません（少し待ってからもう一度）", msgNormal)
+		u.status(tr("DLL の型はまだ読み込めていません（少し待ってからもう一度）"), msgNormal)
 		return
 	}
-	u.pickFrom("型ブラウザー: 名前空間を選ぶ（"+strconv.Itoa(len(items))+"）", items)
+	u.pickFrom(trf("型ブラウザー: 名前空間を選ぶ（%d）", len(items)), items)
 }
 
 func (u *UI) pickTypeIn(ns string) {
@@ -83,7 +82,7 @@ func (u *UI) pickTypeIn(ns string) {
 		items = append(items, palItem{label: name, detail: ns, run: func(layout.Context) {
 			path, line, ok := sense.ExtStub(full, "")
 			if !ok {
-				u.status(full+" を開けませんでした", msgBad)
+				u.status(trf("%s を開けませんでした", full), msgBad)
 				return
 			}
 			u.pushJump()
@@ -94,8 +93,8 @@ func (u *UI) pickTypeIn(ns string) {
 		}})
 	}
 	if len(items) == 0 {
-		u.status("この名前空間に公開の型はありません", msgNormal)
+		u.status(tr("この名前空間に公開の型はありません"), msgNormal)
 		return
 	}
-	u.pickFrom("型ブラウザー: "+ns+"（"+strconv.Itoa(len(items))+" 型）", items)
+	u.pickFrom(trf("型ブラウザー: %s（%d 型）", ns, len(items)), items)
 }

@@ -32,7 +32,7 @@ func (u *UI) problemPanel(gtx layout.Context) layout.Dimensions {
 	p := u.S.Problem
 	if p == nil {
 		return u.panelList(gtx, &u.probList, 1, func(gtx layout.Context, _ int) layout.Dimensions {
-			return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。")
+			return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"))
 		})
 	}
 	n := 1 + len(p.Statement)
@@ -47,10 +47,10 @@ func (u *UI) problemPanel(gtx layout.Context) layout.Dimensions {
 func (u *UI) problemHeader(gtx layout.Context, p *Problem) layout.Dimensions {
 	var meta []string
 	if p.TimeLimitMs > 0 {
-		meta = append(meta, fmt.Sprintf("実行時間制限 %g 秒", float64(p.TimeLimitMs)/1000))
+		meta = append(meta, fmt.Sprintf(tr("実行時間制限 %g 秒"), float64(p.TimeLimitMs)/1000))
 	}
 	if p.MemoryMB > 0 {
-		meta = append(meta, fmt.Sprintf("メモリ制限 %d MiB", p.MemoryMB))
+		meta = append(meta, fmt.Sprintf(tr("メモリ制限 %d MiB"), p.MemoryMB))
 	}
 	return layout.Inset{Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
@@ -61,7 +61,7 @@ func (u *UI) problemHeader(gtx layout.Context, p *Problem) layout.Dimensions {
 					}),
 					hspace(8),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return u.button(gtx, &u.bProbWeb, btnOpt{text: "ブラウザ", icon: theme.IconExt, iconPx: 13, textSz: 12, iconRight: true})
+						return u.button(gtx, &u.bProbWeb, btnOpt{text: tr("ブラウザ"), icon: theme.IconExt, iconPx: 13, textSz: 12, iconRight: true})
 					}),
 				)
 			}),
@@ -79,7 +79,7 @@ func (u *UI) problemHeader(gtx layout.Context, p *Problem) layout.Dimensions {
 					return layout.Dimensions{}
 				}
 				return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, "問題文が保存されていません。もう一度「取得」すると表示されます。")
+					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("問題文が保存されていません。もう一度「取得」すると表示されます。"))
 				})
 			}),
 		)
@@ -137,7 +137,7 @@ func (u *UI) stPre(gtx layout.Context, sp []core.Span) layout.Dimensions {
 	m := op.Record(gtx.Ops)
 	d := layout.Inset{Left: 10, Right: 10, Top: 7, Bottom: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		if len(sp) == 0 {
-			return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12.5, theme.Fg4, "（空）")
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, 12.5, theme.Fg4, tr("（空）"))
 		}
 		return u.stText(gtx, sp, true)
 	})
@@ -266,7 +266,7 @@ func (u *UI) taskPicker(gtx layout.Context, w, h int) {
 	theme.FillRound(gtx, r, gtx.Dp(5), theme.Bg3)
 	theme.StrokeRound(gtx, r, gtx.Dp(5), 1, theme.Line2)
 	theme.At(gtx, gtx.Dp(12), gtx.Dp(7), func(gtx layout.Context) layout.Dimensions {
-		return u.caption(gtx, u.taskContest+" の問題", theme.Fg3)
+		return u.caption(gtx, trf("%s の問題", u.taskContest), theme.Fg3)
 	})
 	theme.At(gtx, pad, pad+gtx.Dp(22), func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints = layout.Exact(image.Pt(mw-pad*2, rowH*n))
@@ -318,7 +318,7 @@ func (u *UI) taskRow(gtx layout.Context, i, rowH int) layout.Dimensions {
 					case markAC:
 						s, col = "✓ AC", theme.AC
 					default:
-						s = "● コードあり"
+						s = tr("● コードあり")
 					}
 					return centerY(gtx, rowH, func(gtx layout.Context) layout.Dimensions {
 						return layout.Inset{Right: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {

@@ -251,9 +251,9 @@ func (u *UI) nbKernelErr(nb *notebook, cells []*nbCell, err error) {
 	if c == nil {
 		return
 	}
-	msg := "[Radgin] カーネルのエラー:\n" + strings.TrimSpace(err.Error()) + "\n"
+	msg := tr("[Radgin] カーネルのエラー:\n") + strings.TrimSpace(err.Error()) + "\n"
 	if strings.Contains(err.Error(), "No module named") && strings.Contains(err.Error(), "ipykernel") {
-		msg += "\nこの Python には ipykernel が入っていません。ターミナルで次を実行してください:\n  python -m pip install ipykernel\n"
+		msg += tr("\nこの Python には ipykernel が入っていません。ターミナルで次を実行してください:\n  python -m pip install ipykernel\n")
 	}
 	c.outs = append(c.outs, jupyter.DecodeOutput(map[string]any{"output_type": "stream", "name": "stderr", "text": msg}))
 	nb.touch()
@@ -265,7 +265,7 @@ func remoteChoice(server string) kernelChoice {
 	if u, err := url.Parse(server); err == nil && u.Host != "" {
 		label = u.Host
 	}
-	return kernelChoice{key: "remote:" + server, label: "リモート: " + label, detail: "Jupyter サーバー（既定のカーネル）", lang: "python"}
+	return kernelChoice{key: "remote:" + server, label: tr("リモート: ") + label, detail: tr("Jupyter サーバー（既定のカーネル）"), lang: "python"}
 }
 
 // rememberRemote keeps the server at the top of the list (five at most).

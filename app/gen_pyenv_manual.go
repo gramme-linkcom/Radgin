@@ -22,8 +22,8 @@ func pyChoice(e jupyter.PyEnv) kernelChoice {
 
 // pickPythonPath asks for a python.exe, checks it, keeps it and hands it on.
 func (u *UI) pickPythonPath(then func(jupyter.PyEnv)) {
-	u.pickOrType(false, "Python のインタープリター（python.exe）を選ぶ", "Python (python*.exe)", "python*.exe;*.exe",
-		"Python のインタープリターのパス", func(p string) { u.usePythonPath(p, then) })
+	u.pickOrType(false, tr("Python のインタープリター（python.exe）を選ぶ"), "Python (python*.exe)", "python*.exe;*.exe",
+		tr("Python のインタープリターのパス"), func(p string) { u.usePythonPath(p, then) })
 }
 
 // usePythonPath probes p (off the UI thread) and keeps it when it works.
@@ -36,14 +36,14 @@ func (u *UI) usePythonPath(p string, then func(jupyter.PyEnv)) {
 		u.post(func() {
 			if err != nil {
 				u.appLog("Python", err.Error())
-				u.status("Python として使えません（詳しくは「ログ」タブ）", msgBad)
+				u.status(tr("Python として使えません（詳しくは「ログ」タブ）"), msgBad)
 				u.showLog()
 				return
 			}
 			u.addPyPath(e.Path)
-			msg := "環境を追加しました: " + e.Label() + "  " + e.Path
+			msg := tr("環境を追加しました: ") + e.Label() + "  " + e.Path
 			if !e.HasIPyKernel {
-				msg += "（ipykernel はまだ入っていません）"
+				msg += tr("（ipykernel はまだ入っていません）")
 			}
 			u.appLog("Python", msg)
 			then(e)
@@ -66,13 +66,13 @@ func (u *UI) addPyPath(p string) {
 // clearPyPaths forgets every path set by hand (palette).
 func (u *UI) clearPyPaths() {
 	if len(u.S.PyPaths) == 0 {
-		u.status("手動で追加した Python はありません", msgNormal)
+		u.status(tr("手動で追加した Python はありません"), msgNormal)
 		return
 	}
 	u.S.PyPaths = nil
 	u.stateDirty = true
 	u.syncPyPaths(true)
-	u.status("手動で追加した Python の環境を消しました", msgNormal)
+	u.status(tr("手動で追加した Python の環境を消しました"), msgNormal)
 }
 
 // syncPyPaths tells the scanner about the paths; rescan looks again now.
@@ -131,8 +131,8 @@ func pipName(mod string) string {
 // offerModule offers to install a package the kernel could not import,
 // in the terminal (where pip's output shows).
 func (u *UI) offerModule(py, pkg string) {
-	u.askConfirm("カーネルの起動に必要な "+pkg+" が入っていません。ターミナルでインストールしますか？（pip install "+pkg+"）", func() {
+	u.askConfirm(trf("カーネルの起動に必要な %s が入っていません。ターミナルでインストールしますか？（pip install %s）", pkg, pkg), func() {
 		u.runInTerminal(u.runCommandPip(py, pkg))
-		u.status("インストールが終わったら、もう一度セルを実行してください", msgNormal)
+		u.status(tr("インストールが終わったら、もう一度セルを実行してください"), msgNormal)
 	})
 }

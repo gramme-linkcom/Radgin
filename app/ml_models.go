@@ -10,6 +10,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"sort"
 	"strconv"
 	"strings"
@@ -49,7 +50,7 @@ type pkDict struct {
 
 type pkMark struct{}
 
-var errPickle = errors.New("pickle を読めません")
+var errPickle = i18n.Err(i18n.N("pickle を読めません"))
 
 // storageDType: torch.FloatStorage → float32.
 func storageDType(g any) string {
@@ -338,7 +339,7 @@ func unpickle(b []byte) (any, error) {
 		case '2': // DUP
 			stack = append(stack, stackTop(stack))
 		default:
-			return nil, fmt.Errorf("pickle の命令 0x%02x に未対応です", op)
+			return nil, fmt.Errorf(tr("pickle の命令 0x%02x に未対応です"), op)
 		}
 	}
 	return nil, errPickle
@@ -398,7 +399,7 @@ func collectTensors(v any, path string, out *[]stTensor, other *[]string) {
 func readPT(path string) ([]stTensor, []string, error) {
 	z, err := zip.OpenReader(path)
 	if err != nil {
-		return nil, nil, errors.New("PyTorch の zip 形式ではありません（古い torch.save の形式や TorchScript には未対応です）")
+		return nil, nil, errors.New(tr("PyTorch の zip 形式ではありません（古い torch.save の形式や TorchScript には未対応です）"))
 	}
 	defer z.Close()
 	var pkl *zip.File
@@ -409,10 +410,10 @@ func readPT(path string) ([]stTensor, []string, error) {
 		}
 	}
 	if pkl == nil {
-		return nil, nil, errors.New("data.pkl が見つかりません")
+		return nil, nil, errors.New(tr("data.pkl が見つかりません"))
 	}
 	if pkl.UncompressedSize64 > 256<<20 {
-		return nil, nil, errors.New("data.pkl が大きすぎます")
+		return nil, nil, errors.New(tr("data.pkl が大きすぎます"))
 	}
 	rc, err := pkl.Open()
 	if err != nil {
@@ -446,7 +447,7 @@ func pbFields(b []byte, f func(pbField) bool) error {
 	for len(b) > 0 {
 		key, n := binary.Uvarint(b)
 		if n <= 0 {
-			return errors.New("protobuf を読めません")
+			return errors.New(tr("protobuf を読めません"))
 		}
 		b = b[n:]
 		fl := pbField{num: int(key >> 3), wire: int(key & 7)}
@@ -454,27 +455,27 @@ func pbFields(b []byte, f func(pbField) bool) error {
 		case 0:
 			v, n := binary.Uvarint(b)
 			if n <= 0 {
-				return errors.New("protobuf を読めません")
+				return errors.New(tr("protobuf を読めません"))
 			}
 			fl.v, b = v, b[n:]
 		case 1:
 			if len(b) < 8 {
-				return errors.New("protobuf を読めません")
+				return errors.New(tr("protobuf を読めません"))
 			}
 			fl.v, b = binary.LittleEndian.Uint64(b), b[8:]
 		case 5:
 			if len(b) < 4 {
-				return errors.New("protobuf を読めません")
+				return errors.New(tr("protobuf を読めません"))
 			}
 			fl.v, b = uint64(binary.LittleEndian.Uint32(b)), b[4:]
 		case 2:
 			l, n := binary.Uvarint(b)
 			if n <= 0 || uint64(len(b)-n) < l {
-				return errors.New("protobuf を読めません")
+				return errors.New(tr("protobuf を読めません"))
 			}
 			fl.b, b = b[n:n+int(l)], b[n+int(l):]
 		default:
-			return errors.New("protobuf を読めません")
+			return errors.New(tr("protobuf を読めません"))
 		}
 		if !f(fl) {
 			return nil
@@ -614,7 +615,7 @@ func readONNX(path string) ([]stTensor, []string, error) {
 		return nil, nil, err
 	}
 	if producer != "" {
-		info = append(info, "作成: "+strings.TrimSpace(producer)+fmt.Sprintf("　IR %d　opset %s", ir, strings.Join(opset, ", ")))
+		info = append(info, tr("作成: ")+strings.TrimSpace(producer)+fmt.Sprintf("　IR %d　opset %s", ir, strings.Join(opset, ", ")))
 	}
 	// graph inputs that are weights are not real inputs
 	init := map[string]bool{}
@@ -623,11 +624,11 @@ func readONNX(path string) ([]stTensor, []string, error) {
 	}
 	for _, s := range ins {
 		if !init[strings.SplitN(s, ":", 2)[0]] {
-			info = append(info, "入力 "+s)
+			info = append(info, tr("入力 ")+s)
 		}
 	}
 	for _, s := range outs {
-		info = append(info, "出力 "+s)
+		info = append(info, tr("出力 ")+s)
 	}
 	type kv struct {
 		k string
@@ -646,7 +647,7 @@ func readONNX(path string) ([]stTensor, []string, error) {
 		}
 		parts = append(parts, fmt.Sprintf("%s×%d", x.k, x.n))
 	}
-	info = append(info, fmt.Sprintf("ノード %d 個: %s", nodes, strings.Join(parts, " ")))
+	info = append(info, fmt.Sprintf(tr("ノード %d 個: %s"), nodes, strings.Join(parts, " ")))
 	return tens, info, nil
 }
 
@@ -657,7 +658,7 @@ func modelSummary(kind string, tens []stTensor) string {
 		p += t.params
 		b += t.bytes
 	}
-	return fmt.Sprintf("%s　テンソル %d 個　パラメータ %s　%s", kind, len(tens), humanCount(p), humanBytes(b))
+	return fmt.Sprintf(tr("%s　テンソル %d 個　パラメータ %s　%s"), kind, len(tens), humanCount(p), humanBytes(b))
 }
 
 // isZip: does the file start like a zip?
@@ -694,7 +695,7 @@ func (d *dataView) readModel() {
 		return
 	}
 	if len(info) > 8 {
-		info = append(info[:8], fmt.Sprintf("…ほか %d 行", len(info)-8))
+		info = append(info[:8], fmt.Sprintf(tr("…ほか %d 行"), len(info)-8))
 	}
 	d.tens = tens
 	d.sum = append([]string{modelSummary(kind, tens)}, info...)

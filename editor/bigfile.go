@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"radgin/core"
+	"radgin/i18n"
 	"time"
 	"unicode/utf8"
 )
@@ -65,7 +66,7 @@ func PrepareBig(path string, reuse *BigReuse) (b *Buffer, bs *BigState, crlf, bo
 		return nil, nil, false, false, err
 	}
 	if fi.Size() > maxBigBytes {
-		return nil, nil, false, false, fmt.Errorf("%s は大きすぎます（%d GB まで）", filepath.Base(path), maxBigBytes>>30)
+		return nil, nil, false, false, i18n.Errorf("%s は大きすぎます（%d GB まで）", filepath.Base(path), maxBigBytes>>30)
 	}
 	os.MkdirAll(bigDir(), 0o755)
 	bs = &BigState{Size: fi.Size(), Mod: fi.ModTime().UnixNano()}
@@ -76,7 +77,7 @@ func PrepareBig(path string, reuse *BigReuse) (b *Buffer, bs *BigState, crlf, bo
 			bs.Copy, crlf, bom = filepath.Base(reuse.Copy), reuse.CRLF, reuse.BOM
 			bs.Size, bs.Mod = reuse.Size, reuse.Mod
 		} else if reuse.Backup != "" {
-			return nil, nil, false, false, errors.New("未保存の変更の元になるコピーが見つかりません")
+			return nil, nil, false, false, errors.New(i18n.T("未保存の変更の元になるコピーが見つかりません"))
 		}
 	}
 	if bs.Copy == "" {
@@ -105,13 +106,13 @@ func copyNormalized(path, dst string) (crlf, bom bool, err error) {
 	defer core.UnmapFile(src)
 	name := filepath.Base(path)
 	if bytes.IndexByte(src[:min(len(src), 8000)], 0) >= 0 {
-		return false, false, fmt.Errorf("%s はバイナリファイルなので開けません", name)
+		return false, false, i18n.Errorf("%s はバイナリファイルなので開けません", name)
 	}
 	if bytes.HasPrefix(src, []byte{0xEF, 0xBB, 0xBF}) {
 		src, bom = src[3:], true
 	}
 	if !utf8.Valid(src) {
-		return false, false, fmt.Errorf("%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）", name)
+		return false, false, i18n.Errorf("%s は UTF-8 ではないので開けません（Shift_JIS などは未対応）", name)
 	}
 	f, err := os.Create(dst)
 	if err != nil {
@@ -148,7 +149,7 @@ func (b *Buffer) RestorePieces(add []byte, ps []PieceSave) error {
 			src = len(add)
 		}
 		if p.O < 0 || p.N < 0 || p.O+p.N > src {
-			return errors.New("保存されていた変更が壊れています")
+			return errors.New(i18n.T("保存されていた変更が壊れています"))
 		}
 		pcs[i] = piece{p.A, p.O, p.N}
 	}

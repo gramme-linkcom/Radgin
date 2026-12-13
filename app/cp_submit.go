@@ -31,10 +31,10 @@ func (u *UI) copyForSubmit(gtx layout.Context) {
 	code := u.ed.Text()
 	if u.cfg.ExpandACL && strings.Contains(code, "atcoder/") {
 		if dir := u.aclDir(); dir == "" {
-			u.status("ACL の場所が分かりません（ビルドオプションに -I でフォルダーを指定してください）", msgBad)
+			u.status(tr("ACL の場所が分かりません（ビルドオプションに -I でフォルダーを指定してください）"), msgBad)
 			return
 		} else if out, _, err := expandACL(code, dir); err != nil {
-			u.status("ACL を展開できません: "+err.Error(), msgBad)
+			u.status(tr("ACL を展開できません: ")+err.Error(), msgBad)
 			return
 		} else {
 			code = out
@@ -44,11 +44,11 @@ func (u *UI) copyForSubmit(gtx layout.Context) {
 	if p := u.S.Problem; p != nil {
 		if s := submitURL(p.URL); s != "" {
 			openURL(s)
-			u.status("コードをコピーしました。提出ページを開きます（貼り付けて提出してください）", msgGood)
+			u.status(tr("コードをコピーしました。提出ページを開きます（貼り付けて提出してください）"), msgGood)
 			return
 		}
 	}
-	u.status("コードをコピーしました", msgGood)
+	u.status(tr("コードをコピーしました"), msgGood)
 }
 
 // usage formats a run's time and memory ("123 ms · 4.5 MB"); over reports

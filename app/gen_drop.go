@@ -83,10 +83,10 @@ func (u *UI) dropTarget(x, y int) (string, bool) {
 func (u *UI) askDropCopy(paths []string, dir string) {
 	what := filepath.Base(paths[0])
 	if len(paths) > 1 {
-		what = fmt.Sprintf("%s ほか %d 個", what, len(paths)-1)
+		what = fmt.Sprintf(tr("%s ほか %d 個"), what, len(paths)-1)
 	}
-	msg := fmt.Sprintf("「%s」を「%s」に入れます。", what, filepath.Base(dir))
-	c := &confirmDlg{msg: msg, yesText: "コピー", altText: "移動"}
+	msg := fmt.Sprintf(tr("「%s」を「%s」に入れます。"), what, filepath.Base(dir))
+	c := &confirmDlg{msg: msg, yesText: tr("コピー"), altText: tr("移動")}
 	c.yes = func() { u.copyInto(paths, dir, false) }
 	c.alt = func() { u.copyInto(paths, dir, true) }
 	u.confirm = c
@@ -95,11 +95,11 @@ func (u *UI) askDropCopy(paths []string, dir string) {
 // copyInto copies (or moves) paths into dir, in the background. A name that
 // is taken gets " (2)" and so on.
 func (u *UI) copyInto(paths []string, dir string, move bool) {
-	verb := "コピー"
+	verb := tr("コピー")
 	if move {
-		verb = "移動"
+		verb = tr("移動")
 	}
-	u.status(verb+"しています…", msgNormal)
+	u.status(trf("%sしています…", verb), msgNormal)
 	go func() {
 		done, failed := 0, error(nil)
 		var moved [][2]string
@@ -109,7 +109,7 @@ func (u *UI) copyInto(paths []string, dir string, move bool) {
 				continue // already there
 			}
 			if inside(dir, src) {
-				failed = fmt.Errorf("「%s」を自分の中には入れられません", filepath.Base(src))
+				failed = fmt.Errorf(tr("「%s」を自分の中には入れられません"), filepath.Base(src))
 				continue
 			}
 			dst := freeName(filepath.Join(dir, filepath.Base(src)))
@@ -141,9 +141,9 @@ func (u *UI) copyInto(paths []string, dir string, move bool) {
 			u.gen.expanded[dir] = true
 			switch {
 			case failed != nil:
-				u.status(fmt.Sprintf("%d 個を%sしました。失敗: %v", done, verb, failed), msgBad)
+				u.status(fmt.Sprintf(tr("%d 個を%sしました。失敗: %v"), done, verb, failed), msgBad)
 			default:
-				u.status(fmt.Sprintf("%d 個を%sしました", done, verb), msgNormal)
+				u.status(fmt.Sprintf(tr("%d 個を%sしました"), done, verb), msgNormal)
 			}
 		})
 	}()
@@ -238,11 +238,11 @@ func (u *UI) openCPPath(p string) {
 		u.ed.SetText(string(b))
 		u.S.Path, u.S.Dirty = p, false
 		u.stateDirty = true
-		u.status("開きました: "+p, msgNormal)
+		u.status(tr("開きました: ")+p, msgNormal)
 		u.ed.Focus()
 	}
 	if u.S.Dirty {
-		u.askConfirm("保存されていない変更があります。破棄して開きますか？", do)
+		u.askConfirm(tr("保存されていない変更があります。破棄して開きますか？"), do)
 		return
 	}
 	do()

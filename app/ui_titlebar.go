@@ -200,7 +200,7 @@ func (u *UI) titleBar(gtx layout.Context) layout.Dimensions {
 		)
 	}
 	if u.mode == modeGen {
-		title := "汎用モード"
+		title := tr("汎用モード")
 		if t := u.curTab(); t != nil {
 			title = t.name()
 		}
@@ -227,13 +227,13 @@ func (u *UI) titleBar(gtx layout.Context) layout.Dimensions {
 	}
 	children = append(children,
 		layout.Rigid(u.sep),
-		b(&u.bTest, btnOpt{kind: bkKey, text: "テスト", kbd: "F5", off: d}),
+		b(&u.bTest, btnOpt{kind: bkKey, text: tr("テスト"), kbd: "F5", off: d}),
 		hspace(4),
-		b(&u.bRun, btnOpt{kind: bkKey, text: "実行", kbd: "F6", off: d}),
+		b(&u.bRun, btnOpt{kind: bkKey, text: tr("実行"), kbd: "F6", off: d}),
 		hspace(4),
-		b(&u.bBuild, btnOpt{kind: bkKey, text: "ビルド", kbd: "F7"}),
+		b(&u.bBuild, btnOpt{kind: bkKey, text: tr("ビルド"), kbd: "F7"}),
 		hspace(4),
-		b(&u.bDebug, btnOpt{kind: bkKey, icon: theme.IconBug, text: "デバッグ", kbd: "F8", off: d}),
+		b(&u.bDebug, btnOpt{kind: bkKey, icon: theme.IconBug, text: tr("デバッグ"), kbd: "F8", off: d}),
 	)
 	if d { // step controls only while debugging
 		children = append(children,
@@ -299,9 +299,9 @@ func (u *UI) logoMenu(gtx layout.Context) layout.Dimensions {
 	}()
 	if tb.logoOpen {
 		u.dropdown(gtx, dims, &tb.logoAway, gtx.Dp(230), []menuItem{
-			{c: &tb.bModeCP, text: "競プロモード", check: u.mode == modeCP},
-			{c: &tb.bModeGen, text: "汎用モード", check: u.mode == modeGen},
-			{c: &tb.bAbout, text: "バージョン情報", sep: true},
+			{c: &tb.bModeCP, text: tr("競プロモード"), check: u.mode == modeCP},
+			{c: &tb.bModeGen, text: tr("汎用モード"), check: u.mode == modeGen},
+			{c: &tb.bAbout, text: tr("バージョン情報"), sep: true},
 		})
 	}
 	return dims

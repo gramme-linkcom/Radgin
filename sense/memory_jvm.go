@@ -1,5 +1,7 @@
 package sense
 
+import "radgin/i18n"
+
 // ---- Java and C#
 
 var javaSizes = map[string]float64{"boolean": 1, "byte": 1, "char": 2, "short": 2, "int": 4, "float": 4, "long": 8, "double": 8}
@@ -21,7 +23,7 @@ func (m *memScan) jvm(v []tok, name string, depth int) (mem, bool) {
 	if m.java {
 		sizes = javaSizes
 	}
-	el := leaf("参照", ref)
+	el := leaf(i18n.T("参照"), ref)
 	if s := sizes[ty]; s > 0 {
 		el = leaf(ty, s)
 	}
@@ -58,7 +60,7 @@ func (m *memScan) jvm(v []tok, name string, depth int) (mem, bool) {
 	}
 	r := el
 	if empty > 0 {
-		r = leaf("参照", ref)
+		r = leaf(i18n.T("参照"), ref)
 		if row, ok := m.rows(name, depth); ok && empty == 1 {
 			r = row
 			r = r.times(m.count(dims[len(dims)-1], depth), ref, head)

@@ -384,8 +384,8 @@ func (u *UI) setMode(m int) {
 	u.stateDirty = true
 	u.cur().Focus()
 	if m == modeGen {
-		u.status("汎用モード — ロゴを押すと競プロモードに戻ります", msgNormal)
+		u.status(tr("汎用モード — ロゴを押すと競プロモードに戻ります"), msgNormal)
 	} else {
-		u.status("競プロモード — F5 テスト · F6 実行 · F8 デバッグ", msgNormal)
+		u.status(tr("競プロモード — F5 テスト · F6 実行 · F8 デバッグ"), msgNormal)
 	}
 }

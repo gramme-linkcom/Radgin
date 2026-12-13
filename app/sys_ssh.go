@@ -77,7 +77,7 @@ func (u *UI) runInNewTerminal(cmd string) {
 
 func (u *UI) sshConnect(h string) {
 	if !sshHostOK(h) {
-		u.status("ホスト名に使えない文字があります: "+h, msgBad)
+		u.status(tr("ホスト名に使えない文字があります: ")+h, msgBad)
 		return
 	}
 	u.rememberHost(h)
@@ -88,26 +88,26 @@ func (u *UI) sshConnect(h string) {
 // server's URL (with localhost) to start a remote kernel.
 func (u *UI) sshJupyter(h string) {
 	if !sshHostOK(h) {
-		u.status("ホスト名に使えない文字があります: "+h, msgBad)
+		u.status(tr("ホスト名に使えない文字があります: ")+h, msgBad)
 		return
 	}
 	u.rememberHost(h)
 	u.runInNewTerminal("ssh -N -L 8888:localhost:8888 " + h)
-	u.status("ポート転送を始めました。リモートで jupyter lab を起動し、Notebook のカーネル選択で「リモートの Jupyter サーバーに接続…」から http://localhost:8888/?token=… を入れてください", msgNormal)
+	u.status(tr("ポート転送を始めました。リモートで jupyter lab を起動し、Notebook のカーネル選択で「リモートの Jupyter サーバーに接続…」から http://localhost:8888/?token=… を入れてください"), msgNormal)
 }
 
 // sshCommands are the palette's SSH commands.
 func (u *UI) sshCommands() []palItem {
 	var out []palItem
-	out = append(out, palItem{label: "SSH: ホストに接続（ターミナル）…", run: func(layout.Context) {
-		u.askText("接続先（ユーザー@ホスト、または ~/.ssh/config の Host 名）", "", u.sshConnect)
+	out = append(out, palItem{label: tr("SSH: ホストに接続（ターミナル）…"), run: func(layout.Context) {
+		u.askText(tr("接続先（ユーザー@ホスト、または ~/.ssh/config の Host 名）"), "", u.sshConnect)
 	}})
-	out = append(out, palItem{label: "SSH: リモートの Jupyter をポート転送で使う…", run: func(layout.Context) {
-		u.askText("Jupyter を動かすホスト（ユーザー@ホスト）", "", u.sshJupyter)
+	out = append(out, palItem{label: tr("SSH: リモートの Jupyter をポート転送で使う…"), run: func(layout.Context) {
+		u.askText(tr("Jupyter を動かすホスト（ユーザー@ホスト）"), "", u.sshJupyter)
 	}})
 	for _, h := range u.sshHosts() {
 		h := h
-		out = append(out, palItem{label: "SSH: " + h + " に接続", run: func(layout.Context) { u.sshConnect(h) }})
+		out = append(out, palItem{label: trf("SSH: %s に接続", h), run: func(layout.Context) { u.sshConnect(h) }})
 	}
 	return out
 }

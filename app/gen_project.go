@@ -152,7 +152,7 @@ func (p project) runCommand(file string, sh shell) (string, error) {
 	case projGradle:
 		return sh.tool(p.dir, "gradlew.bat", "gradle") + " -p " + sh.q(p.dir) + " --console=plain -q run", nil
 	}
-	return "", errors.New("プロジェクトの種類がわかりません")
+	return "", errors.New(tr("プロジェクトの種類がわかりません"))
 }
 
 // buildCommand is the command line that builds the project without running it.
@@ -196,7 +196,7 @@ func javaMain(root, file string) (string, error) {
 		return nil
 	})
 	if len(found) == 0 {
-		return "", errors.New("main メソッドのある Java ファイルが src/main/java に見つかりません")
+		return "", errors.New(tr("main メソッドのある Java ファイルが src/main/java に見つかりません"))
 	}
 	sort.Strings(found)
 	return dap.JavaClass(found[0]), nil

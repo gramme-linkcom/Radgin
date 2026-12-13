@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"radgin/i18n"
 	"strings"
 	"sync"
 	"time"
@@ -77,7 +78,7 @@ func wsDial(raw string, hdr http.Header) (*wsConn, error) {
 	h := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
 	if res.StatusCode != 101 || res.Header.Get("Sec-WebSocket-Accept") != base64.StdEncoding.EncodeToString(h[:]) {
 		c.Close()
-		return nil, fmt.Errorf("WebSocket で接続できません（%s）", res.Status)
+		return nil, i18n.Errorf("WebSocket で接続できません（%s）", res.Status)
 	}
 	c.SetDeadline(time.Time{})
 	return &wsConn{c: c, r: br}, nil
@@ -137,7 +138,7 @@ func (w *wsConn) Read() ([]byte, error) {
 			n = binary.BigEndian.Uint64(b[:])
 		}
 		if n > 256<<20 {
-			return nil, errors.New("WebSocket のメッセージが大きすぎます")
+			return nil, errors.New(i18n.T("WebSocket のメッセージが大きすぎます"))
 		}
 		var mask [4]byte
 		masked := h[1]&0x80 != 0
