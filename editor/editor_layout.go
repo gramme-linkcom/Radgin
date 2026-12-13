@@ -207,6 +207,9 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		e.blinkStart = gtx.Now
 	}
 
+	e.revealCaret()
+	e.pills = e.pills[:0]
+	hovGutter := e.hov.on && e.hov.pt.X < e.gutterW
 	n := e.Buf.lineCount()
 	digits := max(3, len(strconv.Itoa(n)))
 	bpW := gtx.Dp(18)
@@ -325,6 +328,9 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 
 	var caretPos f32.Point
 	for i := first; i <= last; i++ {
+		if e.hidden(i) {
+			continue
+		}
 		y := lineY(i)
 		line := e.Buf.line(i)
 		ls := e.Buf.lineStart(i)
@@ -401,6 +407,11 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 			case 'd':
 				theme.Fill(gtx, image.Rect(gx, y+e.lineH-gtx.Dp(2), gx+gtx.Dp(8), y+e.lineH+gtx.Dp(2)), theme.RGB(0x94151b))
 			}
+		}
+		if _, ok := e.foldAt(i); ok {
+			e.drawFoldChevron(gtx, y, false)
+		} else if hovGutter && e.foldable(i) {
+			e.drawFoldChevron(gtx, y, true)
 		}
 		num := strconv.Itoa(i + 1)
 		numCol := theme.Fg4
@@ -561,6 +572,10 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 				j = k
 			}
 		}
+		if fi, ok := e.foldAt(i); ok {
+			ex, ey := pt(cols[len(line)])
+			e.drawFoldPill(gtx, ex, ey, i, e.folds[fi])
+		}
 		if d, ok := diagByLine[i]; ok {
 			from := min(d.col, len(line))
 			to := len([]rune(strings.TrimRight(string(line), " \t")))
@@ -633,6 +648,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		next := e.blinkStart.Add((since/(530*time.Millisecond) + 1) * 530 * time.Millisecond)
 		gtx.Execute(op.InvalidateCmd{At: next})
 	}
+	e.layoutSticky(gtx, size.X-e.minimapW(gtx))
 	e.updateIME(gtx, caretPos)
 
 	if e.focused {

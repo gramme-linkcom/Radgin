@@ -3,6 +3,7 @@ package editor
 import (
 	"slices"
 	"sort"
+	"strings"
 	"unicode"
 )
 
@@ -26,6 +27,28 @@ func (e *CodeEditor) SetSearch(q string, matchCase bool) {
 		return
 	}
 	e.srch = searchState{query: rs, matchCase: matchCase}
+}
+
+// WordAtCaret is the name the caret is in or touches (the selection when one
+// is made), "" when there is none.
+func (e *CodeEditor) WordAtCaret() string {
+	if s := e.SelectedText(); s != "" {
+		if strings.ContainsAny(s, "\n") {
+			return ""
+		}
+		return s
+	}
+	l := e.Buf.lineOf(e.caret)
+	line := e.Buf.line(l)
+	i := e.caret - e.Buf.lineStart(l)
+	a, b := i, i
+	for a > 0 && isIdent(line[a-1]) {
+		a--
+	}
+	for b < len(line) && isIdent(line[b]) {
+		b++
+	}
+	return string(line[a:b])
 }
 
 func (e *CodeEditor) SelectedText() string {

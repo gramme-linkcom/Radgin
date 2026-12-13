@@ -237,8 +237,20 @@ func (e *CodeEditor) acceptCompletion() {
 		e.expandSnippet(c.start, e.caret, it.Body)
 	case it.Body != "":
 		e.edit(c.start, e.caret, it.Body, "other")
+		e.importAfter(it, c.start)
 	default:
 		e.edit(c.start, e.caret, it.Label, "other")
+		e.importAfter(it, c.start)
+	}
+}
+
+// importAfter adds the import of the library name just confirmed.
+func (e *CodeEditor) importAfter(it CompItem, start int) {
+	if it.Kind == CompSnippet || it.Kind == CompKeyword || it.Kind == CompWord {
+		return
+	}
+	if f, ok := e.importFor(it.Label, start); ok {
+		e.insertImport(f)
 	}
 }
 

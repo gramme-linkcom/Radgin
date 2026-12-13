@@ -10,7 +10,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"gioui.org/layout"
 	"gioui.org/unit"
 	"gioui.org/x/explorer"
 
@@ -121,6 +120,10 @@ func (u *UI) loadTab(path string) (*genTab, error) {
 func (u *UI) openPath(path string) {
 	g := &u.gen
 	path = filepath.Clean(path)
+	if strings.HasSuffix(strings.ToLower(path), workspaceExt) {
+		u.openWorkspaceFile(path)
+		return
+	}
 	for i, t := range g.tabs {
 		if t.path != "" && strings.EqualFold(t.path, path) {
 			u.selectTab(i)
@@ -259,16 +262,6 @@ func (u *UI) genOpenFolder() {
 	}()
 }
 
-func (u *UI) setRoot(dir string) {
-	g := &u.gen
-	g.root = filepath.Clean(dir)
-	g.children = map[string][]fnode{}
-	g.expanded = map[string]bool{}
-	g.treeList.Position = layout.Position{}
-	u.stateDirty = true
-	u.status("フォルダを開きました: "+g.root, msgNormal)
-}
-
 // genSave writes the current tab; asAs (or an untitled tab) asks for a name.
 func (u *UI) genSave(saveAs bool) {
 	t := u.curTab()
@@ -276,6 +269,11 @@ func (u *UI) genSave(saveAs bool) {
 		return
 	}
 	if t.path != "" && !saveAs {
+		if u.cfg.FormatOnSave && core.CanFormat(t.path) {
+			// format first, then write what the formatter made
+			u.formatTab(t, true, func() { u.saveTab(t, false) })
+			return
+		}
 		u.saveTab(t, false)
 		return
 	}
@@ -472,8 +470,17 @@ func (u *UI) treeRows() []fnode {
 			}
 		}
 	}
-	if g.root != "" {
+	switch {
+	case g.root == "":
+	case len(g.extra) == 0:
 		walk(g.root, 0)
+	default: // a workspace: each folder is a row of its own
+		for _, r := range u.roots() {
+			rows = append(rows, fnode{path: r, name: filepath.Base(r), dir: true, root: true})
+			if g.expanded[r] {
+				walk(r, 1)
+			}
+		}
 	}
 	return rows
 }

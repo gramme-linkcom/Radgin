@@ -208,7 +208,7 @@ func (u *UI) makeProject(t projTemplate, name string) {
 					}
 					return
 				}
-				u.setRoot(dir)
+				u.setRootOnly(dir)
 				u.makeProject(t, name)
 			})
 		}()

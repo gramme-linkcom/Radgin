@@ -22,6 +22,7 @@ import (
 // ---------------------------------------------------------------- search across the folder (Ctrl+Shift+F)
 
 type hit struct {
+	root string // the workspace folder it is in
 	rel  string
 	line int // 0-based
 	col  int
@@ -33,6 +34,7 @@ type searchUI struct {
 	focus   bool
 	caseOn  widget.Bool
 	reOn    widget.Bool // regular expression
+	wordOn  widget.Bool // whole words only
 	repl    widget.Editor
 	bRepl   widget.Clickable
 	err     string
@@ -43,7 +45,8 @@ type searchUI struct {
 	running bool
 	gen     atomic.Int64 // bumped to stop an older search
 	lastQ   string
-	root    string
+	root    string // the open folders when it ran (UI.rootsKey)
+	multi   bool   // several folders: file names get their folder in front
 }
 
 const maxHits = 10000
@@ -62,14 +65,14 @@ func (u *UI) openSearch() {
 func (u *UI) startSearch(q string, matchCase bool) {
 	s := &u.srch
 	id := s.gen.Add(1)
-	s.hits, s.files, s.lastQ, s.root = nil, 0, q, u.gen.root
-	if q == "" || s.root == "" {
+	roots := u.roots()
+	s.hits, s.files, s.lastQ, s.root, s.multi = nil, 0, q, u.rootsKey(), len(roots) > 1
+	if q == "" || len(roots) == 0 {
 		s.running = false
 		return
 	}
 	s.running = true
-	root := s.root
-	re, err := searchRe(q, matchCase, s.reOn.Value)
+	re, err := searchRe(q, matchCase, s.reOn.Value, s.wordOn.Value)
 	s.err = ""
 	if err != nil {
 		s.err, s.running = "正規表現が正しくありません: "+err.Error(), false
@@ -92,57 +95,62 @@ func (u *UI) startSearch(q string, matchCase bool) {
 				}
 			})
 		}
-		filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-			if s.gen.Load() != id {
-				return filepath.SkipAll
-			}
-			if err != nil {
-				return nil
-			}
-			if d.IsDir() {
-				if path != root && skipDir(d.Name()) {
-					return filepath.SkipDir
-				}
-				return nil
-			}
-			if info, err := d.Info(); err != nil || info.Size() > 8<<20 {
-				return nil
-			}
-			data, err := os.ReadFile(path)
-			if err != nil || bytes.IndexByte(data[:min(len(data), 8000)], 0) >= 0 {
-				return nil
-			}
-			rel, _ := filepath.Rel(root, path)
-			found := false
-			sc := bufio.NewScanner(bytes.NewReader(data))
-			sc.Buffer(make([]byte, 64<<10), 1<<20)
-			for ln := 0; sc.Scan(); ln++ {
-				line := sc.Bytes()
-				if loc := re.FindIndex(line); loc != nil {
-					i := loc[0]
-					t := strings.TrimSpace(string(line))
-					if len(t) > 200 {
-						t = t[:200]
-					}
-					batch = append(batch, hit{rel, ln, len([]rune(string(line[:i]))), t})
-					found = true
-					total++
-					if total >= maxHits {
-						break
-					}
-				}
-			}
-			if found {
-				files++
-			}
-			if len(batch) >= 200 {
-				flush(false)
-			}
+		for _, root := range roots {
 			if total >= maxHits {
-				return filepath.SkipAll
+				break
 			}
-			return nil
-		})
+			filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+				if s.gen.Load() != id {
+					return filepath.SkipAll
+				}
+				if err != nil {
+					return nil
+				}
+				if d.IsDir() {
+					if path != root && skipDir(d.Name()) {
+						return filepath.SkipDir
+					}
+					return nil
+				}
+				if info, err := d.Info(); err != nil || info.Size() > 8<<20 {
+					return nil
+				}
+				data, err := os.ReadFile(path)
+				if err != nil || bytes.IndexByte(data[:min(len(data), 8000)], 0) >= 0 {
+					return nil
+				}
+				rel, _ := filepath.Rel(root, path)
+				found := false
+				sc := bufio.NewScanner(bytes.NewReader(data))
+				sc.Buffer(make([]byte, 64<<10), 1<<20)
+				for ln := 0; sc.Scan(); ln++ {
+					line := sc.Bytes()
+					if loc := re.FindIndex(line); loc != nil {
+						i := loc[0]
+						t := strings.TrimSpace(string(line))
+						if len(t) > 200 {
+							t = t[:200]
+						}
+						batch = append(batch, hit{root, rel, ln, len([]rune(string(line[:i]))), t})
+						found = true
+						total++
+						if total >= maxHits {
+							break
+						}
+					}
+				}
+				if found {
+					files++
+				}
+				if len(batch) >= 200 {
+					flush(false)
+				}
+				if total >= maxHits {
+					return filepath.SkipAll
+				}
+				return nil
+			})
+		}
 		flush(true)
 	}()
 }
@@ -156,7 +164,7 @@ func (u *UI) searchPanel(gtx layout.Context) {
 		gtx.Execute(key.FocusCmd{Tag: &s.ed})
 	}
 	changed, submitted := editorChanged(gtx, &s.ed)
-	if s.caseOn.Update(gtx) || s.reOn.Update(gtx) {
+	if s.caseOn.Update(gtx) || s.reOn.Update(gtx) || s.wordOn.Update(gtx) {
 		changed = true
 	}
 	s.repl.SingleLine = true
@@ -164,16 +172,17 @@ func (u *UI) searchPanel(gtx layout.Context) {
 	if s.bRepl.Clicked(gtx) {
 		u.confirmReplace()
 	}
-	if changed || submitted || s.root != u.gen.root && s.lastQ != "" {
+	if changed || submitted || s.root != u.rootsKey() && s.lastQ != "" {
 		u.startSearch(s.ed.Text(), s.caseOn.Value)
 	}
 	pad := gtx.Dp(10)
 	y := gtx.Dp(4)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
-		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(62)
+		gtx.Constraints.Max.X = size.X - 2*pad - gtx.Dp(90)
 		return u.field(gtx, &s.ed, fieldOpt{size: 12.5, hint: "検索"})
 	})
-	u.toggleBtn(gtx, &s.caseOn, "Aa", size.X-pad-gtx.Dp(56), y+gtx.Dp(3))
+	u.toggleBtn(gtx, &s.caseOn, "Aa", size.X-pad-gtx.Dp(84), y+gtx.Dp(3))
+	u.toggleBtn(gtx, &s.wordOn, "ab", size.X-pad-gtx.Dp(56), y+gtx.Dp(3))
 	u.toggleBtn(gtx, &s.reOn, ".*", size.X-pad-gtx.Dp(28), y+gtx.Dp(3))
 	y += gtx.Dp(34)
 	theme.At(gtx, pad, y, func(gtx layout.Context) layout.Dimensions {
@@ -218,7 +227,7 @@ func (u *UI) searchPanel(gtx layout.Context) {
 			h := s.hits[i]
 			c := &s.rows[i]
 			if c.Clicked(gtx) {
-				u.openPath(filepath.Join(s.root, h.rel))
+				u.openPath(filepath.Join(h.root, h.rel))
 				if ed := u.cur(); ed != nil {
 					ed.JumpTo(h.line, h.col)
 					ed.Focus()
@@ -230,7 +239,7 @@ func (u *UI) searchPanel(gtx layout.Context) {
 					theme.Fill(gtx, r, theme.Bg3)
 				}
 				theme.At(gtx, pad, gtx.Dp(2), func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg3, filepath.ToSlash(h.rel)+":"+strconv.Itoa(h.line+1))
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg3, filepath.ToSlash(u.hitName(h))+":"+strconv.Itoa(h.line+1))
 				})
 				theme.At(gtx, pad+gtx.Dp(8), gtx.Dp(18), func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Max.X = size.X - pad*2

@@ -42,6 +42,7 @@ type treeMenu struct {
 
 	bOpen, bNewFile, bNewDir, bRename, bDelete, bCopyPath, bReveal widget.Clickable
 	bCut, bCopy, bPaste, bRelPath                                  widget.Clickable
+	bRemoveRoot, bAddRoot                                          widget.Clickable
 
 	// a file or folder copied or cut in the tree, for pasting into another folder
 	clipPath string
@@ -174,6 +175,8 @@ func (u *UI) treeMenuLayout(gtx layout.Context, size image.Point) {
 		}
 	}
 	act(&m.bOpen, func() { u.openPath(n.path) })
+	act(&m.bRemoveRoot, func() { u.removeRoot(n.path) })
+	act(&m.bAddRoot, u.genAddFolder)
 	act(&m.bNewFile, func() { u.askNewEntry(dir, false) })
 	act(&m.bNewDir, func() { u.askNewEntry(dir, true) })
 	act(&m.bRename, func() { u.askRename(n) })
@@ -203,7 +206,11 @@ func (u *UI) treeMenuLayout(gtx layout.Context, size image.Point) {
 		menuItem{c: &m.bNewDir, text: "新しいフォルダ…"},
 		menuItem{c: &m.bReveal, text: "エクスプローラーで表示", kbd: "Shift+Alt+R", sep: true},
 	)
-	if n.path != "" {
+	if n.root {
+		items = append(items, menuItem{c: &m.bRemoveRoot, text: "ワークスペースからフォルダーを削除", sep: true})
+	}
+	items = append(items, menuItem{c: &m.bAddRoot, text: "ワークスペースにフォルダーを追加…", sep: !n.root})
+	if n.path != "" && !n.root {
 		items = append(items,
 			menuItem{c: &m.bCut, text: "切り取り", kbd: "Ctrl+X", sep: true},
 			menuItem{c: &m.bCopy, text: "コピー", kbd: "Ctrl+C"},
@@ -216,7 +223,7 @@ func (u *UI) treeMenuLayout(gtx layout.Context, size image.Point) {
 		menuItem{c: &m.bCopyPath, text: "パスのコピー", kbd: "Shift+Alt+C", sep: true},
 		menuItem{c: &m.bRelPath, text: "相対パスをコピー"},
 	)
-	if n.path != "" {
+	if n.path != "" && !n.root {
 		items = append(items,
 			menuItem{c: &m.bRename, text: "名前の変更…", kbd: "F2", sep: true},
 			menuItem{c: &m.bDelete, text: "削除", kbd: "Delete"},

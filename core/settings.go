@@ -69,6 +69,8 @@ type Settings struct {
 	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
 	// NoMinimap hides the minimap at the editor's right.
 	NoMinimap bool `json:"noMinimap,omitempty"`
+	// NoAutoImport stops a confirmed completion from adding its import (#include, import, using, use ...).
+	NoAutoImport bool `json:"noAutoImport,omitempty"`
 	// WordWrap draws long lines on several rows, at the window's edge.
 	WordWrap bool `json:"wordWrap,omitempty"`
 	// NoLiveMarkdown shows Markdown as source on every line (off: the lines
@@ -77,6 +79,11 @@ type Settings struct {
 	// AutoSave writes a changed file that has a name 0.1 s after the last
 	// change (VS Code's "afterDelay").
 	AutoSave bool `json:"autoSave,omitempty"`
+	// FormatOnSave formats a file with its language's formatter when it is saved
+	// by hand (Ctrl+S); the auto save leaves the text alone.
+	FormatOnSave bool `json:"formatOnSave,omitempty"`
+	// NoSticky turns off the pinned block headers at the top of the editor.
+	NoSticky bool `json:"noSticky,omitempty"`
 	// SmoothFrames draws as often as the display refreshes (off: at most 60
 	// frames a second, which halves the GPU's work on a 120–144 Hz display).
 	SmoothFrames bool `json:"smoothFrames,omitempty"`

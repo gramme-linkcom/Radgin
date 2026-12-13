@@ -142,6 +142,9 @@ func (u *UI) saveSettings() {
 	s.NoNotify = !u.sNotify.Value
 	s.ExpandACL = u.sACL.Value
 	s.NoMinimap = !u.sMinimap.Value
+	s.NoAutoImport = !u.sAutoImport.Value
+	s.FormatOnSave = u.sFormatSave.Value
+	s.NoSticky = !u.sSticky.Value
 	s.WordWrap = u.sWrap.Value
 	s.NoLiveMarkdown = !u.sLiveMD.Value
 	s.NoUpdateCheck = !u.sUpdate.Value
@@ -257,6 +260,9 @@ func (u *UI) openSettings() {
 	u.sNotify.Value = !u.cfg.NoNotify
 	u.sACL.Value = u.cfg.ExpandACL
 	u.sMinimap.Value = !u.cfg.NoMinimap
+	u.sAutoImport.Value = !u.cfg.NoAutoImport
+	u.sFormatSave.Value = u.cfg.FormatOnSave
+	u.sSticky.Value = !u.cfg.NoSticky
 	u.sWrap.Value = u.cfg.WordWrap
 	u.sLiveMD.Value = !u.cfg.NoLiveMarkdown
 	u.sUpdate.Value = !u.cfg.NoUpdateCheck
@@ -465,6 +471,12 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: check(&u.sUpdate, "新しい版を確認する"), changed: u.sUpdate.Value == d.NoUpdateCheck},
 		{cat: 2, title: "ミニマップ", desc: "エディターの右端に、ファイル全体の縮図を出します。押したところへスクロールします。",
 			ctl: check(&u.sMinimap, "ミニマップを表示する"), changed: u.sMinimap.Value == d.NoMinimap},
+		{cat: 2, title: "import の自動追加", desc: "補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。",
+			ctl: check(&u.sAutoImport, "補完の確定で import を足す"), changed: u.sAutoImport.Value == d.NoAutoImport},
+		{cat: 2, title: "保存時に整形", desc: "Ctrl+S で保存するとき、先に言語の整形ツールで整えます（Go と JSON は Radgin の中で、C/C++・Java・C# は clang-format、Python は ruff か black、Rust は rustfmt、JS/TS・CSS・HTML・Markdown・YAML は prettier が PATH にあれば使います）。自動保存では整形しません。Shift+Alt+F でいつでも整形できます。",
+			ctl: check(&u.sFormatSave, "手動の保存で整形する"), changed: u.sFormatSave.Value != d.FormatOnSave},
+		{cat: 2, title: "スティッキー スクロール", desc: "スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。",
+			ctl: check(&u.sSticky, "ブロックの先頭行を上に固定する"), changed: u.sSticky.Value == d.NoSticky},
 		{cat: 2, title: "折り返し", desc: "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。",
 			ctl: check(&u.sWrap, "長い行をウィンドウ内で折り返す"), changed: u.sWrap.Value != d.WordWrap},
 		{cat: 2, title: "Markdown のライブ表示", desc: "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。",
@@ -787,6 +799,9 @@ func (u *UI) loadDefaults() {
 	u.sNotify.Value = !d.NoNotify
 	u.sACL.Value = d.ExpandACL
 	u.sMinimap.Value = !d.NoMinimap
+	u.sAutoImport.Value = !d.NoAutoImport
+	u.sFormatSave.Value = d.FormatOnSave
+	u.sSticky.Value = !d.NoSticky
 	u.sWrap.Value = d.WordWrap
 	u.sLiveMD.Value = !d.NoLiveMarkdown
 	u.sUpdate.Value = !d.NoUpdateCheck

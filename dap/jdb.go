@@ -459,7 +459,7 @@ func (j *jdbAdapter) request(m *Message) {
 		case "launch":
 			prog, _ := args["program"].(string)
 			cwd, _ := args["cwd"].(string)
-			if err := j.launch(prog, cwd); err != nil {
+			if err := j.launch(prog, cwd, argStrings(args["args"]), envPairs(args["env"])); err != nil {
 				j.fail(m, err.Error())
 				j.kill()
 				return
@@ -604,7 +604,7 @@ func (j *jdbAdapter) pause() {
 
 // ---------------------------------------------------------------- starting
 
-func (j *jdbAdapter) launch(file, cwd string) error {
+func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	javac, java, jdb := javaTool("javac"), javaTool("java"), javaTool("jdb")
 	if javac == "" || jdb == "" {
 		return errors.New("JDK（javac, jdb）が見つかりません。JDK を入れて PATH か JAVA_HOME を設定してください")
@@ -639,10 +639,13 @@ func (j *jdbAdapter) launch(file, cwd string) error {
 	if cwd == "" {
 		cwd = j.dir
 	}
-	j.java = exec.Command(java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+	j.java = exec.Command(java, append([]string{"-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
 		"-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:0",
-		"-cp", tmp, javaClass(file))
+		"-cp", tmp, javaClass(file)}, progArgs...)...)
 	j.java.Dir = cwd
+	if len(env) > 0 {
+		j.java.Env = append(os.Environ(), env...)
+	}
 	core.HideWindow(j.java)
 	po, err := j.java.StdoutPipe()
 	if err != nil {

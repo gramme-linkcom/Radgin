@@ -145,10 +145,14 @@ func (u *UI) startGenDebug() {
 	u.showSide(sideDebug)
 	u.term.open = true
 	u.bottomTab = bottomDebug
+	opt, cfgName := u.launchOptions(lang, file)
 	u.dbgLog("console", "▶ "+filepath.Base(file)+" をデバッグします\n")
+	if cfgName != "" {
+		u.dbgLog("console", "  launch.json の「"+cfgName+"」の設定（引数・作業フォルダー・環境変数）で起動します\n")
+	}
 	u.status("デバッグを開始しています…", msgNormal)
 	go func() {
-		s, err := dap.Start(file, py, bps, func(s *dap.Session) {
+		s, err := dap.StartWith(file, py, bps, opt, func(s *dap.Session) {
 			s.OnStopped = func(th int, reason, text string) { u.post(func() { u.dbgStopped(s, th, reason, text) }) }
 			s.OnCont = func() { u.post(func() { u.dbgRunning(s) }) }
 			s.OnOutput = func(cat, text string) { u.post(func() { u.dbgLog(cat, text) }) }

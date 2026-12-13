@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -92,7 +93,33 @@ func buildForDebug(file string) (string, error) {
 }
 
 // Start launches file under its debugger. bps maps files to 1-based lines.
+// Options are what a launch.json configuration adds to a debug run.
+type Options struct {
+	Args []string          // the program's arguments
+	Cwd  string            // its working folder ("" = the file's folder)
+	Env  map[string]string // variables set for it
+}
+
+// withOptions adds the options to a launch request: args, cwd and env mean
+// the same to debugpy, delve and the built-in gdb and jdb adapters.
+func (o Options) apply(launch map[string]any) {
+	if len(o.Args) > 0 {
+		launch["args"] = o.Args
+	}
+	if o.Cwd != "" {
+		launch["cwd"] = o.Cwd
+	}
+	if len(o.Env) > 0 {
+		launch["env"] = o.Env
+	}
+}
+
 func Start(file, python string, bps map[string][]int, setup func(*Session)) (*Session, error) {
+	return StartWith(file, python, bps, Options{}, setup)
+}
+
+// StartWith is Start with the options of a launch configuration.
+func StartWith(file, python string, bps map[string][]int, opt Options, setup func(*Session)) (*Session, error) {
 	s := &Session{Lang: Lang(file), File: file, started: make(chan error, 1)}
 	if setup != nil {
 		setup(s)
@@ -171,6 +198,7 @@ func Start(file, python string, bps map[string][]int, setup func(*Session)) (*Se
 	default:
 		return nil, errors.New(filepath.Ext(file) + " のデバッグには対応していません（Python, Go, C/C++, Java のみ）")
 	}
+	opt.apply(launch)
 	s.c = newDAP(rw)
 	s.c.onEvent = s.event
 	s.c.onClose = func(err error) { s.end(err) }
@@ -409,4 +437,39 @@ func (s *Session) Request(cmd string, args any, fn func(*Message)) { s.c.Request
 func isFile(path string) bool {
 	fi, err := os.Stat(path)
 	return err == nil && !fi.IsDir() && fi.Size() > 0
+}
+
+// argStrings reads a launch request's "args": the strings in the array.
+func argStrings(v any) []string {
+	var out []string
+	switch a := v.(type) {
+	case []string:
+		return a
+	case []any:
+		for _, x := range a {
+			if s, ok := x.(string); ok {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
+// envPairs reads a launch request's "env" as NAME=value strings.
+func envPairs(v any) []string {
+	var out []string
+	switch m := v.(type) {
+	case map[string]string:
+		for k, val := range m {
+			out = append(out, k+"="+val)
+		}
+	case map[string]any:
+		for k, val := range m {
+			if s, ok := val.(string); ok {
+				out = append(out, k+"="+s)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }

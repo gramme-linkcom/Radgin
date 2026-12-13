@@ -198,6 +198,9 @@ type UI struct {
 	sNotify                            widget.Bool
 	sACL                               widget.Bool
 	sMinimap                           widget.Bool
+	sAutoImport                        widget.Bool
+	sFormatSave                        widget.Bool
+	sSticky                            widget.Bool
 	sWrap                              widget.Bool
 	sLiveMD                            widget.Bool
 	sUpdate                            widget.Bool
@@ -248,6 +251,8 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 	u.syncPyPaths(false) // before the first scan
 	u.ed = editor.NewCodeEditor(f)
 	u.ed.FontSize = unit.Sp(u.cfg.FontSize)
+	u.ed.NoAutoImport = u.cfg.NoAutoImport
+	u.ed.NoSticky = u.cfg.NoSticky
 	u.ed.Snippets = func() []core.Snippet { return core.WithLibrary(u.cfg.Snippets) }
 	if u.S.Code != nil {
 		u.ed.SetText(*u.S.Code)
@@ -334,6 +339,7 @@ func (u *UI) persist() {
 	u.S.Mode = u.mode
 	var pending bool
 	u.S.Gen, pending = u.genSnapshot(u.closing)
+	u.rememberFolder()
 	u.persistStress()
 	u.S.save()
 	u.saveCurrentWS()
@@ -456,6 +462,10 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: "P", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "G", Required: key.ModShortcut},
 		key.Filter{Name: key.NameF2},
+		key.Filter{Name: key.NameF12, Required: key.ModShift},
+		key.Filter{Name: "B", Required: key.ModShortcut | key.ModShift},
+		key.Filter{Name: "F", Required: key.ModShift | key.ModAlt},
+		key.Filter{Name: ".", Required: key.ModShortcut},
 		key.Filter{Name: "C", Required: key.ModShortcut | key.ModShift},
 		key.Filter{Name: "H", Required: key.ModShortcut},
 		key.Filter{Name: key.NameF3, Optional: key.ModShift},
@@ -509,6 +519,22 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		}
 		if k.Name == key.NameF2 {
 			u.openRename()
+			continue
+		}
+		if k.Name == key.NameF12 {
+			u.findRefs()
+			continue
+		}
+		if k.Name == "B" && k.Modifiers.Contain(key.ModShift) {
+			u.runBuildTask()
+			continue
+		}
+		if k.Name == "F" && k.Modifiers.Contain(key.ModAlt) {
+			u.formatCmd()
+			continue
+		}
+		if k.Name == "." {
+			u.quickFix()
 			continue
 		}
 		if k.Name == "G" {

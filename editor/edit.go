@@ -87,6 +87,7 @@ func (e *CodeEditor) applyWith(start, end, n int, replace func() int) {
 	v0, n0 := e.Buf.Version, e.Buf.lineCount()
 	delta := replace()
 	e.lexEdited(v0, n0, l0, l1, delta)
+	e.editFolds(l0, l1, delta)
 	above := atLineStart && start == end && delta > 0 // lines put in front of l0
 	if delta != 0 {
 		pivot := l0

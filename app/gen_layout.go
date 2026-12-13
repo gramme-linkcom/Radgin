@@ -102,7 +102,9 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 		u.stateDirty = true
 	}
 	title := "フォルダなし"
-	if g.root != "" {
+	if u.multiRoot() {
+		title = "ワークスペース"
+	} else if g.root != "" {
 		title = strings.ToUpper(filepath.Base(g.root))
 		if title == "" || title == "." || title == string(filepath.Separator) {
 			title = g.root
@@ -239,15 +241,15 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 }
 
 // treeX is where a tree row's chevron (folders) or icon (files) and its name
-// go. As in VS Code, a file leaves the chevron's column empty, so its icon
-// sits under the name of the folder above it.
+// go. As in VS Code, a file's icon sits in the chevron's column (centered
+// on it) and its name starts where the folders' names do.
 func treeX(gtx layout.Context, n fnode) (x, nameX int) {
 	x = gtx.Dp(10) + n.depth*gtx.Dp(12)
-	if n.dir {
-		return x, x + gtx.Dp(20)
+	nameX = x + gtx.Dp(20)
+	if !n.dir {
+		x -= gtx.Dp(3) // the icon's box is 17dp wide, the chevron's column 11dp
 	}
-	x += gtx.Dp(16)
-	return x, x + gtx.Dp(17) + gtx.Dp(6) // icon, gap
+	return x, nameX
 }
 
 // drawChevron draws ▸ / ▾ for a folder row.

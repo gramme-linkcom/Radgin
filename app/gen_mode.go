@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"time"
 
 	"gioui.org/layout"
@@ -88,6 +87,7 @@ type fnode struct {
 	name  string
 	dir   bool
 	depth int
+	root  bool // a workspace's folder (shown only with several folders open)
 }
 
 type genState struct {
@@ -96,6 +96,7 @@ type genState struct {
 	untitled int
 
 	root      string
+	extra     []string // the other folders of the workspace (gen_workspace.go)
 	expanded  map[string]bool
 	children  map[string][]fnode // directory listings, read when first shown
 	rowBtns   map[string]*widget.Clickable
@@ -137,6 +138,7 @@ type genState struct {
 // GenSave is the general mode's part of state.json.
 type GenSave struct {
 	Root       string       `json:"root,omitempty"`
+	Extra      []string     `json:"extra,omitempty"`
 	Expanded   []string     `json:"expanded,omitempty"`
 	Tabs       []GenTabSave `json:"tabs,omitempty"`
 	Cur        int          `json:"cur,omitempty"`
@@ -190,6 +192,11 @@ func (u *UI) initGen() {
 	}
 	if fi, err := os.Stat(s.Root); err == nil && fi.IsDir() {
 		g.root = s.Root
+		for _, d := range s.Extra {
+			if fi, err := os.Stat(d); err == nil && fi.IsDir() {
+				g.extra = append(g.extra, d)
+			}
+		}
 		for _, d := range s.Expanded {
 			g.expanded[d] = true
 		}
@@ -261,9 +268,9 @@ func (u *UI) initGen() {
 // few seconds unless final; pending reports one still to write.
 func (u *UI) genSnapshot(final bool) (s *GenSave, pending bool) {
 	g := &u.gen
-	s = &GenSave{Root: g.root, Cur: g.cur, TreeW: g.treeW, TermH: u.term.h, SideHidden: g.sideHidden}
+	s = &GenSave{Root: g.root, Extra: g.extra, Cur: g.cur, TreeW: g.treeW, TermH: u.term.h, SideHidden: g.sideHidden}
 	for d, on := range g.expanded {
-		if on && strings.HasPrefix(d, g.root) {
+		if on && u.underRoots(d) {
 			s.Expanded = append(s.Expanded, d)
 		}
 	}

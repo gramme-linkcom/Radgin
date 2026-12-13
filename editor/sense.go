@@ -135,6 +135,15 @@ func (e *CodeEditor) senseWords(r *sense.Result, prefix string) []CompItem {
 	for _, it := range items {
 		seen[it.Label] = true
 	}
+	if !e.NoAutoImport {
+		// library names that are not imported yet: confirming one imports it
+		for _, it := range compItems(sense.ImportItems(e.Language().Name, e.Buf.runes(), prefix)) {
+			if !seen[it.Label] {
+				seen[it.Label] = true
+				items = append(items, it)
+			}
+		}
+	}
 	for _, w := range e.docWords() {
 		if !seen[w] && len(w) >= len(prefix) && w[:len(prefix)] == prefix {
 			seen[w] = true

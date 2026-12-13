@@ -86,6 +86,10 @@ type CodeEditor struct {
 	scrollX       float32
 	sbar          scrollbar // the vertical scrollbar on the right
 	mm            minimap   // minimap.go
+	// NoAutoImport: confirming a completion does not add the import it needs.
+	NoAutoImport bool
+	// NoSticky: the lines of the blocks scrolled out of sight are not pinned at the top.
+	NoSticky bool
 	// Minimap shows the whole file in miniature at the right
 	Minimap bool
 	// Wrap draws long lines on several rows (wrap.go)
@@ -94,6 +98,11 @@ type CodeEditor struct {
 	LiveMD   bool
 	wrapCols int
 	wrap     wrapCache
+	folds    []fold // closed blocks, by first line (fold.go)
+	foldVer  int    // changes with the folds
+	foldBuf  []rune
+	stk      stickyState
+	pills    []pill // the "⋯" marks drawn last, to click
 	brkBuf   []int
 	drawBrk  []int
 	menu     editMenu // the right-click menu
@@ -277,6 +286,7 @@ func (e *CodeEditor) resetDoc() {
 	e.lint, e.sense, e.lintVer = nil, nil, -1
 	e.debugLine = -1
 	e.undo, e.redo = nil, nil
+	e.clearFolds()
 	e.snip, e.comp = nil, nil
 	e.scrollY, e.scrollX = 0, 0
 	e.scrollCaret = true

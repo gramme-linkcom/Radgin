@@ -17,9 +17,12 @@ import (
 // ---------------------------------------------------------------- search across the folder: regular expressions and replace
 
 // searchRe is the search as a regular expression (plain text is quoted).
-func searchRe(q string, matchCase, isRe bool) (*regexp.Regexp, error) {
+func searchRe(q string, matchCase, isRe, word bool) (*regexp.Regexp, error) {
 	if !isRe {
 		q = regexp.QuoteMeta(q)
+	}
+	if word {
+		q = `\b(?:` + q + `)\b`
 	}
 	if !matchCase {
 		q = "(?i)" + q
@@ -54,7 +57,7 @@ func (u *UI) confirmReplace() {
 	}
 	files := map[string]bool{}
 	for _, h := range s.hits {
-		files[h.rel] = true
+		files[filepath.Join(h.root, h.rel)] = true
 	}
 	q, to := s.lastQ, s.repl.Text()
 	u.askConfirm(strconv.Itoa(len(files))+" ファイルの「"+q+"」を「"+to+"」に置き換えますか？", func() {
@@ -66,7 +69,7 @@ func (u *UI) confirmReplace() {
 // saved as usual); other files are rewritten on disk.
 func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 	s := &u.srch
-	re, err := searchRe(q, s.caseOn.Value, s.reOn.Value)
+	re, err := searchRe(q, s.caseOn.Value, s.reOn.Value, s.wordOn.Value)
 	if err != nil {
 		return
 	}
@@ -77,12 +80,11 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 		return re.ReplaceAllLiteralString(src, to)
 	}
 	n, inTabs := 0, 0
-	for rel := range files {
-		p := filepath.Join(s.root, rel)
+	for p := range files {
 		if t := u.tabOfPath(p); t != nil {
 			old := t.ed.Buf.String()
 			if nw := repl(old); nw != old {
-				t.ed.ReplaceAllText(nw)
+				t.ed.ReplaceText(nw)
 				inTabs++
 				n++
 			}

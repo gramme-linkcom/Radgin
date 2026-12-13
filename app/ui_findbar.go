@@ -63,6 +63,8 @@ func (u *UI) findStep(back bool) {
 func (u *UI) editorArea(gtx layout.Context) layout.Dimensions {
 	if ed := u.cur(); ed != nil {
 		ed.Minimap = !u.cfg.NoMinimap
+		ed.NoAutoImport = u.cfg.NoAutoImport
+		ed.NoSticky = u.cfg.NoSticky
 		ed.Wrap = u.cfg.WordWrap
 		ed.LiveMD = !u.cfg.NoLiveMarkdown
 	}

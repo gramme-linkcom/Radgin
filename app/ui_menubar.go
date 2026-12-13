@@ -93,6 +93,8 @@ func (u *UI) barMenus() []barMenu {
 			item("f", "新規プロジェクト…", "", false, u.newProject),
 			{c: &u.bOpen, text: "ファイルを開く…", kbd: "Ctrl+O", sep: true},
 			{c: &g.bOpenFolder, text: "フォルダーを開く…", kbd: "Ctrl+Shift+O"},
+			item("f", "ワークスペースにフォルダーを追加…", "", false, u.genAddFolder),
+			item("f", "ワークスペースを保存…", "", false, u.saveWorkspace),
 			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
 			{c: &g.bSaveAs, text: "名前を付けて保存…", kbd: "Ctrl+Shift+S"},
 			item("f", "文字コード…", "", false, u.chooseEncoding),
@@ -123,6 +125,8 @@ func (u *UI) barMenus() []barMenu {
 			item("e", "検索", "Ctrl+F", true, func() { u.openFind(false) }),
 			item("e", "置換", "Ctrl+H", false, func() { u.openFind(true) }),
 			edItem("e", "行コメントの切り替え", true),
+			item("e", "クイック フィックス（import を追加）", "Ctrl+.", false, u.quickFix),
+			item("e", "ドキュメントの整形", "Shift+Alt+F", false, u.formatCmd),
 		}},
 		{"選択", []menuItem{
 			edItem("s", "すべて選択", false),
@@ -130,6 +134,10 @@ func (u *UI) barMenus() []barMenu {
 		}},
 		{"表示", []menuItem{
 			item("v", "検索", "Ctrl+F", false, func() { u.openFind(false) }),
+			item("v", "折りたたむ", "Ctrl+Shift+[", true, func() { u.foldCmd(true) }),
+			item("v", "展開する", "Ctrl+Shift+]", false, func() { u.foldCmd(false) }),
+			item("v", "すべて折りたたむ", "", false, func() { u.foldAll(true) }),
+			item("v", "すべて展開する", "", false, func() { u.foldAll(false) }),
 			item("v", "競プロモード", "", true, func() { u.setMode(modeCP) }),
 			item("v", "汎用モード", "", false, func() { u.setMode(modeGen) }),
 			wrapItem,
@@ -163,6 +171,9 @@ func (u *UI) barMenus() []barMenu {
 				}
 			}),
 			item("r", "プロジェクトをビルド", "", true, u.buildProject),
+			item("r", "ビルドタスクを実行（tasks.json）", "Ctrl+Shift+B", false, u.runBuildTask),
+			item("r", "タスクを実行…", "", false, u.pickTaskToRun),
+			item("r", "起動構成を選ぶ（launch.json）", "", true, u.pickLaunch),
 		}
 		run[0].off, run[2].off = gd || u.gdbg.starting, !gd
 		run[3].off, run[4].off, run[5].off, run[6].off, run[7].off = !gp, !gp, !gp, !gp, !gd || gp

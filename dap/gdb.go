@@ -235,7 +235,7 @@ func (g *gdbAdapter) request(m *Message) {
 		case "launch":
 			prog, _ := args["program"].(string)
 			cwd, _ := args["cwd"].(string)
-			if err := g.launch(prog, cwd); err != nil {
+			if err := g.launch(prog, cwd, argStrings(args["args"]), envPairs(args["env"])); err != nil {
 				g.fail(m, err.Error())
 				return
 			}
@@ -378,7 +378,7 @@ func frameOf(x any) map[string]any {
 	return nil
 }
 
-func (g *gdbAdapter) launch(prog, cwd string) error {
+func (g *gdbAdapter) launch(prog, cwd string, progArgs, env []string) error {
 	dir, err := os.MkdirTemp("", "radgin-gdb")
 	if err != nil {
 		return err
@@ -410,7 +410,14 @@ func (g *gdbAdapter) launch(prog, cwd string) error {
 		`-interpreter-exec console "skip -rfu ^std::"`, `-interpreter-exec console "skip -rfu ^__gnu_cxx::"`} {
 		g.mi(s)
 	}
-	_, err = g.mi(fmt.Sprintf("-exec-arguments < %s > %s", quoteArg(in), quoteArg(out)))
+	for _, kv := range env {
+		g.mi("-gdb-set environment " + kv)
+	}
+	line := ""
+	for _, a := range progArgs {
+		line += quoteArg(a) + " "
+	}
+	_, err = g.mi(fmt.Sprintf("-exec-arguments %s< %s > %s", line, quoteArg(in), quoteArg(out)))
 	return err
 }
 

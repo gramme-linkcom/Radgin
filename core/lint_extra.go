@@ -209,3 +209,7 @@ func (a *Engine) PythonChoice() string {
 	}
 	return a.PythonHint()
 }
+
+// StripJSONC makes JSON of a JSONC text (the .vscode/*.json files): the
+// comments and the commas before a closing bracket become spaces.
+func StripJSONC(b []byte) []byte { return blankJSONC(b) }

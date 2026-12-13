@@ -71,33 +71,38 @@ func (u *UI) openPalette(prefix string) {
 // listFiles gathers the folder's files once (in the background).
 func (u *UI) listFiles() {
 	p := &u.pal
-	root := u.gen.root
-	if root == "" || p.walking || p.filesOf == root {
+	roots := u.roots()
+	key := u.rootsKey()
+	if len(roots) == 0 || p.walking || p.filesOf == key {
 		return
 	}
 	p.walking = true
 	go func() {
 		var out []string
-		filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
-				return nil
-			}
-			if d.IsDir() {
-				if path != root && skipDir(d.Name()) {
-					return filepath.SkipDir
+		for ri, root := range roots {
+			filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return nil
+				}
+				if d.IsDir() {
+					if path != root && skipDir(d.Name()) {
+						return filepath.SkipDir
+					}
+					return nil
+				}
+				if len(out) >= 50000 {
+					return filepath.SkipAll
+				}
+				if ri > 0 {
+					out = append(out, path) // another folder of the workspace: the whole path
+				} else if rel, err := filepath.Rel(root, path); err == nil {
+					out = append(out, rel)
 				}
 				return nil
-			}
-			if len(out) >= 50000 {
-				return filepath.SkipAll
-			}
-			if rel, err := filepath.Rel(root, path); err == nil {
-				out = append(out, rel)
-			}
-			return nil
-		})
+			})
+		}
 		u.post(func() {
-			p.files, p.filesOf, p.walking, p.lastQ = out, root, false, "\x00"
+			p.files, p.filesOf, p.walking, p.lastQ = out, key, false, "\x00"
 		})
 	}()
 }
@@ -227,11 +232,25 @@ func (u *UI) extraCommands() []palItem {
 	add("比較: 現在のファイルを別のファイルと比較…", "", u.diffWithChosen)
 	add("ファイル: ファイル名で開く", "Ctrl+P", func() { u.openPalette("") })
 	add("移動: 行へ移動", "Ctrl+G", func() { u.openPalette(":") })
+	add("ファイル: ワークスペースにフォルダーを追加", "", u.genAddFolder)
+	add("ファイル: ワークスペースを保存", "", u.saveWorkspace)
+	add("タスク: ビルドタスクを実行", "Ctrl+Shift+B", u.runBuildTask)
+	add("タスク: タスクを実行…", "", u.pickTaskToRun)
+	add("タスク: tasks.json を開く（なければ作る）", "", u.openTasksFile)
+	add("デバッグ: 起動構成を選ぶ（launch.json）", "", u.pickLaunch)
+	add("デバッグ: launch.json を開く（なければ作る）", "", u.openLaunchFile)
+	add("移動: 参照を検索", "Shift+F12", u.findRefs)
 	add("移動: ファイル内の関数・クラスへ移動", "", func() { u.openPalette("@") })
 	add("表示: フォルダー内を検索", "Ctrl+Shift+F", u.openSearch)
 	add("表示: アウトライン", "", func() { u.showSide(sideOutline) })
 	add("表示: ソース管理", "", func() { u.showSide(sideGit) })
 	add("編集: 名前の変更", "F2", u.openRename)
+	add("編集: クイック フィックス（import を追加）", "Ctrl+.", u.quickFix)
+	add("編集: ドキュメントの整形", "Shift+Alt+F", u.formatCmd)
+	add("表示: 折りたたむ", "Ctrl+Shift+[", func() { u.foldCmd(true) })
+	add("表示: 展開する", "Ctrl+Shift+]", func() { u.foldCmd(false) })
+	add("表示: すべて折りたたむ", "", func() { u.foldAll(true) })
+	add("表示: すべて展開する", "", func() { u.foldAll(false) })
 	add("ML: Python の環境チェック（バージョン・CUDA・GPU）", "", u.envCheck)
 	add("AtCoder: 苦手な問題の一覧", "", func() { u.openPalette(""); u.pal.weak = true; u.pal.lastQ = "\x00" })
 	out = append(out, u.sshCommands()...)
@@ -297,7 +316,7 @@ func (u *UI) refreshPalette() {
 		addAll(u.symbolItems(), strings.TrimSpace(q[1:]))
 	default:
 		u.listFiles()
-		root := p.filesOf
+		root := u.gen.root
 		qq := strings.TrimSpace(q)
 		for _, f := range p.files {
 			// the name counts most; the folder helps
@@ -310,7 +329,15 @@ func (u *UI) refreshPalette() {
 				s = s2 - 1000
 			}
 			f := f
-			all = append(all, scored{palItem{label: filepath.Base(f), detail: filepath.Dir(f), run: func(layout.Context) {
+			detail := filepath.Dir(f)
+			if filepath.IsAbs(f) {
+				detail = u.shortPath(filepath.Dir(f))
+			}
+			all = append(all, scored{palItem{label: filepath.Base(f), detail: detail, run: func(layout.Context) {
+				if filepath.IsAbs(f) {
+					u.openPath(f)
+					return
+				}
 				u.openPath(filepath.Join(root, f))
 			}}, s})
 			if qq == "" && len(all) >= 200 {

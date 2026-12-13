@@ -90,10 +90,20 @@ func (e *CodeEditor) update(gtx layout.Context) {
 		}
 		gtx.Execute(key.FocusCmd{Tag: e})
 		e.closeComp()
+		if e.clickSticky(int(ev.Position.Y)) {
+			continue
+		}
 		if ev.Position.X < e.gutterW {
 			if l := e.lineAtY(ev.Position.Y); l >= 0 && l < e.Buf.lineCount() {
+				// the strip next to the text holds the fold arrow
+				if int(ev.Position.X) >= e.gutterW-gtx.Dp(14) && (e.Unfold(l) || e.Fold(l)) {
+					continue
+				}
 				e.toggleBP(l)
 			}
+			continue
+		}
+		if e.clickPill(image.Pt(int(ev.Position.X), int(ev.Position.Y))) {
 			continue
 		}
 		off := e.offsetAt(ev.Position)
@@ -168,6 +178,8 @@ func (e *CodeEditor) update(gtx layout.Context) {
 		key.Filter{Focus: e, Name: "L", Required: key.ModShortcut | key.ModShift},
 		key.Filter{Focus: e, Name: key.NameSpace, Required: key.ModShortcut},
 		key.Filter{Focus: e, Name: key.NameF12},
+		key.Filter{Focus: e, Name: "[", Required: key.ModShortcut | key.ModShift},
+		key.Filter{Focus: e, Name: "]", Required: key.ModShortcut | key.ModShift},
 	}
 	for _, n := range []key.Name{"A", "C", "V", "X", "Y", "D", "/"} {
 		filters = append(filters, key.Filter{Focus: e, Name: n, Required: key.ModShortcut})
@@ -471,6 +483,14 @@ func (e *CodeEditor) command(gtx layout.Context, k key.Event) {
 		}
 	case "/":
 		e.toggleComment()
+	case "[":
+		if shift {
+			e.FoldAtCaret()
+		}
+	case "]":
+		if shift {
+			e.UnfoldAtCaret()
+		}
 	}
 }
 

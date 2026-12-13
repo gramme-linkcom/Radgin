@@ -12,8 +12,8 @@ import "sort"
 const wrapMaxBytes = 4 << 20
 
 type wrapCache struct {
-	ver, cols, n int
-	rows         []int // rows[i]: the first row of line i; rows[n]: the total
+	ver, cols, n, fv int
+	rows             []int // rows[i]: the first row of line i; rows[n]: the total
 }
 
 // wrapping: whether the lines are being wrapped now.
@@ -56,10 +56,14 @@ func (e *CodeEditor) brks(line []rune) []int {
 func (e *CodeEditor) wrapRows() []int {
 	n := e.Buf.lineCount()
 	w := &e.wrap
-	if w.rows != nil && w.ver == e.Buf.Version && w.cols == e.wrapCols && w.n == n {
+	cols := 0
+	if e.wrapping() {
+		cols = e.wrapCols
+	}
+	if w.rows != nil && w.ver == e.Buf.Version && w.cols == cols && w.n == n && w.fv == e.foldVer {
 		return w.rows
 	}
-	w.ver, w.cols, w.n = e.Buf.Version, e.wrapCols, n
+	w.ver, w.cols, w.n, w.fv = e.Buf.Version, cols, n, e.foldVer
 	if cap(w.rows) < n+1 {
 		w.rows = make([]int, n+1)
 	}
@@ -68,7 +72,13 @@ func (e *CodeEditor) wrapRows() []int {
 	r := 0
 	for i := range n {
 		w.rows[i] = r
-		tmp = wrapBreaks(e.Buf.line(i), e.wrapCols, tmp[:0])
+		if e.hidden(i) {
+			continue // a folded line takes no row
+		}
+		tmp = tmp[:0]
+		if cols > 0 {
+			tmp = wrapBreaks(e.Buf.line(i), cols, tmp)
+		}
 		r += 1 + len(tmp)
 	}
 	w.rows[n] = r
@@ -77,7 +87,7 @@ func (e *CodeEditor) wrapRows() []int {
 
 // lineRow is the first row of line i.
 func (e *CodeEditor) lineRow(i int) int {
-	if !e.wrapping() {
+	if !e.rowMapped() {
 		return i
 	}
 	rs := e.wrapRows()
@@ -85,7 +95,7 @@ func (e *CodeEditor) lineRow(i int) int {
 }
 
 func (e *CodeEditor) totalRows() int {
-	if !e.wrapping() {
+	if !e.rowMapped() {
 		return e.Buf.lineCount()
 	}
 	rs := e.wrapRows()
@@ -95,7 +105,7 @@ func (e *CodeEditor) totalRows() int {
 // lineOfRow is the line drawn on row r (clamped to the text).
 func (e *CodeEditor) lineOfRow(r int) int {
 	n := e.Buf.lineCount()
-	if !e.wrapping() {
+	if !e.rowMapped() {
 		return min(max(r, 0), n-1)
 	}
 	rs := e.wrapRows()
