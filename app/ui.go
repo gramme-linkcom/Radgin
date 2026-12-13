@@ -192,6 +192,7 @@ type UI struct {
 	logc                               logChartUI
 	splitEd                            splitUI
 	mdPrev                             mdPreviewUI
+	typInstalling                      bool // Typst is being downloaded (gen_typst.go)
 	logs                               appLogPanel
 	gpuOpen                            atomic.Bool // the GPU history is shown (read by gpuLoop)
 	gpuAway                            int
@@ -414,6 +415,7 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	u.syncClangd(gtx)
 	u.syncLiveCheck(gtx)
 	u.syncGenLint(gtx)
+	u.syncTypst(gtx)
 	u.syncGenLSP(gtx)
 	u.globalKeys(gtx)
 	u.flushZoom(gtx)

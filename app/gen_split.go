@@ -87,6 +87,9 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 		if u.mdPrev.on && isMDTab(u.curTab()) {
 			return u.mdPreviewArea(gtx)
 		}
+		if t := u.curTab(); isTypstTab(t) && t.typ != nil && t.typ.on {
+			return u.typstArea(gtx)
+		}
 		return u.editorArea(gtx)
 	}
 	size := gtx.Constraints.Max

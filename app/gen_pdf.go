@@ -39,6 +39,7 @@ const (
 
 type pdfPage struct {
 	w    int // the width it was drawn at
+	gen  int // the document it was drawn from (pdfView.gen)
 	img  paint.ImageOp
 	busy bool // being drawn
 	err  string
@@ -55,6 +56,7 @@ type pdfView struct {
 	pages map[int]*pdfPage
 	want  map[int]int // page → the width it is wanted at, now
 	shut  bool
+	gen   int // counts the documents shown: reload (live preview) starts a new one
 
 	zoom   float32 // 1: the widest page fills the view
 	y, hx  int     // scroll, px
@@ -93,6 +95,42 @@ func (v *pdfView) invalidate() {
 	if v.inv != nil {
 		v.inv()
 	}
+}
+
+// reload shows the PDF at path in place of the one shown, keeping the scroll
+// position and zoom. The old pages stay on screen until the new ones are drawn,
+// so a live preview does not blink. A file that cannot be read leaves what is
+// shown as it was (the error is kept for the header).
+func (v *pdfView) reload(path string) {
+	go func() {
+		d, err := openPDF(path)
+		v.mu.Lock()
+		if v.shut {
+			v.mu.Unlock()
+			if d != nil {
+				d.close()
+			}
+			return
+		}
+		if err != nil {
+			v.mu.Unlock()
+			return
+		}
+		old := v.doc
+		v.doc, v.err, v.path = d, "", path
+		v.gen++
+		for _, p := range v.pages {
+			p.busy, p.err = false, ""
+		}
+		if fi, err := os.Stat(path); err == nil {
+			v.size = fi.Size()
+		}
+		v.mu.Unlock()
+		if old != nil {
+			old.close()
+		}
+		v.invalidate()
+	}()
 }
 
 func (v *pdfView) close() {
@@ -225,8 +263,10 @@ func (u *UI) pdfKeys(gtx layout.Context, v *pdfView) {
 	}
 }
 
-func (u *UI) pdfView(gtx layout.Context, t *genTab) layout.Dimensions {
-	v := t.pdf
+func (u *UI) pdfView(gtx layout.Context, t *genTab) layout.Dimensions { return u.pdfPane(gtx, t.pdf) }
+
+// pdfPane draws a PDF view in the whole of gtx's area.
+func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 	size := gtx.Constraints.Max
 	theme.Fill(gtx, image.Rectangle{Max: size}, theme.Bg1)
 	if v.focus {
@@ -322,11 +362,11 @@ func (u *UI) pdfView(gtx layout.Context, t *genTab) layout.Dimensions {
 			p = &pdfPage{}
 			v.pages[i] = p
 		}
-		if p.busy || p.err != "" || (p.w != 0 && (p.w == w || !settled)) {
+		if p.busy || p.err != "" || (p.w != 0 && p.gen == v.gen && (p.w == w || !settled)) {
 			continue
 		}
 		p.busy = true
-		go v.renderPage(v.doc, i, w)
+		go v.renderPage(v.doc, i, w, v.gen)
 	}
 	type shown struct {
 		r   pdfRect
@@ -405,7 +445,7 @@ func (u *UI) pdfView(gtx layout.Context, t *genTab) layout.Dimensions {
 	return layout.Dimensions{Size: size}
 }
 
-func (v *pdfView) renderPage(doc *pdfDoc, i, w int) {
+func (v *pdfView) renderPage(doc *pdfDoc, i, w, gen int) {
 	still := func() bool {
 		v.mu.Lock()
 		defer v.mu.Unlock()
@@ -413,13 +453,13 @@ func (v *pdfView) renderPage(doc *pdfDoc, i, w int) {
 	}
 	img, err := doc.render(i, w, still)
 	v.mu.Lock()
-	if p := v.pages[i]; p != nil && !v.shut {
+	if p := v.pages[i]; p != nil && !v.shut && v.gen == gen { // not of a document since replaced
 		p.busy = false
 		switch {
 		case err != nil:
 			p.err = err.Error()
 		case img != nil:
-			p.img, p.w = paint.NewImageOp(img), w
+			p.img, p.w, p.gen = paint.NewImageOp(img), w, gen
 		}
 	}
 	v.mu.Unlock()

@@ -183,6 +183,7 @@ func run(w *app.Window) error {
 				if t.pdf != nil {
 					t.pdf.close()
 				}
+				u.typstRelease(t)
 			}
 			eng.Close()
 			return e.Err

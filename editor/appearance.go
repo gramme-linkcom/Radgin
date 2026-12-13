@@ -270,7 +270,7 @@ func (e *CodeEditor) refCounts(gtx layout.Context, syms []Symbol) map[string]int
 // lensWanted: counts are shown for this file.
 func (e *CodeEditor) lensWanted() bool {
 	L := e.Language()
-	return e.RefLens && !e.Fit && L != LangPlain && !L.markdown && e.Buf.Len() <= 512<<10
+	return e.RefLens && !e.Fit && L != LangPlain && !L.markdown && !L.typst && e.Buf.Len() <= 512<<10
 }
 
 // lensText is what stands after a definition: how many times its name is

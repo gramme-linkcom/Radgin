@@ -29,6 +29,7 @@ type LangDef struct {
 	caseless     bool   // keywords match in any case (SQL, PowerShell, batch)
 	markup       bool   // HTML / XML tags
 	markdown     bool
+	typst        bool // Typst: lexTypst (lang_typst.go)
 	keywords     map[string]bool
 	types        map[string]bool
 }
@@ -156,6 +157,8 @@ func LangFor(path string) *LangDef {
 		return LangSQL
 	case "md", "markdown":
 		return LangMarkdown
+	case "typ":
+		return LangTypst
 	}
 	return LangPlain
 }
@@ -176,6 +179,9 @@ func lexLang(L *LangDef, line []rune, st uint8, out []span) ([]span, uint8) {
 	}
 	if L.markdown {
 		return lexMarkdown(line, st, out)
+	}
+	if L.typst {
+		return lexTypst(line, st, out)
 	}
 	has := func(i int, s string) bool {
 		if s == "" || i+len([]rune(s)) > n {

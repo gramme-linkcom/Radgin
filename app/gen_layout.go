@@ -391,7 +391,11 @@ func (u *UI) genKey(k key.Event) {
 		u.toggleSplit()
 	case "V":
 		if shift {
-			u.toggleMDPreview()
+			if isTypstTab(u.curTab()) {
+				u.toggleTypstPreview()
+			} else {
+				u.toggleMDPreview()
+			}
 		}
 	case key.NameTab:
 		if n := len(g.tabs); n > 1 {

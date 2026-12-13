@@ -57,6 +57,7 @@ type genTab struct {
 	lsp       tabLSP   // its language server (gen_lsp.go)
 	diff      *diffTab // a comparison (gen_diffview.go)
 	diffTitle string
+	typ       *typstTab // the Typst preview (gen_typst.go)
 }
 
 func (t *genTab) dirty() bool {

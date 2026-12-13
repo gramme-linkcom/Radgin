@@ -37,7 +37,7 @@ func (e *CodeEditor) stickyOn() bool {
 		return false
 	}
 	l := e.Language()
-	return !l.markdown && l != LangPlain && !l.markup
+	return !l.markdown && !l.typst && l != LangPlain && !l.markup
 }
 
 // skipHeader: a line that is not the head of a block, though it sits at a

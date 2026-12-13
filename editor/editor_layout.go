@@ -147,6 +147,8 @@ func mayOpen(L *LangDef, line []rune) bool {
 	case L.markdown:
 		t := strings.TrimLeft(s, " \t")
 		return strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~")
+	case L.typst:
+		return strings.Contains(s, "/*") || strings.Contains(s, "```")
 	}
 	return L.blockStart != "" && strings.Contains(strings.ToLower(s), strings.ToLower(L.blockStart)) ||
 		L.triple && (strings.Contains(s, `"""`) || strings.Contains(s, "'''")) ||

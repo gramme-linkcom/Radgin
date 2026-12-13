@@ -414,6 +414,7 @@ func (u *UI) closeTab(i int) {
 			p.close()
 		}
 		u.stopTabLint(g.tabs[i])
+		u.typstRelease(g.tabs[i])
 		u.detachLSP(g.tabs[i])
 		g.tabs = append(g.tabs[:i], g.tabs[i+1:]...)
 		if g.cur > i || g.cur >= len(g.tabs) {
