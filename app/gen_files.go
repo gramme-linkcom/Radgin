@@ -58,12 +58,23 @@ func (u *UI) newTab(path string) *genTab {
 	e.NoLint = func() bool { return u.cfg.NoLiveCheck }
 	e.Snippets = func() []core.Snippet { return core.WithLibrary(u.cfg.Snippets) }
 	e.OnChange = func() { u.stateDirty = true }
+	t := &genTab{path: path, ed: e}
+	e.FilePath = func() string { return t.path }
+	e.OpenDef = func(path string, line, col int) { // F12 without a language server
+		switch {
+		case path != "":
+			u.jumpTo(core.LSPLocation{Path: path, Line: line, Col: col})
+		case t.path != "":
+			u.jumpTo(core.LSPLocation{Path: t.path, Line: line, Col: col})
+		default:
+			t.ed.JumpTo(line, col)
+		}
+	}
 	e.OnEscape = func() {
 		if u.find.open {
 			u.closeFind()
 		}
 	}
-	t := &genTab{path: path, ed: e}
 	e.OnBreakpoint = func(int, bool) {
 		if s := u.gdbg.s; s != nil && t.path != "" {
 			s.SetBreakpoints(t.path, t.ed.Breakpoints())

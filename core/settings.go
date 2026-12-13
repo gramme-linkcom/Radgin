@@ -53,6 +53,9 @@ type Settings struct {
 	// (lsp_servers.go). Off by default: a server is a big process.
 	LSPOn      []string    `json:"lspOn,omitempty"`
 	LSPServers []LSPServer `json:"lspServers,omitempty"`
+	// DotnetConfig is the Configuration (Debug, Release ...) a C# project's
+	// conditions are read under; "" = the one built last, else Debug.
+	DotnetConfig string `json:"dotnetConfig,omitempty"`
 	// NoDiscord turns off showing the open file in Discord (Rich Presence).
 	NoDiscord bool `json:"noDiscord,omitempty"`
 	// NoGPU hides the GPU (nvidia-smi) in the status bar.

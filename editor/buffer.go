@@ -521,15 +521,6 @@ func (b *Buffer) splitBlock(j int) {
 	b.Version++ // block numbers moved: drop the scanned ones
 }
 
-// piecesLen is the length in bytes of a piece list.
-func piecesLen(ps []piece) int {
-	n := 0
-	for _, p := range ps {
-		n += p.n
-	}
-	return n
-}
-
 // ---------------------------------------------------------------- columns
 
 func isWide(r rune) bool {

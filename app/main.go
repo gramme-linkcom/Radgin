@@ -19,6 +19,7 @@ import (
 
 	"radgin/core"
 	"radgin/jupyter"
+	"radgin/sense"
 )
 
 // winres/app.ico is made from winres/icon.png (the old genicon.go is no longer used)
@@ -105,6 +106,7 @@ func run(w *app.Window) error {
 			if t != 0 && t != trimmed && time.Since(time.Unix(0, t)) > 5*time.Second {
 				trimmed = t
 				jupyter.DropImages() // decoded again when drawn
+				sense.ReleaseRefs()  // read again when a C# file asks
 				trimMemory()
 				continue
 			}
@@ -130,12 +132,14 @@ func run(w *app.Window) error {
 			} else if lf != 0 && lf != idleTrimmed && time.Since(time.Unix(0, lf)) > 30*time.Second {
 				idleTrimmed = lf
 				jupyter.DropImages()
+				sense.ReleaseRefs()
 				trimMemory()
 			}
 		}
 	}()
 	eng := core.New()
 	s := eng.GetSettings()
+	sense.SetConfiguration(s.DotnetConfig)
 	u := newUI(w, eng, loadFonts(s.CodeFont, s.UIFont), explorer.NewExplorer(w))
 	go u.gpuLoop()
 	go u.watchOpenRequests()

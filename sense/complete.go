@@ -69,6 +69,18 @@ func (r *Result) Complete(src []rune, pos int, prefix string) (items []Item) {
 	}
 	start := pos - len([]rune(prefix))
 	c := newCollector(prefix)
+	r.useNow()
+	if r.sp.Name == "C#" {
+		if items, ok := nativeItems(src, start, c); ok { // DllImport: the names a native DLL exports
+			return items
+		}
+		if name, ok := usingName(lineBefore(src, start)); ok && name == "" { // "using Sys|": the first part of a namespace
+			for _, it := range nsItems("") {
+				c.add(it)
+			}
+			return c.items()
+		}
+	}
 	if r.sp.fam == famPy {
 		if items, ok := r.importItems(src, start, c); ok {
 			return items
@@ -87,6 +99,9 @@ func (r *Result) Complete(src []rune, pos int, prefix string) (items []Item) {
 	}
 	for _, d := range r.sp.dict {
 		c.section(d + " " + globalSec(r.sp))
+	}
+	if r.sp.Name == "C#" && extActive() { // the types of the project's assemblies
+		eachGlobalItem(r.usings, c.add)
 	}
 	kws := make([]string, 0, len(r.sp.keywords))
 	for k := range r.sp.keywords {
@@ -146,9 +161,19 @@ func (r *Result) Members(src []rune, dot int, prefix string) (items []Item, ok b
 	if dot <= 0 || dot > len(src) {
 		return nil, false
 	}
+	r.useNow()
 	ls := dot
 	for ls > 0 && src[ls-1] != '\n' {
 		ls--
+	}
+	if r.sp.Name == "C#" {
+		if name, ok := usingName(string(src[ls:dot])); ok && name != "" { // "using System.|": what follows a namespace
+			c := newCollector(prefix)
+			for _, it := range nsItems(name) {
+				c.add(it)
+			}
+			return c.items(), true
+		}
 	}
 	t := lex(r.sp, src[ls:dot], false).toks
 	for len(t) > 0 && t[len(t)-1].k == tNL {
@@ -168,6 +193,11 @@ func (r *Result) Members(src []rune, dot int, prefix string) (items []Item, ok b
 				d = typeLabel(y.typ) // not kept for every field: made when shown
 			}
 			c.add(Item{y.Name, d, y.Kind})
+		}
+		for _, b := range r.outerBases(cls) {
+			for _, s := range r.sections("t:" + b) {
+				c.section(s)
+			}
 		}
 		if cls.classForm() == "enum" { // name(), ordinal(), values() ...
 			for _, s := range r.sections("t:Enum") {
@@ -238,6 +268,12 @@ func primaryStart(t []tok) int {
 				return i + 1
 			}
 			i = j
+			if x.s == ")" && i > 0 && (t[i-1].is(">") || t[i-1].is(">>")) { // obj.Get<Foo>(): back over the type arguments
+				if p := angleStart(t, i-1); p > 0 && t[p-1].k == tIdent {
+					i = p - 1
+					continue
+				}
+			}
 			if x.s != "}" && i > 0 && (t[i-1].k == tIdent || t[i-1].is("this") || t[i-1].is("self") || isClose(t[i-1])) {
 				i--
 				continue
@@ -257,4 +293,42 @@ func primaryStart(t []tok) int {
 		}
 	}
 	return 0
+}
+
+// angleStart: the index of the '<' that the '>' (or '>>') at t[i] closes, when
+// only a type stands between them; -1 otherwise.
+func angleStart(t []tok, i int) int {
+	d := 0
+	for j := i; j >= 0; j-- {
+		switch x := t[j]; {
+		case x.is(">"):
+			d++
+		case x.is(">>"):
+			d += 2
+		case x.is("<"):
+			if d--; d == 0 {
+				return j
+			}
+		case x.k == tIdent || x.is(",") || x.is(".") || x.is("[") || x.is("]") || x.is("?") || x.is("*"):
+		default:
+			return -1
+		}
+	}
+	return -1
+}
+
+// lineBefore: the text of the line up to pos.
+func lineBefore(src []rune, pos int) string {
+	ls := min(pos, len(src))
+	for ls > 0 && src[ls-1] != '\n' {
+		ls--
+	}
+	return string(src[ls:min(pos, len(src))])
+}
+
+// useNow makes this file's usings the ones names are read under.
+func (r *Result) useNow() {
+	if r.sp.Name == "C#" {
+		setUsings(r.usings)
+	}
 }

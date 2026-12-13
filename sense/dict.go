@@ -27,7 +27,20 @@ type entry struct {
 	sig  string
 	ret  string
 	kind SymKind
+	pm   string // a generic method of an assembly: the types of its parameters, ";" between ("$M0" for its first type parameter)
+	mod  uint8  // a member of an assembly: modProtected, modAbstract ...
+	tp   uint8  // a method of an assembly: how many type parameters it has
 }
+
+const (
+	modProtected = 1 << iota
+	modAbstract
+	modVirtual
+	modOverride
+	modProp // a property
+	modGet  // a property that can be read
+	modSet  // a property that can be written
+)
 
 func (e entry) typ() string {
 	switch {
@@ -209,8 +222,17 @@ func parseEntry(s string, inType bool) entry {
 }
 
 // sec is the section of the given name ("java type String"), read the
-// first time it is asked for; nil when there is none.
+// first time it is asked for; nil when there is none. A C# type the
+// dictionary lacks may come from the assemblies of the project (dotnet_ext.go).
 func sec(name string) *section {
+	s := embeddedSec(name)
+	if s == nil && strings.HasPrefix(name, "cs ") && extActive() {
+		return extSec(name)
+	}
+	return s
+}
+
+func embeddedSec(name string) *section {
 	key, _, _ := strings.Cut(name, " ")
 	p, d := dictOf(key)
 	if p == nil {
@@ -261,7 +283,7 @@ func lookupEntry(name, m string) (entry, bool) {
 // typeChain: the section and the ones it inherits from.
 func typeChain(name string) []string {
 	var out []string
-	for name != "" && len(out) < 4 {
+	for name != "" && len(out) < 12 {
 		x := sec(name)
 		if x == nil {
 			break

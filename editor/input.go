@@ -104,7 +104,7 @@ func (e *CodeEditor) update(gtx layout.Context) {
 			l := e.Buf.lineOf(off)
 			e.anchor = e.Buf.lineStart(l)
 			e.caret = min(e.Buf.lineEnd(l)+1, e.Buf.Len())
-		case ev.Modifiers.Contain(key.ModShortcut) && e.Definition != nil: // Ctrl+click, as in VS Code
+		case ev.Modifiers.Contain(key.ModShortcut) && e.hasDefinition(): // Ctrl+click, as in VS Code
 			e.moveTo(off, false)
 			e.snip = nil
 			e.goDefinition()

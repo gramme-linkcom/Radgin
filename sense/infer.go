@@ -72,6 +72,12 @@ func primaryEnd(t []tok) int {
 			return i
 		case t[i].is("?") && (i+1 == len(t) || t[i+1].k == tNL || t[i+1].is(";") || t[i+1].is(".") || t[i+1].is(")") || t[i+1].is(",")): // Rust: x?
 			i++
+		case t[i].is("<") && i > 0 && t[i-1].k == tIdent && !t[0].is("new"): // Get<Foo>(): the type arguments of a call
+			if k := angleEnd(t, i); k > i && k < len(t) && t[k].is("(") {
+				i = k
+				continue
+			}
+			return i
 		case t[i].is("<") && t[0].is("new"): // new Map<string, number>()
 			if k := angleEnd(t, i); k > i {
 				i = k
@@ -303,9 +309,17 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 		}
 	case x.k == tIdent || x.is("this") || x.is("self") || x.is("super"):
 		i = 1
+		var margs []string // GetComponent<Rigidbody>(): the type arguments of the call
+		if (r.sp.fam == famC || r.sp.fam == famJS) && i < len(t) && t[i].is("<") {
+			if a, k, ok := genericArgs(r.sp.fam, t, i); ok {
+				margs, i = a, k
+			}
+		}
 		if i < len(t) && t[i].is("(") {
 			k := match(t, i)
+			r.margs = margs
 			typ, cls = r.call(x, t[i+1:k], sc, depth)
+			r.margs = nil
 			i = k + 1
 		} else {
 			typ, cls = r.name(x, sc, depth)
@@ -327,6 +341,12 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 				}
 				i = k
 			}
+			var margs []string // obj.GetComponent<Rigidbody>(): the type arguments of the call
+			if (r.sp.fam == famC || r.sp.fam == famJS) && i < len(t) && t[i].is("<") {
+				if a, k, ok := genericArgs(r.sp.fam, t, i); ok {
+					margs, i = a, k
+				}
+			}
 			call := i < len(t) && t[i].is("(")
 			var args []tok
 			if call {
@@ -334,7 +354,14 @@ func (r *Result) infer(t []tok, sc *Scope, depth int) (string, *Scope) {
 				args = t[i+1 : k]
 				i = k + 1
 			}
+			recvTyp, recvCls := typ, cls
 			typ, cls = r.member(typ, cls, m, call, depth)
+			if strings.Contains(typ, "$M") {
+				if len(margs) == 0 && call {
+					margs = r.inferMArgs(r.methodPM(recvTyp, recvCls, m), args, sc, depth)
+				}
+				typ, cls = r.resolveTyp(substMethodArgs(typ, margs))
+			}
 			if turbo != "" {
 				switch m {
 				case "parse":
@@ -431,6 +458,9 @@ func (r *Result) call(x tok, args []tok, sc *Scope, depth int) (string, *Scope) 
 		}
 		return callResult(typ), nil
 	}
+	if t, c, ok := r.callOuter(x, args, sc, depth); ok {
+		return t, c
+	}
 	if len(r.sp.dict) == 0 {
 		return "", nil
 	}
@@ -461,6 +491,11 @@ func (r *Result) member(typ string, cls *Scope, m string, call bool, depth int) 
 	if cls != nil {
 		y := r.findMember(cls, m)
 		if y == nil {
+			for _, b := range r.outerBases(cls) { // a member of a library class it extends
+				if t, c := r.member("t:"+b, nil, m, call, depth+1); t != "" || c != nil {
+					return t, c
+				}
+			}
 			return "", nil
 		}
 		if y.Kind == KMethod || y.Kind == KFunc {
@@ -524,4 +559,97 @@ func (r *Result) memberEntry(typ, m string) (entry, bool) {
 		}
 	}
 	return entry{}, false
+}
+
+// callOuter: x(args) is a call of a method that a library class (one of the
+// bases of the class the call is in) declares: Instantiate(prefab) in a Unity
+// script. Its type arguments are the ones written (r.margs) or read from args.
+func (r *Result) callOuter(x tok, args []tok, sc *Scope, depth int) (string, *Scope, bool) {
+	if r.sp.fam != famC {
+		return "", nil, false
+	}
+	cls := r.classOf(sc)
+	if cls == nil {
+		return "", nil, false
+	}
+	margs := r.margs
+	for _, b := range r.outerBases(cls) {
+		for _, rt := range []string{"t:" + b, "s:" + b} {
+			e, ok := r.memberEntry(rt, x.s)
+			if !ok || e.kind != KMethod && e.kind != KFunc {
+				continue
+			}
+			typ := typFromEntry(e, rt)
+			if strings.Contains(typ, "$M") {
+				m := margs
+				if len(m) == 0 {
+					m = r.inferMArgs(e.pm, args, sc, depth)
+				}
+				typ = substMethodArgs(typ, m)
+			}
+			t, c := r.resolveTyp(typ)
+			return t, c, true
+		}
+	}
+	return "", nil, false
+}
+
+// methodPM: the parameter patterns of the library method m of a receiver (""
+// when it has none or the receiver is not a library type).
+func (r *Result) methodPM(recv string, cls *Scope, m string) string {
+	if cls != nil {
+		for _, b := range r.outerBases(cls) {
+			for _, rt := range []string{"t:" + b, "s:" + b} {
+				if e, ok := r.memberEntry(rt, m); ok && e.pm != "" {
+					return e.pm
+				}
+			}
+		}
+		return ""
+	}
+	if e, ok := r.memberEntry(recv, m); ok {
+		return e.pm
+	}
+	return ""
+}
+
+// inferMArgs reads the type arguments of a call from its arguments:
+// Instantiate(prefab) of a Foo is a call with T = Foo. pm are the types of
+// the method's parameters.
+func (r *Result) inferMArgs(pm string, args []tok, sc *Scope, depth int) []string {
+	if pm == "" || len(args) == 0 {
+		return nil
+	}
+	pats := strings.Split(pm, ";")
+	var m [4]string
+	for i, item := range splitBrackets(args) {
+		if i >= len(pats) || pats[i] == "" {
+			continue
+		}
+		at, _ := r.infer(item, sc, depth+1)
+		unifyM(fromPlain(pats[i], nil), at, &m)
+	}
+	n := 0
+	for k := range m {
+		if m[k] != "" {
+			n = k + 1
+		}
+	}
+	return m[:n]
+}
+
+// unifyM matches a parameter's type (p, with "t:$M0" for a type parameter of
+// the method) against the type of the argument a, and writes what the
+// parameters stand for into m.
+func unifyM(p, a string, m *[4]string) {
+	if len(p) == 5 && strings.HasPrefix(p, "t:$M") {
+		if k := int(p[4] - '0'); k < len(m) && m[k] == "" && strings.HasPrefix(a, "t:") && !strings.Contains(a, "$") {
+			m[k] = a
+		}
+		return
+	}
+	pa, aa := typArgs(p), typArgs(a)
+	if len(pa) == 1 && len(aa) == 1 { // T[] and List<T>, IEnumerable<T>: by the one argument
+		unifyM(pa[0], aa[0], m)
+	}
 }

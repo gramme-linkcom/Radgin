@@ -681,7 +681,10 @@ func (j *jdbAdapter) launch(file, cwd string) error {
 		return errors.New("プログラムの起動を待てませんでした")
 	}
 
-	j.jdb = exec.Command(jdb, "-J-Dfile.encoding=UTF-8", "-J-Duser.language=en", "-J-Duser.country=US",
+	// JDK 19+ writes to a pipe in the console code page unless stdout.encoding
+	// is set too; file.encoding alone only covers JDK 18 and older.
+	j.jdb = exec.Command(jdb, "-J-Dfile.encoding=UTF-8", "-J-Dstdout.encoding=UTF-8", "-J-Dstderr.encoding=UTF-8",
+		"-J-Dstdin.encoding=UTF-8", "-J-Duser.language=en", "-J-Duser.country=US",
 		"-connect", "com.sun.jdi.SocketAttach:hostname=127.0.0.1,port="+p, "-sourcepath", j.dir)
 	j.jdb.Dir = cwd
 	core.HideWindow(j.jdb)

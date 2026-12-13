@@ -1,0 +1,137 @@
+package main
+
+import (
+	"fmt"
+	"image"
+	"image/color"
+
+	"gioui.org/io/pointer"
+	"gioui.org/layout"
+	"gioui.org/unit"
+
+	"radgin/theme"
+)
+
+// ---------------------------------------------------------------- status bar
+
+func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
+	h := gtx.Dp(24)
+	gtx.Constraints.Min.Y, gtx.Constraints.Max.Y = h, h
+	lbl := func(s string, mono bool, col color.NRGBA) layout.Widget {
+		return func(gtx layout.Context) layout.Dimensions {
+			f, sz := u.f.UI, unit.Sp(11.5)
+			if mono {
+				f, sz = u.f.Mono, 11
+			}
+			w := func(gtx layout.Context) layout.Dimensions { return theme.Label(gtx, u.f.Shaper, f, sz, col, s) }
+			d := theme.Measure(gtx, w)
+			theme.At(gtx, 0, (h-d.Size.Y)/2, w)
+			return layout.Dimensions{Size: image.Pt(d.Size.X, h)}
+		}
+	}
+	mode, modeBg, modeFg := "競プロ", theme.Bg0, theme.Fg2
+	if u.mode == modeGen {
+		mode = "汎用"
+	}
+	if u.dbg.active && u.mode == modeCP {
+		mode, modeBg, modeFg = "デバッグ", theme.Amber, theme.Ink
+	}
+	msgC := theme.Fg3
+	switch u.msgKind {
+	case msgBad:
+		msgC = theme.WA
+	case msgGood:
+		msgC = theme.AC
+	}
+	msg := u.msg
+	ed := u.cur()
+	if dm, isErr := ed.DiagAtCaret(); dm != "" {
+		msg, msgC = dm, theme.WA
+		if !isErr {
+			msg, msgC = dm, theme.TLE
+		}
+	}
+	file := "無題"
+	if u.S.Path != "" {
+		file = u.S.Path
+	}
+	if u.S.Dirty {
+		file = "● " + file
+	}
+	right := fmt.Sprintf("TL %d ms", u.cfg.TimeLimitMs)
+	if u.mode == modeGen {
+		file, right = "", ""
+		if t := u.curTab(); t != nil {
+			file = t.path
+			if file == "" {
+				file = t.name()
+			}
+			if t.dirty() {
+				file = "● " + file
+			}
+			eol := "LF"
+			if t.crlf {
+				eol = "CRLF"
+			}
+			right = t.ed.Language().Name + "   " + encName(t) + "   " + eol
+			if s := u.lspState(t); s != "" {
+				right = t.ed.Language().Name + "   " + s + "   " + encName(t) + "   " + eol
+			}
+		}
+	}
+	ln, col := ed.CaretPos()
+	pos := fmt.Sprintf("Ln %d, Col %d", ln, col)
+	if u.mode == modeGen && u.curTab() == nil {
+		pos = ""
+	}
+	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			f := u.f.UI
+			if u.dbg.active {
+				f = u.f.UIBold
+			}
+			d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions { return theme.Label(gtx, u.f.Shaper, f, 11.5, modeFg, mode) })
+			w := d.Size.X + gtx.Dp(20)
+			theme.Fill(gtx, image.Rect(0, 0, w, h), modeBg)
+			if !u.dbg.active {
+				theme.Fill(gtx, image.Rect(w-1, 0, w, h), theme.Line)
+			}
+			theme.At(gtx, gtx.Dp(10), (h-d.Size.Y)/2, func(gtx layout.Context) layout.Dimensions {
+				return theme.Label(gtx, u.f.Shaper, f, 11.5, modeFg, mode)
+			})
+			return layout.Dimensions{Size: image.Pt(w, h)}
+		}),
+		hspace(12),
+		layout.Rigid(lbl(file, true, theme.Fg2)),
+		hspace(16),
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			d := lbl(msg, false, msgC)(gtx)
+			d.Size.X = gtx.Constraints.Max.X
+			return d
+		}),
+		hspace(12),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			s, full := u.gpuText()
+			if s == "" {
+				return layout.Dimensions{}
+			}
+			c := theme.Fg3
+			if full {
+				c = theme.Amber
+			}
+			if u.bGPU.Clicked(gtx) {
+				u.gpuOpen.Store(!u.gpuOpen.Load())
+			}
+			d := u.bGPU.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				pointer.CursorPointer.Add(gtx.Ops)
+				return lbl(s+" ▴", true, c)(gtx)
+			})
+			d.Size.X += gtx.Dp(16)
+			return d
+		}),
+		layout.Rigid(lbl(right, true, theme.Fg3)),
+		hspace(16),
+		layout.Rigid(lbl(pos, true, theme.Fg3)),
+		hspace(10),
+	)
+}

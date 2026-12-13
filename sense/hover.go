@@ -10,6 +10,7 @@ type HoverInfo struct {
 	Kind  string // 変数, 関数, 引数 ...
 	Title string // "x: list", "def f(a, b)"
 	Lines []string
+	Doc   string // prose (the summary of a DLL's documentation)
 }
 
 var kindNames = [...]string{
@@ -40,6 +41,7 @@ func typeName(typ string) string {
 // Hover describes the name at pos: its kind, what it holds, and where and
 // how it is declared.
 func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
+	r.useNow()
 	s, e := pos, pos
 	for s > 0 && isIdent(src[s-1]) {
 		s--
@@ -47,11 +49,23 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 	for e < len(src) && isIdent(src[e]) {
 		e++
 	}
-	if s == e || s > 0 && src[s-1] == '.' {
+	if s == e {
 		return HoverInfo{}, false
 	}
-	y := r.lookup(string(src[s:e]), r.scopeAt(s))
-	if y == nil || y.Kind == KKeyword {
+	var y *Sym
+	if s > 0 && src[s-1] == '.' { // a member of what is before the dot
+		t, ok := r.target(src, pos)
+		switch {
+		case !ok:
+			return HoverInfo{}, false
+		case t.sym == nil:
+			return libHover(t)
+		}
+		y = t.sym
+	} else if y = r.lookup(string(src[s:e]), r.scopeAt(s)); y == nil || y.Kind == KKeyword {
+		if t, ok := r.target(src, pos); ok && t.sym == nil { // a type of the project's DLLs
+			return libHover(t)
+		}
 		return HoverInfo{}, false
 	}
 	h := HoverInfo{Kind: kindNames[y.Kind], Title: y.Name}
@@ -82,5 +96,16 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 	if y.uses > 0 {
 		h.Lines = append(h.Lines, fmt.Sprintf("使用: %d か所", y.uses))
 	}
+	return h, true
+}
+
+// libHover is what the hover shows of a name that a DLL of the project declares.
+func libHover(t target) (HoverInfo, bool) {
+	li, ok := ExtInfo(t.typ, t.member)
+	if !ok {
+		return HoverInfo{}, false
+	}
+	h := HoverInfo{Kind: li.Kind, Title: strings.TrimPrefix(li.Decl, "public "), Doc: li.Doc}
+	h.Lines = append(h.Lines, "宣言: "+li.Type+"（"+li.Asm+"）")
 	return h, true
 }

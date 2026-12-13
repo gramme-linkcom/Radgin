@@ -46,6 +46,28 @@ func (r *Result) resolveTyp(typ string) (string, *Scope) {
 	return typ, nil
 }
 
+// outerBases: the names the classes of the chain of cls extend that are not
+// classes of this file (a library's class: its members are in the dictionary
+// or in the project's assemblies).
+func (r *Result) outerBases(cls *Scope) []string {
+	var out []string
+	for _, k := range r.chain(cls) {
+		for _, b := range k.classBases() {
+			if r.classNamed(b) != nil {
+				continue
+			}
+			dup := false
+			for _, o := range out {
+				dup = dup || o == b
+			}
+			if !dup {
+				out = append(out, b)
+			}
+		}
+	}
+	return out
+}
+
 // chain is the class and what it brings along, nearest first: the bodies of
 // its other parts (Rust impl blocks are linked into it) and the classes it
 // extends.

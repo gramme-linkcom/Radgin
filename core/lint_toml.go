@@ -19,7 +19,6 @@ var (
 	tomlDate     = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 	tomlTime     = regexp.MustCompile(`^\d{2}:\d{2}:\d{2}(\.\d+)?$`)
 	tomlDateTime = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})?$`)
-	tomlBare     = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 )
 
 // tnode is a table (or an array of tables, an inline table, a value) of the

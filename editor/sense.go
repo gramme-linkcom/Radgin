@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"strings"
 	"time"
 	"unicode"
 
@@ -37,8 +38,19 @@ func (e *CodeEditor) senseResult() *sense.Result {
 		e.sense = nil
 		return nil
 	}
-	if e.sense == nil || e.senseVer != e.Buf.Version || e.senseSp != sp {
-		e.sense, e.senseVer, e.senseSp = sense.Analyze(sp, e.Buf.runes()), e.Buf.Version, sp
+	stale := e.sense == nil || e.senseVer != e.Buf.Version || e.senseSp != sp
+	var src []rune
+	if stale {
+		src = e.Buf.runes()
+	}
+	if sp.Name == "C#" && e.FilePath != nil {
+		if stale {
+			sense.NoteScript(e.FilePath(), src) // the DLLs of its #r lines
+		}
+		sense.UseProject(e.FilePath()) // the types of the project's DLLs
+	}
+	if stale {
+		e.sense, e.senseVer, e.senseSp = sense.Analyze(sp, src), e.Buf.Version, sp
 	}
 	return e.sense
 }
@@ -158,14 +170,14 @@ func (e *CodeEditor) memHover(off int) *cxx.Hover {
 	var hv *cxx.Hover
 	if r := e.senseResult(); r != nil {
 		if hi, ok := r.Hover(e.Buf.runes(), off); ok {
-			hv = &cxx.Hover{Kind: hi.Kind, Title: hi.Title, Lines: hi.Lines}
+			hv = &cxx.Hover{Kind: hi.Kind, Title: hi.Title, Lines: hi.Lines, Doc: hi.Doc}
 		}
 	}
 	if mi, ok := sense.Memory(sp, e.Buf.runes(), off); ok {
 		if hv == nil {
 			hv = &cxx.Hover{Kind: "変数", Title: mi.Title}
 		}
-		hv.Doc = mi.Note
+		hv.Doc = strings.TrimSpace(hv.Doc + "\n" + mi.Note)
 	}
 	return hv
 }

@@ -70,6 +70,8 @@ type Diag struct {
 
 // Result is what Analyze found: the scopes and names, and the problems.
 type Result struct {
+	usings   []string // C#: the namespaces of its "using" lines
+	margs    []string // the type arguments written in the call being read (Get<Foo>(...))
 	sp       *Spec
 	lines    []int
 	root     *Scope
@@ -123,6 +125,10 @@ func Analyze(sp *Spec, src []rune) (r *Result) {
 func analyze(sp *Spec, src []rune) *Result {
 	l := lex(sp, src, true)
 	r := &Result{sp: sp, lines: l.lines, attrs: map[string]bool{}}
+	if sp.Name == "C#" {
+		r.usings = usingsOf(src)
+		setUsings(r.usings)
+	}
 	a := &an{r: r, sp: sp, t: l.toks, strs: l.uses, decl: -1}
 	r.root = a.newScope(nil, scModule, 0)
 	r.root.end = len(src) + 1

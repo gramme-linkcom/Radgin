@@ -103,15 +103,6 @@ func returnsLine(x tok) bool {
 	return x.s == "return" || x.s == "throw" || x.s == "break" || x.s == "continue"
 }
 
-func nextToken(t []tok, i int) *tok {
-	for ; i < len(t); i++ {
-		if t[i].k != tNL {
-			return &t[i]
-		}
-	}
-	return nil
-}
-
 func tokLen(x tok) int {
 	return max(len([]rune(x.s)), 1)
 }

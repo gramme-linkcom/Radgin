@@ -1,6 +1,9 @@
 package sense
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // ---------------------------------------------------------------- types with arguments
 //
@@ -542,3 +545,45 @@ func splitBrackets(t []tok) [][]tok {
 // csNamespace: the namespaces of the .NET library, dropped from a qualified type.
 var csNamespace = map[string]bool{"System": true, "Collections": true, "Generic": true, "Linq": true, "Text": true, "IO": true,
 	"Threading": true, "Tasks": true, "Numerics": true, "Globalization": true, "Diagnostics": true, "Concurrent": true, "Specialized": true}
+
+// genericArgs reads the "<A, B>" that stands before the "(" of a call, at the
+// '<' at t[i]: the types, and where the "(" is. ok is false for anything else
+// (a comparison).
+func genericArgs(fam int, t []tok, i int) (args []string, next int, ok bool) {
+	e := angleEnd(t, i)
+	if e == i || e >= len(t) || !t[e].is("(") {
+		return nil, i, false
+	}
+	k := i + 1
+	for k < e && !t[k].is(">") && !t[k].is(">>") {
+		typ, n := typeAt(fam, t, k, "")
+		if typ == "" || n <= k {
+			return nil, i, false
+		}
+		args = append(args, typ)
+		k = n
+		if k < e && t[k].is(",") {
+			k++
+		}
+	}
+	return args, e, len(args) > 0
+}
+
+// substMethodArgs writes the type arguments of a call in place of the markers
+// $M0, $M1 ... a library method returns ("" when one is not given).
+func substMethodArgs(typ string, args []string) string {
+	for k := 0; k < 4; k++ {
+		m := "t:$M" + strconv.Itoa(k)
+		if !strings.Contains(typ, m) {
+			continue
+		}
+		if k >= len(args) {
+			return ""
+		}
+		typ = strings.ReplaceAll(typ, m, args[k])
+	}
+	if strings.Contains(typ, "$M") {
+		return ""
+	}
+	return typ
+}

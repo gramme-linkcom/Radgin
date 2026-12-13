@@ -29,13 +29,6 @@ type resizeBar struct {
 	start int     // the panel's size at the press
 }
 
-func axisPos(axis gesture.Axis, p image.Point) int {
-	if axis == gesture.Vertical {
-		return p.Y
-	}
-	return p.X
-}
-
 // Update reads the bar's drags and returns the panel's new size, limited to
 // lo..hi, when it moved. shown is the panel's size now; after says the
 // panel lies after the bar (right of it, or below it), else before it.

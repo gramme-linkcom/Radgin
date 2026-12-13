@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+
+public enum Role { Crewmate, Impostor }
+
+public interface IShip { int Size { get; } }
+
+public abstract class Behaviour {
+    public string name;
+    public bool enabled { get; set; }
+    public abstract void Tick(float dt);
+    public static Behaviour Find(string name) { return null; }
+}
+
+public class PlayerControl : Behaviour, IShip {
+    public static PlayerControl LocalPlayer;
+    public static int Count { get; private set; }
+    public Role role;
+    public int Size { get { return 1; } }
+    public List<PlayerControl> Neighbours;
+    public Dictionary<string, int> Scores;
+    public PlayerControl[] Team;
+    public int[,] Grid;
+    protected int secret;
+    private int hidden;
+    internal int inner;
+    public PlayerControl() {}
+    public PlayerControl(int id, string tag) {}
+    public override void Tick(float dt) {}
+    public void RpcMurderPlayer(PlayerControl target, out bool ok, ref int flags) { ok = true; }
+    public T GetComponent<T>() where T : class { return null; }
+    public static void Reset() {}
+    public int this[int i] { get { return i; } }
+    public event Action Died;
+    public class Nested { public int Value; }
+}
+
+public class Box<T> {
+    public T Item;
+    public List<T> All { get; set; }
+    public T First() { return Item; }
+    public Box<T> Self() { return this; }
+}
+
+namespace Game.Net {
+    public class Packet { public byte[] Data; public int Length { get { return Data.Length; } } }
+    public static class Helper { public const int Max = 7; public static Packet Make() { return null; } }
+}
+
+public class Singleton<T> { public static T Instance; public T Value; public static int Created; }
+public class HudManager : Singleton<HudManager> { public int Chat; }
+public class BaseStat { public static int Total; public int Own; }
+public class DerivedStat : BaseStat { public int More; }
+
+public class Scene {
+    public T Find<T>() where T : class { return null; }
+    public static T Create<T>(string name) where T : Behaviour { return null; }
+    public List<T> All<T>() { return null; }
+}
+
+namespace NsA { public class Dup { public int FromA; } }
+namespace NsB { public class Dup { public int FromB; } }
+
+public class Obj2 {
+    public string title;
+    public static T Instantiate<T>(T original) where T : Obj2 { return default(T); }
+    public static T Pick<T>(T[] items) { return default(T); }
+    public static T First<T>(List<T> items) { return default(T); }
+    public static void Destroy(Obj2 o) {}
+}
+public class Mono : Obj2 { public T Get<T>() { return default(T); } }

@@ -21,6 +21,7 @@ import (
 	"gioui.org/widget"
 
 	"radgin/core"
+	"radgin/sense"
 	"radgin/theme"
 )
 
@@ -73,6 +74,7 @@ func (u *UI) saveSettings() {
 	s.Flags = u.sEd["flags"].Text()
 	s.DebugFlags = u.sEd["debugFlags"].Text()
 	s.GDB = strings.TrimSpace(u.sEd["gdb"].Text())
+	s.DotnetConfig = strings.TrimSpace(u.sEd["dotnetConfig"].Text())
 	tl, err := strconv.Atoi(strings.TrimSpace(u.sEd["tl"].Text()))
 	if err != nil || tl < 100 {
 		u.sErr = "時間制限は 100 以上の整数で指定してください"
@@ -156,6 +158,7 @@ func (u *UI) saveSettings() {
 		return
 	}
 	u.cfg = s
+	sense.SetConfiguration(s.DotnetConfig)
 	if clangdChanged {
 		u.stopClangd()
 		u.applyClangdSetting()
@@ -202,6 +205,7 @@ func (u *UI) openSettings() {
 	set("flags", u.cfg.Flags, true)
 	set("debugFlags", u.cfg.DebugFlags, true)
 	set("gdb", u.cfg.GDB, true)
+	set("dotnetConfig", u.cfg.DotnetConfig, true)
 	set("tl", fmt.Sprint(u.cfg.TimeLimitMs), true)
 	set("font", fmt.Sprint(u.cfg.FontSize), true)
 	set("codeFont", u.cfg.CodeFont, true)
@@ -415,6 +419,8 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: fld("debugFlags", 620, ""), changed: txt("debugFlags") != d.DebugFlags},
 		{cat: 1, title: "gdb の場所", desc: "デバッガ。空なら PATH から探します。",
 			ctl: fld("gdb", 520, "gdb"), changed: txt("gdb") != d.GDB},
+		{cat: 1, title: "C# のビルド構成", desc: "C# の .csproj の Condition を読むときの Configuration（Debug、Release など）。空なら、bin に最後にできたほうです。",
+			ctl: fld("dotnetConfig", 220, "Debug"), changed: txt("dotnetConfig") != d.DotnetConfig},
 		{cat: 1, common: true, title: "時間制限（ミリ秒）", desc: "テストケースの実行をこの時間で打ち切り、TLE と表示します。",
 			ctl: fld("tl", 140, ""), changed: strings.TrimSpace(txt("tl")) != fmt.Sprint(d.TimeLimitMs)},
 		{cat: 1, title: "プリコンパイル済みヘッダー", desc: "最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。",
@@ -761,6 +767,7 @@ func (u *UI) loadDefaults() {
 	u.sEd["flags"].SetText(d.Flags)
 	u.sEd["debugFlags"].SetText(d.DebugFlags)
 	u.sEd["gdb"].SetText(d.GDB)
+	u.sEd["dotnetConfig"].SetText(d.DotnetConfig)
 	u.sEd["tl"].SetText(fmt.Sprint(d.TimeLimitMs))
 	u.sEd["font"].SetText(fmt.Sprint(d.FontSize))
 	u.sEd["codeFont"].SetText(d.CodeFont)
