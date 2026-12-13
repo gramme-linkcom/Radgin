@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"gioui.org/app"
 	"gioui.org/io/event"
@@ -100,6 +101,8 @@ type UI struct {
 	lsps   map[string]*lspInst
 	lspGen int
 	jumps  []jumpMark
+	fwd    []jumpMark // the places Alt+← came back from (Alt+→ goes on)
+	probs  problemsPanel
 
 	mode    int // modeCP / modeGen
 	gen     genState
@@ -185,6 +188,7 @@ type UI struct {
 	sGPU                               widget.Bool
 	pal                                palette
 	bGPU                               widget.Clickable
+	bProblems                          widget.Clickable
 	logc                               logChartUI
 	splitEd                            splitUI
 	mdPrev                             mdPreviewUI
@@ -201,6 +205,10 @@ type UI struct {
 	sAutoImport                        widget.Bool
 	sFormatSave                        widget.Bool
 	sSticky                            widget.Bool
+	sBracket, sGuides, sLens           widget.Bool
+	zen                                bool      // only the code is shown (Ctrl+K Z)
+	chordAt                            time.Time // Ctrl+K was pressed: the next key finishes the chord
+	zoomAt                             time.Time // the font size changed and is not saved yet
 	sWrap                              widget.Bool
 	sLiveMD                            widget.Bool
 	sUpdate                            widget.Bool
@@ -257,6 +265,7 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 	if u.S.Code != nil {
 		u.ed.SetText(*u.S.Code)
 		u.ed.SetBreakpoints(u.S.BPs)
+		u.ed.SetBreakpointInfos(u.S.BPInfos)
 	} else {
 		u.ed.SetText(u.cfg.Template)
 	}
@@ -278,7 +287,11 @@ func newUI(w *app.Window, eng *core.Engine, f *theme.Fonts, ex *explorer.Explore
 		u.stateDirty = true
 		if u.dbg.active {
 			go func() {
-				if err := u.eng.DebugSetBreakpoint(line, on); err != nil {
+				var spec core.BPSpec
+				if b, has := u.ed.BreakpointInfoAt(line); has {
+					spec = specOf(b)
+				}
+				if err := u.eng.DebugSetBreakpoint(line, on, spec); err != nil {
 					u.post(func() { u.status(err.Error(), msgBad) })
 				}
 			}()
@@ -333,6 +346,7 @@ func (u *UI) persist() {
 	code := u.ed.Text()
 	u.S.Code = &code
 	u.S.BPs = u.ed.Breakpoints()
+	u.S.BPInfos = u.ed.BreakpointInfos()
 	u.S.SideWidth = u.sideW
 	u.S.CustomInput = u.runIn.Text()
 	u.S.FetchText = u.fetchEd.Text()
@@ -402,6 +416,7 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	u.syncGenLint(gtx)
 	u.syncGenLSP(gtx)
 	u.globalKeys(gtx)
+	u.flushZoom(gtx)
 	u.handleClicks(gtx)
 	u.updateTitle()
 	u.syncDiscord()
@@ -428,8 +443,18 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 			}
 			return u.body(gtx)
 		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) }),
-		layout.Rigid(u.statusBar),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if u.zen {
+				return layout.Dimensions{}
+			}
+			return hline(gtx, theme.Line)
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if u.zen {
+				return layout.Dimensions{}
+			}
+			return u.statusBar(gtx)
+		}),
 	)
 	if u.settingsOpen {
 		u.settingsDialog(gtx)
@@ -439,6 +464,8 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	if u.pal.open {
 		u.paletteView(gtx)
+	} else {
+		u.releaseWorkspaceSymbols()
 	}
 	if u.gpuOpen.Load() {
 		u.gpuPopup(gtx)
@@ -461,6 +488,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: "F", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "P", Required: key.ModShortcut, Optional: key.ModShift},
 		key.Filter{Name: "G", Required: key.ModShortcut},
+		key.Filter{Name: "T", Required: key.ModShortcut},
 		key.Filter{Name: key.NameF2},
 		key.Filter{Name: key.NameF12, Required: key.ModShift},
 		key.Filter{Name: "B", Required: key.ModShortcut | key.ModShift},
@@ -490,9 +518,31 @@ func (u *UI) globalKeys(gtx layout.Context) {
 	}
 	// Alt+←: back from a jump to a definition, only from the code (the
 	// terminal has its own use for it)
-	if ed := u.cur(); u.mode == modeGen && len(u.jumps) > 0 && ed != nil && ed.Focused() {
-		filters = append(filters, key.Filter{Name: key.NameLeftArrow, Required: key.ModAlt})
+	if ed := u.cur(); u.mode == modeGen && ed != nil && ed.Focused() {
+		if len(u.jumps) > 0 {
+			filters = append(filters, key.Filter{Name: key.NameLeftArrow, Required: key.ModAlt})
+		}
+		if len(u.fwd) > 0 {
+			filters = append(filters, key.Filter{Name: key.NameRightArrow, Required: key.ModAlt})
+		}
 	}
+	// Ctrl+K starts a chord (Ctrl+K Z: Zen mode, Ctrl+K Q: the last edit); only
+	// while one is pending do Z and Q belong to it, so Ctrl+Z stays undo
+	if ed := u.cur(); ed != nil && ed.Focused() {
+		filters = append(filters, key.Filter{Name: "K", Required: key.ModShortcut})
+	}
+	if time.Since(u.chordAt) < 2*time.Second {
+		filters = append(filters, key.Filter{Name: "Z", Optional: key.ModShortcut}, key.Filter{Name: "Q", Optional: key.ModShortcut})
+	}
+	filters = append(filters,
+		key.Filter{Name: "=", Required: key.ModShortcut, Optional: key.ModShift},
+		key.Filter{Name: "+", Required: key.ModShortcut, Optional: key.ModShift},
+		key.Filter{Name: ";", Required: key.ModShortcut | key.ModShift},
+		key.Filter{Name: "-", Required: key.ModShortcut},
+		key.Filter{Name: "0", Required: key.ModShortcut},
+		key.Filter{Name: key.NameF8, Required: key.ModAlt, Optional: key.ModShift},
+		key.Filter{Name: "P", Required: key.ModShortcut | key.ModAlt},
+		key.Filter{Name: "M", Required: key.ModShortcut | key.ModShift})
 	for {
 		ev, ok := gtx.Event(filters...)
 		if !ok {
@@ -500,6 +550,38 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		}
 		k, ok := ev.(key.Event)
 		if !ok || k.State != key.Press {
+			continue
+		}
+		if time.Since(u.chordAt) < 2*time.Second && (k.Name == "Z" || k.Name == "Q") {
+			u.chordAt = time.Time{}
+			if ed := u.cur(); ed != nil {
+				ed.MuteText(300 * time.Millisecond) // the letter itself must not be typed
+			}
+			if k.Name == "Z" {
+				u.toggleZen()
+			} else {
+				u.goLastEdit()
+			}
+			continue
+		}
+		if k.Name == "K" {
+			u.chordAt = time.Now()
+			u.status("Ctrl+K を押しました — Z: Zen モード、Q: 最後の編集位置", msgNormal)
+			continue
+		}
+		switch {
+		case k.Name == "=" || k.Name == "+" || k.Name == ";":
+			u.zoom(1)
+			continue
+		case k.Name == "-":
+			u.zoom(-1)
+			continue
+		case k.Name == "0":
+			u.zoom(0)
+			continue
+		}
+		if k.Name == key.NameEscape && u.zen && !u.pal.open {
+			u.zen = false
 			continue
 		}
 		if k.Name == key.NameEscape && u.pal.open {
@@ -510,6 +592,12 @@ func (u *UI) globalKeys(gtx layout.Context) {
 			continue
 		}
 		if k.Name == "P" {
+			if k.Modifiers.Contain(key.ModAlt) { // Ctrl+Alt+P
+				if u.mode == modeGen {
+					u.attachProcess()
+				}
+				continue
+			}
 			if k.Modifiers.Contain(key.ModShift) {
 				u.openPalette(">")
 			} else {
@@ -541,6 +629,10 @@ func (u *UI) globalKeys(gtx layout.Context) {
 			u.openPalette(":")
 			continue
 		}
+		if k.Name == "T" {
+			u.openPalette("#")
+			continue
+		}
 		if k.Name == key.NameEscape && u.gen.tabDrag.moved {
 			u.gen.tabDrag = tabDrag{} // the dragged tab stays where it was
 			continue
@@ -569,6 +661,22 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		}
 		if k.Name == key.NameLeftArrow {
 			u.jumpBack()
+			continue
+		}
+		if k.Name == key.NameRightArrow {
+			u.jumpForward()
+			continue
+		}
+		if k.Name == key.NameF8 && k.Modifiers.Contain(key.ModAlt) {
+			if k.Modifiers.Contain(key.ModShift) {
+				u.nextProblem(-1)
+			} else {
+				u.nextProblem(1)
+			}
+			continue
+		}
+		if k.Name == "M" {
+			u.showProblems()
 			continue
 		}
 		if u.mode == modeGen {

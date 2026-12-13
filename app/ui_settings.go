@@ -145,6 +145,7 @@ func (u *UI) saveSettings() {
 	s.NoAutoImport = !u.sAutoImport.Value
 	s.FormatOnSave = u.sFormatSave.Value
 	s.NoSticky = !u.sSticky.Value
+	s.NoBracketColors, s.NoIndentGuides, s.NoRefLens = !u.sBracket.Value, !u.sGuides.Value, !u.sLens.Value
 	s.WordWrap = u.sWrap.Value
 	s.NoLiveMarkdown = !u.sLiveMD.Value
 	s.NoUpdateCheck = !u.sUpdate.Value
@@ -183,12 +184,7 @@ func (u *UI) saveSettings() {
 		}
 	}
 	u.lc.doneVer = -1 // check again with the new flags
-	u.ed.FontSize = unit.Sp(s.FontSize)
-	for _, t := range u.gen.tabs {
-		t.ed.FontSize = unit.Sp(s.FontSize)
-	}
-	u.st.gen.FontSize = unit.Sp(max(s.FontSize-1, 10))
-	u.st.brute.FontSize = u.st.gen.FontSize
+	u.applyFontSize()
 	u.settingsOpen = false
 	u.status("設定を保存しました", msgNormal)
 	if fontChanged {
@@ -263,6 +259,7 @@ func (u *UI) openSettings() {
 	u.sAutoImport.Value = !u.cfg.NoAutoImport
 	u.sFormatSave.Value = u.cfg.FormatOnSave
 	u.sSticky.Value = !u.cfg.NoSticky
+	u.sBracket.Value, u.sGuides.Value, u.sLens.Value = !u.cfg.NoBracketColors, !u.cfg.NoIndentGuides, !u.cfg.NoRefLens
 	u.sWrap.Value = u.cfg.WordWrap
 	u.sLiveMD.Value = !u.cfg.NoLiveMarkdown
 	u.sUpdate.Value = !u.cfg.NoUpdateCheck
@@ -477,6 +474,12 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			ctl: check(&u.sFormatSave, "手動の保存で整形する"), changed: u.sFormatSave.Value != d.FormatOnSave},
 		{cat: 2, title: "スティッキー スクロール", desc: "スクロールして見えなくなったクラス・関数・ループなどの先頭の行を、エディターの上端に最大 3 行まで固定して見せます。クリックするとその行へ移動します。",
 			ctl: check(&u.sSticky, "ブロックの先頭行を上に固定する"), changed: u.sSticky.Value == d.NoSticky},
+		{cat: 2, title: "括弧の色分け", desc: "対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。",
+			ctl: check(&u.sBracket, "括弧を深さごとに色分けする"), changed: u.sBracket.Value == d.NoBracketColors},
+		{cat: 2, title: "インデント ガイド", desc: "字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。",
+			ctl: check(&u.sGuides, "字下げの縦線を表示する"), changed: u.sGuides.Value == d.NoIndentGuides},
+		{cat: 2, title: "参照の数", desc: "関数・クラス・メソッドなどの定義の行の右端に、「N 個の参照」と出します（そのファイルの中で、名前が使われている数）。押すと参照の一覧が開きます。大きなファイル（512 KB 超）では出しません。",
+			ctl: check(&u.sLens, "定義の横に参照の数を表示する"), changed: u.sLens.Value == d.NoRefLens},
 		{cat: 2, title: "折り返し", desc: "長い行をウィンドウの幅で折り返して、横スクロールせずに読めるようにします。ファイルの中身は変わりません。メニューの 表示 > 折り返し でも切り替えられます。",
 			ctl: check(&u.sWrap, "長い行をウィンドウ内で折り返す"), changed: u.sWrap.Value != d.WordWrap},
 		{cat: 2, title: "Markdown のライブ表示", desc: "Markdown ファイルで、カーソルのない行を整形して表示します（# 見出し、**太字**、- 箇条書きなど）。カーソルのある行は原文のままです。メニューの 表示 > Markdown のライブ表示 でも切り替えられます。",
@@ -802,6 +805,7 @@ func (u *UI) loadDefaults() {
 	u.sAutoImport.Value = !d.NoAutoImport
 	u.sFormatSave.Value = d.FormatOnSave
 	u.sSticky.Value = !d.NoSticky
+	u.sBracket.Value, u.sGuides.Value, u.sLens.Value = !d.NoBracketColors, !d.NoIndentGuides, !d.NoRefLens
 	u.sWrap.Value = d.WordWrap
 	u.sLiveMD.Value = !d.NoLiveMarkdown
 	u.sUpdate.Value = !d.NoUpdateCheck

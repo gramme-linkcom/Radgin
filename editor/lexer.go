@@ -39,6 +39,8 @@ func (k tokKind) color() color.NRGBA {
 		return theme.SynFunc
 	case tkPunct:
 		return theme.SynPunct
+	case tkBr0, tkBr1, tkBr2, tkBrBad:
+		return brColor(k)
 	}
 	return theme.SynIdent
 }

@@ -23,19 +23,24 @@ import (
 // GDB/MI on the other, so C and C++ use the same debugger UI as the rest.
 
 type gdbAdapter struct {
-	dap     *dapClient // the adapter's end of the DAP connection
-	cmd     *exec.Cmd
-	stdin   io.WriteCloser
-	mu      sync.Mutex
-	tok     int
-	pending map[int]chan core.MIRecord
-	bps     map[string][]string // file -> gdb breakpoint numbers
-	outPath string
-	outOff  int64
-	running bool
-	done    chan struct{}
-	queue   chan func() // requests are handled one at a time, in order
-	ended   sync.Once
+	dap      *dapClient // the adapter's end of the DAP connection
+	cmd      *exec.Cmd
+	stdin    io.WriteCloser
+	mu       sync.Mutex
+	tok      int
+	pending  map[int]chan core.MIRecord
+	bps      map[string][]string // file -> gdb breakpoint numbers
+	logs     map[string]string   // gdb breakpoint number -> log message (a logpoint)
+	fbps     []string            // function breakpoint numbers
+	catch    string              // the number of the exception catchpoint
+	outPath  string
+	outOff   int64
+	running  bool
+	attached bool // joined a running process (there is no program to run)
+	skipStop bool // the stop that comes with attaching is not for the user
+	done     chan struct{}
+	queue    chan func() // requests are handled one at a time, in order
+	ended    sync.Once
 }
 
 // pipeEnd joins two io.Pipes into one connection end.
@@ -58,7 +63,7 @@ func newGDBAdapter() io.ReadWriteCloser {
 	a2cR, a2cW := io.Pipe()
 	client := &pipeEnd{Reader: a2cR, Writer: c2aW, closers: []io.Closer{c2aW, a2cR}}
 	adapter := &pipeEnd{Reader: c2aR, Writer: a2cW, closers: []io.Closer{c2aR, a2cW}}
-	g := &gdbAdapter{pending: map[int]chan core.MIRecord{}, bps: map[string][]string{}, done: make(chan struct{}), queue: make(chan func(), 64)}
+	g := &gdbAdapter{pending: map[int]chan core.MIRecord{}, bps: map[string][]string{}, logs: map[string]string{}, done: make(chan struct{}), queue: make(chan func(), 64)}
 	go func() {
 		for {
 			select {
@@ -151,6 +156,15 @@ func (g *gdbAdapter) async(r core.MIRecord) {
 		g.mu.Unlock()
 		g.flushOutput()
 		reason := core.MIStr(r.Results, "reason")
+		g.mu.Lock()
+		skip := g.skipStop && reason != "breakpoint-hit" && !strings.HasPrefix(reason, "exited")
+		if skip {
+			g.skipStop = false
+		}
+		g.mu.Unlock()
+		if skip {
+			return
+		}
 		switch reason {
 		case "exited-normally", "exited", "exited-signalled":
 			code := 0
@@ -163,12 +177,30 @@ func (g *gdbAdapter) async(r core.MIRecord) {
 			g.event("terminated", map[string]any{})
 			return
 		}
+		if reason == "breakpoint-hit" {
+			num := core.MIStr(r.Results, "bkptno")
+			g.mu.Lock()
+			msg, isLog := g.logs[num]
+			g.mu.Unlock()
+			if isLog { // a logpoint: print the message and go on
+				go g.logHit(msg)
+				return
+			}
+		}
 		why := map[string]string{"breakpoint-hit": "breakpoint", "end-stepping-range": "step",
 			"function-finished": "step", "signal-received": "pause"}[reason]
 		if why == "" {
 			why = "pause"
 		}
 		text := ""
+		if reason == "breakpoint-hit" {
+			g.mu.Lock()
+			isCatch := g.catch != "" && core.MIStr(r.Results, "bkptno") == g.catch
+			g.mu.Unlock()
+			if isCatch { // the catchpoint of "stop on exceptions"
+				why, text = "exception", "C++ の例外が投げられました"
+			}
+		}
 		if reason == "signal-received" {
 			text = core.MIStr(r.Results, "signal-name")
 			if text != "SIGINT" && text != "SIGTRAP" {
@@ -177,6 +209,33 @@ func (g *gdbAdapter) async(r core.MIRecord) {
 		}
 		g.event("stopped", map[string]any{"reason": why, "threadId": 1, "allThreadsStopped": true, "text": text})
 	}
+}
+
+// afterInsert gives a new breakpoint its hit count, or marks it as a logpoint.
+func (g *gdbAdapter) afterInsert(num string, spec core.BPSpec) {
+	if strings.TrimSpace(spec.Log) != "" {
+		g.mu.Lock()
+		g.logs[num] = spec.Log
+		g.mu.Unlock()
+		return
+	}
+	if c := spec.MIAfter(num); c != "" {
+		g.mi(c)
+	}
+}
+
+// logHit prints a logpoint's message (its {expr} holes filled in) as program
+// output and lets the program go on.
+func (g *gdbAdapter) logHit(msg string) {
+	text := core.RenderLog(msg, func(expr string) string {
+		r, err := g.mi("-data-evaluate-expression " + core.MIQuote(expr))
+		if err != nil {
+			return "<" + err.Error() + ">"
+		}
+		return core.MIStr(r.Results, "value")
+	})
+	g.event("output", map[string]any{"category": "console", "output": text + "\n"})
+	g.mi("-exec-continue")
 }
 
 // flushOutput sends what the program wrote since the last look.
@@ -232,6 +291,15 @@ func (g *gdbAdapter) request(m *Message) {
 		switch m.Command {
 		case "initialize":
 			ok(map[string]any{"supportsConfigurationDoneRequest": true, "supportsEvaluateForHovers": true})
+		case "attach":
+			pid, _ := args["processId"].(float64)
+			prog, _ := args["program"].(string)
+			if err := g.attach(int(pid), prog); err != nil {
+				g.fail(m, err.Error())
+				return
+			}
+			ok(nil)
+			g.event("initialized", map[string]any{})
 		case "launch":
 			prog, _ := args["program"].(string)
 			cwd, _ := args["cwd"].(string)
@@ -244,12 +312,20 @@ func (g *gdbAdapter) request(m *Message) {
 		case "setBreakpoints":
 			src, _ := args["source"].(map[string]any)
 			path, _ := src["path"].(string)
-			var lines []int
+			type want struct {
+				line int
+				spec core.BPSpec
+			}
+			var lines []want
 			if bs, ok := args["breakpoints"].([]any); ok {
 				for _, b := range bs {
 					if bm, ok := b.(map[string]any); ok {
 						if l, ok := bm["line"].(float64); ok {
-							lines = append(lines, int(l))
+							w := want{line: int(l)}
+							w.spec.Cond, _ = bm["condition"].(string)
+							w.spec.Hit, _ = bm["hitCondition"].(string)
+							w.spec.Log, _ = bm["logMessage"].(string)
+							lines = append(lines, w)
 						}
 					}
 				}
@@ -257,19 +333,24 @@ func (g *gdbAdapter) request(m *Message) {
 			g.mu.Lock()
 			old := g.bps[path]
 			g.bps[path] = nil
+			for _, n := range old {
+				delete(g.logs, n)
+			}
 			g.mu.Unlock()
 			for _, n := range old {
 				g.mi("-break-delete " + n)
 			}
 			var res []map[string]any
 			var nums []string
-			for _, l := range lines {
-				r, err := g.mi(fmt.Sprintf("-break-insert -f %s", miPath(fmt.Sprintf("%s:%d", path, l))))
+			for _, w := range lines {
+				r, err := g.mi(w.spec.MIInsert(miPath(fmt.Sprintf("%s:%d", path, w.line))))
 				v := err == nil
 				if b, ok := r.Results["bkpt"].(map[string]any); ok {
-					nums = append(nums, core.MIStr(b, "number"))
+					num := core.MIStr(b, "number")
+					nums = append(nums, num)
+					g.afterInsert(num, w.spec)
 				}
-				res = append(res, map[string]any{"verified": v, "line": l})
+				res = append(res, map[string]any{"verified": v, "line": w.line})
 			}
 			g.mu.Lock()
 			g.bps[path] = nums
@@ -278,10 +359,66 @@ func (g *gdbAdapter) request(m *Message) {
 				res = []map[string]any{}
 			}
 			ok(map[string]any{"breakpoints": res})
+		case "setFunctionBreakpoints":
+			g.mu.Lock()
+			old := g.fbps
+			g.fbps = nil
+			g.mu.Unlock()
+			for _, n := range old {
+				g.mi("-break-delete " + n)
+			}
+			res := []map[string]any{}
+			var nums []string
+			if bs, isList := args["breakpoints"].([]any); isList {
+				for _, b := range bs {
+					bm, _ := b.(map[string]any)
+					name, _ := bm["name"].(string)
+					if strings.TrimSpace(name) == "" {
+						continue
+					}
+					r, err := g.mi(core.BPSpec{}.MIInsert(strings.TrimSpace(name)))
+					if bk, isBk := r.Results["bkpt"].(map[string]any); isBk {
+						nums = append(nums, core.MIStr(bk, "number"))
+					}
+					res = append(res, map[string]any{"verified": err == nil})
+				}
+			}
+			g.mu.Lock()
+			g.fbps = nums
+			g.mu.Unlock()
+			ok(map[string]any{"breakpoints": res})
 		case "setExceptionBreakpoints":
-			ok(nil)
+			want := false
+			if fs, isList := args["filters"].([]any); isList {
+				for _, f := range fs {
+					if f == "throw" {
+						want = true
+					}
+				}
+			}
+			g.mu.Lock()
+			have := g.catch
+			g.catch = ""
+			g.mu.Unlock()
+			if have != "" {
+				g.mi("-break-delete " + have)
+			}
+			if want {
+				if r, err := g.mi("-catch-throw"); err == nil {
+					if b, isBk := r.Results["bkpt"].(map[string]any); isBk {
+						g.mu.Lock()
+						g.catch = core.MIStr(b, "number")
+						g.mu.Unlock()
+					}
+				}
+			}
+			ok(map[string]any{})
 		case "configurationDone":
-			if _, err := g.mi("-exec-run"); err != nil {
+			cmd := "-exec-run"
+			if g.attached {
+				cmd = "-exec-continue" // the program is already there, stopped by gdb
+			}
+			if _, err := g.mi(cmd); err != nil {
 				g.fail(m, "実行開始に失敗: "+err.Error())
 				return
 			}
@@ -359,6 +496,9 @@ func (g *gdbAdapter) request(m *Message) {
 			}
 			ok(map[string]any{"allThreadsContinued": true})
 		case "disconnect", "terminate":
+			if keep, has := args["terminateDebuggee"].(bool); g.attached && has && !keep {
+				g.detach()
+			}
 			g.mi("-gdb-exit")
 			ok(nil)
 			g.kill()
@@ -378,16 +518,13 @@ func frameOf(x any) map[string]any {
 	return nil
 }
 
-func (g *gdbAdapter) launch(prog, cwd string, progArgs, env []string) error {
-	dir, err := os.MkdirTemp("", "radgin-gdb")
-	if err != nil {
-		return err
+// startGDB starts gdb (on prog, when there is one) and sets it up.
+func (g *gdbAdapter) startGDB(prog, cwd, out string) error {
+	cmdline := []string{"--interpreter=mi2", "-q", "-nx"}
+	if prog != "" {
+		cmdline = append(cmdline, prog)
 	}
-	in := filepath.Join(dir, "in.txt")
-	out := filepath.Join(dir, "out.txt")
-	os.WriteFile(in, nil, 0o644)
-	os.WriteFile(out, nil, 0o644)
-	c := exec.Command("gdb", "--interpreter=mi2", "-q", "-nx", prog)
+	c := exec.Command("gdb", cmdline...)
 	c.Dir = cwd
 	core.HideWindow(c)
 	stdin, err := c.StdinPipe()
@@ -409,6 +546,62 @@ func (g *gdbAdapter) launch(prog, cwd string, progArgs, env []string) error {
 		"-gdb-set print repeats 10", "-gdb-set confirm off",
 		`-interpreter-exec console "skip -rfu ^std::"`, `-interpreter-exec console "skip -rfu ^__gnu_cxx::"`} {
 		g.mi(s)
+	}
+	return nil
+}
+
+// attach joins the running process pid. gdb reads the program's symbols
+// from the process itself unless prog says where they are.
+func (g *gdbAdapter) attach(pid int, prog string) error {
+	if pid <= 0 {
+		return fmt.Errorf("プロセス ID がありません")
+	}
+	if err := g.startGDB(prog, "", ""); err != nil {
+		return err
+	}
+	g.mu.Lock()
+	g.attached, g.skipStop = true, true
+	g.mu.Unlock()
+	if _, err := g.mi(fmt.Sprintf("-target-attach %d", pid)); err != nil {
+		g.mu.Lock()
+		g.skipStop = false
+		g.mu.Unlock()
+		return fmt.Errorf("プロセス %d にアタッチできません: %v", pid, err)
+	}
+	return nil
+}
+
+// detach lets the program go on without gdb: it has to be stopped first.
+func (g *gdbAdapter) detach() {
+	g.mu.Lock()
+	running := g.running
+	g.mu.Unlock()
+	if running {
+		g.mi("-exec-interrupt")
+		for i := 0; i < 40; i++ {
+			g.mu.Lock()
+			running = g.running
+			g.mu.Unlock()
+			if !running {
+				break
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}
+	g.mi("-target-detach")
+}
+
+func (g *gdbAdapter) launch(prog, cwd string, progArgs, env []string) error {
+	dir, err := os.MkdirTemp("", "radgin-gdb")
+	if err != nil {
+		return err
+	}
+	in := filepath.Join(dir, "in.txt")
+	out := filepath.Join(dir, "out.txt")
+	os.WriteFile(in, nil, 0o644)
+	os.WriteFile(out, nil, 0o644)
+	if err := g.startGDB(prog, cwd, out); err != nil {
+		return err
 	}
 	for _, kv := range env {
 		g.mi("-gdb-set environment " + kv)

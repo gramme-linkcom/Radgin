@@ -29,6 +29,8 @@ import (
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
+
+	"radgin/winassoc"
 )
 
 //go:embed payload/radgin.exe
@@ -115,18 +117,22 @@ func oldDesktopLink() string {
 
 // installOpts are the choices on the first page of the setup.
 type installOpts struct {
-	desktop bool // a shortcut on the desktop
-	menu    bool // "Radgin で開く" in Explorer's right-click menu
+	startMenu bool // a shortcut in the Start menu
+	desktop   bool // a shortcut on the desktop
+	menu      bool // "Radgin で開く" in Explorer's right-click menu
+	assoc     bool // Radgin is offered for code files (Open with, Default apps)
 }
 
 // lastOpts is what the installed copy was set up with, kept by an update.
 func lastOpts() installOpts {
 	_, err := os.Stat(desktopLink())
+	_, serr := os.Stat(startMenuLink())
 	k, kerr := registry.OpenKey(registry.CURRENT_USER, menuKeys[0].key, registry.QUERY_VALUE)
 	if kerr == nil {
 		k.Close()
 	}
-	return installOpts{desktop: err == nil, menu: kerr == nil}
+	return installOpts{startMenu: serr == nil, desktop: err == nil, menu: kerr == nil,
+		assoc: winassoc.Registered(winassoc.Software)}
 }
 
 // doInstall is the setup without its window (/silent: an update).
@@ -136,7 +142,7 @@ func doInstall() error {
 	}
 	o := lastOpts()
 	if _, err := os.Stat(filepath.Join(installDir(), exeName)); err != nil {
-		o.menu = true // a first silent install: as the window's defaults
+		o.menu, o.startMenu, o.assoc = true, true, true // a first silent install: as the window's defaults
 	}
 	if err := install(o, func(string, float32) {}); err != nil {
 		return err
@@ -188,8 +194,12 @@ func install(o installOpts, step func(what string, frac float32)) error {
 		}
 	}
 	step("ショートカットを作っています", 0.6)
-	if err := shortcut(startMenuLink(), exe); err != nil {
-		return fmt.Errorf("スタートメニューのショートカット: %w", err)
+	if o.startMenu {
+		if err := shortcut(startMenuLink(), exe); err != nil {
+			return fmt.Errorf("スタートメニューのショートカット: %w", err)
+		}
+	} else {
+		os.Remove(startMenuLink())
 	}
 	if old := oldDesktopLink(); old != desktopLink() {
 		os.Remove(old) // made in the wrong place by an older version
@@ -200,6 +210,14 @@ func install(o installOpts, step func(what string, frac float32)) error {
 		}
 	} else {
 		os.Remove(desktopLink())
+	}
+	step("ファイルの種類を設定しています", 0.75)
+	if o.assoc {
+		if err := winassoc.Register(winassoc.Software, exe); err != nil {
+			return fmt.Errorf("ファイルの種類: %w", err)
+		}
+	} else {
+		winassoc.Remove(winassoc.Software)
 	}
 	step("「インストールされているアプリ」に登録しています", 0.85)
 	if err := register(dir, len(payload)+len(self)); err != nil {
@@ -213,6 +231,24 @@ func startApp() {
 	c := exec.Command(filepath.Join(installDir(), exeName))
 	c.Dir = installDir()
 	c.Start()
+}
+
+// installedVersion is the version recorded when Radgin was installed (""
+// when it is not installed).
+func installedVersion() string {
+	if _, err := os.Stat(filepath.Join(installDir(), exeName)); err != nil {
+		return ""
+	}
+	k, err := registry.OpenKey(registry.CURRENT_USER, uninKey, registry.QUERY_VALUE)
+	if err != nil {
+		return "?"
+	}
+	defer k.Close()
+	v, _, _ := k.GetStringValue("DisplayVersion")
+	if v == "" {
+		return "?"
+	}
+	return v
 }
 
 // register lists the app in Settings → Apps → Installed apps.
@@ -298,6 +334,7 @@ func uninstall(wipe bool, step func(what string, frac float32)) (failed []string
 	os.Remove(oldDesktopLink())
 	registry.DeleteKey(registry.CURRENT_USER, uninKey)
 	removeContextMenu()
+	winassoc.Remove(winassoc.Software)
 	if wipe {
 		step("設定とデータを削除しています", 0.75)
 		if !silent {

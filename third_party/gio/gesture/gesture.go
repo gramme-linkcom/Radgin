@@ -121,7 +121,12 @@ type Scroll struct {
 	last      int
 	// Leftover scroll.
 	scroll float32
+	// mods are the modifiers of the latest scroll event.
+	mods key.Modifiers
 }
+
+// Mods reports the modifier keys held at the latest scroll event.
+func (s *Scroll) Mods() key.Modifiers { return s.mods }
 
 type ScrollState uint8
 
@@ -308,6 +313,7 @@ func (s *Scroll) Update(cfg unit.Metric, q input.Source, t time.Time, axis Axis,
 		case pointer.Cancel:
 			s.dragging = false
 		case pointer.Scroll:
+			s.mods = e.Modifiers
 			switch axis {
 			case Horizontal:
 				s.scroll += e.Scroll.X

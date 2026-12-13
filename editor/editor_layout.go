@@ -16,7 +16,6 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
-	"gioui.org/op/paint"
 	"gioui.org/unit"
 
 	"radgin/theme"
@@ -209,6 +208,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 
 	e.revealCaret()
 	e.pills = e.pills[:0]
+	e.lensRects = e.lensRects[:0]
 	hovGutter := e.hov.on && e.hov.pt.X < e.gutterW
 	n := e.Buf.lineCount()
 	digits := max(3, len(strconv.Itoa(n)))
@@ -326,6 +326,15 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		}
 	}
 
+	brOn := e.bracketsWanted()
+	var lensCounts map[string]int
+	var lensDefs map[int]Symbol
+	if e.lensWanted() {
+		syms := e.Symbols()
+		if len(syms) > 0 {
+			lensCounts, lensDefs = e.refCounts(gtx, syms), e.lensSyms(syms)
+		}
+	}
 	var caretPos f32.Point
 	for i := first; i <= last; i++ {
 		if e.hidden(i) {
@@ -383,10 +392,8 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 
 		// gutter: breakpoint, line number, diagnostic mark
 		if e.bps[i] {
-			r := float32(gtx.Dp(4))
 			cx, cy := float32(bpW)/2+float32(gtx.Dp(2)), float32(y)+float32(e.lineH)/2
-			paint.FillShape(gtx.Ops, theme.Alpha(theme.BP, 0x40), clip.Ellipse(image.Rect(int(cx-r-2), int(cy-r-2), int(cx+r+2), int(cy+r+2))).Op(gtx.Ops))
-			paint.FillShape(gtx.Ops, theme.BP, clip.Ellipse(image.Rect(int(cx-r), int(cy-r), int(cx+r), int(cy+r))).Op(gtx.Ops))
+			e.drawBreakpoint(gtx, cx, cy, i)
 		}
 		if i == e.debugLine {
 			cx, cy := float32(bpW)/2+float32(gtx.Dp(2)), float32(y)+float32(e.lineH)/2
@@ -433,6 +440,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 
 		// text area
 		st := clip.Rect{Min: image.Pt(e.gutterW+gtx.Dp(2), 0), Max: size}.Push(gtx.Ops)
+		e.drawGuides(gtx, i, line, y, h)
 		for k := sort.SearchInts(found, ls-qn+1); k < len(found) && found[k] <= le; k++ {
 			a, b := max(found[k], ls)-ls, min(found[k]+qn, le)-ls
 			if a < b {
@@ -478,7 +486,15 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		if i < len(e.lineStates) {
 			lst = e.lineStates[i]
 		}
+		depth := 0
+		if brOn && !liveOn {
+			depth = e.depthAt(i) // before the spans: both use the lexer's buffer
+		}
 		spans, _ := e.lexAny(line, lst)
+		rawSpans := spans
+		if brOn && !liveOn {
+			spans = e.colorBrackets(depth, line, spans)
+		}
 		if liveOn && i != cl && !(selA < selB && selA <= le && selB >= ls) {
 			// formatted, unless something on it is marked by column
 			plain := true
@@ -498,7 +514,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 				spans = nil
 			}
 		}
-		e.spansBuf = spans
+		e.spansBuf = rawSpans
 		for _, sp := range spans {
 			if sp.kind == tkSpace {
 				continue
@@ -575,6 +591,8 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 		if fi, ok := e.foldAt(i); ok {
 			ex, ey := pt(cols[len(line)])
 			e.drawFoldPill(gtx, ex, ey, i, e.folds[fi])
+		} else if lensDefs != nil && rowsN == 1 {
+			e.drawLens(gtx, i, line, cols[len(line)], y, lensCounts, lensDefs)
 		}
 		if d, ok := diagByLine[i]; ok {
 			from := min(d.col, len(line))

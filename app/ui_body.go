@@ -16,6 +16,9 @@ func (u *UI) body(gtx layout.Context) layout.Dimensions {
 	u.sideMin, u.sideMax = gtx.Dp(300), max(gtx.Dp(300), size.X-gtx.Dp(360))
 	w := min(max(u.sideW, u.sideMin), u.sideMax)
 	u.sideShown = w
+	if u.zen {
+		return u.editorArea(gtx)
+	}
 	return layout.Flex{}.Layout(gtx,
 		layout.Flexed(1, u.editorArea),
 		layout.Rigid(u.splitter),

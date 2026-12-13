@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"time"
 
 	"os"
 	"path/filepath"
@@ -74,11 +75,7 @@ func (u *UI) newTab(path string) *genTab {
 			u.closeFind()
 		}
 	}
-	e.OnBreakpoint = func(int, bool) {
-		if s := u.gdbg.s; s != nil && t.path != "" {
-			s.SetBreakpoints(t.path, t.ed.Breakpoints())
-		}
-	}
+	e.OnBreakpoint = func(int, bool) { u.syncBreakpoints(t.path, t.ed) }
 	return t
 }
 
@@ -316,8 +313,18 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 	if big {
 		u.status("保存しています…", msgNormal)
 	}
+	if len(historyList(path)) == 0 {
+		historyKeep(path, 0) // the first save also keeps what the file was
+	}
 	save := func() {
 		err := editor.SaveTextEnc(path, snap, crlf, bom, encoderFor(sjis))
+		if err == nil {
+			gap := time.Duration(0)
+			if quiet {
+				gap = 2 * time.Minute // an auto save is not a version of its own
+			}
+			historyKeep(path, gap)
+		}
 		u.post(func() {
 			if err != nil {
 				u.status(err.Error(), msgBad)

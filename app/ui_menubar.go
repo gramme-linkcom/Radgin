@@ -81,6 +81,14 @@ func (u *UI) barMenus() []barMenu {
 	autoSave.check = u.cfg.AutoSave
 	wrapItem := item("v", "折り返し", "", true, u.toggleWrap)
 	wrapItem.check = u.cfg.WordWrap
+	zenItem := item("v", "Zen モード", "Ctrl+K Z", true, u.toggleZen)
+	zenItem.check = u.zen
+	centerItem := item("v", "エディターを中央に寄せる", "", false, u.toggleCentered)
+	centerItem.check = u.S.Centered
+	cpMode := item("v", "競プロモード", "", true, func() { u.setMode(modeCP) })
+	cpMode.check = u.mode == modeCP
+	genMode := item("v", "汎用モード", "", false, func() { u.setMode(modeGen) })
+	genMode.check = u.mode == modeGen
 	liveItem := item("v", "Markdown のライブ表示", "", false, u.toggleLiveMD)
 	liveItem.check = !u.cfg.NoLiveMarkdown
 
@@ -98,6 +106,7 @@ func (u *UI) barMenus() []barMenu {
 			{c: &u.bSave, text: "保存", kbd: "Ctrl+S", sep: true},
 			{c: &g.bSaveAs, text: "名前を付けて保存…", kbd: "Ctrl+Shift+S"},
 			item("f", "文字コード…", "", false, u.chooseEncoding),
+			item("f", "既定のアプリに設定…", "", false, u.setDefaultApp),
 			autoSave,
 			{c: &g.bCloseTab, text: "エディターを閉じる", kbd: "Ctrl+W", sep: true},
 			item("f", "設定", "", true, u.openSettings),
@@ -127,10 +136,15 @@ func (u *UI) barMenus() []barMenu {
 			edItem("e", "行コメントの切り替え", true),
 			item("e", "クイック フィックス（import を追加）", "Ctrl+.", false, u.quickFix),
 			item("e", "ドキュメントの整形", "Shift+Alt+F", false, u.formatCmd),
+			item("e", "コードの整理（未使用 import・行末の空白）", "", false, u.cleanupCmd),
+			item("e", "ローカル履歴…", "", true, u.showHistory),
+			item("e", "最後の一括置換を元に戻す", "", false, u.undoBatch),
 		}},
 		{"選択", []menuItem{
 			edItem("s", "すべて選択", false),
 			edItem("s", "行を複製", true),
+			item("s", "選択範囲を拡大", "Shift+Alt+→", true, func() { u.cur().ExpandSelection() }),
+			item("s", "選択範囲を縮小", "Shift+Alt+←", false, func() { u.cur().ShrinkSelection() }),
 		}},
 		{"表示", []menuItem{
 			item("v", "検索", "Ctrl+F", false, func() { u.openFind(false) }),
@@ -138,14 +152,24 @@ func (u *UI) barMenus() []barMenu {
 			item("v", "展開する", "Ctrl+Shift+]", false, func() { u.foldCmd(false) }),
 			item("v", "すべて折りたたむ", "", false, func() { u.foldAll(true) }),
 			item("v", "すべて展開する", "", false, func() { u.foldAll(false) }),
-			item("v", "競プロモード", "", true, func() { u.setMode(modeCP) }),
-			item("v", "汎用モード", "", false, func() { u.setMode(modeGen) }),
+			item("v", "問題", "Ctrl+Shift+M", true, u.showProblems),
+			item("v", "次の問題へ", "Alt+F8", false, func() { u.nextProblem(1) }),
+			item("v", "前の問題へ", "Shift+Alt+F8", false, func() { u.nextProblem(-1) }),
+			item("v", "最後の編集位置へ", "", false, u.goLastEdit),
+			item("v", "C# の型ブラウザー…", "", false, u.pickType),
+			item("v", "フォルダー内のシンボルへ移動", "Ctrl+T", false, func() { u.openPalette("#") }),
+			item("v", "タスク一覧（TODO・FIXME）", "", false, u.openTaskList),
+			zenItem,
+			centerItem,
+			item("v", "ズームを大きく", "Ctrl+=", true, func() { u.zoom(1) }),
+			item("v", "ズームを小さく", "Ctrl+-", false, func() { u.zoom(-1) }),
+			item("v", "ズームをもとに戻す", "Ctrl+0", false, func() { u.zoom(0) }),
+			cpMode,
+			genMode,
 			wrapItem,
 			liveItem,
 		}},
 	}
-	menus[3].items[1].check = u.mode == modeCP
-	menus[3].items[2].check = u.mode == modeGen
 	if u.mode == modeGen {
 		lr := item("v", "エディターを左右に分割", "Ctrl+\\", true, func() { u.splitAs(false) })
 		lr.check = u.splitEd.on && !u.S.SplitVert
@@ -156,9 +180,12 @@ func (u *UI) barMenus() []barMenu {
 	if u.mode == modeGen {
 		gd := u.gdbg.active
 		gp := gd && u.gdbg.paused
+		exc := item("r", "例外で停止", "", false, u.toggleStopOnException)
+		exc.check = u.S.StopOnException
 		run := []menuItem{
 			item("r", "デバッグの開始", "F5", false, u.startGenDebug),
 			item("r", "デバッグなしで実行", "Ctrl+F5", false, u.runActiveFile),
+			item("r", "プロセスにアタッチ…", "Ctrl+Alt+P", false, u.attachProcess),
 			item("r", "デバッグの停止", "Shift+F5", false, func() { u.dbgCmd("stop") }),
 			item("r", "続行", "F5", true, func() { u.dbgCmd("continue") }),
 			item("r", "ステップ オーバー", "F10", false, func() { u.dbgCmd("next") }),
@@ -170,6 +197,11 @@ func (u *UI) barMenus() []barMenu {
 					t.ed.ToggleBreakpointAtCaret()
 				}
 			}),
+			item("r", "条件付きブレークポイント…", "", false, func() { u.editBreakpoint("cond") }),
+			item("r", "ログポイント…", "", false, func() { u.editBreakpoint("log") }),
+			item("r", "ヒット回数…", "", false, func() { u.editBreakpoint("hit") }),
+			item("r", "関数ブレークポイント…", "", false, u.pickFuncBreakpoints),
+			exc,
 			item("r", "プロジェクトをビルド", "", true, u.buildProject),
 			item("r", "ビルドタスクを実行（tasks.json）", "Ctrl+Shift+B", false, u.runBuildTask),
 			item("r", "タスクを実行…", "", false, u.pickTaskToRun),
@@ -188,6 +220,9 @@ func (u *UI) barMenus() []barMenu {
 			item("r", "デバッグの開始", "F8", true, func() { u.startDebug(nil) }),
 			item("r", "デバッグの停止", "Shift+F5", false, func() { go u.eng.DebugStop() }),
 			item("r", "ブレークポイントの切り替え", "F9", true, func() { u.ed.ToggleBreakpointAtCaret() }),
+			item("r", "条件付きブレークポイント…", "", false, func() { u.editBreakpoint("cond") }),
+			item("r", "ログポイント…", "", false, func() { u.editBreakpoint("log") }),
+			item("r", "ヒット回数…", "", false, func() { u.editBreakpoint("hit") }),
 		}
 		run[0].off, run[1].off, run[3].off, run[4].off = d, d, d, !d
 		menus = append(menus, barMenu{"実行", run})

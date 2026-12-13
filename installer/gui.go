@@ -10,6 +10,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 
@@ -24,6 +25,7 @@ import (
 	"gioui.org/widget"
 
 	"radgin/theme"
+	"radgin/winassoc"
 )
 
 // ---------------------------------------------------------------- the setup window
@@ -46,8 +48,15 @@ type wizard struct {
 	f         *theme.Fonts
 	uninstall bool
 
-	desktop, menu, launchNow, wipe widget.Bool
-	bMain, bCancel                 widget.Clickable
+	startMenu, desktop, menu, assoc widget.Bool
+	launchNow, openDefaults, wipe   widget.Bool
+	bMain, bCancel                  widget.Clickable
+	bRepair, bUpdate, bRemove       widget.Clickable
+
+	instVer  string // the installed version ("" = not installed)
+	maint    bool   // the first page offers repair / update / uninstall
+	repair   bool   // the options page is a repair (or an update to this setup's version)
+	didAssoc bool   // the file types were registered by this run
 
 	mu     sync.Mutex // the fields below are set by the work
 	page   int
@@ -74,17 +83,20 @@ type updState struct {
 // runGUI shows the setup (or the uninstaller) and returns when it closes.
 func runGUI(uninstall bool) error {
 	g := &wizard{uninstall: uninstall}
-	g.desktop.Value, g.menu.Value, g.launchNow.Value = true, true, true
-	if o := lastOpts(); !uninstall {
-		if _, err := os.Stat(installDir()); err == nil {
-			g.desktop.Value, g.menu.Value = o.desktop, o.menu // an update keeps the earlier choices
+	g.startMenu.Value, g.desktop.Value, g.menu.Value, g.assoc.Value = true, true, true, true
+	g.launchNow.Value, g.openDefaults.Value = true, true
+	if !uninstall {
+		if g.instVer = installedVersion(); g.instVer != "" {
+			o := lastOpts() // already installed: the earlier choices stay
+			g.startMenu.Value, g.desktop.Value, g.menu.Value, g.assoc.Value = o.startMenu, o.desktop, o.menu, o.assoc
+			g.maint = true
 		}
 	}
 	title := appName + " セットアップ"
 	if uninstall {
 		title = appName + " のアンインストール"
 	}
-	return g.run(title, image.Pt(560, 400))
+	return g.run(title, image.Pt(560, 470))
 }
 
 // runUpdateGUI shows the updater: the new version and a button to get it,
@@ -138,6 +150,7 @@ func (g *wizard) set(f func()) {
 }
 
 func (g *wizard) start() {
+	g.didAssoc = g.assoc.Value && !g.uninstall && g.upd == nil
 	g.set(func() { g.page, g.step, g.frac = pgWork, "準備しています", 0 })
 	step := func(s string, frac float32) { g.set(func() { g.step, g.frac = s, frac }) }
 	if u := g.upd; u != nil {
@@ -163,7 +176,8 @@ func (g *wizard) start() {
 		if g.uninstall {
 			failed, err = uninstall(g.wipe.Value, step)
 		} else {
-			err = install(installOpts{desktop: g.desktop.Value, menu: g.menu.Value}, step)
+			err = install(installOpts{startMenu: g.startMenu.Value, desktop: g.desktop.Value,
+				menu: g.menu.Value, assoc: g.assoc.Value}, step)
 		}
 		g.set(func() { g.page, g.err, g.failed = pgDone, err, failed })
 	}()
@@ -176,13 +190,30 @@ func (g *wizard) layout(gtx layout.Context) {
 	if g.bCancel.Clicked(gtx) && page == pgStart {
 		os.Exit(0)
 	}
+	if g.maint && page == pgStart {
+		switch {
+		case g.bRepair.Clicked(gtx):
+			g.maint, g.repair = false, true
+		case g.bUpdate.Clicked(gtx):
+			exec.Command(selfPath(), "/update").Start()
+			os.Exit(0)
+		case g.bRemove.Clicked(gtx):
+			exec.Command(selfPath(), "/uninstall").Start()
+			os.Exit(0)
+		}
+	}
 	if g.bMain.Clicked(gtx) {
 		switch page {
 		case pgStart:
 			g.start()
 		case pgDone:
-			if g.upd == nil && !g.uninstall && err == nil && g.launchNow.Value {
-				startApp()
+			if g.upd == nil && !g.uninstall && err == nil {
+				if g.didAssoc && g.openDefaults.Value {
+					winassoc.OpenDefaultApps()
+				}
+				if g.launchNow.Value {
+					startApp()
+				}
 			}
 			os.Exit(0)
 		}
@@ -215,6 +246,10 @@ func (g *wizard) layout(gtx layout.Context) {
 		title = appName + " の更新"
 		sub = "今の版 " + version
 	}
+	if g.maint || g.repair {
+		title = appName + " のメンテナンス"
+		sub = "入っている版 " + g.instVer + "  ·  このセットアップの版 " + version
+	}
 	tx := pad + gtx.Dp(58)
 	theme.At(gtx, tx, gtx.Dp(20), func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 18, theme.Fg, title)
@@ -232,6 +267,8 @@ func (g *wizard) layout(gtx layout.Context) {
 		switch {
 		case page == pgStart && g.upd != nil:
 			g.updAskPage(gtx)
+		case page == pgStart && g.maint:
+			g.maintPage(gtx)
 		case page == pgStart:
 			g.startPage(gtx)
 		case page == pgWork:
@@ -248,6 +285,10 @@ func (g *wizard) layout(gtx layout.Context) {
 	theme.Fill(gtx, image.Rect(0, fy, size.X, fy+1), theme.Line)
 	label := "インストール"
 	switch {
+	case page == pgStart && g.repair && g.instVer != version:
+		label = "この版にする"
+	case page == pgStart && g.repair:
+		label = "修復"
 	case page == pgStart && g.uninstall:
 		label = "アンインストール"
 	case page == pgStart && g.upd != nil:
@@ -265,6 +306,10 @@ func (g *wizard) layout(gtx layout.Context) {
 	bh := gtx.Dp(34)
 	by := fy + (size.Y-fy-bh)/2
 	x := size.X - pad
+	if page == pgStart && g.maint { // the choices are in the page itself
+		g.button(gtx, &g.bCancel, "閉じる", false, false, x, by)
+		return
+	}
 	x -= g.button(gtx, &g.bMain, label, true, page == pgWork, x, by)
 	if page == pgStart {
 		cancel := "キャンセル"
@@ -409,9 +454,13 @@ func (g *wizard) startPage(gtx layout.Context) {
 			return g.text(gtx, "インストール先: "+installDir(), theme.Fg2)
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, "管理者の権限は要りません。スタートメニューには必ず追加されます。", theme.Fg3)
+			return g.text(gtx, "管理者の権限は要りません。", theme.Fg3)
 		}),
-		layout.Rigid(layout.Spacer{Height: 22}.Layout),
+		layout.Rigid(layout.Spacer{Height: 18}.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.check(gtx, &g.startMenu, "スタートメニューに追加する", "")
+		}),
+		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return g.check(gtx, &g.desktop, "デスクトップにショートカットを作る", "")
 		}),
@@ -419,6 +468,11 @@ func (g *wizard) startPage(gtx layout.Context) {
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return g.check(gtx, &g.menu, "右クリックメニューに「Radgin で開く」を追加する",
 				menuNote())
+		}),
+		layout.Rigid(gap.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.check(gtx, &g.assoc, "コードのファイルを Radgin で開けるようにする",
+				"「このアプリで開く」と「既定のアプリ」に Radgin を出します。Windows の決まりで、既定にするのは最後に設定の画面で選びます（終わったあとに開けます）。")
 		}),
 	)
 }
@@ -480,15 +534,35 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 	}
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.AC, "インストールしました")
+			head := "インストールしました"
+			switch {
+			case g.repair && g.instVer != version:
+				head = "版 " + version + " にしました"
+			case g.repair:
+				head = "修復しました"
+			}
+			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.AC, head)
 		}),
 		layout.Rigid(layout.Spacer{Height: 12}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, "スタートメニューの「"+appName+"」から起動できます。", theme.Fg2)
+			msg := "スタートメニューの「" + appName + "」から起動できます。"
+			if !g.startMenu.Value {
+				msg = "インストール先の " + exeName + " から起動できます。"
+			}
+			return g.text(gtx, msg, theme.Fg2)
 		}),
 		layout.Rigid(layout.Spacer{Height: 22}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return g.check(gtx, &g.launchNow, appName+" を起動する", "")
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if !g.didAssoc {
+				return layout.Dimensions{}
+			}
+			return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return g.check(gtx, &g.openDefaults, "既定のアプリの設定を開く",
+					"Windows の設定が開くので、コードの種類ごとに Radgin を選んでください。")
+			})
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			if len(notes) == 0 {
@@ -507,4 +581,54 @@ func menuNote() string {
 		return "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます。Windows 11 の最初のメニューに出すため、初めてのときだけ管理者の確認（Radgin の証明書を信頼する）が出ます。"
 	}
 	return "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます（Windows 11 では「その他のオプションを確認」の中）。"
+}
+
+// maintPage is the first page when Radgin is already installed: what to do.
+func (g *wizard) maintPage(gtx layout.Context) {
+	repairNote := "今の版（" + g.instVer + "）を入れ直します。壊れたとき、ショートカットや右クリックメニューを直したいときに。"
+	repair := "修復"
+	if g.instVer != version {
+		repair = "この版（" + version + "）にする"
+		repairNote = "このセットアップの版に入れ替えます（入っている版は " + g.instVer + "）。選んだ項目は次の画面で変えられます。"
+	}
+	gap := layout.Spacer{Height: 10}
+	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.text(gtx, appName+" はこのパソコンに入っています。何をしますか。", theme.Fg2)
+		}),
+		layout.Rigid(layout.Spacer{Height: 16}.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return g.choice(gtx, &g.bRepair, repair, repairNote) }),
+		layout.Rigid(gap.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.choice(gtx, &g.bUpdate, "更新を確認", "GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。")
+		}),
+		layout.Rigid(gap.Layout),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return g.choice(gtx, &g.bRemove, "アンインストール", "アプリ、ショートカット、右クリックメニュー、ファイルの種類の登録を取り除きます。設定を残すか消すかは次の画面で選びます。")
+		}),
+	)
+}
+
+// choice is a big clickable row: a title and what it does.
+func (g *wizard) choice(gtx layout.Context, c *widget.Clickable, title, note string) layout.Dimensions {
+	h := gtx.Dp(64)
+	gtx.Constraints = layout.Exact(image.Pt(gtx.Constraints.Max.X, h))
+	return c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		r := image.Rect(0, 0, gtx.Constraints.Max.X, h)
+		bg := theme.Bg3
+		if c.Hovered() {
+			bg = lighten(bg)
+		}
+		theme.FillRound(gtx, r, gtx.Dp(5), bg)
+		theme.StrokeRound(gtx, r, gtx.Dp(5), 1, theme.Line2)
+		pointer.CursorPointer.Add(gtx.Ops)
+		theme.At(gtx, gtx.Dp(14), gtx.Dp(7), func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 14, theme.Fg, title)
+		})
+		theme.At(gtx, gtx.Dp(14), gtx.Dp(28), func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Max.X -= gtx.Dp(28)
+			return theme.WrapLabel(gtx, g.f.Shaper, g.f.UI, 11.5, theme.Fg3, note)
+		})
+		return layout.Dimensions{Size: r.Size()}
+	})
 }

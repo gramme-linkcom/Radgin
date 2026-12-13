@@ -40,11 +40,14 @@ type jdbAdapter struct {
 	lines   []string      // what it has answered so far
 	stop    string        // a stop seen; reported at the next thread prompt
 	stopTxt string
-	ready   chan struct{}       // jdb has attached
-	started bool                // "VM Started" seen
-	frame   int                 // jdb's current frame (1 = the top)
-	refs    []jdbRef            // variablesReference-1 -> what it shows
-	bps     map[string][]string // file -> "Cls:line" set in jdb
+	ready   chan struct{}          // jdb has attached
+	started bool                   // "VM Started" seen
+	frame   int                    // jdb's current frame (1 = the top)
+	refs    []jdbRef               // variablesReference-1 -> what it shows
+	bps     map[string][]string    // file -> "Cls:line" set in jdb
+	specs   map[string]core.BPSpec // "Cls:line" -> condition, hit count, log message
+	hits    map[string]int         // "Cls:line" -> how often it was reached with the condition true
+	hitText string                 // the "Breakpoint hit:" line of the stop being reported
 
 	done   chan struct{}
 	queue  chan func()
@@ -63,7 +66,7 @@ func newJDBAdapter() io.ReadWriteCloser {
 	a2cR, a2cW := io.Pipe()
 	client := &pipeEnd{Reader: a2cR, Writer: c2aW, closers: []io.Closer{c2aW, a2cR}}
 	adapter := &pipeEnd{Reader: c2aR, Writer: a2cW, closers: []io.Closer{c2aR, a2cW}}
-	j := &jdbAdapter{bps: map[string][]string{}, ready: make(chan struct{}), done: make(chan struct{}),
+	j := &jdbAdapter{bps: map[string][]string{}, specs: map[string]core.BPSpec{}, hits: map[string]int{}, ready: make(chan struct{}), done: make(chan struct{}),
 		queue: make(chan func(), 64), frame: 1}
 	go func() {
 		for {
@@ -168,7 +171,7 @@ func (j *jdbAdapter) line(s string) {
 	case strings.HasPrefix(s, "VM Started"):
 		j.started = true
 	case strings.HasPrefix(s, "Breakpoint hit:"):
-		j.stop, j.stopTxt = "breakpoint", ""
+		j.stop, j.stopTxt, j.hitText = "breakpoint", "", s
 	case strings.HasPrefix(s, "Step completed:"):
 		j.stop, j.stopTxt = "step", ""
 	case strings.HasPrefix(s, "Exception occurred:"):
@@ -204,6 +207,18 @@ func (j *jdbAdapter) prompt(thread bool) {
 		j.stop, j.stopTxt = "", ""
 		j.frame = 1
 		j.refs = nil
+		if why == "breakpoint" {
+			if key, spec, has := j.specOfHit(j.hitText); has {
+				// a breakpoint with a condition, a hit count or a log message:
+				// jdb cannot have them, so look here and go on if it is not for us
+				go j.conditional(key, spec)
+				if j.wait != nil {
+					j.wait <- j.lines
+					j.wait, j.lines = nil, nil
+				}
+				return
+			}
+		}
 		go j.event("stopped", map[string]any{"reason": why, "threadId": 1, "allThreadsStopped": true, "text": txt})
 	}
 	if j.wait != nil {
@@ -472,6 +487,8 @@ func (j *jdbAdapter) request(m *Message) {
 			cls := javaClass(path)
 			for _, b := range j.bps[path] {
 				j.cmd("clear " + b)
+				delete(j.specs, b)
+				delete(j.hits, b)
 			}
 			j.bps[path] = nil
 			res := []map[string]any{}
@@ -484,6 +501,15 @@ func (j *jdbAdapter) request(m *Message) {
 					v := err == nil && jdbError(ls) == ""
 					if v {
 						j.bps[path] = append(j.bps[path], at)
+						var sp core.BPSpec
+						sp.Cond, _ = bm["condition"].(string)
+						sp.Hit, _ = bm["hitCondition"].(string)
+						sp.Log, _ = bm["logMessage"].(string)
+						if !sp.Plain() {
+							j.mu.Lock()
+							j.specs[at] = sp
+							j.mu.Unlock()
+						}
 					}
 					res = append(res, map[string]any{"verified": v, "line": int(l)})
 				}
@@ -781,4 +807,94 @@ func (j *jdbAdapter) kill() {
 		j.exited.Do(func() { j.event("terminated", map[string]any{}) })
 		j.dap.close()
 	})
+}
+
+// ---------------------------------------------------------------- conditions, hit counts and log messages
+//
+// jdb's "stop at" takes none of these, so the adapter does them: when jdb
+// stops at such a breakpoint the adapter looks (in the background, as the
+// reader must go on), and either reports the stop or resumes without anyone
+// noticing. The condition is evaluated before the hit is counted, as in gdb.
+
+var jdbHitRe = regexp.MustCompile(`,\s*([\w$.]+)\.[\w$<>]+\(.*?\),\s*line=(\d+)`)
+
+// specOfHit finds the breakpoint a "Breakpoint hit:" line is about. j.mu is held.
+func (j *jdbAdapter) specOfHit(hit string) (string, core.BPSpec, bool) {
+	m := jdbHitRe.FindStringSubmatch(hit)
+	if m == nil {
+		return "", core.BPSpec{}, false
+	}
+	cls, line := m[1], m[2]
+	for key, sp := range j.specs {
+		c, l, _ := strings.Cut(key, ":")
+		if l == line && (c == cls || strings.HasPrefix(cls, c+"$")) {
+			return key, sp, true
+		}
+	}
+	return "", core.BPSpec{}, false
+}
+
+// evalValue is the value jdb prints for an expression ("" and an error when
+// it cannot).
+func (j *jdbAdapter) evalValue(expr string) (string, error) {
+	ls, err := j.cmd("print " + expr)
+	if err == nil {
+		if e := jdbError(ls); e != "" {
+			err = errors.New(e)
+		}
+	}
+	if err != nil {
+		return "", err
+	}
+	res := strings.TrimSpace(strings.Join(ls, "\n"))
+	if i := strings.LastIndex(res, " = "); i >= 0 {
+		res = res[i+3:]
+	}
+	return res, nil
+}
+
+// conditional decides, at a stop on a breakpoint with extras, whether it is a
+// stop for the user. It runs outside the reader.
+func (j *jdbAdapter) conditional(key string, sp core.BPSpec) {
+	stop := func() {
+		j.event("stopped", map[string]any{"reason": "breakpoint", "threadId": 1, "allThreadsStopped": true})
+	}
+	resume := func() {
+		if _, err := j.cmd("cont"); err != nil {
+			stop()
+		}
+	}
+	if c := strings.TrimSpace(sp.Cond); c != "" {
+		v, err := j.evalValue(c)
+		if err != nil { // an expression that cannot be evaluated is worth a look
+			j.event("output", map[string]any{"category": "console", "output": "条件「" + c + "」を評価できません: " + err.Error() + "\n"})
+			stop()
+			return
+		}
+		if v != "true" && v != "1" {
+			resume()
+			return
+		}
+	}
+	j.mu.Lock()
+	j.hits[key]++
+	n := j.hits[key]
+	j.mu.Unlock()
+	if skip, ok := sp.HitSkip(); ok && n <= skip {
+		resume()
+		return
+	}
+	if msg := strings.TrimSpace(sp.Log); msg != "" {
+		text := core.RenderLog(msg, func(expr string) string {
+			v, err := j.evalValue(expr)
+			if err != nil {
+				return "<" + err.Error() + ">"
+			}
+			return v
+		})
+		j.event("output", map[string]any{"category": "console", "output": text + "\n"})
+		resume()
+		return
+	}
+	stop()
 }

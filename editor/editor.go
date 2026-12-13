@@ -90,6 +90,14 @@ type CodeEditor struct {
 	NoAutoImport bool
 	// NoSticky: the lines of the blocks scrolled out of sight are not pinned at the top.
 	NoSticky bool
+	// BracketColors colours matching brackets by depth, IndentGuides draws
+	// the vertical lines of the indent levels, RefLens writes a count of
+	// references after each definition (all off until the app sets them).
+	BracketColors, IndentGuides, RefLens bool
+	// OnZoom is called with +1 or -1 for Ctrl + wheel; OnRefs asks the app
+	// for the references of the name at the caret (a count was pressed).
+	OnZoom func(dir int)
+	OnRefs func()
 	// Minimap shows the whole file in miniature at the right
 	Minimap bool
 	// Wrap draws long lines on several rows (wrap.go)
@@ -114,10 +122,26 @@ type CodeEditor struct {
 	lineH    int
 	textH    int
 
-	bps       map[int]bool // 0-based line
-	debugLine int          // 0-based, -1 none
-	diags     []diagLine
-	tools     []toolMarks // external checkers' marks, below the compiler's
+	bps               map[int]bool   // 0-based line
+	bpInfo            map[int]BPInfo // 0-based line: conditions, hit counts, log messages
+	expHist           [][2]int       // selections before each ExpandSelection
+	expLast           [2]int         // the selection the last expansion made
+	lastEditAt        int            // where the text last changed
+	lastEditStamp     int64          // when (editClock)
+	probSeen, probGot map[int]bool   // scratch for eachProblem
+	muteUntil         time.Time      // typed text is dropped until then (see MuteText)
+	brDepth           []int16        // bracket depth at the start of each line (appearance.go)
+	brLine            []rune
+	brSpans           []span
+	guideVer, guideW  int
+	lens              map[string]int // references by definition name
+	lensVer           int
+	lensLine          []rune
+	lensRects         []lensRect
+	lastEditTime      time.Time
+	debugLine         int // 0-based, -1 none
+	diags             []diagLine
+	tools             []toolMarks // external checkers' marks, below the compiler's
 
 	composition key.Range
 	click       gesture.Click
@@ -279,9 +303,12 @@ func (e *CodeEditor) SetBuffer(b *Buffer) {
 }
 
 func (e *CodeEditor) resetDoc() {
+	e.brDepth, e.lens, e.guideW = nil, nil, 0
+	e.expHist, e.lastEditStamp = nil, 0
 	e.lexInc = false
 	e.anchor = e.caret
 	e.bps = map[int]bool{}
+	e.bpInfo = nil
 	e.diags, e.tools = nil, nil
 	e.lint, e.sense, e.lintVer = nil, nil, -1
 	e.debugLine = -1
@@ -307,6 +334,7 @@ func (e *CodeEditor) Breakpoints() []int {
 
 func (e *CodeEditor) SetBreakpoints(lines []int) {
 	e.bps = map[int]bool{}
+	e.bpInfo = nil
 	for _, l := range lines {
 		if l >= 1 && l <= e.Buf.lineCount() {
 			e.bps[l-1] = true
@@ -325,6 +353,7 @@ func (e *CodeEditor) toggleBP(line int) {
 		e.bps[line] = true
 	} else {
 		delete(e.bps, line)
+		delete(e.bpInfo, line)
 	}
 	if e.OnBreakpoint != nil {
 		e.OnBreakpoint(line+1, on)

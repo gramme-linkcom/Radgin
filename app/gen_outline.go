@@ -55,6 +55,7 @@ func (u *UI) symbolItems() []palItem {
 	for _, s := range ed.Symbols() {
 		s := s
 		out = append(out, palItem{label: strings.Repeat("  ", s.Depth) + s.Name, detail: s.Kind, run: func(layout.Context) {
+			u.pushJump()
 			ed.JumpTo(s.Line, 0)
 		}})
 	}

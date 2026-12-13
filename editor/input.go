@@ -5,6 +5,7 @@ import (
 	"io"
 	"sort"
 	"strings"
+	"time"
 
 	"gioui.org/f32"
 	"gioui.org/gesture"
@@ -103,7 +104,7 @@ func (e *CodeEditor) update(gtx layout.Context) {
 			}
 			continue
 		}
-		if e.clickPill(image.Pt(int(ev.Position.X), int(ev.Position.Y))) {
+		if e.clickPill(image.Pt(int(ev.Position.X), int(ev.Position.Y))) || e.clickLens(image.Pt(int(ev.Position.X), int(ev.Position.Y))) {
 			continue
 		}
 		off := e.offsetAt(ev.Position)
@@ -150,8 +151,14 @@ func (e *CodeEditor) update(gtx layout.Context) {
 		maxScroll, e.scrollY = 0, 0
 	}
 	d := e.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Vertical,
-		pointer.ScrollRange{}, pointer.ScrollRange{Min: -int(e.scrollY), Max: int(maxScroll - e.scrollY)})
-	if d != 0 {
+		pointer.ScrollRange{}, e.scrollRange(maxScroll))
+	if d != 0 && e.scroll.Mods().Contain(key.ModShortcut) && e.OnZoom != nil {
+		if d < 0 {
+			e.OnZoom(1)
+		} else {
+			e.OnZoom(-1)
+		}
+	} else if d != 0 {
 		e.scrollY = min(max(e.scrollY+float64(d), 0), maxScroll)
 		e.closeComp()
 		e.hov.reset()
@@ -173,6 +180,8 @@ func (e *CodeEditor) update(gtx layout.Context) {
 		key.Filter{Focus: e, Name: key.NamePageDown, Optional: key.ModShift},
 		key.Filter{Focus: e, Name: key.NameLeftArrow, Optional: sc},
 		key.Filter{Focus: e, Name: key.NameRightArrow, Optional: sc},
+		key.Filter{Focus: e, Name: key.NameLeftArrow, Required: key.ModShift | key.ModAlt},
+		key.Filter{Focus: e, Name: key.NameRightArrow, Required: key.ModShift | key.ModAlt},
 		key.Filter{Focus: e, Name: key.NameUpArrow, Optional: sc | key.ModAlt},
 		key.Filter{Focus: e, Name: key.NameDownArrow, Optional: sc | key.ModAlt},
 		key.Filter{Focus: e, Name: "L", Required: key.ModShortcut | key.ModShift},
@@ -254,7 +263,14 @@ func (e *CodeEditor) update(gtx layout.Context) {
 	}
 }
 
+// MuteText drops the typed text of the next d: a key that was taken as a
+// shortcut (the Z of Ctrl+K Z) still arrives as a letter from the system.
+func (e *CodeEditor) MuteText(d time.Duration) { e.muteUntil = time.Now().Add(d) }
+
 func (e *CodeEditor) onEdit(ev key.EditEvent) {
+	if time.Now().Before(e.muteUntil) {
+		return
+	}
 	if len(e.extra) > 0 && !e.inMulti && e.composition.Start < 0 {
 		e.multiType(ev.Text)
 		return
@@ -313,6 +329,16 @@ func (e *CodeEditor) command(gtx layout.Context, k key.Event) {
 			e.addCaretLine(1)
 		}
 		return
+	}
+	if k.Modifiers.Contain(key.ModAlt) && k.Modifiers.Contain(key.ModShift) && !k.Modifiers.Contain(key.ModShortcut) {
+		switch k.Name {
+		case key.NameRightArrow:
+			e.ExpandSelection()
+			return
+		case key.NameLeftArrow:
+			e.ShrinkSelection()
+			return
+		}
 	}
 	if k.Name == "L" {
 		e.selectAllMatches()

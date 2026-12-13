@@ -84,6 +84,12 @@ type Settings struct {
 	FormatOnSave bool `json:"formatOnSave,omitempty"`
 	// NoSticky turns off the pinned block headers at the top of the editor.
 	NoSticky bool `json:"noSticky,omitempty"`
+	// NoBracketColors, NoIndentGuides and NoRefLens turn off the coloured
+	// bracket pairs, the vertical indent lines and the reference counts
+	// shown after definitions.
+	NoBracketColors bool `json:"noBracketColors,omitempty"`
+	NoIndentGuides  bool `json:"noIndentGuides,omitempty"`
+	NoRefLens       bool `json:"noRefLens,omitempty"`
 	// SmoothFrames draws as often as the display refreshes (off: at most 60
 	// frames a second, which halves the GPU's work on a 120–144 Hz display).
 	SmoothFrames bool `json:"smoothFrames,omitempty"`

@@ -44,6 +44,12 @@ func (u *UI) genBody(gtx layout.Context) layout.Dimensions {
 		}
 		return u.treeSplitter(gtx)
 	}
+	if u.zen { // only the code
+		if len(g.tabs) == 0 {
+			return u.genWelcome(gtx)
+		}
+		return u.splitArea(gtx)
+	}
 	return layout.Flex{}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			d := u.activityBar(gtx)

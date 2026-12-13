@@ -139,20 +139,36 @@ func (u *UI) startGenDebug() {
 	}
 	file := t.path
 	bps := u.allBreakpoints()
+	opt, cfgName := u.launchOptions(lang, file)
+	opt.BP, opt.Funcs, opt.Exceptions = u.allBreakpointSpecs(), u.S.FuncBPs, u.S.StopOnException
+	u.resetDebugView()
+	u.dbgLog("console", "▶ "+filepath.Base(file)+" をデバッグします\n")
+	if cfgName != "" {
+		u.dbgLog("console", "  launch.json の「"+cfgName+"」の設定（引数・作業フォルダー・環境変数）で起動します\n")
+	}
+	u.beginSession(func(setup func(*dap.Session)) (*dap.Session, error) {
+		return dap.StartWith(file, py, bps, opt, setup)
+	})
+}
+
+// resetDebugView clears the state and the console and opens the debug view for a new session.
+func (u *UI) resetDebugView() {
+	d := &u.gdbg
 	*d = genDebug{starting: true, status: "デバッグを開始しています…", console: nil}
 	d.conList.Axis = layout.Vertical
 	d.sideList.Axis = layout.Vertical
 	u.showSide(sideDebug)
 	u.term.open = true
 	u.bottomTab = bottomDebug
-	opt, cfgName := u.launchOptions(lang, file)
-	u.dbgLog("console", "▶ "+filepath.Base(file)+" をデバッグします\n")
-	if cfgName != "" {
-		u.dbgLog("console", "  launch.json の「"+cfgName+"」の設定（引数・作業フォルダー・環境変数）で起動します\n")
-	}
+}
+
+// beginSession runs start in the background (it launches or attaches) and
+// takes the finished session over.
+func (u *UI) beginSession(start func(setup func(*dap.Session)) (*dap.Session, error)) {
+	d := &u.gdbg
 	u.status("デバッグを開始しています…", msgNormal)
 	go func() {
-		s, err := dap.StartWith(file, py, bps, opt, func(s *dap.Session) {
+		s, err := start(func(s *dap.Session) {
 			s.OnStopped = func(th int, reason, text string) { u.post(func() { u.dbgStopped(s, th, reason, text) }) }
 			s.OnCont = func() { u.post(func() { u.dbgRunning(s) }) }
 			s.OnOutput = func(cat, text string) { u.post(func() { u.dbgLog(cat, text) }) }

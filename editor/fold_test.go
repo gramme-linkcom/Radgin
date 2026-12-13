@@ -200,3 +200,35 @@ func TestReplaceTextTellsTheApp(t *testing.T) {
 		t.Error("called for no change")
 	}
 }
+
+func TestBreakpointInfo(t *testing.T) {
+	e := newTestEditor("a\nb\nc\nd\n")
+	calls := 0
+	e.OnBreakpoint = func(int, bool) { calls++ }
+	e.SetBreakpointInfo(3, BPInfo{Cond: "i == 2"})
+	if lines := e.Breakpoints(); len(lines) != 1 || lines[0] != 3 || calls != 1 {
+		t.Fatalf("breakpoints %v, calls %d", lines, calls)
+	}
+	if b, ok := e.BreakpointInfoAt(3); !ok || b.Cond != "i == 2" {
+		t.Fatalf("info %+v %v", b, ok)
+	}
+	// the extras move with their line
+	e.apply(0, 0, []rune("x\n"))
+	if m := e.BreakpointInfos(); m[4].Cond != "i == 2" || len(m) != 1 {
+		t.Errorf("after an inserted line: %v", m)
+	}
+	// plain info clears; removing the breakpoint removes the extras
+	e.SetBreakpointInfo(4, BPInfo{})
+	if len(e.BreakpointInfos()) != 0 || len(e.Breakpoints()) != 1 {
+		t.Error("plain should keep the breakpoint but drop the extras")
+	}
+	e.SetBreakpointInfo(4, BPInfo{Log: "i = {i}"})
+	e.toggleBP(3)
+	if len(e.BreakpointInfos()) != 0 || len(e.Breakpoints()) != 0 {
+		t.Error("toggling off should drop everything")
+	}
+	e.SetBreakpointInfo(99, BPInfo{Cond: "x"}) // out of range: ignored
+	if len(e.Breakpoints()) != 0 {
+		t.Error("out of range line")
+	}
+}

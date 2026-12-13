@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"path/filepath"
 	"strings"
@@ -22,6 +23,7 @@ const (
 	bottomDebug
 	bottomChart
 	bottomLog
+	bottomProblems
 )
 
 // bottomSplitter is the bar above the panel; dragging it sets the height.
@@ -93,7 +95,7 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		tp.shellMenu = !tp.shellMenu
 	}
 	for u.bottomTabBtns == nil {
-		u.bottomTabBtns = make([]widget.Clickable, 4)
+		u.bottomTabBtns = make([]widget.Clickable, 5)
 	}
 	for i := range u.bottomTabBtns {
 		if u.bottomTabBtns[i].Clicked(gtx) {
@@ -129,6 +131,14 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 					t = "ログ ●" // something new
 				}
 				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomLog], t, u.bottomTab == bottomLog)
+			}),
+			hspace(4),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				t := "問題"
+				if e, w := u.problemCounts(); e+w > 0 {
+					t = fmt.Sprintf("問題 %d", e+w)
+				}
+				return u.panelTabBtn(gtx, &u.bottomTabBtns[bottomProblems], t, u.bottomTab == bottomProblems)
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
@@ -182,6 +192,8 @@ func (u *UI) bottomPanel(gtx layout.Context) layout.Dimensions {
 		u.logChart(gtx)
 	} else if u.bottomTab == bottomLog {
 		u.logBody(gtx)
+	} else if u.bottomTab == bottomProblems {
+		u.problemsBody(gtx)
 	} else {
 		u.terminalBody(gtx)
 	}

@@ -64,6 +64,11 @@ Go + Gio で作った C++ 競プロ用デスクトップエディタ。UI は HT
 - **検索・置換** — Ctrl+F / Ctrl+H。大文字小文字の区別切替、すべて置換は1回で元に戻せる
 - **ステップ実行デバッグ** — gdb/MI 連携。ブレークポイント、ステップオーバー/イン/アウト、続行、一時停止、
   ローカル変数（`vector` / `string` / `vector<vector<>>` を見やすく整形、変化した値を強調）、ウォッチ式、コールスタック
+- **ブレークポイントの種類** — 行番号の横の点を、メニュー「実行」やコマンドパレットから「条件付きブレークポイント…」「ログポイント…」「ヒット回数…」に変えられる（条件は gdb・debugpy・Delve が判定、ログポイントは止まらずに `{式}` を埋めたメッセージを出して続行。Java の jdb は条件を持てないので、止まるたびにアダプターが式を評価し、偽・ヒット回数に満たない時は黙って再開する。ヒット回数の「5」は 5 回目以降。gdb・jdb・Delve は実機で確かめた。debugpy は未検証）。「関数ブレークポイント…」は関数名で止め、「例外で停止」は C++ の throw（gdb の catch throw。実機で確認）と Python の例外（debugpy の `raised`・`uncaught`。未検証）で止まる。競プロモードの条件は保存され、汎用モードの条件はそのセッションだけ
+- **プロセスにアタッチ（Ctrl+Alt+P、メニュー「実行」）** — 種類（C/C++ は gdb、Go は Delve）を選び、実行中のプロセス一覧（名前・PID で絞り込み）から選ぶと、通常のデバッグと同じようにブレークポイント・一時停止・ステップ・変数が使える。Shift+F5 は相手を終了させずに切り離す（gdb の detach、Delve は terminate しない）。対象にデバッグ情報（-g）が要る。Python（debugpy）と Java は未対応（debugpy は対象側に debugpy が要り、確かめられないため）
+- **移動・問題・検索の補助（汎用モード中心）** — Alt+→（Alt+← の逆）、最後の編集位置へ（Ctrl+K Q）、Alt+F8 / Shift+Alt+F8 で次・前の問題へ、Ctrl+Shift+M で問題パネル（開いているファイルの診断を一覧）、ステータスバーにエラーと警告の数。Ctrl+T でフォルダー内の関数・クラスを探して開く（探すときに読むだけで常駐しない。パレットを閉じると捨てる）、「タスク一覧（TODO・FIXME）」はフォルダー全体の検索を使う
+- **エディターの見た目と操作** — 括弧の入れ子を 3 色に塗り分け、インデント ガイド（縦線）、定義の行の右端に「N 個の参照」（押すと参照の一覧。どれも設定でオフにできる）。Shift+Alt+→/← で選択範囲を単語→括弧の中→括弧ごと→行→全体と広げ・縮める。Zen モード（Ctrl+K Z、Esc で戻る）、エディターを中央に寄せる、Ctrl+ホイール・Ctrl+「+」/ Ctrl+「-」でズーム（文字の大きさを変えて保存。ステータスバーに % を表示）
+- **ローカル履歴・一括操作** — 保存のたびに版を残し（1 ファイル 40 件・60 日・1 MB まで、キャッシュに保存）、「ローカル履歴…」で差分を見たり戻したりできる。フォルダー全体の置換は、置換前の内容を残しておいて「最後の一括置換を元に戻す」で戻せる（置換のあとに変えたファイルは触らない）。「コードの整理」は、使われていない import（Python・Go・Java の安全な範囲）と行末の空白を消して整形まで一度にする。C# では DLL の名前空間と型を一覧して定義を開く「型ブラウザー」
 - **入力補完（内蔵・常駐プロセスなし）** — 標準ライブラリの全シンボル表（約 2000 の関数・クラス、主要コンテナ 30 種の全メンバ）を exe に埋め込み済み。`.` / `->` で STL・自作 struct のメンバを型付きで表示（`g[0][1].`、`it->`、range-for、`lower_bound(...)` / `max(a, b)` / `make_pair` の結果、`vector<int>::iterator` も推論）。メソッドは引数欄つきで挿入、`sort` などの関数も同様
 - **マウスを乗せると説明** — 変数なら型と構造体のメンバ一覧、関数ならシグネチャ（オーバーロード全部）、STL なら使い方・計算量・注意点（例: `set` に `lower_bound(s.begin(), …)` は O(N) になる）を表示
 - **配列のメモリ見積もり** — 配列・`vector` の変数にマウスを乗せると消費メモリを表示（例: `int dp[5005][5005]` → 約 95.4 MB）。`const int N = 2e5 + 5;` や `#define` の定数、`vector<vector<ll>>(n, vector<ll>(m))` も計算。1 GB を超えると警告
@@ -98,7 +103,14 @@ Go + Gio で作った C++ 競プロ用デスクトップエディタ。UI は HT
 | Ctrl+N / O / S | 新規 / 開く / 保存 |
 | Ctrl+F / Ctrl+H | 検索 / 置換（F3 / Shift+F3 で次 / 前） |
 | Ctrl+Shift+C | 提出用コピー |
-| F12 / Ctrl+クリック | 定義へ移動（汎用モードで言語サーバーを使う時。Alt+← で戻る） |
+| F12 / Ctrl+クリック | 定義へ移動（汎用モードで言語サーバーを使う時。Alt+← で戻る、Alt+→ で進む） |
+| Alt+F8 / Shift+Alt+F8 | 次の問題 / 前の問題へ（F8 はデバッグ開始のまま） |
+| Ctrl+Shift+M | 問題パネル |
+| Ctrl+T | フォルダー内の関数・クラスへ移動 |
+| Shift+Alt+→ / ← | 選択範囲を広げる / 縮める |
+| Ctrl+K Z / Ctrl+K Q | Zen モード / 最後の編集位置へ |
+| Ctrl+Alt+P | プロセスにアタッチ（汎用モード） |
+| Ctrl+= / Ctrl+- / Ctrl+0 / Ctrl+ホイール | ズーム（文字の大きさ） |
 
 ## 必要なもの
 - `g++` と `gdb` が PATH 上にあること（w64devkit / MSYS2 等）。設定画面でパス変更可
@@ -115,6 +127,8 @@ go test ./...      # エディタ・バックエンドのテスト（NET=1 で A
 
 `app/version.go` の `appVersion`（と `winres/app.rc` の版。直したら `go generate ./app`）を上げて main に push すると、GitHub Actions（`.github/workflows/release.yml`）がテストとビルドをして、タグ `v<版>` と Release（`RadginSetup.exe` と `radgin.exe`）を作ります。版が変わっていない push ではビルドだけします。Radgin の更新確認（ヘルプ > 更新を確認）は、この Release の `RadginSetup.exe` を見ます。
 
+インストーラー（`RadginSetup.exe`）は、すでに Radgin が入っていると「修復（またはこの版にする）・更新を確認・アンインストール」の選択画面を出す。インストールの選択肢は、スタートメニュー・デスクトップのショートカット・右クリックメニュー・「コードのファイルを Radgin で開けるようにする」。最後の項目は、Radgin を「このアプリで開く」と「既定のアプリ」の候補（C/C++・Python・Go・Rust・Java・C#・JS/TS・JSON・Markdown などの種類）に登録し、終わったあとに Windows の「既定のアプリ」の設定を開く。Windows の仕様で、既定にするのは設定の画面で本人が選ぶ（プログラムからは変えられない）。同じ登録は、本体のファイルメニュー「既定のアプリに設定…」からもできる（`winassoc/` をインストーラーと本体で共用）。
+
 Windows 11 の右クリックメニューの最初の一覧に「Radgin で開く」を出す部品（`installer/shellext/`：DLL と署名付きの sparse パッケージ）は、自己署名の証明書 `CN=Radgin` で署名します。鍵は最初に一度だけ `installer\shellext\new-key.ps1` で作り、リポジトリの Secrets（`RADGIN_SIGN_PFX` と `RADGIN_SIGN_PASSWORD`）に入れます（`gh` が必要。PC には残りません）。鍵がないビルドでは、この部品は入らず、「その他のオプションを確認」の中だけに出ます。インストール時は、初回だけ証明書を信頼するための管理者の確認（UAC）が出ます。
 
 補完用の標準ライブラリ表 `cxx/stddb.json.gz` は `go run cxx/gen/gen.go` で作り直せます（このときだけ clangd が必要。ユーザー側には不要）。
@@ -126,15 +140,16 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 | 場所 | 中身 |
 |---|---|
 | `app/` | アプリ本体（`package main`）。ファイル名の接頭辞で役割が分かります（下表） |
-| `installer/` | インストーラ兼アンインストーラ（GUI。`installer/build.bat` で `bin/RadginSetup.exe` を作る）。`shellext/` は Windows 11 の右クリックメニュー用の DLL とパッケージ |
-| `editor/` | コードエディタ部品（`editor.go` は公開する操作、描画と配置は `editor_layout.go`）：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`）、ミニマップ（`minimap.go`）、折り返し（`wrap.go`）、コードの折りたたみ（`fold.go`・`fold_draw.go`）、スティッキー スクロール（`sticky.go`）、全体の差し替え（`format.go`）、import の自動追加（`autoimport.go`）、Markdown のライブ表示（`livemd.go`） |
+| `winassoc/` | 「このアプリで開く」と「既定のアプリ」への登録（インストーラーと本体が使う） |
+| `installer/` | インストーラ・修復・更新・アンインストーラ（GUI。`installer/build.bat` で `bin/RadginSetup.exe` を作る）。`shellext/` は Windows 11 の右クリックメニュー用の DLL とパッケージ |
+| `editor/` | コードエディタ部品（`editor.go` は公開する操作、描画と配置は `editor_layout.go`）：バッファ、編集、入力、補完、ホバー、検索、言語定義、巨大ファイル、アウトライン（`outline.go`）、名前の変更（`rename.go`）、マルチカーソル（`multi.go`）、ミニマップ（`minimap.go`）、折り返し（`wrap.go`）、コードの折りたたみ（`fold.go`・`fold_draw.go`）、スティッキー スクロール（`sticky.go`）、全体の差し替え（`format.go`）、import の自動追加（`autoimport.go`）、Markdown のライブ表示（`livemd.go`）、ブレークポイントの条件（`bpinfo.go`）、選択範囲の拡大縮小（`expand.go`）、問題の一覧と最後の編集位置（`problems.go`）、括弧の色分け・インデント ガイド・参照の数（`appearance.go`） |
 | `theme/` | 色・描画ヘルパー・アイコン・フォント読み込み |
-| `core/` | コンパイル・判定・AtCoder・gdb/MI デバッガ・設定・ファイルのメモリマップ・外部チェッカーの表と実行・言語サーバー（LSP）のクライアントとサーバーの表・計算量の目安（`complexity.go`）・難易度と苦手記録（`problems.go`）・スニペット集（`snippetlib.go`）・ドキュメントの整形（`format.go`） |
+| `core/` | コンパイル・判定・AtCoder・gdb/MI デバッガ・設定・ファイルのメモリマップ・外部チェッカーの表と実行・言語サーバー（LSP）のクライアントとサーバーの表・計算量の目安（`complexity.go`）・難易度と苦手記録（`problems.go`）・スニペット集（`snippetlib.go`）・ドキュメントの整形（`format.go`）・ブレークポイントの条件とログポイントの書式（`bpspec.go`）・コードの整理（`cleanup.go`） |
 | `cxx/` | C++ の補完・ホバー・シグネチャ用の解析 |
 | `sense/` | C/C++ 以外の補完・ホバー・Lint（`imports.go` は全言語の import の追加）：字句解析、スコープと定義の解析、型の推定、標準ライブラリの辞書、ホバーの情報（`hover.go`）、配列のメモリ見積もり（`memory*.go`、言語ごとに分けてある）。言語ごとの解析は `brace*.go`（波括弧の言語）など。C# の DLL の中身を補完・ホバー・定義ジャンプに出す部分は `dotnet_*.go`（`meta` が DLL の読み取り、`index` が DLL ごとの索引、`section` が型を辞書の形にする処理、`msbuild`・`refs`・`proj` が .csproj と参照の解決、`native*` が DllImport の関数、`stub`・`doc` が定義の書き出しと XML の説明）、定義へ移動は `definition.go` |
 | `term/` | 統合ターミナル：VT エミュレータと ConPTY |
 | `jupyter/` | Jupyter カーネル（ZeroMQ）、`.ipynb` の読み書き、Python 環境の検出、リモートの Jupyter サーバー（`remote.go`、WebSocket は `ws.go`） |
-| `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） / jdb（Java。`jdb.go` でテキスト→DAP 変換。javac -g でコンパイルし、JDWP で起動したプログラムに jdb を接続） |
+| `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） / jdb（Java。`jdb.go` でテキスト→DAP 変換。javac -g でコンパイルし、JDWP で起動したプログラムに jdb を接続。条件・ヒット回数・ログポイントはアダプターが再現）、`attach.go` はプロセス一覧とアタッチの開始 |
 | `rich/` | テキスト描画まわり |
 | `third_party/` | 手を入れた外部ライブラリ（`go.mod` の `replace` で差し替え）：`typesetting`、`gio`（v0.10.3） |
 | `winres/` | exe のアイコンとバージョン情報 |
@@ -146,16 +161,17 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 | `main.go`, `ui.go`, `state.go`, `version.go` | 起動とメモリの解放（`RADGIN_MEMLOG=ファイル` で Go のメモリを記録）、ウィンドウ全体の描画とキー操作（ツールバー、本体、ステータスバーは `ui_toolbar.go`・`ui_body.go`・`ui_statusbar.go`）、保存される状態 |
 | `ui_*.go` | 共通 UI：タイトルバー、メニューバー、ダイアログ、設定画面（`ui_settings.go`）、コマンドパレット（`ui_palette.go`）、検索バー、clangd・構文チェックの連携 |
 | `cp_*.go` | 競プロモード：テスト・実行・デバッグパネル、問題取得、ストレステスト、提出、タイマー、可視化、難易度・解説・苦手記録・ACL 展開（`cp_extras.go`） |
-| `gen_*.go` | 汎用モード：プロジェクトの検出と実行・ビルドのコマンド（`gen_project.go`）、プロジェクトのない C# の実行（`gen_dotnet_run.go`）、新規プロジェクトの雛形（`gen_newproject.go`）、タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、PDF ビューア（`gen_pdf.go`、描画は Windows 標準の `Windows.Data.Pdf` を呼ぶ `sys_pdf_windows.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル（`gen_terminal.go`、下のパネルは `gen_panel.go`、ターミナル本体は `gen_termview.go`）、Jupyter Notebook（`gen_notebook.go`、カーネルは `gen_kernel.go`、キー操作は `gen_notebook_keys.go`）、実行とデバッグ、外部チェッカーと言語サーバーの連携、Markdown の表示（`gen_notebook_md.go`、.md の横プレビューは `gen_mdpreview.go`）、折りたたみ・参照の検索・整形の操作（`gen_fold.go`・`gen_refs.go`・`gen_format.go`）、tasks.json と launch.json（`gen_tasks.go`・`gen_launch.go`、変数は `gen_vars.go`）、複数フォルダーのワークスペース（`gen_workspace.go`） |
+| `gen_*.go` | 汎用モード：プロジェクトの検出と実行・ビルドのコマンド（`gen_project.go`）、プロジェクトのない C# の実行（`gen_dotnet_run.go`）、新規プロジェクトの雛形（`gen_newproject.go`）、タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、PDF ビューア（`gen_pdf.go`、描画は Windows 標準の `Windows.Data.Pdf` を呼ぶ `sys_pdf_windows.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル（`gen_terminal.go`、下のパネルは `gen_panel.go`、ターミナル本体は `gen_termview.go`）、Jupyter Notebook（`gen_notebook.go`、カーネルは `gen_kernel.go`、キー操作は `gen_notebook_keys.go`）、実行とデバッグ、外部チェッカーと言語サーバーの連携、Markdown の表示（`gen_notebook_md.go`、.md の横プレビューは `gen_mdpreview.go`）、折りたたみ・参照の検索・整形の操作（`gen_fold.go`・`gen_refs.go`・`gen_format.go`）、tasks.json と launch.json（`gen_tasks.go`・`gen_launch.go`、変数は `gen_vars.go`）、複数フォルダーのワークスペース（`gen_workspace.go`）、ブレークポイントの条件・関数ブレークポイント・例外で停止（`gen_bpinfo.go`）、プロセスにアタッチ（`gen_attach.go`）、問題パネル・進む・最後の編集位置（`gen_problems.go`）、フォルダー内のシンボルとタスク一覧（`gen_wssym.go`）、ズーム・Zen・中央寄せ（`gen_view.go`）、ローカル履歴・一括置換の取り消し（`gen_history.go`）、コードの整理・C# の型ブラウザー（`gen_cleanup.go`） |
 | `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示と履歴グラフ（`sys_gpu.go`）、PDF の描画（`sys_pdf_windows.go`）、SSH（`sys_ssh.go`）など |
 | `assets/` | 埋め込むファイル（Seti アイコンフォント） |
 
 ### `third_party/gio` の変更点
 
-Gio v0.10.3 からの変更は 2 ファイルだけです。Gio を新しい版に上げるときは、これを移してください。
+Gio v0.10.3 からの変更は 3 ファイルだけです。Gio を新しい版に上げるときは、これを移してください。
 
 - `internal/d3d11/d3d11_windows.go` — スワップチェーンをフリップ方式（`FLIP_DISCARD`、だめなら `FLIP_SEQUENTIAL`、どちらもだめなら元の方式）で作る。ウィンドウ大の画像のコピーがプロセス内に残らず、1920×1080 で数 MB〜10MB ほど省メモリ。`CreateRenderTargetViewSRGB` を追加
 - `app/d3d11_windows.go` — フリップ方式のときは sRGB のビューで描く（色は元と同じ）
+- `gesture/gesture.go` — `Scroll.Mods()` を追加（ホイールのときの修飾キー。Ctrl+ホイールのズームに使う）
 
 ## ファイルアイコン
 

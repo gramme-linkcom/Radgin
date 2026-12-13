@@ -300,12 +300,7 @@ func hoverOf(name string, hv *core.LSPHover, err error) *cxx.Hover {
 
 // jumpTo shows a definition, remembering where the jump started.
 func (u *UI) jumpTo(loc core.LSPLocation) {
-	if t := u.curTab(); t != nil && t.path != "" {
-		if len(u.jumps) >= 50 {
-			u.jumps = append(u.jumps[:0], u.jumps[1:]...)
-		}
-		u.jumps = append(u.jumps, jumpMark{t.path, t.ed.Caret()})
-	}
+	u.pushJump()
 	u.openPath(loc.Path)
 	if t := u.curTab(); t != nil && t.nb == nil && t.big == nil && samePath(t.path, loc.Path) {
 		t.ed.JumpTo(loc.Line, loc.Col)
@@ -320,10 +315,10 @@ func (u *UI) jumpBack() {
 	}
 	m := u.jumps[n-1]
 	u.jumps = u.jumps[:n-1]
-	u.openPath(m.path)
-	if t := u.curTab(); t != nil && t.nb == nil && t.big == nil && samePath(t.path, m.path) {
-		t.ed.PlaceCaret(m.off)
+	if h, ok := u.here(); ok {
+		u.fwd = append(u.fwd, h)
 	}
+	u.goMark(m)
 }
 
 // lspState names the current tab's server and how it is, for the status bar.

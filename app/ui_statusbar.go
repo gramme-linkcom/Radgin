@@ -111,6 +111,25 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 		}),
 		hspace(12),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			er, wa := u.problemCounts()
+			if u.bProblems.Clicked(gtx) {
+				u.showProblems()
+			}
+			c := theme.Fg3
+			switch {
+			case er > 0:
+				c = theme.WA
+			case wa > 0:
+				c = theme.TLE
+			}
+			d := u.bProblems.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				pointer.CursorPointer.Add(gtx.Ops)
+				return lbl(fmt.Sprintf("エラー %d  警告 %d", er, wa), true, c)(gtx)
+			})
+			d.Size.X += gtx.Dp(16)
+			return d
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			s, full := u.gpuText()
 			if s == "" {
 				return layout.Dimensions{}
@@ -128,6 +147,12 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 			})
 			d.Size.X += gtx.Dp(16)
 			return d
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if u.cfg.FontSize == defaultFontSize {
+				return layout.Dimensions{}
+			}
+			return lbl(fmt.Sprintf("ズーム %d%%   ", zoomPercent(u.cfg.FontSize)), true, theme.Fg3)(gtx)
 		}),
 		layout.Rigid(lbl(right, true, theme.Fg3)),
 		hspace(16),

@@ -86,6 +86,10 @@ func (e *CodeEditor) applyWith(start, end, n int, replace func() int) {
 	atLineStart := start == e.Buf.lineStart(l0)
 	v0, n0 := e.Buf.Version, e.Buf.lineCount()
 	delta := replace()
+	e.noteEdit(start + n)
+	if len(e.brDepth) > l0+1 {
+		e.brDepth = e.brDepth[:l0+1]
+	}
 	e.lexEdited(v0, n0, l0, l1, delta)
 	e.editFolds(l0, l1, delta)
 	above := atLineStart && start == end && delta > 0 // lines put in front of l0
@@ -136,6 +140,13 @@ func (e *CodeEditor) shiftLines(pivot, l1, delta int) {
 		nb[mv(l)] = true
 	}
 	e.bps = nb
+	if len(e.bpInfo) > 0 {
+		ni := map[int]BPInfo{}
+		for l, b := range e.bpInfo {
+			ni[mv(l)] = b
+		}
+		e.bpInfo = ni
+	}
 	if e.debugLine >= 0 {
 		e.debugLine = mv(e.debugLine)
 	}
@@ -587,3 +598,6 @@ func (e *CodeEditor) mirrorSnippet() {
 		}
 	}
 }
+
+// Undo takes back the last undo step (Ctrl+Z).
+func (e *CodeEditor) Undo() { e.restore(&e.undo, &e.redo) }

@@ -90,7 +90,7 @@ func TestDebugger(t *testing.T) {
 		}
 		return nil
 	}
-	c, err := a.DebugStart(testSrc, "3\n", []int{10})
+	c, err := a.DebugStart(testSrc, "3\n", []int{10}, nil)
 	if err != nil || !c.OK {
 		t.Fatal(err, c.Output)
 	}
@@ -116,7 +116,7 @@ func TestDebugger(t *testing.T) {
 	if st.Line != 11 {
 		t.Fatalf("after next: %+v", st)
 	}
-	a.DebugSetBreakpoint(10, false)
+	a.DebugSetBreakpoint(10, false, BPSpec{})
 	a.DebugCommand("continue")
 	ex := wait("debug:exited").(DebugExit)
 	t.Logf("exit: %+v", ex)
@@ -173,5 +173,76 @@ func TestPCH(t *testing.T) {
 	t.Logf("compile without PCH: %v, with PCH: %v", without, with)
 	if with >= without {
 		t.Errorf("PCH did not speed up compile")
+	}
+}
+
+const loopSrc = `#include <cstdio>
+int main() {
+    int s = 0;
+    for (int i = 0; i < 5; i++) {
+        s += i;
+    }
+    std::printf("%d\n", s);
+    return 0;
+}
+`
+
+// TestDebuggerConditions: a condition stops only when it is true; a logpoint
+// prints its message and never stops.
+func TestDebuggerConditions(t *testing.T) {
+	a := New()
+	events := make(chan [2]any, 200)
+	a.Emit = func(name string, d interface{}) {
+		if name == "debug:running" || name == "pch:status" {
+			return
+		}
+		events <- [2]any{name, d}
+	}
+	collect := func() (stops []DebugState, log string, ex DebugExit) {
+		for {
+			select {
+			case e := <-events:
+				switch e[0] {
+				case "debug:stopped":
+					st := e[1].(DebugState)
+					stops = append(stops, st)
+					if len(stops) > 10 {
+						t.Fatal("stopped too often")
+					}
+					a.DebugCommand("continue")
+				case "debug:log":
+					log += e[1].(string)
+				case "debug:exited":
+					return stops, log, e[1].(DebugExit)
+				}
+			case <-time.After(30 * time.Second):
+				t.Fatalf("timeout; stops %d log %q", len(stops), log)
+			}
+		}
+	}
+	c, err := a.DebugStart(loopSrc, "", []int{5}, map[int]BPSpec{5: {Cond: "i == 3"}})
+	if err != nil || !c.OK {
+		t.Fatal(err, c.Output)
+	}
+	stops, _, ex := collect()
+	if len(stops) != 1 || stops[0].Line != 5 || ex.ExitCode != 0 {
+		t.Fatalf("condition: %d stops %+v, exit %+v", len(stops), stops, ex)
+	}
+	c, err = a.DebugStart(loopSrc, "", []int{5}, map[int]BPSpec{5: {Hit: "4"}})
+	if err != nil || !c.OK {
+		t.Fatal(err, c.Output)
+	}
+	if stops, _, _ = collect(); len(stops) != 1 { // hits 4 and 5 of 5: two stops
+		if len(stops) != 2 {
+			t.Fatalf("hit count: %d stops", len(stops))
+		}
+	}
+	c, err = a.DebugStart(loopSrc, "", []int{5}, map[int]BPSpec{5: {Log: "i={i} s={s}"}})
+	if err != nil || !c.OK {
+		t.Fatal(err, c.Output)
+	}
+	stops, log, ex := collect()
+	if len(stops) != 0 || !strings.Contains(log, "i=0 s=0") || !strings.Contains(log, "i=4 s=6") || strings.TrimSpace(ex.Output) != "10" {
+		t.Fatalf("logpoint: %d stops, log %q, exit %+v", len(stops), log, ex)
 	}
 }

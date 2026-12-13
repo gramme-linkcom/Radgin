@@ -49,8 +49,9 @@ func (u *UI) startDebug(input *string) {
 	u.dbgOut.SetText("")
 	u.status("デバッグビルド中…", msgNormal)
 	bps := u.ed.Breakpoints()
+	info := u.cpBreakpointSpecs()
 	go func() {
-		c, err := u.eng.DebugStart(code, in, bps)
+		c, err := u.eng.DebugStart(code, in, bps, info)
 		u.post(func() {
 			u.busy = false
 			if err != nil {

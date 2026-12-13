@@ -80,10 +80,14 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 		return re.ReplaceAllLiteralString(src, to)
 	}
 	n, inTabs := 0, 0
+	op := newUndoOp("「" + q + "」→「" + to + "」の置換")
 	for p := range files {
 		if t := u.tabOfPath(p); t != nil {
 			old := t.ed.Buf.String()
 			if nw := repl(old); nw != old {
+				if !op.add(p, old, nw) {
+					continue
+				}
 				t.ed.ReplaceText(nw)
 				inTabs++
 				n++
@@ -95,12 +99,16 @@ func (u *UI) replaceInFiles(files map[string]bool, q, to string) {
 			continue
 		}
 		if nw := repl(string(b)); nw != string(b) {
+			if !op.add(p, string(b), nw) {
+				continue // no backup: leave the file alone
+			}
 			if os.WriteFile(p, []byte(nw), 0o644) == nil {
 				n++
 			}
 		}
 	}
-	msg := strconv.Itoa(n) + " ファイルを置き換えました"
+	op.commit()
+	msg := strconv.Itoa(n) + " ファイルを置き換えました（編集 > 最後の一括置換を元に戻す で戻せます）"
 	if inTabs > 0 {
 		msg += "（開いているタブの " + strconv.Itoa(inTabs) + " 個はまだ保存していません）"
 	}

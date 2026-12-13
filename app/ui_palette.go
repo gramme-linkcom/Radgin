@@ -44,6 +44,9 @@ type palette struct {
 	files   []string // relative to filesOf
 	filesOf string
 	walking bool
+	ws      []wsSym // the "#" list: symbols of the folders (dropped when the palette closes)
+	wsOf    string
+	wsBusy  bool
 	rename  string       // the name being renamed (F2), or ""
 	weak    bool         // listing the weak problems
 	askHint string       // askText: the question
@@ -238,9 +241,34 @@ func (u *UI) extraCommands() []palItem {
 	add("タスク: タスクを実行…", "", u.pickTaskToRun)
 	add("タスク: tasks.json を開く（なければ作る）", "", u.openTasksFile)
 	add("デバッグ: 起動構成を選ぶ（launch.json）", "", u.pickLaunch)
+	add("デバッグ: 条件付きブレークポイント…", "", func() { u.editBreakpoint("cond") })
+	add("デバッグ: ログポイント…", "", func() { u.editBreakpoint("log") })
+	add("デバッグ: ヒット回数…", "", func() { u.editBreakpoint("hit") })
+	add("デバッグ: 関数ブレークポイント…", "", u.pickFuncBreakpoints)
+	add("デバッグ: 例外で停止の切り替え", "", u.toggleStopOnException)
+	add("デバッグ: プロセスにアタッチ", "Ctrl+Alt+P", u.attachProcess)
 	add("デバッグ: launch.json を開く（なければ作る）", "", u.openLaunchFile)
 	add("移動: 参照を検索", "Shift+F12", u.findRefs)
+	add("移動: 次の問題へ", "Alt+F8", func() { u.nextProblem(1) })
+	add("移動: 前の問題へ", "Shift+Alt+F8", func() { u.nextProblem(-1) })
+	add("移動: 進む", "Alt+→", u.jumpForward)
+	add("移動: 戻る", "Alt+←", u.jumpBack)
+	add("移動: 最後の編集位置へ", "", u.goLastEdit)
+	add("編集: コードの整理（未使用 import・行末の空白・整形）", "", u.cleanupCmd)
+	add("編集: ローカル履歴（保存した版を見る・戻す）", "", u.showHistory)
+	add("編集: 最後の一括置換を元に戻す", "", u.undoBatch)
+	add("移動: C# の型ブラウザー（DLL の型を開く）", "", u.pickType)
+	add("表示: Zen モードの切り替え", "Ctrl+K Z", u.toggleZen)
+	add("表示: エディターを中央に寄せる", "", u.toggleCentered)
+	add("表示: ズームを大きく", "Ctrl+=", func() { u.zoom(1) })
+	add("表示: ズームを小さく", "Ctrl+-", func() { u.zoom(-1) })
+	add("表示: ズームをもとに戻す", "Ctrl+0", func() { u.zoom(0) })
+	add("表示: 問題パネルを開く", "Ctrl+Shift+M", u.showProblems)
+	add("選択: 選択範囲を拡大", "Shift+Alt+→", func() { u.cur().ExpandSelection() })
+	add("選択: 選択範囲を縮小", "Shift+Alt+←", func() { u.cur().ShrinkSelection() })
 	add("移動: ファイル内の関数・クラスへ移動", "", func() { u.openPalette("@") })
+	add("移動: フォルダー内の関数・クラスへ移動", "Ctrl+T", func() { u.openPalette("#") })
+	add("表示: タスク一覧（TODO・FIXME）", "", u.openTaskList)
 	add("表示: フォルダー内を検索", "Ctrl+Shift+F", u.openSearch)
 	add("表示: アウトライン", "", func() { u.showSide(sideOutline) })
 	add("表示: ソース管理", "", func() { u.showSide(sideGit) })
@@ -308,12 +336,15 @@ func (u *UI) refreshPalette() {
 			}
 			all = append(all, scored{palItem{label: label, run: func(layout.Context) {
 				if err == nil {
+					u.pushJump()
 					ed.JumpTo(n-1, 0)
 				}
 			}}, 0})
 		}
 	case strings.HasPrefix(q, "@"):
 		addAll(u.symbolItems(), strings.TrimSpace(q[1:]))
+	case strings.HasPrefix(q, "#"):
+		addAll(u.workspaceSymbolItems(), strings.TrimSpace(q[1:]))
 	default:
 		u.listFiles()
 		root := u.gen.root
@@ -454,7 +485,7 @@ func (u *UI) paletteView(gtx layout.Context) {
 		msg := "見つかりません"
 		if p.walking {
 			msg = "ファイルを集めています…"
-		} else if u.gen.root == "" && !strings.HasPrefix(p.ed.Text(), ">") && !strings.HasPrefix(p.ed.Text(), "@") && !strings.HasPrefix(p.ed.Text(), ":") {
+		} else if u.gen.root == "" && !strings.HasPrefix(p.ed.Text(), ">") && !strings.HasPrefix(p.ed.Text(), "@") && !strings.HasPrefix(p.ed.Text(), "#") && !strings.HasPrefix(p.ed.Text(), ":") {
 			msg = "フォルダーを開くと、ファイル名で探せます（> でコマンド）"
 		}
 		theme.At(gtx, gtx.Dp(14), gtx.Dp(44)+gtx.Dp(6), func(gtx layout.Context) layout.Dimensions {

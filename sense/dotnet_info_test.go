@@ -231,3 +231,31 @@ func TestDotnetStubDocs(t *testing.T) {
 		t.Errorf("an enum's docs: %s", b3)
 	}
 }
+
+func TestExtBrowse(t *testing.T) {
+	useFixture(t)
+	if !ExtActive() {
+		t.Fatal("the fixture is not loaded")
+	}
+	nss := ExtNamespaces()
+	if len(nss) == 0 {
+		t.Fatal("no namespaces")
+	}
+	found := false
+	for _, ns := range nss {
+		for _, ty := range ExtTypes(ns) {
+			if ty == "PlayerControl" {
+				found = true
+				if p, _, ok := ExtStub(qual(ns, ty), ""); !ok || p == "" {
+					t.Errorf("no stub for %s.%s", ns, ty)
+				}
+			}
+		}
+	}
+	if !found {
+		t.Errorf("PlayerControl is in none of %v", nss)
+	}
+	if ExtTypes("No.Such.Namespace") != nil {
+		t.Error("types of a missing namespace")
+	}
+}

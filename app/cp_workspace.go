@@ -10,6 +10,7 @@ import (
 	"gioui.org/layout"
 
 	"radgin/core"
+	"radgin/editor"
 )
 
 // ---------------------------------------------------------------- per-problem workspaces
@@ -22,16 +23,17 @@ import (
 const untitledKey = "_untitled"
 
 type Workspace struct {
-	Problem     *Problem        `json:"problem"`
-	Code        string          `json:"code"`
-	Path        string          `json:"path"`
-	Dirty       bool            `json:"dirty"`
-	Tests       []core.TestCase `json:"tests"`
-	BPs         []int           `json:"bps"`
-	CustomInput string          `json:"customInput"`
-	StressGen   string          `json:"stressGen"`
-	StressBrute string          `json:"stressBrute"`
-	AC          bool            `json:"ac,omitempty"` // the last full test run passed every case
+	Problem     *Problem              `json:"problem"`
+	Code        string                `json:"code"`
+	Path        string                `json:"path"`
+	Dirty       bool                  `json:"dirty"`
+	Tests       []core.TestCase       `json:"tests"`
+	BPs         []int                 `json:"bps"`
+	BPInfos     map[int]editor.BPInfo `json:"bpInfos,omitempty"`
+	CustomInput string                `json:"customInput"`
+	StressGen   string                `json:"stressGen"`
+	StressBrute string                `json:"stressBrute"`
+	AC          bool                  `json:"ac,omitempty"` // the last full test run passed every case
 }
 
 var unsafeKey = regexp.MustCompile(`[^A-Za-z0-9_.-]`)
@@ -133,6 +135,7 @@ func (u *UI) captureWS() *Workspace {
 		Dirty:       u.S.Dirty,
 		Tests:       append([]core.TestCase{}, u.S.Tests...),
 		BPs:         u.ed.Breakpoints(),
+		BPInfos:     u.ed.BreakpointInfos(),
 		CustomInput: u.runIn.Text(),
 		StressGen:   u.st.gen.Text(),
 		StressBrute: u.st.brute.Text(),
@@ -150,6 +153,7 @@ func (u *UI) applyWS(w *Workspace) {
 	}
 	u.ed.SetText(code)
 	u.ed.SetBreakpoints(w.BPs)
+	u.ed.SetBreakpointInfos(w.BPInfos)
 	u.ed.SetDiagnostics(nil)
 	u.S.Problem, u.S.Path, u.S.Dirty = w.Problem, w.Path, w.Dirty
 	u.S.Tests = w.Tests

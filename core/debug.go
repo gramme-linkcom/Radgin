@@ -62,8 +62,9 @@ type gdbSession struct {
 	tok     int
 	pending map[int]chan miRecord
 
-	bmu sync.Mutex
-	bps map[int]string // source line -> gdb breakpoint number
+	bmu  sync.Mutex
+	bps  map[int]string    // source line -> gdb breakpoint number
+	logs map[string]string // gdb breakpoint number -> log message (a logpoint)
 
 	done     chan struct{}
 	endOnce  sync.Once
@@ -196,6 +197,16 @@ func (s *gdbSession) onStopped(rec miRecord, seq int) {
 		}
 		s.finish(DebugExit{Reason: reason, ExitCode: code, Output: s.readOutput(), Message: msg})
 		return
+	}
+	if reason == "breakpoint-hit" {
+		num := miStr(rec.results, "bkptno")
+		s.bmu.Lock()
+		msg, isLog := s.logs[num]
+		s.bmu.Unlock()
+		if isLog {
+			s.logHit(msg)
+			return
+		}
 	}
 	st := DebugState{Reason: reason}
 	if f, ok := rec.results["frame"].(map[string]any); ok {
@@ -393,8 +404,9 @@ func (a *Engine) session() *gdbSession {
 }
 
 // DebugStart builds with debug flags, launches gdb and runs to the first breakpoint
-// (or to main if there are none).
-func (a *Engine) DebugStart(src, input string, breakpoints []int) (CompileResult, error) {
+// (or to main if there are none). info holds the conditions, hit counts and
+// log messages of the breakpoints that have any (by line).
+func (a *Engine) DebugStart(src, input string, breakpoints []int, info map[int]BPSpec) (CompileResult, error) {
 	a.DebugStop()
 	c := a.compile(src, true)
 	if !c.OK {
@@ -419,7 +431,7 @@ func (a *Engine) DebugStart(src, input string, breakpoints []int) (CompileResult
 		return c, err
 	}
 	s := &gdbSession{app: a, cmd: cmd, stdin: stdin, outPath: outPath,
-		pending: map[int]chan miRecord{}, bps: map[int]string{}, done: make(chan struct{})}
+		pending: map[int]chan miRecord{}, bps: map[int]string{}, logs: map[string]string{}, done: make(chan struct{})}
 	cmd.Stderr = &s.stderr
 	if err := cmd.Start(); err != nil {
 		return c, fmt.Errorf("gdb を起動できません (%s): %v", a.cfg().GDB, err)
@@ -436,7 +448,7 @@ func (a *Engine) DebugStart(src, input string, breakpoints []int) (CompileResult
 	s.console("skip -rfu ^__gnu_cxx::")
 
 	for _, ln := range breakpoints {
-		s.addBreakpoint(ln)
+		s.addBreakpoint(ln, info[ln])
 	}
 	if len(breakpoints) == 0 {
 		s.send("-break-insert -t main")
@@ -455,17 +467,37 @@ func (a *Engine) DebugStart(src, input string, breakpoints []int) (CompileResult
 	return c, nil
 }
 
-func (s *gdbSession) addBreakpoint(line int) error {
-	r, err := s.send(fmt.Sprintf("-break-insert -f main.cpp:%d", line))
+func (s *gdbSession) addBreakpoint(line int, spec BPSpec) error {
+	r, err := s.send(spec.MIInsert(fmt.Sprintf("main.cpp:%d", line)))
 	if err != nil {
 		return err
 	}
 	if b, ok := r.results["bkpt"].(map[string]any); ok {
+		num := miStr(b, "number")
 		s.bmu.Lock()
-		s.bps[line] = miStr(b, "number")
+		s.bps[line] = num
+		if strings.TrimSpace(spec.Log) != "" {
+			s.logs[num] = spec.Log
+		}
 		s.bmu.Unlock()
+		if c := spec.MIAfter(num); c != "" && strings.TrimSpace(spec.Log) == "" {
+			s.send(c)
+		}
 	}
 	return nil
+}
+
+// logHit prints the message of a logpoint that gdb stopped at, and goes on.
+func (s *gdbSession) logHit(msg string) {
+	text := RenderLog(msg, func(expr string) string {
+		t, err := s.typeOf(expr)
+		if err != nil {
+			return "<" + err.Error() + ">"
+		}
+		return s.smartFormat(expr, t, 0)
+	})
+	s.app.emit("debug:log", text+"\n")
+	s.send("-exec-continue")
 }
 
 func (s *gdbSession) kill() {
@@ -502,23 +534,26 @@ func (a *Engine) DebugCommand(action string) error {
 	return err
 }
 
-func (a *Engine) DebugSetBreakpoint(line int, on bool) error {
+// DebugSetBreakpoint sets or removes the breakpoint on a line; spec is what
+// it carries (a breakpoint that is already there is replaced).
+func (a *Engine) DebugSetBreakpoint(line int, on bool, spec BPSpec) error {
 	s := a.session()
 	if s == nil {
 		return nil // stored in the UI; applied at next start
 	}
-	if on {
-		return s.addBreakpoint(line)
-	}
 	s.bmu.Lock()
 	n, ok := s.bps[line]
 	delete(s.bps, line)
+	delete(s.logs, n)
 	s.bmu.Unlock()
+	var err error
 	if ok {
-		_, err := s.send("-break-delete " + n)
-		return err
+		_, err = s.send("-break-delete " + n)
 	}
-	return nil
+	if on {
+		return s.addBreakpoint(line, spec)
+	}
+	return err
 }
 
 // DebugEval evaluates a watch expression in the current frame.

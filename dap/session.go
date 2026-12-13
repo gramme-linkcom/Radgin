@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -36,6 +37,11 @@ type Session struct {
 	OnCont    func()
 
 	pendingBPs map[string][]int
+	bpMu       sync.Mutex
+	info       map[string]map[int]core.BPSpec // conditions, hit counts and log messages
+	funcs      []string                       // function breakpoints
+	exc        bool                           // stop on exceptions
+	attached   bool                           // joined a running process (stopping lets it go on)
 	endOnce    sync.Once
 	started    chan error
 }
@@ -98,6 +104,10 @@ type Options struct {
 	Args []string          // the program's arguments
 	Cwd  string            // its working folder ("" = the file's folder)
 	Env  map[string]string // variables set for it
+
+	BP         map[string]map[int]core.BPSpec // what breakpoints carry (file -> 1-based line)
+	Funcs      []string                       // function breakpoints
+	Exceptions bool                           // stop when an exception is thrown
 }
 
 // withOptions adds the options to a launch request: args, cwd and env mean
@@ -120,7 +130,7 @@ func Start(file, python string, bps map[string][]int, setup func(*Session)) (*Se
 
 // StartWith is Start with the options of a launch configuration.
 func StartWith(file, python string, bps map[string][]int, opt Options, setup func(*Session)) (*Session, error) {
-	s := &Session{Lang: Lang(file), File: file, started: make(chan error, 1)}
+	s := &Session{Lang: Lang(file), File: file, started: make(chan error, 1), info: opt.BP, funcs: opt.Funcs, exc: opt.Exceptions}
 	if setup != nil {
 		setup(s)
 	}
@@ -199,6 +209,12 @@ func StartWith(file, python string, bps map[string][]int, opt Options, setup fun
 		return nil, errors.New(filepath.Ext(file) + " のデバッグには対応していません（Python, Go, C/C++, Java のみ）")
 	}
 	opt.apply(launch)
+	return s.run(rw, "launch", launch, bps)
+}
+
+// run walks the connection through the DAP start-up with the given launch or
+// attach request.
+func (s *Session) run(rw io.ReadWriteCloser, request string, launch map[string]any, bps map[string][]int) (*Session, error) {
 	s.c = newDAP(rw)
 	s.c.onEvent = s.event
 	s.c.onClose = func(err error) { s.end(err) }
@@ -211,7 +227,7 @@ func StartWith(file, python string, bps map[string][]int, opt Options, setup fun
 			s.fail("initialize: " + m.Message)
 			return
 		}
-		s.c.Request("launch", launch, func(m *Message) {
+		s.c.Request(request, launch, func(m *Message) {
 			if !m.Success {
 				s.fail(m.Message)
 			}
@@ -275,7 +291,8 @@ func (s *Session) event(m *Message) {
 		for f, lines := range s.pendingBPs {
 			s.SetBreakpoints(f, lines)
 		}
-		s.c.Request("setExceptionBreakpoints", map[string]any{"filters": []string{}}, nil)
+		s.setFunctionBreakpoints(s.funcs)
+		s.setExceptionFilters(s.exc)
 		s.c.Request("configurationDone", nil, func(m *Message) {
 			if !m.Success {
 				s.fail(m.Message)
@@ -330,10 +347,94 @@ func (s *Session) event(m *Message) {
 	}
 }
 
+// SetBPInfo tells the session what the breakpoints of a file carry (by
+// 1-based line). Call SetBreakpoints afterwards to send them.
+func (s *Session) SetBPInfo(file string, m map[int]core.BPSpec) {
+	s.bpMu.Lock()
+	if s.info == nil {
+		s.info = map[string]map[int]core.BPSpec{}
+	}
+	s.info[file] = m
+	s.bpMu.Unlock()
+}
+
+func (s *Session) specAt(file string, line int) core.BPSpec {
+	s.bpMu.Lock()
+	defer s.bpMu.Unlock()
+	return s.info[file][line]
+}
+
+// SetFunctionBreakpoints sets the breakpoints on functions, by name.
+func (s *Session) SetFunctionBreakpoints(names []string) {
+	s.bpMu.Lock()
+	s.funcs = names
+	s.bpMu.Unlock()
+	s.setFunctionBreakpoints(names)
+}
+
+func (s *Session) setFunctionBreakpoints(names []string) {
+	if len(names) == 0 && s.Lang == "java" {
+		return
+	}
+	bs := []map[string]any{}
+	for _, n := range names {
+		bs = append(bs, map[string]any{"name": n})
+	}
+	s.c.Request("setFunctionBreakpoints", map[string]any{"breakpoints": bs}, nil)
+}
+
+// SetExceptionBreakpoints turns stopping on exceptions on or off.
+func (s *Session) SetExceptionBreakpoints(on bool) {
+	s.bpMu.Lock()
+	s.exc = on
+	s.bpMu.Unlock()
+	s.setExceptionFilters(on)
+}
+
+// exceptionFilters are the adapter's names for "stop when thrown".
+func exceptionFilters(lang string) []string {
+	switch lang {
+	case "python":
+		return []string{"raised", "uncaught"}
+	case "cpp":
+		return []string{"throw"}
+	}
+	return []string{}
+}
+
+func (s *Session) setExceptionFilters(on bool) {
+	f := []string{}
+	if on {
+		f = exceptionFilters(s.Lang)
+	}
+	s.c.Request("setExceptionBreakpoints", map[string]any{"filters": f}, nil)
+}
+
+// dapHit words a hit count for debugpy and Delve. A bare "5" means "from the
+// 5th hit on" in Radgin (and in gdb); those two read it as "the 5th hit only".
+func dapHit(h string) string {
+	if _, err := strconv.Atoi(h); err == nil {
+		return ">=" + h
+	}
+	return h
+}
+
 func (s *Session) SetBreakpoints(file string, lines []int) {
 	var bs []map[string]any
 	for _, l := range lines {
-		bs = append(bs, map[string]any{"line": l})
+		b := map[string]any{"line": l}
+		if sp := s.specAt(file, l); !sp.Plain() {
+			if c := strings.TrimSpace(sp.Cond); c != "" {
+				b["condition"] = c
+			}
+			if h := strings.TrimSpace(sp.Hit); h != "" {
+				b["hitCondition"] = dapHit(h)
+			}
+			if m := strings.TrimSpace(sp.Log); m != "" {
+				b["logMessage"] = m
+			}
+		}
+		bs = append(bs, b)
 	}
 	if bs == nil {
 		bs = []map[string]any{}
@@ -366,7 +467,8 @@ func (s *Session) end(err error) {
 // Stop ends the program and the debugger.
 func (s *Session) Stop() {
 	done := make(chan struct{})
-	s.c.Request("disconnect", map[string]any{"terminateDebuggee": true}, func(*Message) { close(done) })
+	var once sync.Once // the answer can come twice: from the adapter and from a closing connection
+	s.c.Request("disconnect", map[string]any{"terminateDebuggee": !s.attached}, func(*Message) { once.Do(func() { close(done) }) })
 	go func() {
 		select {
 		case <-done:

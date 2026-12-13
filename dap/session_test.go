@@ -2,11 +2,14 @@ package dap
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"radgin/core"
 )
 
 // debugOnce runs file with a breakpoint at line bp and checks that it stops
@@ -100,6 +103,7 @@ func TestDebugGo(t *testing.T) {
 	if os.Getenv("RADGIN_TEST_DBG") == "" {
 		t.Skip()
 	}
+	needDlv(t)
 	d := t.TempDir()
 	f := filepath.Join(d, "main.go")
 	os.WriteFile(f, []byte("package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 40\n\ty := x + 2\n\tfmt.Println(\"result\", y)\n}\n"), 0o644)
@@ -197,5 +201,251 @@ int main(int argc, char** argv) {
 	out := runWithOptions(t, f, 5, Options{Args: []string{"one", "two words"}, Cwd: work, Env: map[string]string{"RADGIN_T": "yes"}})
 	if !strings.Contains(out, "GOT 3 two words yes") {
 		t.Fatalf("output %q", out)
+	}
+}
+
+// stopsOf runs file with a breakpoint on line bp that carries spec, continues
+// at every stop, and tells how often it stopped and what was printed.
+func stopsOf(t *testing.T, file string, bp int, spec core.BPSpec, opt Options) (int, string) {
+	t.Helper()
+	if opt.BP == nil {
+		opt.BP = map[string]map[int]core.BPSpec{}
+	}
+	opt.BP[file] = map[int]core.BPSpec{bp: spec}
+	s, err := startDebugReadyWith(file, "", bp, opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.sess.Stop()
+	n := 0
+	for {
+		select {
+		case th := <-s.stops:
+			n++
+			if n > 20 {
+				t.Fatalf("stopped too often; output %q", s.out())
+			}
+			s.sess.Step("continue", th)
+		case <-s.ended:
+			return n, s.out()
+		case <-time.After(60 * time.Second):
+			t.Fatalf("hung after %d stops; output %q", n, s.out())
+		}
+	}
+}
+
+func TestDebugCppConditions(t *testing.T) {
+	if os.Getenv("RADGIN_TEST_DBG") == "" {
+		t.Skip()
+	}
+	f := filepath.Join(t.TempDir(), "a.cpp")
+	os.WriteFile(f, []byte(`#include <cstdio>
+int main() {
+  int s = 0;
+  for (int i = 0; i < 6; i++) {
+    s += i;
+  }
+  std::printf("S %d\n", s);
+  return 0;
+}
+`), 0o644)
+	if n, out := stopsOf(t, f, 5, core.BPSpec{}, Options{}); n != 6 || !strings.Contains(out, "S 15") {
+		t.Errorf("plain: %d stops, output %q", n, out)
+	}
+	if n, _ := stopsOf(t, f, 5, core.BPSpec{Cond: "i == 3"}, Options{}); n != 1 {
+		t.Errorf("condition i == 3: %d stops, want 1", n)
+	}
+	if n, _ := stopsOf(t, f, 5, core.BPSpec{Hit: "4"}, Options{}); n != 3 {
+		t.Errorf("hit count 4: %d stops, want 3 (the 4th, 5th and 6th hit)", n)
+	}
+	n, out := stopsOf(t, f, 5, core.BPSpec{Log: "i = {i}, s = {s}"}, Options{})
+	if n != 0 {
+		t.Errorf("logpoint stopped %d times", n)
+	}
+	for _, want := range []string{"i = 0, s = 0", "i = 5, s = 10", "S 15"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("logpoint output missing %q: %q", want, out)
+		}
+	}
+	// a breakpoint on a function
+	s, err := startDebugReadyWith(f, "", 8, Options{Funcs: []string{"main"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.sess.Stop()
+	select {
+	case <-s.stops:
+	case <-time.After(60 * time.Second):
+		t.Fatalf("function breakpoint did not stop; output %q", s.out())
+	}
+}
+
+func TestDebugJavaConditions(t *testing.T) {
+	if !HasJDB() {
+		t.Skip("no JDK")
+	}
+	f := filepath.Join(t.TempDir(), "Main.java")
+	os.WriteFile(f, []byte(`public class Main {
+    public static void main(String[] a) {
+        int s = 0;
+        for (int i = 0; i < 6; i++) {
+            s += i;
+        }
+        System.out.println("S " + s);
+    }
+}
+`), 0o644)
+	if n, out := stopsOf(t, f, 5, core.BPSpec{}, Options{}); n != 6 || !strings.Contains(out, "S 15") {
+		t.Errorf("plain: %d stops, output %q", n, out)
+	}
+	if n, _ := stopsOf(t, f, 5, core.BPSpec{Cond: "i == 3"}, Options{}); n != 1 {
+		t.Errorf("condition i == 3: %d stops, want 1", n)
+	}
+	if n, _ := stopsOf(t, f, 5, core.BPSpec{Hit: "4"}, Options{}); n != 3 {
+		t.Errorf("hit count 4: %d stops, want 3", n)
+	}
+	if n, _ := stopsOf(t, f, 5, core.BPSpec{Cond: "i > 1", Hit: "2"}, Options{}); n != 3 {
+		t.Errorf("condition and hit count: %d stops, want 3 (i = 3, 4, 5)", n)
+	}
+	n, out := stopsOf(t, f, 5, core.BPSpec{Log: "i = {i}, s = {s}"}, Options{})
+	if n != 0 {
+		t.Errorf("logpoint stopped %d times", n)
+	}
+	for _, want := range []string{"i = 0, s = 0", "i = 5, s = 10", "S 15"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("logpoint output missing %q: %q", want, out)
+		}
+	}
+}
+
+// TestDebugCppException: with "stop on exceptions" gdb stops where the
+// program throws, even though the exception is caught right away.
+func TestDebugCppException(t *testing.T) {
+	if os.Getenv("RADGIN_TEST_DBG") == "" {
+		t.Skip()
+	}
+	f := filepath.Join(t.TempDir(), "t.cpp")
+	os.WriteFile(f, []byte(`#include <cstdio>
+#include <stdexcept>
+void boom(int n) {
+  if (n > 1) throw std::runtime_error("bad");
+}
+int main() {
+  try {
+    boom(2);
+  } catch (const std::exception&) {
+    std::printf("caught\n");
+  }
+  return 0;
+}
+`), 0o644)
+	run := func(exc bool) (stops int, reason string, frames []Frame, out string) {
+		var mu sync.Mutex
+		var buf strings.Builder
+		stopCh := make(chan struct {
+			th  int
+			why string
+		}, 8)
+		ended := make(chan struct{})
+		var once sync.Once
+		s, err := StartWith(f, "", nil, Options{Exceptions: exc}, func(s *Session) {
+			s.OnStopped = func(th int, why, text string) {
+				stopCh <- struct {
+					th  int
+					why string
+				}{th, why}
+			}
+			s.OnOutput = func(cat, text string) { mu.Lock(); buf.WriteString(text); mu.Unlock() }
+			s.OnEnd = func(error) { once.Do(func() { close(ended) }) }
+			s.OnExited = func(int) {}
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Stop()
+		for {
+			select {
+			case st := <-stopCh:
+				stops++
+				if stops == 1 {
+					reason = st.why
+					frames = framesOf(t, s, st.th)
+				}
+				s.Step("continue", st.th)
+			case <-ended:
+				mu.Lock()
+				defer mu.Unlock()
+				return stops, reason, frames, buf.String()
+			case <-time.After(60 * time.Second):
+				t.Fatal("hung")
+			}
+		}
+	}
+	if n, _, _, out := run(false); n != 0 || !strings.Contains(out, "caught") {
+		t.Errorf("without the setting: %d stops, output %q", n, out)
+	}
+	n, why, fr, out := run(true)
+	if n != 1 || why != "exception" {
+		t.Errorf("with the setting: %d stops, reason %q, want 1 stop (exception)", n, why)
+	}
+	found := false
+	for _, x := range fr {
+		if x.Name == "boom" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("the stack does not show boom: %+v", fr)
+	}
+	if !strings.Contains(out, "caught") {
+		t.Errorf("program did not go on after the stop: %q", out)
+	}
+}
+
+// TestDebugGoConditions: Delve takes conditions, hit counts and log messages
+// itself; this checks that what Radgin sends is understood.
+func TestDebugGoConditions(t *testing.T) {
+	if os.Getenv("RADGIN_TEST_DBG") == "" {
+		t.Skip()
+	}
+	needDlv(t)
+	f := filepath.Join(t.TempDir(), "main.go")
+	os.WriteFile(f, []byte(`package main
+
+import "fmt"
+
+func main() {
+	s := 0
+	for i := 0; i < 6; i++ {
+		s += i
+	}
+	fmt.Println("S", s)
+}
+`), 0o644)
+	if n, out := stopsOf(t, f, 8, core.BPSpec{}, Options{}); n != 6 || !strings.Contains(out, "S 15") {
+		t.Errorf("plain: %d stops, output %q", n, out)
+	}
+	if n, _ := stopsOf(t, f, 8, core.BPSpec{Cond: "i == 3"}, Options{}); n != 1 {
+		t.Errorf("condition i == 3: %d stops, want 1", n)
+	}
+	if n, _ := stopsOf(t, f, 8, core.BPSpec{Hit: "4"}, Options{}); n != 3 {
+		t.Errorf("hit count 4: %d stops, want 3", n)
+	}
+	n, out := stopsOf(t, f, 8, core.BPSpec{Log: "i = {i}, s = {s}"}, Options{})
+	if n != 0 {
+		t.Errorf("logpoint stopped %d times", n)
+	}
+	for _, want := range []string{"i = 0, s = 0", "i = 5, s = 10"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("logpoint output missing %q: %q", want, out)
+		}
+	}
+}
+
+// needDlv skips a test that needs Delve when it is not installed.
+func needDlv(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath("dlv"); err != nil {
+		t.Skip("dlv is not installed")
 	}
 }
