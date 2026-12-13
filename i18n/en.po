@@ -96,7 +96,7 @@ msgid "エディターの右端に、ファイル全体の縮図を出します�
 msgstr "Shows a miniature of the whole file at the right edge of the editor. Click to scroll there."
 
 msgid "エラーと補完"
-msgstr "Errors and completion"
+msgstr "Diagnostics"
 
 msgid "キャンセル"
 msgstr "Cancel"
@@ -342,7 +342,7 @@ msgstr "Not found"
 msgid "見つかりません（%s）"
 msgstr "Not found (%s)"
 
-msgid "言語"
+msgid "言語 / Language"
 msgstr "Language"
 
 msgid "言語のアイコン、開いているファイルとフォルダの名前、経過時間を VS Code と同じように表示します。"
@@ -3037,7 +3037,7 @@ msgid "選択ダイアログを開けません"
 msgstr "Cannot open the chooser"
 
 msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
-msgstr "Paste the checksum from the publisher to compare (you can proceed with it empty)"
+msgstr "Paste the publisher's checksum to compare (optional)"
 
 msgid "閉じる"
 msgstr "Close"
@@ -3776,3 +3776,17 @@ msgstr " (force-quit)"
 msgid "（開始タグと終了タグが対応していません）"
 msgstr " (the start tag and end tag do not match)"
 
+msgid "サイドバーのパネル、ステータスバーの項目、通知を出す"
+msgstr "Show sidebar panels, status bar items and notifications"
+
+msgid "開いているファイルの内容と選択範囲を読む"
+msgstr "Read the contents and selection of the open file"
+
+msgid "開いているファイルの内容を書き換える"
+msgstr "Change the contents of the open file"
+
+msgid "開いているフォルダーの中のファイルを読む"
+msgstr "Read files in the open folder"
+
+msgid "拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。信頼できる配布元のものだけを入れてください。"
+msgstr "Extensions are programs made by third parties and run as they are inside Radgin. The Radgin developers take no responsibility for the content, behavior or safety of an extension, or for any damage it causes. Install only from sources you trust."

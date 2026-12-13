@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"radgin/i18n"
 	"strings"
 
 	"gioui.org/layout"
@@ -22,9 +23,7 @@ import (
 // checksum the author published; a different one stops the install. Nothing
 // is written until "インストール" is pressed with the box ticked.
 
-const rgxDisclaimer = "拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。" +
-	"拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。" +
-	"信頼できる配布元のものだけを入れてください。"
+var rgxDisclaimer = i18n.N("拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。信頼できる配布元のものだけを入れてください。")
 
 type rgxDialog struct {
 	notice   string // a plain message (with OK) instead of the prompt
@@ -116,15 +115,15 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 		})
 	}
 	sep := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-		return layout.Inset{Top: 8, Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
+		return layout.Inset{Top: 12, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
 	})
 	kv := func(k, v string) layout.FlexChild {
 		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Bottom: 5}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Bottom: 7}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						d := theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg2, k)
-						d.Size.X = max(d.Size.X+gtx.Dp(8), gtx.Dp(84))
+						d.Size.X = max(d.Size.X+gtx.Dp(14), gtx.Dp(104))
 						return d
 					}),
 					layout.Flexed(1, label(13, theme.Fg, v)),
@@ -132,7 +131,7 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 			})
 		})
 	}
-	u.modal(gtx, 580, func(gtx layout.Context) layout.Dimensions {
+	u.modal(gtx, 620, func(gtx layout.Context) layout.Dimensions {
 		return layout.UniformInset(20).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			if d.notice != "" {
 				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
@@ -198,14 +197,14 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 								d.Size.X = max(d.Size.X+gtx.Dp(12), gtx.Dp(110))
 								return d
 							}),
-							layout.Flexed(1, label(13, theme.Fg, radgix.Permissions[p])),
+							layout.Flexed(1, label(13, theme.Fg, tr(radgix.Permissions[p]))),
 						)
 					})
 				}))
 			}
 			rows = append(rows,
 				sep,
-				layout.Rigid(label(12.5, theme.WA, rgxDisclaimer)),
+				layout.Rigid(label(12.5, theme.WA, tr(rgxDisclaimer))),
 				vspace(12),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return u.checkbox(gtx, &d.agree, tr("上記を理解し、自分の責任でインストールします"))

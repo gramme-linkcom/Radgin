@@ -1410,7 +1410,7 @@ msgstr ""
 msgid "この名前空間に公開の型はありません"
 msgstr ""
 
-#: radgix_install.go:186
+#: radgix_install.go:185
 msgid "この拡張機能が求める権限"
 msgstr ""
 
@@ -1490,7 +1490,7 @@ msgstr ""
 msgid "なし"
 msgstr ""
 
-#: radgix_install.go:189
+#: radgix_install.go:188
 msgid "なし（コマンドの登録とイベントの受け取りだけ）"
 msgstr ""
 
@@ -1531,7 +1531,7 @@ msgstr ""
 msgid "アタッチするプログラムの種類"
 msgstr ""
 
-#: radgix_install.go:228
+#: radgix_install.go:227
 msgid "インストール"
 msgstr ""
 
@@ -1690,7 +1690,7 @@ msgstr ""
 msgid "カーネルを選んでください"
 msgstr ""
 
-#: radgix_install.go:224
+#: radgix_install.go:223
 msgid "キャンセル"
 msgstr ""
 
@@ -1895,6 +1895,10 @@ msgstr ""
 
 #: cp_debug.go:338
 msgid "コールスタック"
+msgstr ""
+
+#: ..\radgix\manifest.go:27
+msgid "サイドバーのパネル、ステータスバーの項目、通知を出す"
 msgstr ""
 
 #: cp_vizview.go:122
@@ -2158,7 +2162,7 @@ msgstr ""
 msgid "チェックサムを確認できないため、入れません"
 msgstr ""
 
-#: radgix_install.go:170
+#: radgix_install.go:169
 msgid "チェックサム（SHA-256）"
 msgstr ""
 
@@ -2504,7 +2508,7 @@ msgstr ""
 msgid "ファイルを集めています…"
 msgstr ""
 
-#: radgix_install.go:158
+#: radgix_install.go:157
 msgid "ファイル名"
 msgstr ""
 
@@ -2930,11 +2934,11 @@ msgstr ""
 msgid "一時停止中だけ式を評価できます\n"
 msgstr ""
 
-#: radgix_install.go:181
+#: radgix_install.go:180
 msgid "一致しました"
 msgstr ""
 
-#: radgix_install.go:183
+#: radgix_install.go:182
 msgid "一致しません。別のファイルか、改ざんされた可能性があります"
 msgstr ""
 
@@ -2946,7 +2950,7 @@ msgstr ""
 msgid "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"
 msgstr ""
 
-#: radgix_install.go:211
+#: radgix_install.go:210
 msgid "上記を理解し、自分の責任でインストールします"
 msgstr ""
 
@@ -3627,16 +3631,16 @@ msgstr ""
 msgid "拡張パック (*.rep)"
 msgstr ""
 
-#: radgix_install.go:149
+#: radgix_install.go:148
 msgid "拡張パックのインストール"
 msgstr ""
 
-#: radgix_install.go:151
+#: radgix_install.go:150
 #, c-format
 msgid "拡張パックの更新（%s → %s）"
 msgstr ""
 
-#: radgix_install.go:58
+#: radgix_install.go:57
 msgid "拡張パックを読めません。\n\n"
 msgstr ""
 
@@ -3661,7 +3665,7 @@ msgstr ""
 msgid "拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n"
 msgstr ""
 
-#: radgix_install.go:274
+#: radgix_install.go:273
 #, c-format
 msgid "拡張機能「%s」をインストールしました"
 msgstr ""
@@ -3679,6 +3683,10 @@ msgstr ""
 #: radgix_ui.go:193
 #, c-format
 msgid "拡張機能「%s」を削除しますか？（フォルダーごと消えます）"
+msgstr ""
+
+#: radgix_install.go:26
+msgid "拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。信頼できる配布元のものだけを入れてください。"
 msgstr ""
 
 #: radgix.go:153
@@ -3978,7 +3986,7 @@ msgstr ""
 msgid "未保存の変更の元になるコピーが見つかりません"
 msgstr ""
 
-#: radgix_install.go:179
+#: radgix_install.go:178
 msgid "未入力（比較しません）"
 msgstr ""
 
@@ -4160,7 +4168,7 @@ msgstr ""
 msgid "異常終了 (0x%08X)"
 msgstr ""
 
-#: radgix_install.go:163
+#: radgix_install.go:162
 msgid "発行元"
 msgstr ""
 
@@ -4560,7 +4568,7 @@ msgid "解説"
 msgstr ""
 
 #: ui_settings.go:445
-msgid "言語"
+msgid "言語 / Language"
 msgstr ""
 
 #: ui_settings.go:474
@@ -4591,11 +4599,11 @@ msgstr ""
 msgid "設定"
 msgstr ""
 
-#: radgix_install.go:48
+#: radgix_install.go:47
 msgid "設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。"
 msgstr ""
 
-#: radgix_install.go:46
+#: radgix_install.go:45
 msgid "設定は有効になっています。Radgin を再起動すると使えるようになります。"
 msgstr ""
 
@@ -4623,7 +4631,7 @@ msgstr ""
 msgid "許可して有効にする"
 msgstr ""
 
-#: radgix_install.go:166
+#: radgix_install.go:165
 msgid "説明"
 msgstr ""
 
@@ -4707,7 +4715,7 @@ msgstr ""
 msgid "配列の ',' か ']' が必要です"
 msgstr ""
 
-#: radgix_install.go:174
+#: radgix_install.go:173
 msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
 msgstr ""
 
@@ -4731,8 +4739,20 @@ msgstr ""
 msgid "開いているファイルに問題は見つかっていません"
 msgstr ""
 
+#: ..\radgix\manifest.go:28
+msgid "開いているファイルの内容と選択範囲を読む"
+msgstr ""
+
+#: ..\radgix\manifest.go:29
+msgid "開いているファイルの内容を書き換える"
+msgstr ""
+
 #: ui_settings.go:475
 msgid "開いているファイルを Discord のプロフィールに表示する"
+msgstr ""
+
+#: ..\radgix\manifest.go:30
+msgid "開いているフォルダーの中のファイルを読む"
 msgstr ""
 
 #: cp_actions.go:68
@@ -4802,7 +4822,7 @@ msgstr ""
 msgid "順に線で結ぶ"
 msgstr ""
 
-#: radgix_install.go:158
+#: radgix_install.go:157
 #, c-format
 msgid "（%.1f KB、%d ファイル）"
 msgstr ""

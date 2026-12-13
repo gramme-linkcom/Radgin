@@ -227,7 +227,7 @@ func (u *UI) rgxToggle(it radgix.Installed) {
 	var b strings.Builder
 	b.WriteString(trf("拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n", it.Manifest.Name))
 	for _, p := range it.Manifest.Permissions {
-		b.WriteString("・" + p + "　" + radgix.Permissions[p] + "\n")
+		b.WriteString("・" + p + "　" + tr(radgix.Permissions[p]) + "\n")
 	}
 	b.WriteString("\n" + rgxDisclaimer)
 	u.askConfirm(b.String(), func() { apply(true, true) })
@@ -293,7 +293,7 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.checkbox(gtx, &w.bool, p) }),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Left: 26, Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-						return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, radgix.Permissions[p])
+						return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, tr(radgix.Permissions[p]))
 					})
 				}),
 			)

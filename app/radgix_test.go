@@ -5,6 +5,7 @@ import (
 	"image"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"testing"
 	"time"
@@ -146,6 +147,10 @@ func TestRadgixInstallFlow(t *testing.T) {
 }
 
 func TestRadgixShots(t *testing.T) {
+	if os.Getenv("RADGIN_SHOT_LANG") != "" {
+		i18n.Set(os.Getenv("RADGIN_SHOT_LANG"))
+		defer i18n.Set("ja")
+	}
 	dir := t.TempDir()
 	t.Setenv("RADGIX_DIR", filepath.Join(dir, "ext"))
 	u := memUI()

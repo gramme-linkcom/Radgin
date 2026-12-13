@@ -442,7 +442,7 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 
 		{cat: 2, common: true, title: tr("フォントサイズ"), desc: tr("コードの文字の大きさです（8〜40）。"),
 			ctl: fld("font", 120, ""), changed: strings.TrimSpace(txt("font")) != fmt.Sprint(d.FontSize)},
-		{cat: 2, common: true, title: tr("言語") + " / Language", desc: tr("画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"),
+		{cat: 2, common: true, title: tr("言語 / Language"), desc: tr("画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"),
 			ctl: u.languageButton(), changed: u.sLang != d.Language},
 		{cat: 2, title: tr("コードのフォント"), desc: tr("等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"),
 			ctl: u.fontPicker(gtx, "codeFont", 0, tr("自動（HackGen35 Console → Cascadia Mono → Consolas）")), changed: txt("codeFont") != d.CodeFont},

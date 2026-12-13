@@ -109,7 +109,7 @@ func (u *UI) rgxTabHome(gtx layout.Context, tb *rgxTabUI) layout.Dimensions {
 			)
 		}),
 		vspace(20),
-		layout.Rigid(u.rgxText(rgxDisclaimer, 12, theme.Fg3)),
+		layout.Rigid(u.rgxText(tr(rgxDisclaimer), 12, theme.Fg3)),
 	)
 }
 

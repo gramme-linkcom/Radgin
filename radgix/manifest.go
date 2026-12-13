@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"radgin/i18n"
 	"regexp"
 	"sort"
 	"strings"
@@ -23,10 +24,10 @@ const APIVersion = 1
 // "permissions"), with the line shown in the install prompt. An API call that
 // needs one the extension was not given fails.
 var Permissions = map[string]string{
-	"ui":           "サイドバーのパネル、ステータスバーの項目、通知を出す",
-	"editor.read":  "開いているファイルの内容と選択範囲を読む",
-	"editor.write": "開いているファイルの内容を書き換える",
-	"fs.read":      "開いているフォルダーの中のファイルを読む",
+	"ui":           i18n.N("サイドバーのパネル、ステータスバーの項目、通知を出す"),
+	"editor.read":  i18n.N("開いているファイルの内容と選択範囲を読む"),
+	"editor.write": i18n.N("開いているファイルの内容を書き換える"),
+	"fs.read":      i18n.N("開いているフォルダーの中のファイルを読む"),
 }
 
 // PermissionNames lists them in a fixed order.
