@@ -271,24 +271,33 @@ type TypstResult struct {
 	Other string       // the first problem found in another file the document uses
 }
 
-// TypstCompile compiles src (the text of a document that lives in dir) to the
-// PDF out. The text goes in through standard input, so
-// what is on screen is compiled whether it is saved or not; includes and
-// images are found relative to dir, as for the file itself.
-func TypstCompile(ctx context.Context, exe, dir string, src []byte, out string) (TypstResult, error) {
+// TypstCompile makes the PDF out. With entry empty, src (the text of one
+// document) goes in through standard input, so what is on screen is compiled
+// whether it is saved or not. With entry set, that file is compiled from
+// disk: it is the main file of a project, and the file on screen is one it
+// uses. root is what a path starting with "/" is relative to, and where
+// includes and images are looked for. self is the file on screen: problems in
+// it come back as marks, those in other files as Other.
+func TypstCompile(ctx context.Context, exe, root, entry string, src []byte, out, self string) (TypstResult, error) {
 	var r TypstResult
-	args := []string{"compile", "-", out, "--diagnostic-format", "short"}
-	if dir != "" {
-		args = append(args, "--root", dir)
+	in := "-"
+	if entry != "" {
+		in = entry
+	}
+	args := []string{"compile", in, out, "--diagnostic-format", "short"}
+	if root != "" {
+		args = append(args, "--root", root)
 	}
 	cmd := exec.CommandContext(ctx, exe, args...)
-	cmd.Dir = dir
-	cmd.Stdin = bytes.NewReader(src)
+	cmd.Dir = root
+	if entry == "" {
+		cmd.Stdin = bytes.NewReader(src)
+	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	HideWindow(cmd)
 	err := cmd.Run()
-	r.Diags, r.Other = ParseTypstDiags(stderr.String())
+	r.Diags, r.Other = ParseTypstDiags(stderr.String(), self)
 	if err == nil {
 		r.OK = true
 		return r, nil
@@ -310,10 +319,10 @@ var typstDiagRe = regexp.MustCompile(`^(.+):(\d+):(\d+): (error|warning): (.*)$`
 
 // ParseTypstDiags reads typst's "--diagnostic-format short" lines
 // ("file:line:column: error: message"). The column typst prints counts
-// characters from 0. Lines about the document itself (it is read from
-// standard input) are returned as marks; the first line about any other file
-// it uses is returned as other.
-func ParseTypstDiags(stderr string) (ds []Diagnostic, other string) {
+// characters from 0. Lines about the document on screen (read from standard
+// input, or the file self) are returned as marks; the first line about any
+// other file is returned as other.
+func ParseTypstDiags(stderr, self string) (ds []Diagnostic, other string) {
 	sc := bufio.NewScanner(strings.NewReader(stderr))
 	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
 	for sc.Scan() {
@@ -324,13 +333,92 @@ func ParseTypstDiags(stderr string) (ds []Diagnostic, other string) {
 		line, _ := strconv.Atoi(m[2])
 		col, _ := strconv.Atoi(m[3])
 		file := m[1]
-		if !strings.HasSuffix(file, "<stdin>") {
+		msg := strings.ReplaceAll(m[5], `\\?\`, "")
+		if !strings.HasSuffix(file, "<stdin>") && !sameTypstPath(file, self) {
 			if other == "" {
-				other = fmt.Sprintf("%s:%d: %s", filepath.Base(file), line, m[5])
+				other = fmt.Sprintf("%s:%d: %s", filepath.Base(file), line, msg)
 			}
 			continue
 		}
-		ds = append(ds, Diagnostic{Line: line, Col: col + 1, Severity: m[4], Message: m[5]})
+		ds = append(ds, Diagnostic{Line: line, Col: col + 1, Severity: m[4], Message: msg})
 	}
 	return ds, other
+}
+
+// sameTypstPath: a and b name the same file (typst writes paths as
+// \\?\C:\…; Windows ignores case).
+func sameTypstPath(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
+	norm := func(p string) string {
+		return strings.ToLower(filepath.Clean(strings.TrimPrefix(p, `\\?\`)))
+	}
+	return norm(a) == norm(b)
+}
+
+var typstRefRe = regexp.MustCompile(`\b(?:import|include)\s+"([^"\n]+)"`)
+
+// TypstProject says how to compile the file on screen. A file that belongs
+// to a project (a main.typ, in its folder or above, reaches it through
+// #import and #include) is previewed through that main.typ: entry is the
+// main file and root its folder, so "/assets/a.png" means what it means in
+// the project. Any other file is its own document: entry is "" and root is
+// its folder (or, for a main.typ, the same).
+func TypstProject(file string) (entry, root string) {
+	file = filepath.Clean(file)
+	own := filepath.Dir(file)
+	dir := own
+	for range 8 {
+		cand := filepath.Join(dir, "main.typ")
+		if sameTypstPath(cand, file) {
+			return "", dir
+		}
+		if fi, err := os.Stat(cand); err == nil && !fi.IsDir() && typstReaches(cand, dir, file) {
+			return cand, dir
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			break
+		}
+		dir = up
+	}
+	return "", own
+}
+
+// typstReaches: starting from the file from, the #import and #include chain
+// leads to target. root is what "/…" paths are relative to.
+func typstReaches(from, root, target string) bool {
+	seen := map[string]bool{}
+	queue := []string{from}
+	for len(queue) > 0 && len(seen) < 400 {
+		f := queue[0]
+		queue = queue[1:]
+		key := strings.ToLower(filepath.Clean(f))
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		if sameTypstPath(f, target) {
+			return true
+		}
+		fh, err := os.Open(f)
+		if err != nil {
+			continue
+		}
+		b, _ := io.ReadAll(io.LimitReader(fh, 1<<20))
+		fh.Close()
+		for _, m := range typstRefRe.FindAllSubmatch(b, -1) {
+			p := string(m[1])
+			if strings.HasPrefix(p, "@") { // a package
+				continue
+			}
+			if strings.HasPrefix(p, "/") {
+				queue = append(queue, filepath.Join(root, filepath.FromSlash(p)))
+			} else {
+				queue = append(queue, filepath.Join(filepath.Dir(f), filepath.FromSlash(p)))
+			}
+		}
+	}
+	return false
 }

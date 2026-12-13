@@ -189,6 +189,7 @@ type UI struct {
 	pal                                palette
 	bGPU                               widget.Clickable
 	bProblems                          widget.Clickable
+	bLivePrev                          widget.Clickable // status bar: the live preview (Typst, Markdown)
 	logc                               logChartUI
 	splitEd                            splitUI
 	mdPrev                             mdPreviewUI

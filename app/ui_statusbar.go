@@ -158,5 +158,50 @@ func (u *UI) statusBar(gtx layout.Context) layout.Dimensions {
 		hspace(16),
 		layout.Rigid(lbl(pos, true, theme.Fg3)),
 		hspace(10),
+		layout.Rigid(u.livePreviewButton),
 	)
+}
+
+// livePreviewButton is at the bottom right for a Typst or Markdown tab: it
+// turns the preview beside the editor on and off, and is lit while it is on.
+func (u *UI) livePreviewButton(gtx layout.Context) layout.Dimensions {
+	if u.mode != modeGen {
+		return layout.Dimensions{}
+	}
+	t := u.curTab()
+	var on bool
+	var toggle func()
+	switch {
+	case isTypstTab(t):
+		on, toggle = t.typ != nil && t.typ.on, u.toggleTypstPreview
+	case isMDTab(t):
+		on, toggle = u.mdPrev.on, u.toggleMDPreview
+	default:
+		return layout.Dimensions{}
+	}
+	if u.bLivePrev.Clicked(gtx) {
+		toggle()
+	}
+	h := gtx.Dp(24)
+	gtx.Constraints.Min.Y, gtx.Constraints.Max.Y = h, h
+	return u.bLivePrev.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		pointer.CursorPointer.Add(gtx.Ops)
+		fg := theme.Fg2
+		label := "ライブ プレビュー"
+		w := func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, fg, label)
+		}
+		d := theme.Measure(gtx, w)
+		width := d.Size.X + gtx.Dp(24)
+		bg := theme.Bg0
+		switch {
+		case on:
+			bg, fg = theme.Amber, theme.Ink
+		case u.bLivePrev.Hovered():
+			bg = theme.Bg3
+		}
+		theme.Fill(gtx, image.Rect(0, 0, width, h), bg)
+		theme.At(gtx, gtx.Dp(12), (h-d.Size.Y)/2, w)
+		return layout.Dimensions{Size: image.Pt(width, h)}
+	})
 }

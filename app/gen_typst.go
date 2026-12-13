@@ -37,8 +37,9 @@ type typstTab struct {
 	view      *pdfView
 	file      string // the PDF on screen
 	id, seq   int
-	seen      int // the buffer version last noticed
-	done      int // the version last compiled (or being compiled); -1 none
+	seen      int    // the buffer version last noticed
+	done      int    // what was last compiled (or is being compiled): the buffer version, or in a project the saves (typstSig); -1 none
+	entry     string // the project's main.typ when the tab is a part of one (compiled in its place)
 	changedAt time.Time
 	cancel    context.CancelFunc
 	state     string // the line under the preview
@@ -168,7 +169,13 @@ func (u *UI) syncTypst(gtx layout.Context) {
 		return
 	}
 	ty := t.typ
+	// A part of a project is compiled through its main.typ, which reads the
+	// parts from disk: only a save (of any Typst tab) changes the result.
+	// A document on its own is compiled from the text on screen.
 	v := t.ed.Buf.Version
+	if ty.entry != "" {
+		v = u.typstSig()
+	}
 	if v == ty.done {
 		return
 	}
@@ -192,25 +199,45 @@ func (u *UI) syncTypst(gtx layout.Context) {
 	os.MkdirAll(dir, 0o755)
 	out := filepath.Join(dir, fmt.Sprintf("p%d-%d-%d.pdf", os.Getpid(), ty.id, ty.seq))
 	src, exe := []byte(t.ed.Text()), ty.exe
-	docDir := ""
-	if t.path != "" {
-		docDir = filepath.Dir(t.path)
-	}
+	path := t.path
 	go func() {
 		start := time.Now()
-		r, err := core.TypstCompile(ctx, exe, docDir, src, out)
+		root, entry := "", ""
+		if path != "" {
+			entry, root = core.TypstProject(path)
+		}
+		r, err := core.TypstCompile(ctx, exe, root, entry, src, out, path)
 		if ctx.Err() != nil { // typed again, or turned off
 			os.Remove(out)
 			return
 		}
-		u.post(func() { u.typstDone(t, ty, v, out, r, err, time.Since(start)) })
+		u.post(func() { u.typstDone(t, ty, v, entry, out, r, err, time.Since(start)) })
 	}()
 }
 
-func (u *UI) typstDone(t *genTab, ty *typstTab, v int, out string, r core.TypstResult, err error, took time.Duration) {
+// typstSig changes whenever any Typst tab is saved or loaded.
+func (u *UI) typstSig() int {
+	n := 0
+	for _, t := range u.gen.tabs {
+		if t.ed != nil && t.ed.Lang == editor.LangTypst {
+			n += t.saved + 1
+		}
+	}
+	return n
+}
+
+func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core.TypstResult, err error, took time.Duration) {
 	if !ty.on || t.typ != ty {
 		os.Remove(out)
 		return
+	}
+	if entry != ty.entry { // the tab turned out to belong to a project (or no longer does)
+		ty.entry = entry
+		if entry != "" {
+			ty.done = u.typstSig()
+		} else {
+			ty.done = t.ed.Buf.Version
+		}
 	}
 	if err != nil {
 		os.Remove(out)
@@ -221,7 +248,7 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, out string, r core.TypstR
 		}
 		return
 	}
-	if t.ed.Buf.Version == v {
+	if entry != "" || t.ed.Buf.Version == v {
 		t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
 	}
 	var errs, warns int
@@ -246,12 +273,18 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, out string, r core.TypstR
 			first = "コンパイルに失敗しました"
 		}
 		ty.bad, ty.state = true, "エラー  "+first
+		if entry != "" {
+			ty.state += "　メイン: " + filepath.Base(entry)
+		}
 		return
 	}
 	ty.bad = false
 	ty.state = fmt.Sprintf("コンパイル済み（%.1f 秒）", took.Seconds())
 	if warns > 0 {
 		ty.state += fmt.Sprintf("　警告 %d 件", warns)
+	}
+	if entry != "" {
+		ty.state += "　メイン: " + filepath.Base(entry) + "（保存すると反映）"
 	}
 	if ty.view == nil {
 		ty.view = openPDFView(out, func() {
@@ -375,13 +408,18 @@ func (u *UI) typstExport() {
 		u.askTypstInstall(u.typstExport)
 		return
 	}
-	out := strings.TrimSuffix(t.path, filepath.Ext(t.path)) + ".pdf"
-	src, dir, v := []byte(t.ed.Text()), filepath.Dir(t.path), t.ed.Buf.Version
+	path := t.path
+	out := strings.TrimSuffix(path, filepath.Ext(path)) + ".pdf"
+	src, v := []byte(t.ed.Text()), t.ed.Buf.Version
 	u.status("PDF を書き出しています…", msgNormal)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
-		r, err := core.TypstCompile(ctx, exe, dir, src, out)
+		entry, root := core.TypstProject(path)
+		if entry != "" { // a part of a project: the PDF is the whole project's, named after the main file
+			out = strings.TrimSuffix(entry, filepath.Ext(entry)) + ".pdf"
+		}
+		r, err := core.TypstCompile(ctx, exe, root, entry, src, out, path)
 		u.post(func() {
 			switch {
 			case err != nil:

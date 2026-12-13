@@ -205,3 +205,54 @@ func TestShotTypstPreview(t *testing.T) {
 	}
 	shot(t, "typst_error", size, frame)
 }
+
+// TestTypstPartOfProject: a file that main.typ includes is previewed through
+// main.typ (so "/assets/…" means what it means in the project), and the
+// preview follows saves rather than every keystroke.
+func TestTypstPartOfProject(t *testing.T) {
+	typstForTest(t)
+	root := t.TempDir()
+	w := func(rel, body string) string {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(body), 0o644)
+		return p
+	}
+	w("src/assets/note.txt", "from assets")
+	w("src/main.typ", "= Report\n#include \"style/part.typ\"\n")
+	part := w("src/style/part.typ", "#read(\"/assets/note.txt\")\n")
+
+	u := memUI()
+	u.setRoot(root)
+	u.openPath(part)
+	tab := u.curTab()
+	u.toggleTypstPreview()
+	ty := tab.typ
+	if !pump(u, func() bool { typstFrame(u); return strings.HasPrefix(ty.state, "コンパイル済み") }) {
+		t.Fatalf("not compiled (the old behaviour fails on /assets): %q", ty.state)
+	}
+	if !strings.Contains(ty.state, "メイン: main.typ") || ty.entry == "" {
+		t.Errorf("state = %q, entry = %q", ty.state, ty.entry)
+	}
+	first := ty.file
+
+	// typing without saving does not compile again…
+	tab.ed.SetText("changed but not saved\n")
+	for i := 0; i < 8; i++ {
+		typstFrame(u)
+		time.Sleep(100 * time.Millisecond)
+	}
+	if ty.file != first {
+		t.Error("compiled again before a save")
+	}
+	// …saving does, and the error is marked in this file
+	tab.ed.SetText("ok\n\n#nope(1)\n")
+	u.saveTab(tab, true)
+	if !pump(u, func() bool { typstFrame(u); return strings.HasPrefix(ty.state, "エラー") }) {
+		t.Fatalf("no error after the save: %q", ty.state)
+	}
+	if !strings.Contains(ty.state, "行 3") {
+		t.Errorf("state = %q", ty.state)
+	}
+	u.typstRelease(tab)
+}
