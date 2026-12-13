@@ -4,9 +4,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"slices"
 	"strings"
 )
@@ -159,7 +159,7 @@ func (a *Engine) StartLSP(s *LSPServer, root string, onDiag func(path string, ds
 		exe = lookTool(s.Cmd)
 	}
 	if exe == "" {
-		return nil, fmt.Errorf("%s が見つかりません（%s）", s.Name, s.Cmd)
+		return nil, i18n.Errorf("%s が見つかりません（%s）", s.Name, s.Cmd)
 	}
 	st := lspStart{name: s.Name, exe: exe, args: s.Args, dir: root, root: root, srv: s, onDiag: onDiag}
 	if len(s.Options) > 0 {
@@ -231,7 +231,7 @@ func LSPCandidates(group string) []string {
 func CheckLSPServers(ss []LSPServer) error {
 	for i, s := range ss {
 		if len(s.Ext) == 0 {
-			return fmt.Errorf("%d 番目に ext（拡張子）がありません", i+1)
+			return i18n.Errorf("%d 番目に ext（拡張子）がありません", i+1)
 		}
 	}
 	return nil

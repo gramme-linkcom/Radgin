@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -61,7 +60,7 @@ func TypstAddFonts(files []string) (added []string, err error) {
 	for _, f := range files {
 		name, e := copyTypstFont(f, dir)
 		if e != nil {
-			bad = append(bad, fmt.Sprintf("%s（%v）", filepath.Base(f), e))
+			bad = append(bad, i18n.Tf("%s（%v）", filepath.Base(f), e))
 			continue
 		}
 		added = append(added, name)

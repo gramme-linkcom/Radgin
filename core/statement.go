@@ -1,6 +1,7 @@
 package core
 
 import (
+	"radgin/i18n"
 	"strings"
 	"unicode"
 
@@ -234,7 +235,7 @@ func inlineNode(c *html.Node, sp []Span, pre bool) []Span {
 			sp = append(sp, Span{Text: string(brMark)})
 		}
 	case c.DataAtom == atom.Img:
-		sp = append(sp, Span{Text: "［画像］"})
+		sp = append(sp, Span{Text: i18n.T("［画像］")})
 	case c.DataAtom == atom.Sub || c.DataAtom == atom.Sup:
 		s := Span{Kind: SpMath, Text: textOf(c), Script: -1}
 		if c.DataAtom == atom.Sup {

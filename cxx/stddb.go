@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	_ "embed"
 	"encoding/json"
+	"radgin/i18n"
 	"sort"
 	"strings"
 	"sync"
@@ -168,7 +169,7 @@ func globalItem(name string, es []dbEntry) Item {
 	e := es[0]
 	switch e.K {
 	case 7, 22:
-		return Item{Label: name, Detail: "std クラス", Insert: name, Kind: KType}
+		return Item{Label: name, Detail: i18n.T("std クラス"), Insert: name, Kind: KType}
 	case 6, 21:
 		return Item{Label: name, Detail: e.R, Insert: name, Kind: KVar}
 	}

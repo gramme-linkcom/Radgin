@@ -55,12 +55,20 @@ msgstr ""
 msgid " — 起動中…"
 msgstr ""
 
+#: ..\core\atcoder.go:90
+msgid " — 開催中のコンテストは、設定の「AtCoder セッション」を入れると取得できる場合があります"
+msgstr ""
+
 #: gen_dataview.go:514
 msgid " 行"
 msgstr ""
 
 #: gen_dataview.go:512
 msgid " 行以上（数えています…）"
+msgstr ""
+
+#: ..\cxx\docs.go:133
+msgid "\"0101…\" の文字列に。"
 msgstr ""
 
 #: ui_settings.go:453
@@ -142,6 +150,16 @@ msgstr ""
 msgid "%d 時間前"
 msgstr ""
 
+#: ..\core\lint.go:487
+#, c-format
+msgid "%d 番目に ext（拡張子）がありません"
+msgstr ""
+
+#: ..\core\lint.go:491
+#, c-format
+msgid "%d 番目の pattern が読めません: %v"
+msgstr ""
+
 #: cp_panels.go:169
 #, c-format
 msgid "%d 行目から違います"
@@ -177,9 +195,34 @@ msgstr ""
 msgid "%s — サンプル %d 件"
 msgstr ""
 
+#: ..\core\complexity.go:111
+#, c-format
+msgid "%s ≤ %s → %s まで"
+msgstr ""
+
+#: ..\radgix\node.go:82
+#, c-format
+msgid "%s が %d 行を超えています"
+msgstr ""
+
 #: gen_lsp.go:72
 #, c-format
 msgid "%s が何度も終了したので止めました（設定を保存すると再開します）"
+msgstr ""
+
+#: ..\core\lsp.go:228
+#, c-format
+msgid "%s が応答しません"
+msgstr ""
+
+#: ..\core\lsp.go:220
+#, c-format
+msgid "%s が終了しました"
+msgstr ""
+
+#: ..\core\lsp_servers.go:162
+#, c-format
+msgid "%s が見つかりません（%s）"
 msgstr ""
 
 #: ..\installer\main.go:438
@@ -210,6 +253,11 @@ msgstr ""
 #: gen_debug.go:132
 #, c-format
 msgid "%s には debugpy がありません。ターミナルでインストールしますか？（pip install debugpy）"
+msgstr ""
+
+#: ..\radgix\node.go:77
+#, c-format
+msgid "%s には id が要ります"
 msgstr ""
 
 #: gen_kernel.go:84
@@ -287,6 +335,11 @@ msgstr ""
 msgid "%s の版に戻しました（保存はまだです）"
 msgstr ""
 
+#: ..\core\lsp.go:166
+#, c-format
+msgid "%s の起動に失敗: %v"
+msgstr ""
+
 #: cp_wait.go:47
 #, c-format
 msgid "%s の開始（%s）を待っています。始まったら自動で取得します（Esc でやめる）"
@@ -352,6 +405,11 @@ msgstr ""
 msgid "%s は大きすぎます（%d MB まで）"
 msgstr ""
 
+#: ..\core\lsp.go:199
+#, c-format
+msgid "%s は終了しています"
+msgstr ""
+
 #: gen_drop.go:86
 #, c-format
 msgid "%s ほか %d 個"
@@ -377,6 +435,11 @@ msgstr ""
 msgid "%s を元に戻しました（%d ファイル）"
 msgstr ""
 
+#: ..\core\lint.go:77
+#, c-format
+msgid "%s を実行できませんでした: %s"
+msgstr ""
+
 #: sys_discord.go:163
 #, c-format
 msgid "%s を編集中"
@@ -390,6 +453,11 @@ msgstr ""
 #: ..\installer\gui.go:557
 #, c-format
 msgid "%s を起動する"
+msgstr ""
+
+#: ..\core\lsp.go:134
+#, c-format
+msgid "%s を起動できません: %v"
 msgstr ""
 
 #: gen_lsp.go:267
@@ -452,6 +520,11 @@ msgstr ""
 msgid "%s 開始！取得中…"
 msgstr ""
 
+#: ..\core\format.go:137
+#, c-format
+msgid "%s: 出力がありません"
+msgstr ""
+
 #: ml_models.go:661
 #, c-format
 msgid "%s　テンソル %d 個　パラメータ %s　%s"
@@ -475,6 +548,11 @@ msgstr ""
 #: cp_stress.go:182
 #, c-format
 msgid "%sをテンプレートに戻しますか？"
+msgstr ""
+
+#: ..\core\typst_fonts.go:63
+#, c-format
+msgid "%s（%v）"
 msgstr ""
 
 #: ..\sense\memory.go:100
@@ -639,8 +717,40 @@ msgstr ""
 msgid "// 元: %s"
 msgstr ""
 
+#: ..\cxx\docs.go:130
+msgid "1 のビットがあるか。"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:59
+msgid "1 行の整数をまとめて読む"
+msgstr ""
+
+#: ..\cxx\docs.go:229
+msgid "1 行読む。getline(cin, s); cin >> の直後は改行が残るので cin.ignore() を挟む。"
+msgstr ""
+
 #: gen_hex.go:593
 msgid "16進"
+msgstr ""
+
+#: ..\cxx\docs.go:30
+msgid "2 つの値の組。.first / .second。比較は first、次に second の辞書順。"
+msgstr ""
+
+#: ..\cxx\docs.go:193
+msgid "2 つの値を交換。"
+msgstr ""
+
+#: ..\cxx\docs.go:222
+msgid "2 の累乗か。"
+msgstr ""
+
+#: ..\cxx\docs.go:196
+msgid "2 イテレータ間の距離（set などでは O(N)）。"
+msgstr ""
+
+#: ..\core\lint.go:563
+msgid "2 分たっても終わりませんでした"
 msgstr ""
 
 #: gen_attach.go:64
@@ -684,6 +794,10 @@ msgstr ""
 
 #: ui_palette.go:290
 msgid "AtCoder: 苦手な問題の一覧"
+msgstr ""
+
+#: ..\cxx\docs.go:89
+msgid "C 文字列へのポインタ（printf 用）。"
 msgstr ""
 
 #: ui_settings.go:434
@@ -750,6 +864,14 @@ msgstr ""
 msgid "F9 か行番号クリックでブレークポイント、F8 で開始"
 msgstr ""
 
+#: ..\cxx\docs.go:26
+msgid "FIFO キュー。push で末尾に入れ、front で先頭を見て pop で取り出す。BFS に。"
+msgstr ""
+
+#: ..\core\snippetlib.go:11
+msgid "Fenwick tree（区間和）"
+msgstr ""
+
 #: ui_settings.go:477
 msgid "GPU の状態をステータスバーに表示する"
 msgstr ""
@@ -769,6 +891,10 @@ msgstr ""
 
 #: ..\installer\gui.go:604
 msgid "GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。"
+msgstr ""
+
+#: ..\core\snippetlib.go:28
+msgid "INF の定数"
 msgstr ""
 
 #: gen_encoding.go:188
@@ -803,8 +929,24 @@ msgstr ""
 msgid "Jupyter サーバー（既定のカーネル）"
 msgstr ""
 
+#: ..\cxx\docs.go:27
+msgid "LIFO スタック。push / top / pop。"
+msgstr ""
+
 #: ui_palette.go:289
 msgid "ML: Python の環境チェック（バージョン・CUDA・GPU）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:42
+msgid "Main クラスと main メソッド"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:83
+msgid "Main メソッド"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:84
+msgid "Main メソッド（クラスの中）"
 msgstr ""
 
 #: ui_menubar.go:92
@@ -842,6 +984,11 @@ msgstr ""
 
 #: gen_encoding.go:153
 msgid "Notebook は UTF-8 で保存します"
+msgstr ""
+
+#: ..\core\pch.go:103
+#, c-format
+msgid "PCH生成失敗: %s"
 msgstr ""
 
 #: sys_pdf_other.go:18
@@ -995,12 +1142,20 @@ msgstr ""
 msgid "SSH: リモートの Jupyter をポート転送で使う…"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:51
+msgid "Scanner で標準入力"
+msgstr ""
+
 #: gen_encoding.go:65
 msgid "Shift_JIS で表せない文字があるので保存できません"
 msgstr ""
 
 #: gen_encoding.go:43
 msgid "Shift_JIS として読めません"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:48
+msgid "System.err.println（デバッグ出力）"
 msgstr ""
 
 #: gen_typst_cmd.go:47
@@ -1070,6 +1225,10 @@ msgstr ""
 msgid "UI のフォント"
 msgstr ""
 
+#: ..\core\atcoder.go:41
+msgid "URL か abc300a のような問題IDを入力してください"
+msgstr ""
+
 #: ..\jupyter\ws.go:81
 #, c-format
 msgid "WebSocket で接続できません（%s）"
@@ -1081,6 +1240,10 @@ msgstr ""
 
 #: ..\installer\main.go:194
 msgid "Windows 11 の右クリックメニューに登録しています"
+msgstr ""
+
+#: ..\winassoc\winassoc_other.go:15
+msgid "Windows でのみ使えます"
 msgstr ""
 
 #: gen_encoding.go:185
@@ -1124,6 +1287,18 @@ msgstr ""
 msgid "abort() / assert 失敗 (exit 3)"
 msgstr ""
 
+#: ..\radgix\manifest.go:76
+msgid "api（対応する API の版）がありません"
+msgstr ""
+
+#: ..\cxx\docs.go:215
+msgid "atan2(y, x): 点 (x, y) の偏角（ラジアン）。"
+msgstr ""
+
+#: ..\core\snippetlib.go:25
+msgid "bit 全探索"
+msgstr ""
+
 #: ui_settings.go:439
 msgid "bits/stdc++.h をプリコンパイルする"
 msgstr ""
@@ -1132,8 +1307,16 @@ msgstr ""
 msgid "build.gradle と src/main/java/com/example/App.java。Ctrl+F5 は gradle run"
 msgstr ""
 
+#: ..\cxx\docs.go:157
+msgid "clamp(x, lo, hi): x を [lo, hi] に収める。"
+msgstr ""
+
 #: ui_settings.go:158
 msgid "clangd が見つかりません。LLVM をインストールするか、clangd.exe のパスを指定してください"
+msgstr ""
+
+#: ..\core\clangd.go:77
+msgid "clangd が見つかりません（LLVM をインストールするか、設定で clangd のパスを指定してください）"
 msgstr ""
 
 #: ui_settings.go:464
@@ -1142,6 +1325,10 @@ msgstr ""
 
 #: ui_settings.go:462
 msgid "clangd（競プロモード）"
+msgstr ""
+
+#: ..\radgix\host.go:265
+msgid "command(id, title, fn) の引数が正しくありません"
 msgstr ""
 
 #: ml_models.go:416
@@ -1157,12 +1344,37 @@ msgstr ""
 msgid "dependsOn のタスク「%s」が見つかりません"
 msgstr ""
 
+#: ..\radgix\manifest.go:73
+msgid "description か publisher が長すぎます"
+msgstr ""
+
 #: ..\dap\attach.go:145
 msgid "dlv が応答しません"
 msgstr ""
 
 #: ..\dap\attach.go:124
 msgid "dlv を起動できません（go install github.com/go-delve/delve/cmd/dlv@latest）: "
+msgstr ""
+
+#: ..\cxx\docs.go:207
+msgid "e の累乗。"
+msgstr ""
+
+#: ..\radgix\pack.go:225
+msgid "extension.json がありません"
+msgstr ""
+
+#: ..\radgix\pack.go:78
+msgid "extension.json が大きすぎます"
+msgstr ""
+
+#: ..\radgix\manifest.go:61
+#, c-format
+msgid "extension.json を読めません: %v"
+msgstr ""
+
+#: ..\cxx\docs.go:250
+msgid "floor(log2(x))（x > 0）。"
 msgstr ""
 
 #: ..\dap\gdb.go:99
@@ -1196,12 +1408,36 @@ msgstr ""
 msgid "gdb 応答タイムアウト: %s"
 msgstr ""
 
+#: ..\cxx\docs.go:233
+msgid "get<i>(t): tuple / pair / array の i 番目。"
+msgstr ""
+
 #: gen_kernel.go:35
 msgid "http://ホスト:8888/?token=… の URL で"
 msgstr ""
 
+#: ..\cxx\docs.go:129
+msgid "i ビット目が 1 か。"
+msgstr ""
+
+#: ..\radgix\manifest.go:64
+msgid "id は、英小文字・数字・. _ - の 2〜64 文字にしてください"
+msgstr ""
+
 #: ui_settings.go:484
 msgid "import の自動追加"
+msgstr ""
+
+#: ..\cxx\docs.go:242
+msgid "int の最大値 2147483647（約 2.1×10⁹）。"
+msgstr ""
+
+#: ..\cxx\docs.go:243
+msgid "int の最小値 -2147483648。"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:54
+msgid "int 配列"
 msgstr ""
 
 #: ..\dap\jdb.go:644
@@ -1234,21 +1470,116 @@ msgstr ""
 msgid "jdb を起動できません: %v"
 msgstr ""
 
+#: ..\core\lsp.go:218
+msgid "jdtls が終了しました（Java 21 以上が必要です。JAVA_HOME を確認してください）"
+msgstr ""
+
 #: gen_launch.go:57
 msgid "launch.json を読めません: "
+msgstr ""
+
+#: ..\cxx\docs.go:205
+msgid "long double の平方根。"
+msgstr ""
+
+#: ..\cxx\docs.go:244
+msgid "long long の最大値 約 9.2×10¹⁸。"
+msgstr ""
+
+#: ..\cxx\docs.go:245
+msgid "long long の最小値。"
+msgstr ""
+
+#: ..\radgix\pack.go:93
+#, c-format
+msgid "main に指定された %s が、パックの中にありません"
+msgstr ""
+
+#: ..\radgix\pack.go:232
+#, c-format
+msgid "main の %s がありません"
+msgstr ""
+
+#: ..\radgix\manifest.go:85
+msgid "main は、フォルダー内の .js ファイルにしてください"
+msgstr ""
+
+#: ..\radgix\host.go:211
+#, c-format
+msgid "main を読めません: %v"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:43
+msgid "main メソッド"
 msgstr ""
 
 #: gen_project.go:199
 msgid "main メソッドのある Java ファイルが src/main/java に見つかりません"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:44
+msgid "main メソッド（クラスの中）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:39
+msgid "main 関数"
+msgstr ""
+
 #: ..\core\debug.go:533
 msgid "main 関数からはステップアウトできません"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:35
+msgid "main 関数（bits/stdc++）"
+msgstr ""
+
+#: ..\radgix\host.go:215
+msgid "main.js が大きすぎます"
 msgstr ""
 
 #: cp_modfrac.go:106
 #, c-format
 msgid "mod %s を分数に: %s"
+msgstr ""
+
+#: ..\core\snippetlib.go:13
+msgid "mod 998244353 の整数"
+msgstr ""
+
+#: ..\cxx\docs.go:197
+msgid "n 個先のイテレータ。"
+msgstr ""
+
+#: ..\cxx\docs.go:198
+msgid "n 個前のイテレータ。例: *prev(s.end()) で set の最大値。"
+msgstr ""
+
+#: ..\cxx\docs.go:147
+msgid "n 番目の要素を正しい位置に置き、前は小さく後ろは大きくする。平均 O(N)。"
+msgstr ""
+
+#: ..\radgix\manifest.go:67
+msgid "name がありません（80 文字まで）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:65
+msgid "package main と main 関数"
+msgstr ""
+
+#: ..\cxx\docs.go:74
+msgid "pair の 1 つ目の値。"
+msgstr ""
+
+#: ..\cxx\docs.go:75
+msgid "pair の 2 つ目の値。"
+msgstr ""
+
+#: ..\cxx\docs.go:230
+msgid "pair を作る。{a, b} と書いてもよい。"
+msgstr ""
+
+#: ..\radgix\host.go:308
+msgid "panel({title, render, onEvent}) の引数がありません"
 msgstr ""
 
 #: ml_models.go:342
@@ -1264,12 +1595,49 @@ msgstr ""
 msgid "pom.xml と src/main/java/com/example/App.java。Ctrl+F5 は mvn exec:java"
 msgstr ""
 
+#: ..\cxx\docs.go:80
+msgid "pos の前に挿入。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:81
+msgid "pos の要素（または [first, last)）を削除。O(N)。"
+msgstr ""
+
 #: ml_models.go:450
 msgid "protobuf を読めません"
 msgstr ""
 
 #: gen_kernel.go:36
 msgid "python.exe を選んで環境に加えます"
+msgstr ""
+
+#: ..\radgix\host.go:452
+msgid "render がエラーになりました（ログを見てください）"
+msgstr ""
+
+#: ..\radgix\host.go:315
+msgid "render は関数にしてください"
+msgstr ""
+
+#: ..\cxx\docs.go:177
+msgid "rotate(first, mid, last): mid が先頭に来るよう回転。"
+msgstr ""
+
+#: ..\radgix\node.go:95
+#, c-format
+msgid "rows が %d 行を超えています"
+msgstr ""
+
+#: ..\cxx\docs.go:84
+msgid "s.erase(pos, len) で pos から len 文字削除。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:94
+msgid "s.replace(pos, len, t): pos から len 文字を t に置き換える。"
+msgstr ""
+
+#: ..\cxx\docs.go:87
+msgid "s.substr(pos, len): pos から len 文字。len を省くと末尾まで。O(len)。"
 msgstr ""
 
 #: gen_dataview.go:287
@@ -1285,6 +1653,18 @@ msgstr ""
 msgid "safetensors のヘッダを読めません: %v"
 msgstr ""
 
+#: ..\cxx\hover.go:136
+msgid "std オブジェクト"
+msgstr ""
+
+#: ..\cxx\hover.go:122
+msgid "std クラス"
+msgstr ""
+
+#: ..\cxx\hover.go:138
+msgid "std 関数"
+msgstr ""
+
 #: cp_debug.go:352
 msgid "stdout（フラッシュ済みの分）"
 msgstr ""
@@ -1293,8 +1673,84 @@ msgstr ""
 msgid "tasks.json を読めません: "
 msgstr ""
 
+#: ..\cxx\docs.go:232
+msgid "tie(a, b) = pair; で分解代入。比較 tie(a.x, a.y) < tie(b.x, b.y) にも便利。"
+msgstr ""
+
+#: ..\cxx\docs.go:231
+msgid "tuple を作る。"
+msgstr ""
+
 #: gen_typst.go:244
 msgid "typst を実行できません: "
+msgstr ""
+
+#: ..\cxx\docs.go:246
+msgid "unsigned int の立っているビット数。"
+msgstr ""
+
+#: ..\cxx\docs.go:134
+msgid "unsigned long long に変換。"
+msgstr ""
+
+#: ..\cxx\docs.go:247
+msgid "unsigned long long の立っているビット数。"
+msgstr ""
+
+#: ..\radgix\manifest.go:70
+msgid "version がありません"
+msgstr ""
+
+#: ..\cxx\docs.go:100
+msgid "x があるか（C++20）。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:115
+msgid "x があれば 1。平均 O(1)。"
+msgstr ""
+
+#: ..\cxx\docs.go:153
+msgid "x と等しい範囲 [lower_bound, upper_bound) の pair。"
+msgstr ""
+
+#: ..\cxx\docs.go:104
+msgid "x の個数。O(log N + 個数)。"
+msgstr ""
+
+#: ..\cxx\docs.go:99
+msgid "x の個数（set なら 0 か 1）。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:102
+msgid "x より大きい最小の要素を指すイテレータ。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:98
+msgid "x を指すイテレータ、無ければ end()。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:219
+msgid "x を表すのに必要なビット数。floor(log2 x) = bit_width(x) - 1。"
+msgstr ""
+
+#: ..\cxx\docs.go:180
+msgid "x を詰めて新しい末尾を返す（サイズは変わらない）。a.erase(remove(a.begin(), a.end(), x), a.end());"
+msgstr ""
+
+#: ..\cxx\docs.go:223
+msgid "x 以上の最小の 2 の累乗。"
+msgstr ""
+
+#: ..\cxx\docs.go:101
+msgid "x 以上の最小の要素を指すイテレータ。無ければ end()。O(log N)。\n※ lower_bound(s.begin(), s.end(), x) は O(N) なので必ずメンバ版を使う。"
+msgstr ""
+
+#: ..\cxx\docs.go:224
+msgid "x 以下の最大の 2 の累乗。"
+msgstr ""
+
+#: ..\radgix\pack.go:66
+msgid "zip として読めません（拡張パックではないかもしれません）"
 msgstr ""
 
 #: ..\core\typst.go:257
@@ -1303,6 +1759,14 @@ msgstr ""
 
 #: ..\core\typst.go:224
 msgid "zip の中身が大きすぎます"
+msgstr ""
+
+#: ..\cxx\docs.go:105
+msgid "{キー, 値} を追加。既にあるキーなら何もしない。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:156
+msgid "{最小, 最大} の pair。"
 msgstr ""
 
 #: gen_notebook_draw.go:530
@@ -1314,6 +1778,11 @@ msgstr ""
 msgid "…(先頭省略)\n"
 msgstr ""
 
+#: ..\cxx\hover.go:141
+#, c-format
+msgid "…ほか %d 個"
+msgstr ""
+
 #: ml_models.go:698
 #, c-format
 msgid "…ほか %d 行"
@@ -1321,6 +1790,10 @@ msgstr ""
 
 #: gen_gitcommit.go:122
 msgid "↑ プッシュ"
+msgstr ""
+
+#: ..\cxx\docs.go:214
+msgid "√(x² + y²)。"
 msgstr ""
 
 #: sys_gpu.go:153
@@ -1498,6 +1971,11 @@ msgstr ""
 msgid "ここに書いたものは常に使います。拡張子ごとに内蔵の表を置き換え、\"cmd\": \"\" でその拡張子には使いません。"
 msgstr ""
 
+#: ..\radgix\manifest.go:79
+#, c-format
+msgid "この Radgin は API %d までです（拡張は %d を要求）。Radgin を更新してください"
+msgstr ""
+
 #: sys_pdf_windows.go:183
 #, c-format
 msgid "この Windows では PDF を表示できません: %v"
@@ -1562,6 +2040,10 @@ msgstr ""
 msgid "この種類のファイルは整形できません"
 msgstr ""
 
+#: ..\core\format.go:24
+msgid "この種類のファイルを整形するツールがありません"
+msgstr ""
+
 #: gen_fold.go:19
 msgid "この行は折りたたまれていません"
 msgstr ""
@@ -1616,6 +2098,10 @@ msgstr ""
 
 #: gen_tree.go:485
 msgid "その名前は使えません"
+msgstr ""
+
+#: ..\cxx\docs.go:73
+msgid "その場で構築して挿入。"
 msgstr ""
 
 #: gen_history.go:182
@@ -1679,12 +2165,24 @@ msgstr ""
 msgid "アプリを削除しています"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:78
+msgid "アロー関数"
+msgstr ""
+
 #: ..\installer\gui.go:294
 msgid "アンインストール"
 msgstr ""
 
 #: ..\installer\gui.go:485
 msgid "アンインストールしています…"
+msgstr ""
+
+#: ..\cxx\docs.go:194
+msgid "イテレータの指す値を交換。"
+msgstr ""
+
+#: ..\cxx\docs.go:199
+msgid "イテレータを n 進める。"
 msgstr ""
 
 #: radgix_install.go:265
@@ -1727,6 +2225,10 @@ msgstr ""
 #: ..\installer\gui.go:551
 #, c-format
 msgid "インストール先の %s から起動できます。"
+msgstr ""
+
+#: ..\sense\dotnet_doc.go:55
+msgid "インターフェース"
 msgstr ""
 
 #: ui_settings.go:492
@@ -1793,6 +2295,10 @@ msgstr ""
 msgid "エディターを閉じる"
 msgstr ""
 
+#: ..\core\snippetlib.go:19
+msgid "エラトステネスの篩"
+msgstr ""
+
 #: gen_problems.go:88
 msgid "エラー"
 msgstr ""
@@ -1810,8 +2316,17 @@ msgstr ""
 msgid "エラー: "
 msgstr ""
 
+#: ..\radgix\host.go:120
+#, c-format
+msgid "エラー: %s"
+msgstr ""
+
 #: ui_settings.go:385
 msgid "エラーと補完"
+msgstr ""
+
+#: ..\cxx\docs.go:240
+msgid "オーバーフローしない中点。"
 msgstr ""
 
 #: cp_vizview.go:124
@@ -1890,16 +2405,72 @@ msgstr ""
 msgid "キーがありません"
 msgstr ""
 
+#: ..\cxx\docs.go:109
+msgid "キーがあるか（C++20）。"
+msgstr ""
+
+#: ..\cxx\docs.go:108
+msgid "キーがあれば 1。mp[k] と違ってキーを作らない。"
+msgstr ""
+
+#: ..\cxx\docs.go:113
+msgid "キーがあれば 1。平均 O(1)。"
+msgstr ""
+
 #: ..\core\lint_toml.go:214
 msgid "キーに使えない文字です"
+msgstr ""
+
+#: ..\cxx\docs.go:112
+msgid "キーの値。無ければ例外（mp[k] と違って作らない）。"
 msgstr ""
 
 #: ..\core\lint_yaml.go:123
 msgid "キーの後に ':' が必要です（'key: value' の形で書きます）"
 msgstr ""
 
+#: ..\cxx\docs.go:20
+msgid "キーの重複を許す map。"
+msgstr ""
+
+#: ..\cxx\docs.go:24
+msgid "キーの重複を許す unordered_map。"
+msgstr ""
+
+#: ..\cxx\docs.go:111
+msgid "キーより大きい最小のキーを指すイテレータ。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:106
+msgid "キーを削除。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:107
+msgid "キーを指すイテレータ、無ければ end()。it->first がキー、it->second が値。"
+msgstr ""
+
+#: ..\cxx\docs.go:114
+msgid "キーを指すイテレータ、無ければ end()。平均 O(1)。"
+msgstr ""
+
+#: ..\sense\hover.go:18
+msgid "キーワード"
+msgstr ""
+
+#: ..\cxx\docs.go:110
+msgid "キー以上の最小のキーを指すイテレータ。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:19
+msgid "キー順に並ぶ連想配列（平衡二分木）。操作 O(log N)。mp[k] は無いキーを 0 で作るので、存在確認は count / contains / find で。"
+msgstr ""
+
 #: ui_menubar.go:137
 msgid "クイック フィックス（import を追加）"
+msgstr ""
+
+#: ..\editor\outline.go:74
+msgid "クラス"
 msgstr ""
 
 #: ml_logchart.go:166
@@ -1942,6 +2513,10 @@ msgstr ""
 
 #: ..\editor\hover.go:318
 msgid "コピーしました"
+msgstr ""
+
+#: ..\radgix\host.go:268
+msgid "コマンドは 50 個までです"
 msgstr ""
 
 #: gen_gitcommit.go:84
@@ -1988,6 +2563,10 @@ msgstr ""
 
 #: cp_panels.go:532
 msgid "コンパイラとデバッガの出力がここに出ます。"
+msgstr ""
+
+#: ..\core\build.go:131
+msgid "コンパイルがタイムアウトしました"
 msgstr ""
 
 #: gen_typst.go:100
@@ -2083,7 +2662,7 @@ msgstr ""
 msgid "コールスタック"
 msgstr ""
 
-#: ..\radgix\manifest.go:27
+#: ..\radgix\manifest.go:26
 msgid "サイドバーのパネル、ステータスバーの項目、通知を出す"
 msgstr ""
 
@@ -2094,6 +2673,11 @@ msgstr ""
 #: cp_debug.go:25
 #, c-format
 msgid "サンプル %d"
+msgstr ""
+
+#: ..\core\atcoder.go:135
+#, c-format
+msgid "サンプルが見つかりませんでした: %s"
 msgstr ""
 
 #: ..\jupyter\remote.go:97
@@ -2144,6 +2728,10 @@ msgstr ""
 
 #: gen_wssym.go:105
 msgid "シンボルを集めています…"
+msgstr ""
+
+#: ..\cxx\docs.go:42
+msgid "シード用の乱数源。"
 msgstr ""
 
 #: ui_settings.go:488
@@ -2261,6 +2849,10 @@ msgstr ""
 msgid "ズームを小さく"
 msgstr ""
 
+#: ..\core\snippetlib.go:12
+msgid "セグメント木（一点更新・区間取得）"
+msgstr ""
+
 #: radgix_ui.go:86
 msgid "セーフモード: 拡張機能は読み込まれていません（--radgix-safe）"
 msgstr ""
@@ -2275,6 +2867,42 @@ msgstr ""
 
 #: gen_activity.go:32
 msgid "ソース管理"
+msgstr ""
+
+#: ..\cxx\docs.go:179
+msgid "ソート済みか。"
+msgstr ""
+
+#: ..\cxx\docs.go:185
+msgid "ソート済みの 2 範囲の共通部分。"
+msgstr ""
+
+#: ..\cxx\docs.go:186
+msgid "ソート済みの 2 範囲の和集合。"
+msgstr ""
+
+#: ..\cxx\docs.go:187
+msgid "ソート済みの 2 範囲の差集合。"
+msgstr ""
+
+#: ..\cxx\docs.go:184
+msgid "ソート済みの 2 範囲を併合。"
+msgstr ""
+
+#: ..\cxx\docs.go:188
+msgid "ソート済み範囲が別の範囲を含むか。"
+msgstr ""
+
+#: ..\cxx\docs.go:151
+msgid "ソート済み範囲で x より大きい最初の位置。O(log N)。\nx の個数: upper_bound(...) - lower_bound(...)"
+msgstr ""
+
+#: ..\cxx\docs.go:150
+msgid "ソート済み範囲で x 以上の最初の位置。O(log N)。\n添字: lower_bound(a.begin(), a.end(), x) - a.begin()\n※ set / map はメンバ版 s.lower_bound(x) を使う（こちらは O(N) になる）。"
+msgstr ""
+
+#: ..\cxx\docs.go:152
+msgid "ソート済み範囲に x があるか。O(log N)。"
 msgstr ""
 
 #: ..\core\lint_markup.go:232
@@ -2347,6 +2975,10 @@ msgstr ""
 
 #: gen_terminal.go:79
 msgid "ターミナルを開けません: "
+msgstr ""
+
+#: ..\core\snippetlib.go:15
+msgid "ダイクストラ法"
 msgstr ""
 
 #: ..\core\typst.go:182
@@ -2554,6 +3186,10 @@ msgstr ""
 msgid "デバッグ中です。先に停止してください（Shift+F5）"
 msgstr ""
 
+#: ..\core\snippetlib.go:29
+msgid "デバッグ出力（cerr）"
+msgstr ""
+
 #: ui_settings.go:430
 msgid "デバッグ用のフラグ"
 msgstr ""
@@ -2589,8 +3225,20 @@ msgstr ""
 msgid "ノードが多いので、最初の %d 個だけ描いています"
 msgstr ""
 
+#: ..\cxx\docs.go:23
+msgid "ハッシュ連想配列。平均 O(1)、順序なし。reserve で再ハッシュを減らせる。"
+msgstr ""
+
+#: ..\cxx\docs.go:21
+msgid "ハッシュ集合。平均 O(1)、順序なし。ハッシュ衝突攻撃で遅くなることがある。"
+msgstr ""
+
 #: ..\sense\memory_py.go:82
 msgid "バイト"
+msgstr ""
+
+#: ..\cxx\docs.go:241
+msgid "バイト単位で埋める。0 と -1 以外は意図通りにならない。"
 msgstr ""
 
 #: ..\core\lint_shell.go:369
@@ -2630,6 +3278,10 @@ msgstr ""
 msgid "パスを取得できません"
 msgstr ""
 
+#: ..\radgix\pack.go:97
+msgid "パックの一番上に extension.json がありません"
+msgstr ""
+
 #: ..\installer\extras.go:309
 #, c-format
 msgid "パッケージを登録できませんでした: %s"
@@ -2661,6 +3313,18 @@ msgstr ""
 msgid "ヒット回数（例: 5 は 5 回目から止まる、>5 は 6 回目から）。空にすると外します"
 msgstr ""
 
+#: ..\cxx\docs.go:127
+msgid "ビットを 0 に（引数なしなら全部）。"
+msgstr ""
+
+#: ..\cxx\docs.go:126
+msgid "ビットを 1 に（引数なしなら全部）。"
+msgstr ""
+
+#: ..\cxx\docs.go:128
+msgid "ビットを反転。"
+msgstr ""
+
 #: ui_menubar.go:219
 msgid "ビルド"
 msgstr ""
@@ -2677,8 +3341,17 @@ msgstr ""
 msgid "ビルド中…"
 msgstr ""
 
+#: ..\core\build.go:161
+#, c-format
+msgid "ビルド成功 (%d ms)"
+msgstr ""
+
 #: version.go:53
 msgid "ビルド日時"
+msgstr ""
+
+#: ..\core\build.go:159
+msgid "ビルド済み（キャッシュ）"
 msgstr ""
 
 #: ui_menubar.go:127
@@ -2701,9 +3374,18 @@ msgstr ""
 msgid "ファイル: 文字コードを指定して開き直す・保存"
 msgstr ""
 
+#: ..\radgix\pack.go:112
+#, c-format
+msgid "ファイルが %d 個を超えています"
+msgstr ""
+
 #: ..\jupyter\pyenv.go:295
 #, c-format
 msgid "ファイルがありません: %s"
+msgstr ""
+
+#: ..\radgix\pack.go:260
+msgid "ファイルが多すぎるか、大きすぎます"
 msgstr ""
 
 #: ..\core\lint_markup.go:76
@@ -2756,6 +3438,10 @@ msgstr ""
 msgid "ファイルを開く…"
 msgstr ""
 
+#: ..\radgix\host.go:417
+msgid "ファイルを開けません"
+msgstr ""
+
 #: sys_pdf_windows.go:178
 #, c-format
 msgid "ファイルを開けません: %v"
@@ -2781,6 +3467,10 @@ msgstr ""
 msgid "ファイル選択はこの OS では未対応です"
 msgstr ""
 
+#: ..\sense\dotnet_doc.go:75
+msgid "フィールド"
+msgstr ""
+
 #: gen_tree.go:306
 #, c-format
 msgid "フォルダ「%s」を中身ごとごみ箱に移しますか？"
@@ -2804,6 +3494,14 @@ msgstr ""
 
 #: gen_layout.go:148
 msgid "フォルダを開くと、ここにファイルの一覧が出ます。"
+msgstr ""
+
+#: ..\radgix\host.go:411
+msgid "フォルダーからの相対パスにしてください"
+msgstr ""
+
+#: ..\radgix\host.go:407
+msgid "フォルダーが開かれていません"
 msgstr ""
 
 #: gen_typst_fonts.go:72
@@ -2838,6 +3536,10 @@ msgstr ""
 msgid "フォルダー内のシンボルへ移動"
 msgstr ""
 
+#: ..\radgix\store.go:93
+msgid "フォルダー名と id が違います"
+msgstr ""
+
 #: sys_folder_other.go:10
 msgid "フォルダ選択はこの OS では未対応です"
 msgstr ""
@@ -2851,7 +3553,7 @@ msgstr ""
 msgid "フォント「%s」が見つかりません"
 msgstr ""
 
-#: ..\core\typst_fonts.go:107
+#: ..\core\typst_fonts.go:106
 msgid "フォントのファイルではありません"
 msgstr ""
 
@@ -2859,7 +3561,7 @@ msgstr ""
 msgid "フォントのファイルのパス"
 msgstr ""
 
-#: ..\core\typst_fonts.go:96
+#: ..\core\typst_fonts.go:95
 msgid "フォントのファイル（.ttf .otf .ttc .otc）が見つかりません"
 msgstr ""
 
@@ -2937,6 +3639,11 @@ msgstr ""
 msgid "プリコンパイル済みヘッダー"
 msgstr ""
 
+#: ..\core\pch.go:110
+#, c-format
+msgid "プリコンパイル済みヘッダー準備完了 (%s)"
+msgstr ""
+
 #: ..\core\debug.go:192
 msgid "プログラムが正常終了しました"
 msgstr ""
@@ -2998,6 +3705,10 @@ msgstr ""
 msgid "プロセスの一覧を取得できません: "
 msgstr ""
 
+#: ..\sense\dotnet_doc.go:64
+msgid "プロパティ"
+msgstr ""
+
 #: ui_menubar.go:248
 msgid "ヘルプ"
 msgstr ""
@@ -3026,6 +3737,10 @@ msgstr ""
 msgid "ミニマップを表示する"
 msgstr ""
 
+#: ..\editor\outline.go:90
+msgid "メソッド"
+msgstr ""
+
 #: gen_gitcommit.go:110
 msgid "メッセージ（Ctrl+Enter でコミット）"
 msgstr ""
@@ -3049,8 +3764,32 @@ msgstr ""
 msgid "メモリ制限 %d MiB"
 msgstr ""
 
+#: ..\cxx\docs.go:40
+msgid "メルセンヌ・ツイスタ乱数（32 ビット）。mt19937 rng(random_device{}()); rng() で乱数。"
+msgstr ""
+
+#: ..\cxx\docs.go:41
+msgid "メルセンヌ・ツイスタ乱数（64 ビット）。"
+msgstr ""
+
+#: ..\cxx\hover.go:62
+msgid "メンバ変数"
+msgstr ""
+
+#: ..\cxx\hover.go:64
+msgid "メンバ関数"
+msgstr ""
+
+#: ..\sense\hover.go:18
+msgid "モジュール"
+msgstr ""
+
 #: ui_statusbar.go:199
 msgid "ライブ プレビュー"
+msgstr ""
+
+#: ..\cxx\docs.go:178
+msgid "ランダムに並べ替え。shuffle(a.begin(), a.end(), rng);"
 msgstr ""
 
 #: gen_notebook_keys.go:268
@@ -3072,6 +3811,15 @@ msgstr ""
 #: ..\core\typst.go:130
 #, c-format
 msgid "リリースに %s がありません"
+msgstr ""
+
+#: ..\radgix\pack.go:121
+#, c-format
+msgid "リンクは使えません: %q"
+msgstr ""
+
+#: ..\sense\hover.go:17
+msgid "ループ変数"
 msgstr ""
 
 #: gen_panel.go:129
@@ -3191,6 +3939,10 @@ msgstr ""
 msgid "一時停止中だけ式を評価できます\n"
 msgstr ""
 
+#: ..\cxx\docs.go:43
+msgid "一様整数分布。uniform_int_distribution<int> dist(l, r); dist(rng) で [l, r] の乱数。"
+msgstr ""
+
 #: radgix_install.go:235
 msgid "一致しました"
 msgstr ""
@@ -3207,6 +3959,14 @@ msgstr ""
 msgid "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"
 msgstr ""
 
+#: ..\cxx\docs.go:220
+msgid "上位から続く 0 の数。"
+msgstr ""
+
+#: ..\cxx\docs.go:249
+msgid "上位から続く 0 の数（0 を渡すと未定義）。"
+msgstr ""
+
 #: radgix_install.go:246
 msgid "上記を理解し、自分の責任でインストールします"
 msgstr ""
@@ -3219,12 +3979,44 @@ msgstr ""
 msgid "下の表の □ を押すと、その列のグラフが出ます"
 msgstr ""
 
+#: ..\cxx\docs.go:248
+msgid "下位から続く 0 の数（0 を渡すと未定義）。"
+msgstr ""
+
+#: ..\cxx\docs.go:221
+msgid "下位から続く 0 の数（最下位の 1 の位置）。"
+msgstr ""
+
 #: ..\core\run.go:81
 msgid "不正なメモリアクセス (0xC0000005) — 配列外参照など"
 msgstr ""
 
+#: ..\cxx\docs.go:14
+msgid "両端キュー。先頭・末尾の追加削除 O(1)、添字アクセス O(1)。"
+msgstr ""
+
 #: cp_vizview.go:148
 msgid "並べ直す"
+msgstr ""
+
+#: ..\cxx\docs.go:137
+msgid "中身、無ければ引数の値。"
+msgstr ""
+
+#: ..\cxx\docs.go:136
+msgid "中身。無ければ例外。"
+msgstr ""
+
+#: ..\cxx\docs.go:71
+msgid "中身を O(1) で交換。"
+msgstr ""
+
+#: ..\cxx\docs.go:70
+msgid "中身を n 個の値などで置き換える。"
+msgstr ""
+
+#: ..\core\snippetlib.go:14
+msgid "二項係数 nCr（階乗の前計算）"
 msgstr ""
 
 #: ..\installer\gui.go:248
@@ -3240,6 +4032,14 @@ msgstr ""
 #: gen_hex.go:576
 #, c-format
 msgid "位置 0x%X (%d) / %d バイト　　u8 %d　i8 %d"
+msgstr ""
+
+#: ..\cxx\docs.go:83
+msgid "位置 pos に文字列を挿入。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:217
+msgid "余弦（ラジアン）。"
 msgstr ""
 
 #: gen_tree.go:269
@@ -3261,6 +4061,11 @@ msgstr ""
 #: ..\core\lint_toml.go:267
 #, c-format
 msgid "使えないエスケープ \\%c です"
+msgstr ""
+
+#: ..\sense\hover.go:97
+#, c-format
+msgid "使用: %d か所"
 msgstr ""
 
 #: ..\installer\gui.go:530
@@ -3346,8 +4151,28 @@ msgstr ""
 msgid "値 '%s' を読めません（文字列は \" で囲みます）"
 msgstr ""
 
+#: ..\cxx\docs.go:103
+msgid "値 x を全部削除する。1 個だけなら s.erase(s.find(x))。"
+msgstr ""
+
+#: ..\cxx\docs.go:97
+msgid "値 x を削除（またはイテレータ位置を削除）。O(log N)。"
+msgstr ""
+
 #: ..\core\lint_toml.go:327
 msgid "値がありません"
+msgstr ""
+
+#: ..\cxx\docs.go:138
+msgid "値があるか。"
+msgstr ""
+
+#: ..\cxx\docs.go:34
+msgid "値があるかないか。has_value() / value() / value_or(既定値)。"
+msgstr ""
+
+#: ..\cxx\docs.go:195
+msgid "値を置き換えて古い値を返す。"
 msgstr ""
 
 #: cp_debug.go:127
@@ -3370,6 +4195,10 @@ msgstr ""
 #: cp_stress.go:284
 #, c-format
 msgid "停止（%d 件 一致）"
+msgstr ""
+
+#: ..\cxx\docs.go:25
+msgid "優先度付きキュー（ヒープ）。push / pop O(log N)、top O(1)。既定は最大値が top。\n最小値を出すなら priority_queue<T, vector<T>, greater<T>>。"
 msgstr ""
 
 #: ui_menubar.go:129
@@ -3401,12 +4230,48 @@ msgstr ""
 msgid "先頭 %d 行だけ表示しています"
 msgstr ""
 
+#: ..\cxx\docs.go:146
+msgid "先頭 k 個だけ正しく並べる。O(N log k)。"
+msgstr ""
+
+#: ..\cxx\docs.go:55
+msgid "先頭に追加。O(1)。"
+msgstr ""
+
+#: ..\cxx\docs.go:65
+msgid "先頭の要素。空のときは未定義動作。"
+msgstr ""
+
+#: ..\cxx\docs.go:56
+msgid "先頭を削除。O(1)。"
+msgstr ""
+
+#: ..\cxx\docs.go:123
+msgid "先頭を取り出す（値は返さない）。"
+msgstr ""
+
+#: ..\cxx\docs.go:78
+msgid "先頭を取り除く（値は返さないので先に top / front で見る）。"
+msgstr ""
+
+#: ..\cxx\docs.go:61
+msgid "先頭を指すイテレータ。"
+msgstr ""
+
+#: ..\cxx\docs.go:72
+msgid "先頭要素へのポインタ。"
+msgstr ""
+
+#: ..\cxx\docs.go:76
+msgid "先頭（priority_queue なら最大値、stack なら最後に入れた値）。O(1)。"
+msgstr ""
+
 #: ..\installer\gui.go:252
 #, c-format
 msgid "入っている版 %s  ·  このセットアップの版 %s"
 msgstr ""
 
-#: ..\core\typst_fonts.go:70
+#: ..\core\typst_fonts.go:69
 msgid "入れられなかったファイル: "
 msgstr ""
 
@@ -3426,6 +4291,10 @@ msgstr ""
 msgid "入力が空です"
 msgstr ""
 
+#: ..\radgix\pack.go:141
+msgid "入力されたチェックサムと、ファイルのチェックサムが一致しません"
+msgstr ""
+
 #: ui_settings.go:457
 msgid "入力中にエラー・警告を表示する"
 msgstr ""
@@ -3434,8 +4303,28 @@ msgstr ""
 msgid "入力中のエラー表示"
 msgstr ""
 
+#: ..\cxx\docs.go:45
+msgid "入力用文字列ストリーム。"
+msgstr ""
+
 #: gen_search.go:193
 msgid "全置換"
+msgstr ""
+
+#: ..\cxx\docs.go:172
+msgid "全要素が条件を満たすか。"
+msgstr ""
+
+#: ..\cxx\docs.go:60
+msgid "全要素を削除。"
+msgstr ""
+
+#: ..\cxx\docs.go:131
+msgid "全部 0 か。"
+msgstr ""
+
+#: ..\cxx\docs.go:132
+msgid "全部 1 か。"
 msgstr ""
 
 #: ..\installer\extras.go:195
@@ -3444,6 +4333,10 @@ msgstr ""
 
 #: gen_dataview.go:268
 msgid "内容"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:62
+msgid "再帰の深さの上限を上げる"
 msgstr ""
 
 #: gen_notebook_draw.go:337
@@ -3474,6 +4367,10 @@ msgstr ""
 msgid "出力 — "
 msgstr ""
 
+#: ..\core\stress.go:151
+msgid "出力が愚直解と一致しません"
+msgstr ""
+
 #: gen_notebook_draw.go:233
 msgid "出力をクリア"
 msgstr ""
@@ -3482,16 +4379,36 @@ msgstr ""
 msgid "出力をコピーしました"
 msgstr ""
 
+#: ..\cxx\docs.go:46
+msgid "出力用文字列ストリーム。.str() で結果の文字列。"
+msgstr ""
+
 #: gen_split.go:48
 msgid "分割するには、タブを 2 つ以上開いてください"
+msgstr ""
+
+#: ..\cxx\docs.go:212
+msgid "切り上げ（double）。整数の切り上げ除算は (a + b - 1) / b。"
 msgstr ""
 
 #: gen_tree.go:215
 msgid "切り取り"
 msgstr ""
 
+#: ..\cxx\docs.go:211
+msgid "切り捨て（double）。"
+msgstr ""
+
 #: gen_datastats.go:253
 msgid "列"
+msgstr ""
+
+#: ..\sense\dotnet_doc.go:73
+msgid "列挙値"
+msgstr ""
+
+#: ..\sense\dotnet_doc.go:57
+msgid "列挙型"
 msgstr ""
 
 #: ui_settings.go:829
@@ -3518,6 +4435,10 @@ msgstr ""
 msgid "割り込み"
 msgstr ""
 
+#: ..\cxx\docs.go:16
+msgid "単方向連結リスト。"
+msgstr ""
+
 #: ..\sense\memory_go.go:18
 msgid "参照"
 msgstr ""
@@ -3534,12 +4455,25 @@ msgstr ""
 msgid "参照を探すにはフォルダーを開いてください"
 msgstr ""
 
+#: ..\cxx\docs.go:15
+msgid "双方向連結リスト。イテレータ位置への挿入・削除 O(1)、添字アクセス不可。"
+msgstr ""
+
 #: sys_pdf_windows.go:127
 msgid "取り消されました"
 msgstr ""
 
 #: ui_toolbar.go:55
 msgid "取得"
+msgstr ""
+
+#: ..\core\atcoder.go:95
+#, c-format
+msgid "取得失敗: HTTP %d"
+msgstr ""
+
+#: ..\cxx\docs.go:13
+msgid "可変長配列。末尾追加 O(1)、添字アクセス O(1)、途中への挿入・削除 O(N)。\n例: vector<int> a(n); vector<vector<int>> g(n, vector<int>(m, 0));"
 msgstr ""
 
 #: gen_tabdrop.go:71
@@ -3568,6 +4502,22 @@ msgstr ""
 msgid "右クリックメニューを設定しています"
 msgstr ""
 
+#: ..\cxx\docs.go:182
+msgid "各要素に関数を適用して書き出す。"
+msgstr ""
+
+#: ..\cxx\docs.go:160
+msgid "合計。accumulate(a.begin(), a.end(), 0LL) — 初期値の型で計算されるので long long なら 0LL。"
+msgstr ""
+
+#: ..\cxx\docs.go:161
+msgid "合計（順不同でよい accumulate）。"
+msgstr ""
+
+#: ..\cxx\docs.go:145
+msgid "同じ値の順序を保つソート。O(N log N)。"
+msgstr ""
+
 #: gen_dataview.go:264
 msgid "名前"
 msgstr ""
@@ -3592,6 +4542,10 @@ msgstr ""
 msgid "名前を変えられませんでした: "
 msgstr ""
 
+#: ..\editor\outline.go:215
+msgid "名前空間"
+msgstr ""
+
 #: gen_panel.go:137
 msgid "問題"
 msgstr ""
@@ -3599,6 +4553,11 @@ msgstr ""
 #: gen_panel.go:139
 #, c-format
 msgid "問題 %d"
+msgstr ""
+
+#: ..\core\atcoder.go:88
+#, c-format
+msgid "問題が見つかりません (404): %s"
 msgstr ""
 
 #: ui_settings.go:471
@@ -3627,12 +4586,24 @@ msgstr ""
 msgid "問題文が保存されていません。もう一度「取得」すると表示されます。"
 msgstr ""
 
+#: ..\cxx\docs.go:213
+msgid "四捨五入。"
+msgstr ""
+
 #: cp_stress.go:243
 msgid "回数"
 msgstr ""
 
 #: ui_body.go:66
 msgid "図"
+msgstr ""
+
+#: ..\cxx\docs.go:32
+msgid "固定長ビット列。&, |, ^, <<, >> が N/64 倍速い。count() で立っているビット数。"
+msgstr ""
+
+#: ..\cxx\docs.go:33
+msgid "固定長配列。サイズはコンパイル時に決まる。比較やコピーができる。"
 msgstr ""
 
 #: gen_dataview.go:264
@@ -3645,6 +4616,14 @@ msgstr ""
 
 #: gen_dataview.go:347
 msgid "型ごと: "
+msgstr ""
+
+#: ..\cxx\docs.go:47
+msgid "型の上限・下限。numeric_limits<int>::max(), numeric_limits<ll>::min()。"
+msgstr ""
+
+#: ..\cxx\hover.go:111
+msgid "型の別名"
 msgstr ""
 
 #: gen_cleanup.go:99
@@ -3706,6 +4685,10 @@ msgstr ""
 msgid "大きいファイルを準備しています…（%s）"
 msgstr ""
 
+#: ..\cxx\docs.go:154
+msgid "大きい方。max({a, b, c}) で 3 つ以上も。型が違う（int と long long）とエラーになるので max<ll>(a, b) のように書く。"
+msgstr ""
+
 #: gen_dataview.go:264
 msgid "大きさ"
 msgstr ""
@@ -3714,7 +4697,11 @@ msgstr ""
 msgid "大きさ: "
 msgstr ""
 
-#: ..\core\typst_fonts.go:119
+#: ..\core\format.go:106
+msgid "大きすぎて整形できません"
+msgstr ""
+
+#: ..\core\typst_fonts.go:118
 msgid "大きすぎるか、ファイルではありません"
 msgstr ""
 
@@ -3739,12 +4726,21 @@ msgstr ""
 msgid "学習グラフ"
 msgstr ""
 
+#: ..\radgix\pack.go:118
+#, c-format
+msgid "安全でないパスが含まれています: %q"
+msgstr ""
+
 #: ..\installer\gui.go:302
 msgid "完了"
 msgstr ""
 
 #: ..\installer\gui.go:522
 msgid "完了しました"
+msgstr ""
+
+#: ..\sense\dotnet_doc.go:71
+msgid "定数"
 msgstr ""
 
 #: gen_lsp.go:278
@@ -3800,6 +4796,15 @@ msgstr ""
 msgid "実行時エラー: "
 msgstr ""
 
+#: ..\radgix\host.go:190
+#, c-format
+msgid "実行時間の制限を %d 回超えたので止めました"
+msgstr ""
+
+#: ..\radgix\host.go:179
+msgid "実行時間の制限を超えました"
+msgstr ""
+
 #: cp_problem.go:50
 #, c-format
 msgid "実行時間制限 %g 秒"
@@ -3814,6 +4819,10 @@ msgstr ""
 msgid "実行開始に失敗: %v"
 msgstr ""
 
+#: ..\cxx\docs.go:139
+msgid "実部。"
+msgstr ""
+
 #: cp_panels.go:138
 msgid "実際の出力"
 msgstr ""
@@ -3822,16 +4831,51 @@ msgstr ""
 msgid "実験的な機能です。チェックを入れて保存し、Radgin を再起動すると、拡張機能（.rep）を入れて使えます。切っているあいだは、拡張機能の仕組みは何も読み込まれず、メモリも増えません（入れると、数 MB 増えます）。拡張機能は第三者が作ったプログラムで、その動作について Radgin の開発者は責任を負いません。"
 msgstr ""
 
+#: ..\sense\hover.go:94
+#, c-format
+msgid "宣言: %d 行目"
+msgstr ""
+
+#: ..\sense\hover.go:109
+#, c-format
+msgid "宣言: %s（%s）"
+msgstr ""
+
 #: ..\core\lint_markup.go:334
 msgid "宣言に ':' がありません"
+msgstr ""
+
+#: ..\cxx\docs.go:69
+msgid "容量だけ確保して再確保を減らす。要素数は変わらない。"
 msgstr ""
 
 #: ui_settings.go:490
 msgid "対応する括弧 ( ) [ ] { } を、入れ子の深さで 3 色に塗り分けます。対応する相手がない閉じ括弧は赤くなります。"
 msgstr ""
 
+#: ..\cxx\docs.go:155
+msgid "小さい方。min({a, b, c}) も可。型をそろえること。"
+msgstr ""
+
+#: ..\cxx\docs.go:238
+msgid "小数の桁数。fixed と組み合わせると小数点以下の桁数になる。"
+msgstr ""
+
+#: ..\cxx\docs.go:239
+msgid "小数を固定小数点で出力。"
+msgstr ""
+
+#: ..\radgix\pack.go:204
+msgid "展開したサイズが、記録と合いません"
+msgstr ""
+
 #: ui_menubar.go:152
 msgid "展開する"
+msgstr ""
+
+#: ..\radgix\pack.go:125
+#, c-format
+msgid "展開すると %d MB を超えます"
 msgstr ""
 
 #: ml_graph.go:218
@@ -3871,12 +4915,44 @@ msgstr ""
 msgid "差分はありません"
 msgstr ""
 
+#: ..\cxx\docs.go:210
+msgid "常用対数。"
+msgstr ""
+
+#: ..\core\snippetlib.go:16
+msgid "幅優先探索（グラフ）"
+msgstr ""
+
+#: ..\core\snippetlib.go:17
+msgid "幅優先探索（グリッド）"
+msgstr ""
+
 #: gen_datastats.go:253
 msgid "平均"
 msgstr ""
 
+#: ..\cxx\docs.go:271
+msgid "平均 O(1)"
+msgstr ""
+
+#: ..\cxx\docs.go:204
+msgid "平方根（double）。整数の平方根は sqrtl や補正が必要。"
+msgstr ""
+
+#: ..\cxx\docs.go:209
+msgid "底 2 の対数。整数なら __lg(x) や bit_width(x) - 1 が速く正確。"
+msgstr ""
+
+#: ..\core\snippetlib.go:24
+msgid "座標圧縮"
+msgstr ""
+
 #: gen_debug.go:637
 msgid "式を入力して Enter（一時停止中）"
+msgstr ""
+
+#: ..\sense\hover.go:17
+msgid "引数"
 msgstr ""
 
 #: ..\core\lint_shell.go:244
@@ -3913,6 +4989,11 @@ msgstr ""
 
 #: cp_stress.go:130
 msgid "愚直解"
+msgstr ""
+
+#: ..\core\stress.go:146
+#, c-format
+msgid "愚直解が失敗: %s"
 msgstr ""
 
 #: cp_stress.go:354
@@ -3955,6 +5036,10 @@ msgstr ""
 msgid "押すとこちらで開きます"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:50
+msgid "拡張 for 文"
+msgstr ""
+
 #: radgix.go:167
 msgid "拡張パック (*.rep)"
 msgstr ""
@@ -3966,6 +5051,11 @@ msgstr ""
 #: radgix_install.go:148
 #, c-format
 msgid "拡張パックの更新（%s → %s）"
+msgstr ""
+
+#: ..\radgix\pack.go:51
+#, c-format
+msgid "拡張パックは %d MB までのファイルです"
 msgstr ""
 
 #: radgix_install.go:58
@@ -4041,6 +5131,14 @@ msgstr ""
 msgid "括弧を深さごとに色分けする"
 msgstr ""
 
+#: ..\cxx\docs.go:91
+msgid "指定の文字列で始まるか（C++20）。"
+msgstr ""
+
+#: ..\cxx\docs.go:92
+msgid "指定の文字列で終わるか（C++20）。"
+msgstr ""
+
 #: ui_settings.go:235
 msgid "探しています…"
 msgstr ""
@@ -4065,8 +5163,20 @@ msgstr ""
 msgid "提出用コピーで ACL を展開する"
 msgstr ""
 
+#: ..\cxx\docs.go:237
+msgid "改行してフラッシュ（遅い）。大量出力では '\\n' を使う。"
+msgstr ""
+
 #: gen_datastats.go:253
 msgid "数値"
+msgstr ""
+
+#: ..\cxx\docs.go:225
+msgid "数値を文字列に。to_string(123) → \"123\"。"
+msgstr ""
+
+#: ..\cxx\docs.go:36
+msgid "数値配列。要素ごとの演算をまとめて書ける。"
 msgstr ""
 
 #: gen_cleanup.go:38
@@ -4135,12 +5245,40 @@ msgstr ""
 msgid "文字列 ' が閉じていません"
 msgstr ""
 
+#: ..\cxx\docs.go:28
+msgid "文字列。+= で連結、s[i] で 1 文字、s.size() で長さ。substr(pos, len) は O(len)。"
+msgstr ""
+
 #: ..\core\lint_markup.go:358
 msgid "文字列が閉じていません"
 msgstr ""
 
 #: ..\core\lint_toml.go:239
 msgid "文字列に使えない制御文字があります"
+msgstr ""
+
+#: ..\cxx\docs.go:29
+msgid "文字列の参照（コピーしない）。元の文字列より長生きさせないこと。"
+msgstr ""
+
+#: ..\cxx\docs.go:228
+msgid "文字列を double に。"
+msgstr ""
+
+#: ..\cxx\docs.go:226
+msgid "文字列を int に。"
+msgstr ""
+
+#: ..\cxx\docs.go:227
+msgid "文字列を long long に。"
+msgstr ""
+
+#: ..\cxx\docs.go:44
+msgid "文字列ストリーム。stringstream ss(s); ss >> x; で空白区切りを読む。"
+msgstr ""
+
+#: ..\cxx\docs.go:58
+msgid "文字数（size と同じ）。"
 msgstr ""
 
 #: ui_menubar.go:100
@@ -4222,6 +5360,10 @@ msgstr ""
 msgid "既定のアプリの設定を開く"
 msgstr ""
 
+#: ..\cxx\docs.go:39
+msgid "昇順の比較関数（既定）。"
+msgstr ""
+
 #: ..\core\run.go:119
 #, c-format
 msgid "時間制限 %d ms 超過"
@@ -4288,6 +5430,14 @@ msgstr ""
 msgid "書き出せる拡張機能がありません"
 msgstr ""
 
+#: ..\cxx\docs.go:120
+msgid "最優先の要素を削除。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:118
+msgid "最優先の要素（既定では最大値）。O(1)。"
+msgstr ""
+
 #: ui_settings.go:438
 msgid "最初の一度だけ時間がかかり、以後のコンパイルが数秒速くなります。"
 msgstr ""
@@ -4296,8 +5446,40 @@ msgstr ""
 msgid "最大"
 msgstr ""
 
+#: ..\cxx\docs.go:200
+msgid "最大公約数。O(log)。"
+msgstr ""
+
+#: ..\cxx\docs.go:251
+msgid "最大公約数（古い書き方。gcd を推奨）。"
+msgstr ""
+
+#: ..\cxx\docs.go:158
+msgid "最大要素を指すイテレータ。値は *max_element(a.begin(), a.end())。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:192
+msgid "最大要素を末尾へ移す。O(log N)。"
+msgstr ""
+
 #: gen_datastats.go:253
 msgid "最小"
+msgstr ""
+
+#: ..\cxx\docs.go:201
+msgid "最小公倍数。a / gcd(a, b) * b の順でオーバーフローしにくい。"
+msgstr ""
+
+#: ..\core\snippetlib.go:22
+msgid "最小共通祖先（ダブリング）"
+msgstr ""
+
+#: ..\cxx\docs.go:159
+msgid "最小要素を指すイテレータ。値は *min_element(a.begin(), a.end())。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:86
+msgid "最後に現れる位置。無ければ string::npos。"
 msgstr ""
 
 #: gen_workspace.go:69
@@ -4310,6 +5492,10 @@ msgstr ""
 
 #: ui_menubar.go:158
 msgid "最後の編集位置へ"
+msgstr ""
+
+#: ..\cxx\docs.go:66
+msgid "最後の要素。空のときは未定義動作。"
 msgstr ""
 
 #: sys_update.go:143
@@ -4344,6 +5530,34 @@ msgstr ""
 msgid "未設定です（開催中でも公開されている問題は取得できます）"
 msgstr ""
 
+#: ..\cxx\docs.go:53
+msgid "末尾にその場で構築して追加。v.emplace_back(a, b) で pair や struct を直接作れる。"
+msgstr ""
+
+#: ..\cxx\docs.go:122
+msgid "末尾に追加。"
+msgstr ""
+
+#: ..\cxx\docs.go:52
+msgid "末尾に追加。O(1)（償却）。"
+msgstr ""
+
+#: ..\cxx\docs.go:88
+msgid "末尾に連結（+= と同じ）。"
+msgstr ""
+
+#: ..\cxx\docs.go:62
+msgid "末尾の次を指すイテレータ（要素ではない）。"
+msgstr ""
+
+#: ..\cxx\docs.go:191
+msgid "末尾の要素をヒープに組み込む。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:54
+msgid "末尾を削除。O(1)。空のときに呼ぶと未定義動作。"
+msgstr ""
+
 #: gen_bpinfo.go:111
 msgid "条件: "
 msgstr ""
@@ -4351,6 +5565,27 @@ msgstr ""
 #: ..\dap\jdb.go:871
 #, c-format
 msgid "条件「%s」を評価できません: %v"
+msgstr ""
+
+#: ..\cxx\docs.go:171
+msgid "条件を満たす最初の要素の位置。"
+msgstr ""
+
+#: ..\cxx\docs.go:173
+msgid "条件を満たす要素があるか。"
+msgstr ""
+
+#: ..\cxx\docs.go:174
+msgid "条件を満たす要素が無いか。"
+msgstr ""
+
+#: ..\cxx\docs.go:169
+#, c-format
+msgid "条件を満たす要素の個数。count_if(a.begin(), a.end(), [](int x) { return x % 2 == 0; });"
+msgstr ""
+
+#: ..\cxx\docs.go:181
+msgid "条件を満たす要素を詰めて新しい末尾を返す。"
 msgstr ""
 
 #: ui_menubar.go:200
@@ -4382,12 +5617,48 @@ msgstr ""
 msgid "構造を組み立てています…"
 msgstr ""
 
+#: ..\editor\outline.go:214
+msgid "構造体"
+msgstr ""
+
 #: gen_dataview.go:530
 msgid "構造（図）"
 msgstr ""
 
+#: ..\cxx\docs.go:236
+msgid "標準エラー出力（デバッグ用。ジャッジには無視される）。"
+msgstr ""
+
 #: gen_datastats.go:253
 msgid "標準偏差"
+msgstr ""
+
+#: ..\cxx\docs.go:234
+msgid "標準入力。cin >> n; 高速化: ios::sync_with_stdio(false); cin.tie(nullptr);"
+msgstr ""
+
+#: ..\cxx\docs.go:235
+msgid "標準出力。小数は cout << fixed << setprecision(10) << x;"
+msgstr ""
+
+#: ..\radgix\host.go:240
+#, c-format
+msgid "権限「%s」が要ります（extension.json の permissions に書いてください）"
+msgstr ""
+
+#: ..\radgix\manifest.go:93
+#, c-format
+msgid "権限「%s」が重複しています"
+msgstr ""
+
+#: ..\radgix\manifest.go:90
+#, c-format
+msgid "権限「%s」には、この版の Radgix は対応していません"
+msgstr ""
+
+#: ..\radgix\host.go:238
+#, c-format
+msgid "権限「%s」は、許可されていません"
 msgstr ""
 
 #: radgix_ui.go:262
@@ -4398,8 +5669,16 @@ msgstr ""
 msgid "欠損"
 msgstr ""
 
+#: ..\cxx\docs.go:121
+msgid "次に取り出す要素。"
+msgstr ""
+
 #: ui_menubar.go:156
 msgid "次の問題へ"
+msgstr ""
+
+#: ..\cxx\docs.go:216
+msgid "正弦（ラジアン）。"
 msgstr ""
 
 #: gen_search.go:78
@@ -4510,6 +5789,11 @@ msgstr ""
 msgid "生成プログラムが作ったランダムな入力で、エディタの解答と愚直解の出力を比べます。違いが出たらその入力を表示します。"
 msgstr ""
 
+#: ..\core\stress.go:134
+#, c-format
+msgid "生成プログラムが失敗: %s"
+msgstr ""
+
 #: ..\editor\livemd.go:88
 msgid "画像: "
 msgstr ""
@@ -4537,6 +5821,16 @@ msgstr ""
 
 #: gen_tree.go:224
 msgid "相対パスをコピー"
+msgstr ""
+
+#: ..\radgix\host.go:278
+#, c-format
+msgid "知らないイベント: %q（start / open / save）"
+msgstr ""
+
+#: ..\radgix\node.go:65
+#, c-format
+msgid "知らない部品の種類: %q"
 msgstr ""
 
 #: cp_wait.go:163
@@ -4599,8 +5893,17 @@ msgstr ""
 msgid "種類"
 msgstr ""
 
+#: ..\cxx\docs.go:59
+msgid "空なら true。"
+msgstr ""
+
 #: ui_settings.go:464
 msgid "空なら自動で探します。"
+msgstr ""
+
+#: ..\cxx\memory.go:96
+#, c-format
+msgid "空の %s"
 msgstr ""
 
 #: ..\sense\memory_rust.go:30
@@ -4613,6 +5916,18 @@ msgstr ""
 
 #: ..\sense\memory_py.go:49
 msgid "空のリスト 56 B"
+msgstr ""
+
+#: ..\cxx\docs.go:125
+msgid "立っているビットの数。"
+msgstr ""
+
+#: ..\cxx\docs.go:218
+msgid "立っているビット数（C++20、符号なし整数）。popcount((unsigned long long)x)。"
+msgstr ""
+
+#: ..\cxx\docs.go:206
+msgid "立方根。"
 msgstr ""
 
 #: sys_discord.go:176
@@ -4643,12 +5958,88 @@ msgstr ""
 msgid "競プロモードに戻る"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:66
+msgid "競プロ用のひな形（bufio で速い入出力）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:72
+msgid "競プロ用のひな形（標準入力をまとめて読む）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:45
+msgid "競プロ用のひな形（速い入出力）"
+msgstr ""
+
+#: ..\core\snippetlib_langs.go:58
+msgid "競プロ用のひな形（速い入力）"
+msgstr ""
+
 #: ui_settings.go:447
 msgid "等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"
 msgstr ""
 
+#: ..\core\snippetlib.go:18
+msgid "答えで二分探索"
+msgstr ""
+
 #: ..\installer\gui.go:458
 msgid "管理者の権限は要りません。"
+msgstr ""
+
+#: ..\cxx\docs.go:170
+msgid "範囲で x が最初に現れる位置、無ければ last。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:183
+msgid "範囲をコピー。"
+msgstr ""
+
+#: ..\cxx\docs.go:190
+msgid "範囲をヒープにする。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:167
+msgid "範囲を値で埋める。O(N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:144
+msgid "範囲を昇順に並べ替え。O(N log N)。\n例: sort(a.begin(), a.end()); 降順: sort(a.rbegin(), a.rend()); 比較関数: sort(a.begin(), a.end(), [](auto &x, auto &y) { return x.second < y.second; });"
+msgstr ""
+
+#: ..\cxx\docs.go:148
+msgid "範囲を逆順に。O(N)。例: reverse(s.begin(), s.end());"
+msgstr ""
+
+#: ..\cxx\docs.go:67
+msgid "範囲チェック付きの添字アクセス。範囲外なら例外。"
+msgstr ""
+
+#: ..\cxx\docs.go:168
+msgid "範囲中の x の個数。O(N)。"
+msgstr ""
+
+#: ..\core\snippetlib.go:21
+msgid "約数の列挙"
+msgstr ""
+
+#: ..\core\snippetlib.go:20
+msgid "素因数分解"
+msgstr ""
+
+#: ..\cxx\docs.go:203
+msgid "累乗（double で計算）。整数の累乗は誤差が出るので自前の繰り返し二乗法で。"
+msgstr ""
+
+#: ..\core\snippetlib.go:23
+msgid "累積和"
+msgstr ""
+
+#: ..\cxx\docs.go:162
+msgid "累積和を書き出す。partial_sum(a.begin(), a.end(), s.begin() + 1);"
+msgstr ""
+
+#: ..\cxx\docs.go:163
+msgid "累積和（partial_sum と同様）。"
 msgstr ""
 
 #: ui_settings.go:478
@@ -4669,8 +6060,16 @@ msgstr ""
 msgid "終了タグ </%s が閉じていません"
 msgstr ""
 
+#: ..\cxx\hover.go:149
+msgid "組み込み"
+msgstr ""
+
 #: gen_dataview.go:526
 msgid "統計・グラフ"
+msgstr ""
+
+#: ..\cxx\docs.go:202
+msgid "絶対値。"
 msgstr ""
 
 #: ui_menubar.go:190
@@ -4727,6 +6126,10 @@ msgstr ""
 msgid "翻訳ファイルを読めません: %v"
 msgstr ""
 
+#: ..\cxx\docs.go:164
+msgid "自分を含まない累積和。"
+msgstr ""
+
 #: cp_vizview.go:130
 msgid "自動"
 msgstr ""
@@ -4759,8 +6162,16 @@ msgstr ""
 msgid "自動（PATH → C:\\Program Files\\LLVM）"
 msgstr ""
 
+#: ..\cxx\docs.go:208
+msgid "自然対数。"
+msgstr ""
+
 #: cp_extras.go:73
 msgid "苦手な問題に記録しました（コマンドパレットの「AtCoder: 苦手な問題」で見られます）"
+msgstr ""
+
+#: ..\cxx\docs.go:140
+msgid "虚部。"
 msgstr ""
 
 #: gen_typst.go:262
@@ -4889,8 +6300,16 @@ msgstr ""
 msgid "補完を確定したとき、まだ読み込まれていないライブラリの名前なら、ファイルの先頭に #include・import・using・use を足します（C/C++・Python・Java・Go・Rust・C#・JavaScript・TypeScript）。Ctrl+. からも足せます。"
 msgstr ""
 
+#: ..\cxx\docs.go:31
+msgid "複数の値の組。get<0>(t) で取り出し、auto [a, b, c] = t; で分解。"
+msgstr ""
+
 #: ..\core\lint_toml.go:317
 msgid "複数行の文字列が閉じていません"
+msgstr ""
+
+#: ..\cxx\docs.go:35
+msgid "複素数。real() / imag()、abs で絶対値、arg で偏角。幾何に。"
 msgstr ""
 
 #: ..\sense\memory_jsts.go:63
@@ -4901,12 +6320,28 @@ msgstr ""
 msgid "要素 8 B"
 msgstr ""
 
+#: ..\cxx\docs.go:77
+msgid "要素を入れる。"
+msgstr ""
+
+#: ..\cxx\docs.go:96
+msgid "要素を追加。O(log N)。戻り値の .second で新規に入ったか分かる。"
+msgstr ""
+
 #: gen_dataview.go:264
 msgid "要素数"
 msgstr ""
 
 #: gen_dataview.go:237
 msgid "要素数: "
+msgstr ""
+
+#: ..\cxx\docs.go:68
+msgid "要素数を変える。増えた分は既定値（または第2引数）で埋まる。"
+msgstr ""
+
+#: ..\cxx\docs.go:57
+msgid "要素数（符号なし）。v.size() - 1 は空のとき巨大な数になるので注意。int(v.size()) が安全。"
 msgstr ""
 
 #: gen_search.go:206
@@ -4920,6 +6355,10 @@ msgstr ""
 #: ui_settings.go:245
 #, c-format
 msgid "見つかりません（%s）"
+msgstr ""
+
+#: ..\editor\outline.go:124
+msgid "見出し"
 msgstr ""
 
 #: cp_stress.go:130
@@ -5010,6 +6449,14 @@ msgstr ""
 msgid "証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）"
 msgstr ""
 
+#: ..\radgix\host.go:222
+msgid "読み込みに時間がかかりすぎました"
+msgstr ""
+
+#: ..\radgix\host.go:424
+msgid "読めないファイルです（フォルダー、または 2 MB を超えています）"
+msgstr ""
+
 #: gen_problems.go:90
 msgid "警告"
 msgstr ""
@@ -5034,6 +6481,30 @@ msgstr ""
 msgid "起動構成を選ぶ（launch.json）"
 msgstr ""
 
+#: ..\cxx\docs.go:176
+msgid "辞書順で前の順列に。"
+msgstr ""
+
+#: ..\cxx\docs.go:175
+msgid "辞書順で次の順列に並べ替え、最後なら false。ソートしてから do { … } while (next_permutation(a.begin(), a.end())); で全列挙。O(N! × N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:189
+msgid "辞書順比較。"
+msgstr ""
+
+#: ..\cxx\docs.go:90
+msgid "辞書順比較。負なら小さい、0 なら等しい。"
+msgstr ""
+
+#: ..\cxx\docs.go:119
+msgid "追加。O(log N)。"
+msgstr ""
+
+#: ..\cxx\docs.go:116
+msgid "追加。平均 O(1)。"
+msgstr ""
+
 #: gen_quickfix.go:10
 msgid "追加しました: "
 msgstr ""
@@ -5042,12 +6513,24 @@ msgstr ""
 msgid "追加できる import はありません（カーソルの位置の名前に足りないものがありません）"
 msgstr ""
 
+#: ..\cxx\docs.go:63
+msgid "逆順の先頭（最後の要素）を指すイテレータ。"
+msgstr ""
+
+#: ..\cxx\docs.go:64
+msgid "逆順の末尾の次。"
+msgstr ""
+
 #: ui_settings.go:462
 msgid "通常は不要です。内蔵の補完で足りない時に使います（約 300 MB 使います）。"
 msgstr ""
 
 #: ui_settings.go:385
 msgid "連携"
+msgstr ""
+
+#: ..\cxx\docs.go:166
+msgid "連番で埋める。iota(a.begin(), a.end(), 0); → 0, 1, 2, …"
 msgstr ""
 
 #: gen_bpinfo.go:130
@@ -5086,6 +6569,28 @@ msgstr ""
 msgid "選択範囲を縮小"
 msgstr ""
 
+#: ..\cxx\docs.go:85
+msgid "部分文字列が最初に現れる位置。無ければ string::npos。\n例: if (s.find(\"ab\") != string::npos)"
+msgstr ""
+
+#: ..\cxx\docs.go:93
+msgid "部分文字列を含むか（C++23）。"
+msgstr ""
+
+#: ..\radgix\node.go:58
+#, c-format
+msgid "部品が %d 個を超えています"
+msgstr ""
+
+#: ..\radgix\node.go:61
+#, c-format
+msgid "部品の入れ子が %d 段を超えています"
+msgstr ""
+
+#: ..\radgix\node.go:55
+msgid "部品は {type: …} の形のオブジェクトにしてください"
+msgstr ""
+
 #: ..\core\lint_toml.go:439
 msgid "配列が閉じていません"
 msgstr ""
@@ -5096,6 +6601,18 @@ msgstr ""
 
 #: radgix_install.go:227
 msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
+msgstr ""
+
+#: ..\cxx\docs.go:22
+msgid "重複ありのハッシュ集合。"
+msgstr ""
+
+#: ..\cxx\docs.go:18
+msgid "重複ありの順序付き集合。erase(x) は x を全部消すので、1 個だけ消すなら s.erase(s.find(x))。"
+msgstr ""
+
+#: ..\cxx\docs.go:17
+msgid "重複なしの順序付き集合（平衡二分木）。挿入・削除・検索 O(log N)、要素は昇順に並ぶ。\n例: s.insert(x); s.count(x); auto it = s.lower_bound(x);"
 msgstr ""
 
 #: ui_settings.go:479
@@ -5118,11 +6635,11 @@ msgstr ""
 msgid "開いているファイルに問題は見つかっていません"
 msgstr ""
 
-#: ..\radgix\manifest.go:28
+#: ..\radgix\manifest.go:27
 msgid "開いているファイルの内容と選択範囲を読む"
 msgstr ""
 
-#: ..\radgix\manifest.go:29
+#: ..\radgix\manifest.go:28
 msgid "開いているファイルの内容を書き換える"
 msgstr ""
 
@@ -5130,8 +6647,12 @@ msgstr ""
 msgid "開いているファイルを Discord のプロフィールに表示する"
 msgstr ""
 
-#: ..\radgix\manifest.go:30
+#: ..\radgix\manifest.go:29
 msgid "開いているフォルダーの中のファイルを読む"
+msgstr ""
+
+#: ..\radgix\host.go:420
+msgid "開いているフォルダーの外は読めません"
 msgstr ""
 
 #: cp_actions.go:68
@@ -5163,6 +6684,10 @@ msgstr ""
 msgid "開始時刻が読めません: %s"
 msgstr ""
 
+#: ..\core\snippetlib_langs.go:77
+msgid "関数"
+msgstr ""
+
 #: gen_bpinfo.go:146
 #, c-format
 msgid "関数 %s にブレークポイントを置きました"
@@ -5175,6 +6700,10 @@ msgstr ""
 
 #: gen_outline.go:80
 msgid "関数やクラスが見つかりません"
+msgstr ""
+
+#: ..\cxx\docs.go:37
+msgid "関数オブジェクトの入れ物。再帰ラムダ: function<int(int)> f = [&](int x) { return f(x - 1); };"
 msgstr ""
 
 #: gen_bpinfo.go:132
@@ -5193,12 +6722,32 @@ msgstr ""
 msgid "関数名（例: main, Solver::solve）"
 msgstr ""
 
+#: ..\cxx\docs.go:38
+msgid "降順の比較関数。sort(a.begin(), a.end(), greater<>()); や最小ヒープに。"
+msgstr ""
+
+#: ..\cxx\docs.go:165
+msgid "隣との差を書き出す。"
+msgstr ""
+
+#: ..\cxx\docs.go:149
+msgid "隣り合う重複を詰めて新しい末尾を返す。ソート後に a.erase(unique(a.begin(), a.end()), a.end()); で重複削除。"
+msgstr ""
+
 #: gen_datastats.go:198
 msgid "集計しています…"
 msgstr ""
 
 #: cp_vizview.go:150
 msgid "順に線で結ぶ"
+msgstr ""
+
+#: ..\core\snippetlib.go:26
+msgid "順列全探索"
+msgstr ""
+
+#: ..\core\snippetlib.go:27
+msgid "高速な入出力"
 msgstr ""
 
 #: radgix_install.go:173
@@ -5209,6 +6758,11 @@ msgstr ""
 #: ..\jupyter\ipynb.go:174
 #, c-format
 msgid "（%s の出力は表示できません）"
+msgstr ""
+
+#: ..\core\lsp.go:168
+#, c-format
+msgid "（%s）"
 msgstr ""
 
 #: ..\core\lint_markup.go:82
@@ -5255,6 +6809,10 @@ msgstr ""
 
 #: ml_graphview.go:290
 msgid "（ほかの情報はありません）"
+msgstr ""
+
+#: ..\sense\hover.go:81
+msgid "（クラスのインスタンス）"
 msgstr ""
 
 #: ml_graph.go:422
@@ -5358,5 +6916,9 @@ msgstr ""
 
 #: gen_bpinfo.go:125
 msgid "＋ 関数ブレークポイントを追加…"
+msgstr ""
+
+#: ..\core\statement.go:238
+msgid "［画像］"
 msgstr ""
 

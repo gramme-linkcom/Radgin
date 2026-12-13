@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"radgin/i18n"
 	"strings"
 	"unicode"
 )
@@ -68,9 +69,9 @@ func outlinePy(lines []string) []Symbol {
 		kind := ""
 		switch {
 		case strings.HasPrefix(t, "def ") || strings.HasPrefix(t, "async def "):
-			kind = "関数"
+			kind = i18n.N("関数")
 		case strings.HasPrefix(t, "class "):
-			kind = "クラス"
+			kind = i18n.N("クラス")
 		default:
 			continue
 		}
@@ -86,7 +87,7 @@ func outlinePy(lines []string) []Symbol {
 			continue
 		}
 		if kind == "関数" && len(stack) > 0 && len(out) > 0 {
-			kind = "メソッド"
+			kind = i18n.N("メソッド")
 		}
 		end := i
 		for k := i + 1; k < len(lines); k++ {
@@ -120,7 +121,7 @@ func outlineMD(lines []string) []Symbol {
 		if n > 6 || len(t) == n || t[n] != ' ' {
 			continue
 		}
-		out = append(out, Symbol{Name: strings.TrimSpace(t[n:]), Kind: "見出し", Line: i, End: len(lines) - 1, Depth: n - 1})
+		out = append(out, Symbol{Name: strings.TrimSpace(t[n:]), Kind: i18n.N("見出し"), Line: i, End: len(lines) - 1, Depth: n - 1})
 	}
 	for a := range out {
 		for b := a + 1; b < len(out); b++ {
@@ -210,8 +211,8 @@ func outlineBraces(lang string, lines []string) []Symbol {
 // braceSymbol reads a definition at the start of line t.
 func braceSymbol(lang, t string) (Symbol, bool) {
 	for _, k := range []struct{ kw, kind string }{
-		{"class", "クラス"}, {"struct", "構造体"}, {"interface", "型"}, {"enum", "型"}, {"trait", "型"},
-		{"namespace", "名前空間"}, {"impl", "型"}, {"union", "構造体"}, {"record", "クラス"},
+		{"class", i18n.N("クラス")}, {"struct", i18n.N("構造体")}, {"interface", i18n.N("型")}, {"enum", i18n.N("型")}, {"trait", i18n.N("型")},
+		{"namespace", i18n.N("名前空間")}, {"impl", i18n.N("型")}, {"union", i18n.N("構造体")}, {"record", i18n.N("クラス")},
 	} {
 		if n, ok := wordAfter(t, k.kw); ok && !strings.Contains(t[:strings.Index(" "+t, " "+k.kw+" ")], "(") {
 			if strings.HasSuffix(t, ";") && !strings.Contains(t, "{") {
@@ -230,10 +231,10 @@ func braceSymbol(lang, t string) (Symbol, bool) {
 	case "Go":
 		if strings.HasPrefix(t, "func ") {
 			rest := t[5:]
-			kind := "関数"
+			kind := i18n.N("関数")
 			if strings.HasPrefix(rest, "(") {
 				if j := strings.IndexByte(rest, ')'); j > 0 {
-					rest, kind = strings.TrimLeft(rest[j+1:], " "), "メソッド"
+					rest, kind = strings.TrimLeft(rest[j+1:], " "), i18n.N("メソッド")
 				}
 			}
 			if n := identAt(rest, 0); n != "" {
@@ -241,17 +242,17 @@ func braceSymbol(lang, t string) (Symbol, bool) {
 			}
 		}
 		if n, ok := wordAfter(t, "type"); ok && strings.HasPrefix(t, "type ") {
-			return Symbol{Name: n, Kind: "型"}, true
+			return Symbol{Name: n, Kind: i18n.N("型")}, true
 		}
 		return Symbol{}, false
 	case "Rust":
 		if n, ok := wordAfter(t, "fn"); ok {
-			return Symbol{Name: n, Kind: "関数"}, true
+			return Symbol{Name: n, Kind: i18n.N("関数")}, true
 		}
 		return Symbol{}, false
 	case "JavaScript", "TypeScript":
 		if n, ok := wordAfter(t, "function"); ok {
-			return Symbol{Name: n, Kind: "関数"}, true
+			return Symbol{Name: n, Kind: i18n.N("関数")}, true
 		}
 		for _, kw := range []string{"const", "let", "var"} {
 			if n, ok := wordAfter(t, kw); ok && strings.HasPrefix(t, kw+" ") || strings.HasPrefix(t, "export "+kw+" ") {
@@ -259,7 +260,7 @@ func braceSymbol(lang, t string) (Symbol, bool) {
 					n, _ = wordAfter(t, kw)
 				}
 				if strings.Contains(t, "=>") || strings.Contains(t, "function") {
-					return Symbol{Name: n, Kind: "関数"}, true
+					return Symbol{Name: n, Kind: i18n.N("関数")}, true
 				}
 			}
 		}
@@ -292,7 +293,7 @@ func braceSymbol(lang, t string) (Symbol, bool) {
 	if j == 0 && (lang == "C" || lang == "C++") && !strings.Contains(head, "::") && !strings.HasSuffix(t, "{") {
 		return Symbol{}, false
 	}
-	return Symbol{Name: n, Kind: "関数"}, true
+	return Symbol{Name: n, Kind: i18n.N("関数")}, true
 }
 
 // SymbolAt is the chain of definitions that contain line (outermost first).

@@ -5,10 +5,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 	"strings"
@@ -128,7 +128,7 @@ func (a *Engine) compileFile(src, flags, prefix, name string) CompileResult {
 			res.Output = err.Error()
 		}
 		if ctx.Err() != nil {
-			res.Output += "\nコンパイルがタイムアウトしました"
+			res.Output += "\n" + i18n.T("コンパイルがタイムアウトしました")
 		}
 	} else {
 		res.OK = true
@@ -156,9 +156,9 @@ func (a *Engine) Compile(src string) CompileResult {
 	r := a.compile(src, false)
 	if r.OK && r.Output == "" {
 		if r.Cached {
-			r.Output = "ビルド済み（キャッシュ）"
+			r.Output = i18n.T("ビルド済み（キャッシュ）")
 		} else {
-			r.Output = fmt.Sprintf("ビルド成功 (%d ms)", r.TimeMs)
+			r.Output = i18n.Tf("ビルド成功 (%d ms)", r.TimeMs)
 		}
 	}
 	return r

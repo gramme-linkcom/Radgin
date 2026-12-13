@@ -1,7 +1,7 @@
 package sense
 
 import (
-	"fmt"
+	"radgin/i18n"
 	"strings"
 )
 
@@ -14,8 +14,8 @@ type HoverInfo struct {
 }
 
 var kindNames = [...]string{
-	KVar: "変数", KParam: "引数", KLoop: "ループ変数", KFunc: "関数", KClass: "クラス",
-	KType: "型", KModule: "モジュール", KField: "フィールド", KMethod: "メソッド", KConst: "定数", KKeyword: "キーワード",
+	KVar: i18n.N("変数"), KParam: i18n.N("引数"), KLoop: i18n.N("ループ変数"), KFunc: i18n.N("関数"), KClass: i18n.N("クラス"),
+	KType: i18n.N("型"), KModule: i18n.N("モジュール"), KField: i18n.N("フィールド"), KMethod: i18n.N("メソッド"), KConst: i18n.N("定数"), KKeyword: i18n.N("キーワード"),
 }
 
 // typeName is a type string ("t:list", "k:deque", "r:int" ...) as people write it.
@@ -78,7 +78,7 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 		if t, cls := r.symType(y, 0); typeName(t) != "" {
 			h.Title = y.Name + ": " + typeName(t)
 		} else if cls != nil && y.Kind != KClass {
-			h.Title = y.Name + "（クラスのインスタンス）"
+			h.Title = y.Name + i18n.T("（クラスのインスタンス）")
 		}
 	}
 	if y.Pos >= 0 && y.Pos < len(src) {
@@ -91,10 +91,10 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 		if len([]rune(line)) > 80 {
 			line = string([]rune(line)[:80]) + "…"
 		}
-		h.Lines = append(h.Lines, fmt.Sprintf("宣言: %d 行目", l+1), "  "+line)
+		h.Lines = append(h.Lines, i18n.Tf("宣言: %d 行目", l+1), "  "+line)
 	}
 	if y.uses > 0 {
-		h.Lines = append(h.Lines, fmt.Sprintf("使用: %d か所", y.uses))
+		h.Lines = append(h.Lines, i18n.Tf("使用: %d か所", y.uses))
 	}
 	return h, true
 }
@@ -106,6 +106,6 @@ func libHover(t target) (HoverInfo, bool) {
 		return HoverInfo{}, false
 	}
 	h := HoverInfo{Kind: li.Kind, Title: strings.TrimPrefix(li.Decl, "public "), Doc: li.Doc}
-	h.Lines = append(h.Lines, "宣言: "+li.Type+"（"+li.Asm+"）")
+	h.Lines = append(h.Lines, i18n.Tf("宣言: %s（%s）", li.Type, li.Asm))
 	return h, true
 }

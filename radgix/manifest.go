@@ -8,7 +8,6 @@ package radgix
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"path"
 	"radgin/i18n"
 	"regexp"
@@ -59,39 +58,39 @@ func ParseManifest(b []byte) (Manifest, error) {
 	var m Manifest
 	dec := json.NewDecoder(strings.NewReader(string(b)))
 	if err := dec.Decode(&m); err != nil {
-		return m, fmt.Errorf("extension.json を読めません: %v", err)
+		return m, i18n.Errorf("extension.json を読めません: %v", err)
 	}
 	if !idRe.MatchString(m.ID) {
-		return m, errors.New("id は、英小文字・数字・. _ - の 2〜64 文字にしてください")
+		return m, errors.New(i18n.T("id は、英小文字・数字・. _ - の 2〜64 文字にしてください"))
 	}
 	if strings.TrimSpace(m.Name) == "" || len(m.Name) > 80 {
-		return m, errors.New("name がありません（80 文字まで）")
+		return m, errors.New(i18n.T("name がありません（80 文字まで）"))
 	}
 	if strings.TrimSpace(m.Version) == "" || len(m.Version) > 32 {
-		return m, errors.New("version がありません")
+		return m, errors.New(i18n.T("version がありません"))
 	}
 	if len(m.Description) > 400 || len(m.Publisher) > 80 {
-		return m, errors.New("description か publisher が長すぎます")
+		return m, errors.New(i18n.T("description か publisher が長すぎます"))
 	}
 	if m.API < 1 {
-		return m, errors.New("api（対応する API の版）がありません")
+		return m, errors.New(i18n.T("api（対応する API の版）がありません"))
 	}
 	if m.API > APIVersion {
-		return m, fmt.Errorf("この Radgin は API %d までです（拡張は %d を要求）。Radgin を更新してください", APIVersion, m.API)
+		return m, i18n.Errorf("この Radgin は API %d までです（拡張は %d を要求）。Radgin を更新してください", APIVersion, m.API)
 	}
 	if m.Main == "" {
 		m.Main = "main.js"
 	}
 	if !safeRel(m.Main) || !strings.HasSuffix(m.Main, ".js") {
-		return m, errors.New("main は、フォルダー内の .js ファイルにしてください")
+		return m, errors.New(i18n.T("main は、フォルダー内の .js ファイルにしてください"))
 	}
 	seen := map[string]bool{}
 	for _, p := range m.Permissions {
 		if _, ok := Permissions[p]; !ok {
-			return m, fmt.Errorf("権限「%s」には、この版の Radgix は対応していません", p)
+			return m, i18n.Errorf("権限「%s」には、この版の Radgix は対応していません", p)
 		}
 		if seen[p] {
-			return m, fmt.Errorf("権限「%s」が重複しています", p)
+			return m, i18n.Errorf("権限「%s」が重複しています", p)
 		}
 		seen[p] = true
 	}

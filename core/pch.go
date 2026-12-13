@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"sync"
 	"time"
@@ -99,14 +100,14 @@ func (a *Engine) buildPCH(flags string) <-chan struct{} {
 		start := time.Now()
 		if err := cmd.Run(); err != nil {
 			os.Remove(tmp)
-			a.emit("pch:status", "PCH生成失敗: "+strings.TrimSpace(out.String()+" "+err.Error()))
+			a.emit("pch:status", i18n.Tf("PCH生成失敗: %s", strings.TrimSpace(out.String()+" "+err.Error())))
 			return
 		}
 		if err := os.Rename(tmp, gch); err != nil {
 			os.Remove(tmp)
 			return
 		}
-		a.emit("pch:status", "プリコンパイル済みヘッダー準備完了 ("+time.Since(start).Round(100*time.Millisecond).String()+")")
+		a.emit("pch:status", i18n.Tf("プリコンパイル済みヘッダー準備完了 (%s)", time.Since(start).Round(100*time.Millisecond).String()))
 	}()
 	return ch
 }

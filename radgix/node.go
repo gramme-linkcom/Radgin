@@ -2,6 +2,7 @@ package radgix
 
 import (
 	"fmt"
+	"radgin/i18n"
 	"strings"
 )
 
@@ -51,17 +52,17 @@ func convNode(v any, depth int, count *int) (Node, error) {
 	var nd Node
 	m, ok := v.(map[string]any)
 	if !ok {
-		return nd, fmt.Errorf("部品は {type: …} の形のオブジェクトにしてください")
+		return nd, i18n.Errorf("部品は {type: …} の形のオブジェクトにしてください")
 	}
 	if *count++; *count > maxNodes {
-		return nd, fmt.Errorf("部品が %d 個を超えています", maxNodes)
+		return nd, i18n.Errorf("部品が %d 個を超えています", maxNodes)
 	}
 	if depth > maxDepth {
-		return nd, fmt.Errorf("部品の入れ子が %d 段を超えています", maxDepth)
+		return nd, i18n.Errorf("部品の入れ子が %d 段を超えています", maxDepth)
 	}
 	nd.Type, _ = m["type"].(string)
 	if !nodeTypes[nd.Type] {
-		return nd, fmt.Errorf("知らない部品の種類: %q", nd.Type)
+		return nd, i18n.Errorf("知らない部品の種類: %q", nd.Type)
 	}
 	str := func(k string) string {
 		s, _ := m[k].(string)
@@ -73,12 +74,12 @@ func convNode(v any, depth int, count *int) (Node, error) {
 	nd.Text, nd.ID, nd.Value, nd.Placeholder = str("text"), str("id"), str("value"), str("placeholder")
 	nd.Dim, _ = m["dim"].(bool)
 	if (nd.Type == "button" || nd.Type == "input" || nd.Type == "list") && nd.ID == "" {
-		return nd, fmt.Errorf("%s には id が要ります", nd.Type)
+		return nd, i18n.Errorf("%s には id が要ります", nd.Type)
 	}
 	strs := func(k string) ([]string, error) {
 		a, _ := m[k].([]any)
 		if len(a) > maxListRows {
-			return nil, fmt.Errorf("%s が %d 行を超えています", k, maxListRows)
+			return nil, i18n.Errorf("%s が %d 行を超えています", k, maxListRows)
 		}
 		return cells(a), nil
 	}
@@ -91,7 +92,7 @@ func convNode(v any, depth int, count *int) (Node, error) {
 	}
 	rows := asSlice(m["rows"])
 	if len(rows) > maxListRows {
-		return nd, fmt.Errorf("rows が %d 行を超えています", maxListRows)
+		return nd, i18n.Errorf("rows が %d 行を超えています", maxListRows)
 	}
 	for _, r := range rows {
 		nd.Rows = append(nd.Rows, cells(asSlice(r)))

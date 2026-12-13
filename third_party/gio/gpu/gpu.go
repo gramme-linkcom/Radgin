@@ -51,6 +51,7 @@ type gpu struct {
 
 	profile                                string
 	timers                                 *timers
+	ret                                    retained
 	frameStart                             time.Time
 	stencilTimer, coverTimer, cleanupTimer *timer
 	drawOps                                drawOps
@@ -77,6 +78,7 @@ type drawOps struct {
 	opacityStack []int
 	vertCache    []byte
 	viewport     image.Point
+	markGen      uint32
 	clear        bool
 	clearColor   f32color.RGBA
 	imageOps     []imageOp
@@ -132,6 +134,8 @@ type pathOp struct {
 	pathKey   opKey
 	path      bool
 	pathVerts []byte
+	vhash     uint64
+	mark      uint32
 	parent    *pathOp
 	place     placement
 }
@@ -368,6 +372,7 @@ func (g *gpu) Clear(col color.NRGBA) {
 }
 
 func (g *gpu) Release() {
+	g.ret.release()
 	g.renderer.release()
 	g.drawOps.pathCache.release()
 	g.cache.release()
@@ -400,6 +405,18 @@ func (g *gpu) frame(target RenderTarget) error {
 	viewport := g.renderer.blitter.viewport
 	defFBO := g.ctx.BeginFrame(target, g.drawOps.clear, viewport)
 	defer g.ctx.EndFrame()
+	g.drawOps.hashPaths()
+	damageOK := g.drawOps.clear && !NoDamage
+	var sigs []opSig
+	var areas []image.Rectangle
+	full := true
+	if damageOK {
+		sigs = g.signatures(g.drawOps.imageOps)
+		areas, full = g.damage(sigs, viewport)
+		if !full {
+			g.cullToDamage(areas)
+		}
+	}
 	g.drawOps.buildPaths(g.ctx)
 	for _, img := range g.drawOps.imageOps {
 		expandPathOp(img.path, img.clip)
@@ -415,10 +432,22 @@ func (g *gpu) frame(target RenderTarget) error {
 	g.renderer.uploadImages(g.cache, g.drawOps.imageOps)
 	g.renderer.prepareDrawOps(g.drawOps.imageOps)
 	g.drawOps.layers = g.renderer.packLayers(g.drawOps.layers)
-	g.renderer.drawLayers(g.drawOps.layers, g.drawOps.imageOps)
 	d := driver.LoadDesc{
 		ClearColor: g.drawOps.clearColor,
 	}
+	if damageOK {
+		d.Action = driver.LoadActionInvalidate // every pixel is written by the copy
+		g.drawRetained(defFBO, d, viewport, sigs, areas, full)
+		g.drawOps.clear = false
+		g.coverTimer.end()
+		g.cleanupTimer.begin()
+		g.cache.frame()
+		g.drawOps.pathCache.frame()
+		g.cleanupTimer.end()
+		return nil
+	}
+	g.ret.valid = false
+	g.renderer.drawLayers(g.drawOps.layers, g.drawOps.imageOps)
 	if g.drawOps.clear {
 		g.drawOps.clear = false
 		d.Action = driver.LoadActionClear

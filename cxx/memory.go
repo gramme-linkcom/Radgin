@@ -3,6 +3,7 @@ package cxx
 import (
 	"fmt"
 	"math"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 	"strings"
@@ -92,7 +93,7 @@ func (u *unit) ctorBytes(t *Type, args []tok, depth int) (float64, string, bool)
 	}
 	parts := splitToks(args)
 	if len(parts) == 0 {
-		return 24, "空の " + t.Name, true
+		return 24, i18n.Tf("空の %s", t.Name), true
 	}
 	n, ok := u.eval(parts[0], 0)
 	if !ok {
@@ -374,9 +375,9 @@ func (u *unit) memoryNote(d *decl) string {
 	if !ok || b <= 0 {
 		return ""
 	}
-	s := "メモリ: 約 " + fmtBytes(b) + "（" + how + "）"
+	s := i18n.Tf("メモリ: 約 %s（%s）", fmtBytes(b), how)
 	if b > 1024*1024*1024 {
-		s += "\n⚠ AtCoder の上限 1024 MB を超えます"
+		s += i18n.T("\n⚠ AtCoder の上限 1024 MB を超えます")
 	}
 	return s
 }
@@ -388,9 +389,10 @@ func MemoryNote(src []rune, pos int) string {
 	if !ok || h.Kind != "変数" {
 		return ""
 	}
+	memPrefix := strings.SplitN(i18n.T("メモリ: 約 %s（%s）"), "%s", 2)[0]
 	var out []string
 	for _, l := range strings.Split(h.Doc, "\n") {
-		if strings.HasPrefix(l, "メモリ:") || strings.HasPrefix(l, "⚠ AtCoder") {
+		if strings.HasPrefix(l, memPrefix) || strings.HasPrefix(l, "⚠") {
 			out = append(out, l)
 		}
 	}

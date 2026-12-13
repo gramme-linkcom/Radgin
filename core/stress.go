@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"radgin/i18n"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -130,7 +131,7 @@ func (a *Engine) Stress(ctx context.Context, main, brute, gen string, count, bas
 func (a *Engine) stressCase(genExe, mainExe, bruteExe string, seed int, tl time.Duration) *StressFail {
 	g := a.execute(genExe, "", stressGenTL, strconv.Itoa(seed))
 	if g.Status != "OK" {
-		return &StressFail{Seed: seed, Kind: "GEN", Message: "生成プログラムが失敗: " + g.Message, Stderr: g.Stderr}
+		return &StressFail{Seed: seed, Kind: "GEN", Message: i18n.Tf("生成プログラムが失敗: %s", g.Message), Stderr: g.Stderr}
 	}
 	in := g.Stdout
 	var m, b RunResult
@@ -142,12 +143,12 @@ func (a *Engine) stressCase(genExe, mainExe, bruteExe string, seed int, tl time.
 	f := &StressFail{Seed: seed, Input: in, Got: m.Stdout, Want: b.Stdout, Stderr: m.Stderr}
 	switch {
 	case b.Status != "OK":
-		f.Kind, f.Message = "BRUTE", "愚直解が失敗: "+b.Message
+		f.Kind, f.Message = "BRUTE", i18n.Tf("愚直解が失敗: %s", b.Message)
 		f.Stderr = b.Stderr
 	case m.Status != "OK":
 		f.Kind, f.Message = m.Status, m.Message
 	case !outputsMatch(m.Stdout, b.Stdout):
-		f.Kind, f.Message = "WA", "出力が愚直解と一致しません"
+		f.Kind, f.Message = "WA", i18n.T("出力が愚直解と一致しません")
 	default:
 		return nil
 	}

@@ -246,9 +246,10 @@ func memLog(path string) {
 		mb := func(v uint64) float64 { return float64(v) / (1 << 20) }
 		drawn, skipped := app.FrameStats()
 		pt, ph, pa, ps := app.PathStats()
-		line := fmt.Sprintf("%2.0fs heapAlloc=%.1f heapInuse=%.1f heapIdle-released=%.1f stack=%.1f other(sys-heap-stack)=%.1f sys=%.1f framesDrawn=%d framesSkipped=%d paths=%d hit=%d added=%d skip=%d\n",
+		df, dp, da, dc := app.DamageStats()
+		line := fmt.Sprintf("%2.0fs heapAlloc=%.1f heapInuse=%.1f heapIdle-released=%.1f stack=%.1f other(sys-heap-stack)=%.1f sys=%.1f framesDrawn=%d framesSkipped=%d paths=%d hit=%d added=%d skip=%d dmgFull=%d dmgPart=%d dmgArea=%d dmgCopy=%d\n",
 			time.Since(start).Seconds(), mb(m.HeapAlloc), mb(m.HeapInuse), mb(m.HeapIdle-m.HeapReleased), mb(m.StackSys),
-			mb(m.Sys-m.HeapSys-m.StackSys), mb(m.Sys), drawn, skipped, pt, ph, pa, ps)
+			mb(m.Sys-m.HeapSys-m.StackSys), mb(m.Sys), drawn, skipped, pt, ph, pa, ps, df, dp, da, dc)
 		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 			f.WriteString(line)
 			f.Close()

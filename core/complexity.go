@@ -2,6 +2,7 @@ package core
 
 import (
 	"math"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 	"strings"
@@ -107,7 +108,7 @@ func ComplexityHint(text string, timeMs int) string {
 		if b.Value < 2 || len(parts) >= 3 {
 			continue
 		}
-		parts = append(parts, b.Name+" ≤ "+Humanize(b.Value)+" → "+strings.ReplaceAll(Fits(b.Value, timeMs), "N", strings.Trim(b.Name, "|"))+" まで")
+		parts = append(parts, i18n.Tf("%s ≤ %s → %s まで", b.Name, Humanize(b.Value), strings.ReplaceAll(Fits(b.Value, timeMs), "N", strings.Trim(b.Name, "|"))))
 	}
 	return strings.Join(parts, "　")
 }

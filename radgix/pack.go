@@ -5,12 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 )
 
@@ -48,7 +48,7 @@ func Inspect(file string) (PackInfo, error) {
 		return info, err
 	}
 	if fi.IsDir() || fi.Size() > maxPackSize {
-		return info, fmt.Errorf("拡張パックは %d MB までのファイルです", maxPackSize>>20)
+		return info, i18n.Errorf("拡張パックは %d MB までのファイルです", maxPackSize>>20)
 	}
 	f, err := os.Open(file)
 	if err != nil {
@@ -63,7 +63,7 @@ func Inspect(file string) (PackInfo, error) {
 
 	zr, err := zip.OpenReader(file)
 	if err != nil {
-		return info, errors.New("zip として読めません（拡張パックではないかもしれません）")
+		return info, errors.New(i18n.T("zip として読めません（拡張パックではないかもしれません）"))
 	}
 	defer zr.Close()
 	if err := checkEntries(zr.File); err != nil {
@@ -75,7 +75,7 @@ func Inspect(file string) (PackInfo, error) {
 			continue
 		}
 		if zf.UncompressedSize64 > maxManifest {
-			return info, errors.New("extension.json が大きすぎます")
+			return info, errors.New(i18n.T("extension.json が大きすぎます"))
 		}
 		rc, err := zf.Open()
 		if err != nil {
@@ -90,11 +90,11 @@ func Inspect(file string) (PackInfo, error) {
 			return info, err
 		}
 		if !hasFile(zr.File, info.Manifest.Main) {
-			return info, fmt.Errorf("main に指定された %s が、パックの中にありません", info.Manifest.Main)
+			return info, i18n.Errorf("main に指定された %s が、パックの中にありません", info.Manifest.Main)
 		}
 		return info, nil
 	}
-	return info, errors.New("パックの一番上に extension.json がありません")
+	return info, errors.New(i18n.T("パックの一番上に extension.json がありません"))
 }
 
 func hasFile(files []*zip.File, name string) bool {
@@ -109,20 +109,20 @@ func hasFile(files []*zip.File, name string) bool {
 // checkEntries refuses names that leave the folder and packs that are too big.
 func checkEntries(files []*zip.File) error {
 	if len(files) > maxPackFiles {
-		return fmt.Errorf("ファイルが %d 個を超えています", maxPackFiles)
+		return i18n.Errorf("ファイルが %d 個を超えています", maxPackFiles)
 	}
 	var total uint64
 	for _, f := range files {
 		name := strings.TrimSuffix(f.Name, "/")
 		if !safeRel(name) {
-			return fmt.Errorf("安全でないパスが含まれています: %q", f.Name)
+			return i18n.Errorf("安全でないパスが含まれています: %q", f.Name)
 		}
 		if f.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("リンクは使えません: %q", f.Name)
+			return i18n.Errorf("リンクは使えません: %q", f.Name)
 		}
 		total += f.UncompressedSize64
 		if total > maxPackTotal {
-			return fmt.Errorf("展開すると %d MB を超えます", maxPackTotal>>20)
+			return i18n.Errorf("展開すると %d MB を超えます", maxPackTotal>>20)
 		}
 	}
 	return nil
@@ -138,7 +138,7 @@ func Install(file, root, wantSum string) (Manifest, error) {
 		return Manifest{}, err
 	}
 	if w := normSum(wantSum); w != "" && w != info.SHA256 {
-		return Manifest{}, errors.New("入力されたチェックサムと、ファイルのチェックサムが一致しません")
+		return Manifest{}, errors.New(i18n.T("入力されたチェックサムと、ファイルのチェックサムが一致しません"))
 	}
 	zr, err := zip.OpenReader(file)
 	if err != nil {
@@ -201,7 +201,7 @@ func extractOne(zf *zip.File, dst string) error {
 		err = cerr
 	}
 	if err == nil && uint64(n) > zf.UncompressedSize64 {
-		err = errors.New("展開したサイズが、記録と合いません")
+		err = errors.New(i18n.T("展開したサイズが、記録と合いません"))
 	}
 	return err
 }
@@ -222,14 +222,14 @@ func SumMatches(typed, actual string) bool { return normSum(typed) == strings.To
 func Build(dir, out string) (Manifest, error) {
 	b, err := os.ReadFile(filepath.Join(dir, "extension.json"))
 	if err != nil {
-		return Manifest{}, fmt.Errorf("extension.json がありません")
+		return Manifest{}, i18n.Errorf("extension.json がありません")
 	}
 	m, err := ParseManifest(b)
 	if err != nil {
 		return m, err
 	}
 	if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(m.Main))); err != nil {
-		return m, fmt.Errorf("main の %s がありません", m.Main)
+		return m, i18n.Errorf("main の %s がありません", m.Main)
 	}
 	f, err := os.Create(out)
 	if err != nil {
@@ -257,7 +257,7 @@ func Build(dir, out string) (Manifest, error) {
 		info, _ := d.Info()
 		total += info.Size()
 		if n++; n > maxPackFiles || total > maxPackTotal {
-			return fmt.Errorf("ファイルが多すぎるか、大きすぎます")
+			return i18n.Errorf("ファイルが多すぎるか、大きすぎます")
 		}
 		w, err := zw.Create(filepath.ToSlash(rel))
 		if err != nil {

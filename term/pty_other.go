@@ -2,12 +2,15 @@
 
 package term
 
-import "errors"
+import (
+	"errors"
+	"radgin/i18n"
+)
 
 // PTY is not available on this OS yet.
 type PTY struct{}
 
-var errNoPTY = errors.New("このOSではターミナルは未対応です")
+var errNoPTY = errors.New(i18n.T("このOSではターミナルは未対応です"))
 
 func StartPTY(cmdline, dir string, env []string, cols, rows int) (*PTY, error) { return nil, errNoPTY }
 func (p *PTY) Read(b []byte) (int, error)                                      { return 0, errNoPTY }

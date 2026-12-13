@@ -410,7 +410,7 @@ func (u *UI) updateTitle() {
 		if u.hwnd != 0 {
 			u.w.Run(func() { ok = setNativeTitle(u.hwnd, t) })
 		}
-		if !ok {
+		if !ok && u.w != nil { // (a test has no window)
 			u.w.Option(app.Title(t))
 		}
 	}

@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"html"
+	"radgin/i18n"
 	"regexp"
 	"sort"
 	"strconv"
@@ -37,7 +38,7 @@ func normalizeTaskURL(s string) (string, error) {
 	}
 	m := shortIDRe.FindStringSubmatch(s)
 	if m == nil {
-		return "", fmt.Errorf("URL か abc300a のような問題IDを入力してください")
+		return "", i18n.Errorf("URL か abc300a のような問題IDを入力してください")
 	}
 	c := strings.ToLower(m[1])
 	return fmt.Sprintf(contestURL, c, c, strings.ToLower(m[2])), nil
@@ -84,14 +85,14 @@ func (a *Engine) FetchSamples(target string) (FetchResult, error) {
 				}
 			}
 		}
-		msg := "問題が見つかりません (404): " + u
+		msg := i18n.Tf("問題が見つかりません (404): %s", u)
 		if strings.TrimSpace(a.cfg().AtCoderSession) == "" {
-			msg += " — 開催中のコンテストは、設定の「AtCoder セッション」を入れると取得できる場合があります"
+			msg += i18n.T(" — 開催中のコンテストは、設定の「AtCoder セッション」を入れると取得できる場合があります")
 		}
 		return FetchResult{}, fmt.Errorf("%s", msg)
 	}
 	if code != 200 {
-		return FetchResult{}, fmt.Errorf("取得失敗: HTTP %d", code)
+		return FetchResult{}, i18n.Errorf("取得失敗: HTTP %d", code)
 	}
 	out := FetchResult{URL: u, Tests: []TestCase{}}
 	if m := titleRe.FindStringSubmatch(page); m != nil {
@@ -131,7 +132,7 @@ func (a *Engine) FetchSamples(target string) (FetchResult, error) {
 		out.Tests = append(out.Tests, TestCase{Input: ins[k], Expected: outs[k]})
 	}
 	if len(out.Tests) == 0 {
-		return out, fmt.Errorf("サンプルが見つかりませんでした: %s", u)
+		return out, i18n.Errorf("サンプルが見つかりませんでした: %s", u)
 	}
 	return out, nil
 }

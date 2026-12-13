@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"sort"
 	"sync"
 )
@@ -89,7 +90,7 @@ func (s *Store) List() []Installed {
 			it.Manifest.ID, it.Manifest.Name = e.Name(), e.Name()
 			it.Err, it.State.Enabled = err.Error(), false
 		} else if it.Manifest.ID != e.Name() {
-			it.Err, it.State.Enabled = "フォルダー名と id が違います", false
+			it.Err, it.State.Enabled = i18n.T("フォルダー名と id が違います"), false
 		}
 		out = append(out, it)
 	}

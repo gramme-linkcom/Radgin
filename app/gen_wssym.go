@@ -107,7 +107,7 @@ func (u *UI) workspaceSymbolItems() []palItem {
 	out := make([]palItem, 0, len(p.ws))
 	for _, s := range p.ws {
 		s := s
-		out = append(out, palItem{label: s.name, detail: s.kind + "  " + s.rel + ":" + strconv.Itoa(s.line+1), run: func(layout.Context) {
+		out = append(out, palItem{label: s.name, detail: tr(s.kind) + "  " + s.rel + ":" + strconv.Itoa(s.line+1), run: func(layout.Context) {
 			u.pushJump()
 			u.openPath(s.path)
 			if t := u.curTab(); t != nil && t.nb == nil && t.big == nil && samePath(t.path, s.path) {

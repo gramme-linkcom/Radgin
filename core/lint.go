@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"regexp"
 	"strconv"
 	"strings"
@@ -72,7 +73,9 @@ var ErrLintMissing = errors.New("checker not installed")
 // configuration ...); Output is the start of what it printed.
 type LintError struct{ Name, Output string }
 
-func (e *LintError) Error() string { return e.Name + " を実行できませんでした: " + e.Output }
+func (e *LintError) Error() string {
+	return i18n.Tf("%s を実行できませんでした: %s", e.Name, e.Output)
+}
 
 const (
 	lintOutMax  = 1 << 20
@@ -481,11 +484,11 @@ func (a *Engine) LintToolsFound() []string {
 func CheckLintTools(ts []LintTool) error {
 	for i, t := range ts {
 		if len(t.Ext) == 0 {
-			return errors.New(strconv.Itoa(i+1) + " 番目に ext（拡張子）がありません")
+			return errors.New(i18n.Tf("%d 番目に ext（拡張子）がありません", i+1))
 		}
 		if t.Pattern != "" {
 			if _, err := regexp.Compile(t.Pattern); err != nil {
-				return errors.New(strconv.Itoa(i+1) + " 番目の pattern が読めません: " + err.Error())
+				return errors.New(i18n.Tf("%d 番目の pattern が読めません: %v", i+1, err))
 			}
 		}
 	}
@@ -557,7 +560,7 @@ func (r *LintRun) Run(ctx context.Context, src string) (ds []Diagnostic, err err
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, &LintError{Name: r.Name, Output: "2 分たっても終わりませんでした"}
+		return nil, &LintError{Name: r.Name, Output: i18n.T("2 分たっても終わりませんでした")}
 	}
 	text := strings.ToValidUTF8(out.buf.String(), "?")
 	ds, matched := r.tool.parse(text, r.file, r.Stdin, src)

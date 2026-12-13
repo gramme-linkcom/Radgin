@@ -44,6 +44,7 @@ func init() {
 				d3d11.IUnknownRelease(unsafe.Pointer(dev), dev.Vtbl.Release)
 				return nil, err
 			}
+			gpu.BufferAge2 = d3d11.FlipSequential
 			return &d3d11Context{win: w, dev: dev, ctx: ctx, swchain: swchain}, nil
 		},
 	})

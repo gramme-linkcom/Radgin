@@ -8,6 +8,7 @@ import (
 	"go/format"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"time"
 )
@@ -20,7 +21,7 @@ import (
 
 // ErrNoFormatter: nothing can format this file (the tool is not installed, or
 // the language has none).
-var ErrNoFormatter = errors.New("この種類のファイルを整形するツールがありません")
+var ErrNoFormatter error = i18n.Err(i18n.N("この種類のファイルを整形するツールがありません"))
 
 const formatMaxBytes = 4 << 20
 
@@ -102,7 +103,7 @@ func FormatHint(name string) string {
 // is the formatter's own message (a syntax error, say).
 func Format(name, text string) (string, error) {
 	if len(text) > formatMaxBytes {
-		return "", errors.New("大きすぎて整形できません")
+		return "", errors.New(i18n.T("大きすぎて整形できません"))
 	}
 	f, path, ok := formatterFor(name)
 	if !ok {
@@ -133,7 +134,7 @@ func Format(name, text string) (string, error) {
 		return "", errors.New(f.cmd + ": " + msg)
 	}
 	if out.Len() == 0 && len(text) > 0 {
-		return "", errors.New(f.cmd + ": 出力がありません")
+		return "", errors.New(i18n.Tf("%s: 出力がありません", f.cmd))
 	}
 	return out.String(), nil
 }

@@ -2,9 +2,9 @@ package radgix
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"sync"
 	"time"
@@ -117,7 +117,7 @@ func (h *Host) limit() time.Duration {
 
 func (e *Ext) fail(msg string) {
 	e.Err = msg
-	e.addLog("エラー: " + msg)
+	e.addLog(i18n.Tf("エラー: %s", msg))
 }
 
 func (e *Ext) addLog(s string) {
@@ -176,7 +176,7 @@ func (h *Host) Emit(event string, payload map[string]any) {
 // call runs a script function under the time limit. It reports errors in the
 // extension's log, and stops an extension that keeps running too long.
 func (e *Ext) call(fn goja.Callable, args ...goja.Value) goja.Value {
-	t := time.AfterFunc(e.h.limit(), func() { e.vm.Interrupt("実行時間の制限を超えました") })
+	t := time.AfterFunc(e.h.limit(), func() { e.vm.Interrupt(i18n.T("実行時間の制限を超えました")) })
 	v, err := fn(goja.Undefined(), args...)
 	if !t.Stop() {
 		e.vm.ClearInterrupt()
@@ -187,11 +187,11 @@ func (e *Ext) call(fn goja.Callable, args ...goja.Value) goja.Value {
 			e.timeouts++
 			if e.timeouts >= maxTimeouts {
 				e.dead = true
-				e.fail(fmt.Sprintf("実行時間の制限を %d 回超えたので止めました", maxTimeouts))
+				e.fail(i18n.Tf("実行時間の制限を %d 回超えたので止めました", maxTimeouts))
 				return nil
 			}
 		}
-		e.addLog("エラー: " + firstLine(err.Error()))
+		e.addLog(i18n.Tf("エラー: %s", firstLine(err.Error())))
 		return nil
 	}
 	return v
@@ -208,18 +208,18 @@ func firstLine(s string) string {
 func (e *Ext) start() {
 	src, err := os.ReadFile(filepath.Join(e.Dir, filepath.FromSlash(e.Manifest.Main)))
 	if err != nil {
-		e.fail("main を読めません: " + err.Error())
+		e.fail(i18n.Tf("main を読めません: %v", err))
 		return
 	}
 	if len(src) > maxScript {
-		e.fail("main.js が大きすぎます")
+		e.fail(i18n.T("main.js が大きすぎます"))
 		return
 	}
 	e.vm = goja.New()
 	e.handlers = map[string][]goja.Callable{}
 	e.cmdFns = map[string]goja.Callable{}
 	e.installAPI()
-	t := time.AfterFunc(loadLimit, func() { e.vm.Interrupt("読み込みに時間がかかりすぎました") })
+	t := time.AfterFunc(loadLimit, func() { e.vm.Interrupt(i18n.T("読み込みに時間がかかりすぎました")) })
 	_, err = e.vm.RunScript(e.Manifest.Main, string(src))
 	if !t.Stop() {
 		e.vm.ClearInterrupt()
@@ -235,9 +235,9 @@ func (e *Ext) need(p string) error {
 		return nil
 	}
 	if e.Manifest.Has(p) {
-		return fmt.Errorf("権限「%s」は、許可されていません", p)
+		return i18n.Errorf("権限「%s」は、許可されていません", p)
 	}
-	return fmt.Errorf("権限「%s」が要ります（extension.json の permissions に書いてください）", p)
+	return i18n.Errorf("権限「%s」が要ります（extension.json の permissions に書いてください）", p)
 }
 
 func (e *Ext) installAPI() {
@@ -262,10 +262,10 @@ func (e *Ext) installAPI() {
 
 	api.Set("command", func(id, title string, fn goja.Callable) error {
 		if id == "" || fn == nil || len(id) > 80 || len(title) > 120 {
-			return errors.New("command(id, title, fn) の引数が正しくありません")
+			return errors.New(i18n.T("command(id, title, fn) の引数が正しくありません"))
 		}
 		if len(e.cmds) >= 50 {
-			return errors.New("コマンドは 50 個までです")
+			return errors.New(i18n.T("コマンドは 50 個までです"))
 		}
 		e.cmds = append(e.cmds, Command{Ext: e.Manifest.ID, ID: id, Title: title})
 		e.cmdFns[id] = fn
@@ -275,7 +275,7 @@ func (e *Ext) installAPI() {
 		switch event {
 		case "start", "open", "save":
 		default:
-			return fmt.Errorf("知らないイベント: %q（start / open / save）", event)
+			return i18n.Errorf("知らないイベント: %q（start / open / save）", event)
 		}
 		e.handlers[event] = append(e.handlers[event], fn)
 		return nil
@@ -305,14 +305,14 @@ func (e *Ext) installAPI() {
 			return err
 		}
 		if opt == nil {
-			return errors.New("panel({title, render, onEvent}) の引数がありません")
+			return errors.New(i18n.T("panel({title, render, onEvent}) の引数がありません"))
 		}
 		render, ok := goja.Callable(nil), false
 		if v := opt.Get("render"); v != nil {
 			render, ok = goja.AssertFunction(v)
 		}
 		if !ok {
-			return errors.New("render は関数にしてください")
+			return errors.New(i18n.T("render は関数にしてください"))
 		}
 		p := &panelState{title: clip(propString(opt, "title"), 60), render: render, dirty: true}
 		if v := opt.Get("onEvent"); v != nil {
@@ -404,24 +404,24 @@ func clip(s string, n int) string {
 // through a link) or a big file is refused.
 func readInside(root, rel string) (string, error) {
 	if root == "" {
-		return "", errors.New("フォルダーが開かれていません")
+		return "", errors.New(i18n.T("フォルダーが開かれていません"))
 	}
 	rel = filepath.FromSlash(rel)
 	if filepath.IsAbs(rel) {
-		return "", errors.New("フォルダーからの相対パスにしてください")
+		return "", errors.New(i18n.T("フォルダーからの相対パスにしてください"))
 	}
 	p := filepath.Join(root, rel)
 	rr, err1 := filepath.EvalSymlinks(root)
 	rp, err2 := filepath.EvalSymlinks(p)
 	if err1 != nil || err2 != nil {
-		return "", errors.New("ファイルを開けません")
+		return "", errors.New(i18n.T("ファイルを開けません"))
 	}
 	if r, err := filepath.Rel(rr, rp); err != nil || r == ".." || strings.HasPrefix(r, ".."+string(filepath.Separator)) {
-		return "", errors.New("開いているフォルダーの外は読めません")
+		return "", errors.New(i18n.T("開いているフォルダーの外は読めません"))
 	}
 	fi, err := os.Stat(rp)
 	if err != nil || fi.IsDir() || fi.Size() > maxFileRead {
-		return "", errors.New("読めないファイルです（フォルダー、または 2 MB を超えています）")
+		return "", errors.New(i18n.T("読めないファイルです（フォルダー、または 2 MB を超えています）"))
 	}
 	b, err := os.ReadFile(rp)
 	return string(b), err
@@ -449,7 +449,7 @@ func (e *Ext) PanelNode() (*Node, string) {
 		v := e.call(p.render)
 		switch {
 		case v == nil:
-			p.err = "render がエラーになりました（ログを見てください）"
+			p.err = i18n.T("render がエラーになりました（ログを見てください）")
 		default:
 			n, err := toNode(v.Export())
 			if err != nil {

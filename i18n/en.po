@@ -4085,3 +4085,1187 @@ msgstr "Could not trust the certificate (the administrator confirmation may have
 msgid "起動中の Radgin を確認しています"
 msgstr "Checking for a running Radgin"
 
+msgid "\"0101…\" の文字列に。"
+msgstr "A string of \"0101…\"."
+
+msgid "1 のビットがあるか。"
+msgstr "Whether any bit is 1."
+
+msgid "1 行読む。getline(cin, s); cin >> の直後は改行が残るので cin.ignore() を挟む。"
+msgstr "Reads one line. getline(cin, s); a newline is left right after cin >>, so put cin.ignore() in between."
+
+msgid "2 つの値の組。.first / .second。比較は first、次に second の辞書順。"
+msgstr "A pair of 2 values. .first / .second. Compared by first, then second (lexicographic)."
+
+msgid "2 つの値を交換。"
+msgstr "Swaps the 2 values."
+
+msgid "2 の累乗か。"
+msgstr "Whether it is a power of 2."
+
+msgid "2 イテレータ間の距離（set などでは O(N)）。"
+msgstr "Distance between 2 iterators (O(N) for set and the like)."
+
+msgid "C 文字列へのポインタ（printf 用）。"
+msgstr "Pointer to the C string (for printf)."
+
+msgid "FIFO キュー。push で末尾に入れ、front で先頭を見て pop で取り出す。BFS に。"
+msgstr "FIFO queue. push to the back, look at the front with front, take it with pop. For BFS."
+
+msgid "LIFO スタック。push / top / pop。"
+msgstr "LIFO stack. push / top / pop."
+
+msgid "atan2(y, x): 点 (x, y) の偏角（ラジアン）。"
+msgstr "atan2(y, x): the angle (radians) of the point (x, y)."
+
+msgid "clamp(x, lo, hi): x を [lo, hi] に収める。"
+msgstr "clamp(x, lo, hi): limits x to [lo, hi]."
+
+msgid "e の累乗。"
+msgstr "Power of e."
+
+msgid "floor(log2(x))（x > 0）。"
+msgstr "floor(log2(x)) (x > 0)."
+
+msgid "get<i>(t): tuple / pair / array の i 番目。"
+msgstr "get<i>(t): the i-th of a tuple / pair / array."
+
+msgid "i ビット目が 1 か。"
+msgstr "Whether bit i is 1."
+
+msgid "int の最大値 2147483647（約 2.1×10⁹）。"
+msgstr "Maximum of int, 2147483647 (about 2.1×10⁹)."
+
+msgid "int の最小値 -2147483648。"
+msgstr "Minimum of int, -2147483648."
+
+msgid "long double の平方根。"
+msgstr "Square root of a long double."
+
+msgid "long long の最大値 約 9.2×10¹⁸。"
+msgstr "Maximum of long long, about 9.2×10¹⁸."
+
+msgid "long long の最小値。"
+msgstr "Minimum of long long."
+
+msgid "n 個先のイテレータ。"
+msgstr "The iterator n steps ahead."
+
+msgid "n 個前のイテレータ。例: *prev(s.end()) で set の最大値。"
+msgstr "The iterator n steps back. Example: *prev(s.end()) is the maximum of a set."
+
+msgid "n 番目の要素を正しい位置に置き、前は小さく後ろは大きくする。平均 O(N)。"
+msgstr "Puts the n-th element in its correct place, with smaller ones before and larger ones after. Average O(N)."
+
+msgid "pair の 1 つ目の値。"
+msgstr "The first value of a pair."
+
+msgid "pair の 2 つ目の値。"
+msgstr "The second value of a pair."
+
+msgid "pair を作る。{a, b} と書いてもよい。"
+msgstr "Makes a pair. You can also write {a, b}."
+
+msgid "pos の前に挿入。O(N)。"
+msgstr "rotate(first, mid, last): rotates so that mid comes first."
+
+msgid "pos の要素（または [first, last)）を削除。O(N)。"
+msgstr "Insert before pos. O(N)."
+
+msgid "rotate(first, mid, last): mid が先頭に来るよう回転。"
+msgstr "Erases the element at pos (or [first, last)). O(N)."
+
+msgid "s.erase(pos, len) で pos から len 文字削除。O(N)。"
+msgstr "s.erase(pos, len) erases len characters from pos. O(N)."
+
+msgid "s.replace(pos, len, t): pos から len 文字を t に置き換える。"
+msgstr "s.replace(pos, len, t): replaces len characters from pos with t."
+
+msgid "s.substr(pos, len): pos から len 文字。len を省くと末尾まで。O(len)。"
+msgstr "s.substr(pos, len): len characters from pos; without len, up to the end. O(len)."
+
+msgid "tie(a, b) = pair; で分解代入。比較 tie(a.x, a.y) < tie(b.x, b.y) にも便利。"
+msgstr "tie(a, b) = pair; unpacks into variables. Also handy for comparing tie(a.x, a.y) < tie(b.x, b.y)."
+
+msgid "tuple を作る。"
+msgstr "Makes a tuple."
+
+msgid "unsigned int の立っているビット数。"
+msgstr "Number of set bits of an unsigned int."
+
+msgid "unsigned long long に変換。"
+msgstr "Converts to unsigned long long."
+
+msgid "unsigned long long の立っているビット数。"
+msgstr "Number of set bits of an unsigned long long."
+
+msgid "x があるか（C++20）。O(log N)。"
+msgstr "Whether x exists (C++20). O(log N)."
+
+msgid "x があれば 1。平均 O(1)。"
+msgstr "1 if x exists. Average O(1)."
+
+msgid "x と等しい範囲 [lower_bound, upper_bound) の pair。"
+msgstr "The pair of the range [lower_bound, upper_bound) equal to x."
+
+msgid "x の個数。O(log N + 個数)。"
+msgstr "Count of x. O(log N + count)."
+
+msgid "x の個数（set なら 0 か 1）。O(log N)。"
+msgstr "Count of x (0 or 1 for a set). O(log N)."
+
+msgid "x より大きい最小の要素を指すイテレータ。O(log N)。"
+msgstr "Iterator to the smallest element greater than x. O(log N)."
+
+msgid "x を指すイテレータ、無ければ end()。O(log N)。"
+msgstr "Iterator to x, or end() if absent. O(log N)."
+
+msgid "x を表すのに必要なビット数。floor(log2 x) = bit_width(x) - 1。"
+msgstr "Number of bits needed to represent x. floor(log2 x) = bit_width(x) - 1."
+
+msgid "x を詰めて新しい末尾を返す（サイズは変わらない）。a.erase(remove(a.begin(), a.end(), x), a.end());"
+msgstr "Moves x out and returns the new end (the size does not change). a.erase(remove(a.begin(), a.end(), x), a.end());"
+
+msgid "x 以上の最小の 2 の累乗。"
+msgstr "Smallest power of 2 that is at least x."
+
+msgid "x 以上の最小の要素を指すイテレータ。無ければ end()。O(log N)。\n※ lower_bound(s.begin(), s.end(), x) は O(N) なので必ずメンバ版を使う。"
+msgstr "Iterator to the smallest element that is at least x, or end(). O(log N).\n* lower_bound(s.begin(), s.end(), x) is O(N), so always use the member version."
+
+msgid "x 以下の最大の 2 の累乗。"
+msgstr "Largest power of 2 that is at most x."
+
+msgid "{キー, 値} を追加。既にあるキーなら何もしない。O(log N)。"
+msgstr "Adds {key, value}. Does nothing if the key exists. O(log N)."
+
+msgid "{最小, 最大} の pair。"
+msgstr "A pair of {min, max}."
+
+msgid "√(x² + y²)。"
+msgstr "√(x² + y²)."
+
+msgid "その場で構築して挿入。"
+msgstr "Constructs in place and inserts."
+
+msgid "イテレータの指す値を交換。"
+msgstr "Swaps the values the iterators point to."
+
+msgid "イテレータを n 進める。"
+msgstr "Advances the iterator by n."
+
+msgid "オーバーフローしない中点。"
+msgstr "A midpoint that does not overflow."
+
+msgid "キーがあるか（C++20）。"
+msgstr "Whether the key exists (C++20)."
+
+msgid "キーがあれば 1。mp[k] と違ってキーを作らない。"
+msgstr "1 if the key exists. Unlike mp[k], it does not create the key."
+
+msgid "キーがあれば 1。平均 O(1)。"
+msgstr "1 if the key exists. Average O(1)."
+
+msgid "キーの値。無ければ例外（mp[k] と違って作らない）。"
+msgstr "The value of the key. Throws if absent (unlike mp[k], it does not create it)."
+
+msgid "キーの重複を許す map。"
+msgstr "A map that allows duplicate keys."
+
+msgid "キーの重複を許す unordered_map。"
+msgstr "An unordered_map that allows duplicate keys."
+
+msgid "キーより大きい最小のキーを指すイテレータ。O(log N)。"
+msgstr "Iterator to the smallest key greater than the key. O(log N)."
+
+msgid "キーを削除。O(log N)。"
+msgstr "Erases the key. O(log N)."
+
+msgid "キーを指すイテレータ、無ければ end()。it->first がキー、it->second が値。"
+msgstr "Iterator to the key, or end() if absent. it->first is the key, it->second is the value."
+
+msgid "キーを指すイテレータ、無ければ end()。平均 O(1)。"
+msgstr "Iterator to the key, or end() if absent. Average O(1)."
+
+msgid "キー以上の最小のキーを指すイテレータ。O(log N)。"
+msgstr "Iterator to the smallest key that is at least the key. O(log N)."
+
+msgid "キー順に並ぶ連想配列（平衡二分木）。操作 O(log N)。mp[k] は無いキーを 0 で作るので、存在確認は count / contains / find で。"
+msgstr "Associative array ordered by key (balanced tree). Operations are O(log N). mp[k] creates a missing key with 0, so check existence with count / contains / find."
+
+msgid "シード用の乱数源。"
+msgstr "A random source for seeding."
+
+msgid "ソート済みか。"
+msgstr "Whether it is sorted."
+
+msgid "ソート済みの 2 範囲の共通部分。"
+msgstr "Intersection of 2 sorted ranges."
+
+msgid "ソート済みの 2 範囲の和集合。"
+msgstr "Union of 2 sorted ranges."
+
+msgid "ソート済みの 2 範囲の差集合。"
+msgstr "Difference of 2 sorted ranges."
+
+msgid "ソート済みの 2 範囲を併合。"
+msgstr "Merges 2 sorted ranges."
+
+msgid "ソート済み範囲が別の範囲を含むか。"
+msgstr "Whether a sorted range contains another range."
+
+msgid "ソート済み範囲で x より大きい最初の位置。O(log N)。\nx の個数: upper_bound(...) - lower_bound(...)"
+msgstr "First position in a sorted range greater than x. O(log N).\nCount of x: upper_bound(...) - lower_bound(...)"
+
+msgid "ソート済み範囲で x 以上の最初の位置。O(log N)。\n添字: lower_bound(a.begin(), a.end(), x) - a.begin()\n※ set / map はメンバ版 s.lower_bound(x) を使う（こちらは O(N) になる）。"
+msgstr "First position in a sorted range that is at least x. O(log N).\nIndex: lower_bound(a.begin(), a.end(), x) - a.begin()\n* For set / map use the member s.lower_bound(x) (this one is O(N) there)."
+
+msgid "ソート済み範囲に x があるか。O(log N)。"
+msgstr "Whether x is in a sorted range. O(log N)."
+
+msgid "ハッシュ連想配列。平均 O(1)、順序なし。reserve で再ハッシュを減らせる。"
+msgstr "Hash associative array. Average O(1), unordered. reserve reduces rehashing."
+
+msgid "ハッシュ集合。平均 O(1)、順序なし。ハッシュ衝突攻撃で遅くなることがある。"
+msgstr "Hash set. Average O(1), unordered. Hash collision attacks can make it slow."
+
+msgid "バイト単位で埋める。0 と -1 以外は意図通りにならない。"
+msgstr "Fills byte by byte. Anything other than 0 and -1 does not work as intended."
+
+msgid "ビットを 0 に（引数なしなら全部）。"
+msgstr "Sets bits to 0 (all of them without an argument)."
+
+msgid "ビットを 1 に（引数なしなら全部）。"
+msgstr "Sets bits to 1 (all of them without an argument)."
+
+msgid "ビットを反転。"
+msgstr "Flips bits."
+
+msgid "メルセンヌ・ツイスタ乱数（32 ビット）。mt19937 rng(random_device{}()); rng() で乱数。"
+msgstr "Mersenne Twister random numbers (32-bit). mt19937 rng(random_device{}()); rng() gives a random number."
+
+msgid "メルセンヌ・ツイスタ乱数（64 ビット）。"
+msgstr "Mersenne Twister random numbers (64-bit)."
+
+msgid "ランダムに並べ替え。shuffle(a.begin(), a.end(), rng);"
+msgstr "Shuffles randomly. shuffle(a.begin(), a.end(), rng);"
+
+msgid "一様整数分布。uniform_int_distribution<int> dist(l, r); dist(rng) で [l, r] の乱数。"
+msgstr "Uniform integer distribution. uniform_int_distribution<int> dist(l, r); dist(rng) gives a random number in [l, r]."
+
+msgid "上位から続く 0 の数。"
+msgstr "Number of leading zeros."
+
+msgid "上位から続く 0 の数（0 を渡すと未定義）。"
+msgstr "Number of leading zeros (undefined for 0)."
+
+msgid "下位から続く 0 の数（0 を渡すと未定義）。"
+msgstr "Number of trailing zeros (undefined for 0)."
+
+msgid "下位から続く 0 の数（最下位の 1 の位置）。"
+msgstr "Number of trailing zeros (the position of the lowest 1)."
+
+msgid "両端キュー。先頭・末尾の追加削除 O(1)、添字アクセス O(1)。"
+msgstr "Double-ended queue. Adding and removing at both ends is O(1), indexing is O(1)."
+
+msgid "中身、無ければ引数の値。"
+msgstr "The contents, or the argument if empty."
+
+msgid "中身。無ければ例外。"
+msgstr "The contents. Throws if empty."
+
+msgid "中身を O(1) で交換。"
+msgstr "Swaps contents in O(1)."
+
+msgid "中身を n 個の値などで置き換える。"
+msgstr "Replaces the contents with n copies of a value, etc."
+
+msgid "位置 pos に文字列を挿入。O(N)。"
+msgstr "Inserts a string at position pos. O(N)."
+
+msgid "余弦（ラジアン）。"
+msgstr "Cosine (radians)."
+
+msgid "値 x を全部削除する。1 個だけなら s.erase(s.find(x))。"
+msgstr "Erases all values x. To erase just one, use s.erase(s.find(x))."
+
+msgid "値 x を削除（またはイテレータ位置を削除）。O(log N)。"
+msgstr "Erases the value x (or the iterator position). O(log N)."
+
+msgid "値があるか。"
+msgstr "Whether there is a value."
+
+msgid "値があるかないか。has_value() / value() / value_or(既定値)。"
+msgstr "Whether there is a value or not. has_value() / value() / value_or(default)."
+
+msgid "値を置き換えて古い値を返す。"
+msgstr "Replaces the value and returns the old one."
+
+msgid "優先度付きキュー（ヒープ）。push / pop O(log N)、top O(1)。既定は最大値が top。\n最小値を出すなら priority_queue<T, vector<T>, greater<T>>。"
+msgstr "Priority queue (heap). push / pop O(log N), top O(1). The largest is on top by default.\nFor the smallest, use priority_queue<T, vector<T>, greater<T>>."
+
+msgid "先頭 k 個だけ正しく並べる。O(N log k)。"
+msgstr "Sorts only the first k correctly. O(N log k)."
+
+msgid "先頭に追加。O(1)。"
+msgstr "Adds to the front. O(1)."
+
+msgid "先頭の要素。空のときは未定義動作。"
+msgstr "The first element. Undefined if empty."
+
+msgid "先頭を削除。O(1)。"
+msgstr "Removes the front. O(1)."
+
+msgid "先頭を取り出す（値は返さない）。"
+msgstr "Takes the front (does not return the value)."
+
+msgid "先頭を取り除く（値は返さないので先に top / front で見る）。"
+msgstr "Removes the front (does not return the value, so look at it first with top / front)."
+
+msgid "先頭を指すイテレータ。"
+msgstr "Iterator to the first element."
+
+msgid "先頭要素へのポインタ。"
+msgstr "Pointer to the first element."
+
+msgid "先頭（priority_queue なら最大値、stack なら最後に入れた値）。O(1)。"
+msgstr "The front (the largest for a priority_queue, the last pushed for a stack). O(1)."
+
+msgid "入力用文字列ストリーム。"
+msgstr "Input string stream."
+
+msgid "全要素が条件を満たすか。"
+msgstr "Whether all elements satisfy the condition."
+
+msgid "全要素を削除。"
+msgstr "Erases all elements."
+
+msgid "全部 0 か。"
+msgstr "Whether all are 0."
+
+msgid "全部 1 か。"
+msgstr "Whether all are 1."
+
+msgid "出力用文字列ストリーム。.str() で結果の文字列。"
+msgstr "Output string stream. .str() gives the resulting string."
+
+msgid "切り上げ（double）。整数の切り上げ除算は (a + b - 1) / b。"
+msgstr "Round up (double). Integer ceiling division is (a + b - 1) / b."
+
+msgid "切り捨て（double）。"
+msgstr "Round down (double)."
+
+msgid "単方向連結リスト。"
+msgstr "Singly linked list."
+
+msgid "双方向連結リスト。イテレータ位置への挿入・削除 O(1)、添字アクセス不可。"
+msgstr "Doubly linked list. Insert and erase at an iterator position are O(1), no indexing."
+
+msgid "可変長配列。末尾追加 O(1)、添字アクセス O(1)、途中への挿入・削除 O(N)。\n例: vector<int> a(n); vector<vector<int>> g(n, vector<int>(m, 0));"
+msgstr "Variable-length array. Append O(1), indexing O(1), insert/erase in the middle O(N).\nExample: vector<int> a(n); vector<vector<int>> g(n, vector<int>(m, 0));"
+
+msgid "各要素に関数を適用して書き出す。"
+msgstr "Applies a function to each element and writes the results."
+
+msgid "合計。accumulate(a.begin(), a.end(), 0LL) — 初期値の型で計算されるので long long なら 0LL。"
+msgstr "Sum. accumulate(a.begin(), a.end(), 0LL) — computed in the type of the initial value, so use 0LL for long long."
+
+msgid "合計（順不同でよい accumulate）。"
+msgstr "Sum (an accumulate whose order does not matter)."
+
+msgid "同じ値の順序を保つソート。O(N log N)。"
+msgstr "Stable sort that keeps the order of equal values. O(N log N)."
+
+msgid "四捨五入。"
+msgstr "Rounds to the nearest integer."
+
+msgid "固定長ビット列。&, |, ^, <<, >> が N/64 倍速い。count() で立っているビット数。"
+msgstr "Fixed-length bit string. &, |, ^, <<, >> are N/64 times faster. count() gives the number of set bits."
+
+msgid "固定長配列。サイズはコンパイル時に決まる。比較やコピーができる。"
+msgstr "Fixed-length array. The size is decided at compile time. It can be compared and copied."
+
+msgid "型の上限・下限。numeric_limits<int>::max(), numeric_limits<ll>::min()。"
+msgstr "Limits of a type. numeric_limits<int>::max(), numeric_limits<ll>::min()."
+
+msgid "大きい方。max({a, b, c}) で 3 つ以上も。型が違う（int と long long）とエラーになるので max<ll>(a, b) のように書く。"
+msgstr "The larger one. max({a, b, c}) works for 3 or more. Different types (int and long long) are an error, so write max<ll>(a, b)."
+
+msgid "実部。"
+msgstr "Real part."
+
+msgid "容量だけ確保して再確保を減らす。要素数は変わらない。"
+msgstr "Reserves capacity only, to reduce reallocation. The number of elements does not change."
+
+msgid "小さい方。min({a, b, c}) も可。型をそろえること。"
+msgstr "The smaller one. min({a, b, c}) also works. Use the same type."
+
+msgid "小数の桁数。fixed と組み合わせると小数点以下の桁数になる。"
+msgstr "Number of digits of a decimal. Combined with fixed it is the digits after the decimal point."
+
+msgid "小数を固定小数点で出力。"
+msgstr "Prints decimals in fixed-point notation."
+
+msgid "常用対数。"
+msgstr "Common (base 10) logarithm."
+
+msgid "平均 O(1)"
+msgstr "average O(1)"
+
+msgid "平方根（double）。整数の平方根は sqrtl や補正が必要。"
+msgstr "Square root (double). For integers you need sqrtl or a correction."
+
+msgid "底 2 の対数。整数なら __lg(x) や bit_width(x) - 1 が速く正確。"
+msgstr "Base-2 logarithm. For integers __lg(x) or bit_width(x) - 1 is faster and exact."
+
+msgid "指定の文字列で始まるか（C++20）。"
+msgstr "Whether it starts with the given string (C++20)."
+
+msgid "指定の文字列で終わるか（C++20）。"
+msgstr "Whether it ends with the given string (C++20)."
+
+msgid "改行してフラッシュ（遅い）。大量出力では '\\n' を使う。"
+msgstr "Newline and flush (slow). For large output use '\\n'."
+
+msgid "数値を文字列に。to_string(123) → \"123\"。"
+msgstr "Number to string. to_string(123) → \"123\"."
+
+msgid "数値配列。要素ごとの演算をまとめて書ける。"
+msgstr "Numeric array. Element-wise operations can be written at once."
+
+msgid "文字列。+= で連結、s[i] で 1 文字、s.size() で長さ。substr(pos, len) は O(len)。"
+msgstr "String. += concatenates, s[i] is one character, s.size() is the length. substr(pos, len) is O(len)."
+
+msgid "文字列の参照（コピーしない）。元の文字列より長生きさせないこと。"
+msgstr "A reference to a string (no copy). Do not let it outlive the original string."
+
+msgid "文字列を double に。"
+msgstr "String to double."
+
+msgid "文字列を int に。"
+msgstr "String to int."
+
+msgid "文字列を long long に。"
+msgstr "String to long long."
+
+msgid "文字列ストリーム。stringstream ss(s); ss >> x; で空白区切りを読む。"
+msgstr "String stream. stringstream ss(s); ss >> x; reads whitespace-separated values."
+
+msgid "文字数（size と同じ）。"
+msgstr "Number of characters (same as size)."
+
+msgid "昇順の比較関数（既定）。"
+msgstr "Ascending comparison function (the default)."
+
+msgid "最優先の要素を削除。O(log N)。"
+msgstr "Removes the top element. O(log N)."
+
+msgid "最優先の要素（既定では最大値）。O(1)。"
+msgstr "The top element (the largest by default). O(1)."
+
+msgid "最大公約数。O(log)。"
+msgstr "Greatest common divisor. O(log)."
+
+msgid "最大公約数（古い書き方。gcd を推奨）。"
+msgstr "Greatest common divisor (the old way; prefer gcd)."
+
+msgid "最大要素を指すイテレータ。値は *max_element(a.begin(), a.end())。O(N)。"
+msgstr "Iterator to the largest element. The value is *max_element(a.begin(), a.end()). O(N)."
+
+msgid "最大要素を末尾へ移す。O(log N)。"
+msgstr "Moves the largest element to the end. O(log N)."
+
+msgid "最小公倍数。a / gcd(a, b) * b の順でオーバーフローしにくい。"
+msgstr "Least common multiple. Writing a / gcd(a, b) * b in this order overflows less."
+
+msgid "最小要素を指すイテレータ。値は *min_element(a.begin(), a.end())。O(N)。"
+msgstr "Iterator to the smallest element. The value is *min_element(a.begin(), a.end()). O(N)."
+
+msgid "最後に現れる位置。無ければ string::npos。"
+msgstr "Position of the last occurrence, or string::npos if absent."
+
+msgid "最後の要素。空のときは未定義動作。"
+msgstr "The last element. Undefined if empty."
+
+msgid "末尾にその場で構築して追加。v.emplace_back(a, b) で pair や struct を直接作れる。"
+msgstr "Constructs in place at the end. v.emplace_back(a, b) builds a pair or struct directly."
+
+msgid "末尾に追加。"
+msgstr "Appends to the end."
+
+msgid "末尾に追加。O(1)（償却）。"
+msgstr "Appends to the end. O(1) (amortized)."
+
+msgid "末尾に連結（+= と同じ）。"
+msgstr "Concatenates at the end (same as +=)."
+
+msgid "末尾の次を指すイテレータ（要素ではない）。"
+msgstr "Iterator past the end (not an element)."
+
+msgid "末尾の要素をヒープに組み込む。O(log N)。"
+msgstr "Puts the last element into the heap. O(log N)."
+
+msgid "末尾を削除。O(1)。空のときに呼ぶと未定義動作。"
+msgstr "Removes the last element. O(1). Undefined if called when empty."
+
+msgid "条件を満たす最初の要素の位置。"
+msgstr "Position of the first element satisfying the condition."
+
+msgid "条件を満たす要素があるか。"
+msgstr "Whether any element satisfies the condition."
+
+msgid "条件を満たす要素が無いか。"
+msgstr "Whether no element satisfies the condition."
+
+#, c-format
+msgid "条件を満たす要素の個数。count_if(a.begin(), a.end(), [](int x) { return x % 2 == 0; });"
+msgstr "Number of elements satisfying the condition. count_if(a.begin(), a.end(), [](int x) { return x % 2 == 0; });"
+
+msgid "条件を満たす要素を詰めて新しい末尾を返す。"
+msgstr "Moves elements satisfying the condition out and returns the new end."
+
+msgid "標準エラー出力（デバッグ用。ジャッジには無視される）。"
+msgstr "Standard error output (for debugging; the judge ignores it)."
+
+msgid "標準入力。cin >> n; 高速化: ios::sync_with_stdio(false); cin.tie(nullptr);"
+msgstr "Standard input. cin >> n; To speed up: ios::sync_with_stdio(false); cin.tie(nullptr);"
+
+msgid "標準出力。小数は cout << fixed << setprecision(10) << x;"
+msgstr "Standard output. For decimals: cout << fixed << setprecision(10) << x;"
+
+msgid "次に取り出す要素。"
+msgstr "The next element to take out."
+
+msgid "正弦（ラジアン）。"
+msgstr "Sine (radians)."
+
+msgid "空なら true。"
+msgstr "True if empty."
+
+msgid "立っているビットの数。"
+msgstr "Number of set bits."
+
+msgid "立っているビット数（C++20、符号なし整数）。popcount((unsigned long long)x)。"
+msgstr "Number of set bits (C++20, unsigned integers). popcount((unsigned long long)x)."
+
+msgid "立方根。"
+msgstr "Cube root."
+
+msgid "範囲で x が最初に現れる位置、無ければ last。O(N)。"
+msgstr "Position where x first appears in the range, or last if absent. O(N)."
+
+msgid "範囲をコピー。"
+msgstr "Copies a range."
+
+msgid "範囲をヒープにする。O(N)。"
+msgstr "Makes a range into a heap. O(N)."
+
+msgid "範囲を値で埋める。O(N)。"
+msgstr "Fills a range with a value. O(N)."
+
+msgid "範囲を昇順に並べ替え。O(N log N)。\n例: sort(a.begin(), a.end()); 降順: sort(a.rbegin(), a.rend()); 比較関数: sort(a.begin(), a.end(), [](auto &x, auto &y) { return x.second < y.second; });"
+msgstr "Sorts a range in ascending order. O(N log N).\nExample: sort(a.begin(), a.end()); descending: sort(a.rbegin(), a.rend()); comparator: sort(a.begin(), a.end(), [](auto &x, auto &y) { return x.second < y.second; });"
+
+msgid "範囲を逆順に。O(N)。例: reverse(s.begin(), s.end());"
+msgstr "Reverses a range. O(N). Example: reverse(s.begin(), s.end());"
+
+msgid "範囲チェック付きの添字アクセス。範囲外なら例外。"
+msgstr "Indexing with a range check. Throws if out of range."
+
+msgid "範囲中の x の個数。O(N)。"
+msgstr "Count of x in the range. O(N)."
+
+msgid "累乗（double で計算）。整数の累乗は誤差が出るので自前の繰り返し二乗法で。"
+msgstr "Power (computed in double). Integer powers give errors, so write your own repeated squaring."
+
+msgid "累積和を書き出す。partial_sum(a.begin(), a.end(), s.begin() + 1);"
+msgstr "Writes prefix sums. partial_sum(a.begin(), a.end(), s.begin() + 1);"
+
+msgid "累積和（partial_sum と同様）。"
+msgstr "Prefix sums (like partial_sum)."
+
+msgid "絶対値。"
+msgstr "Absolute value."
+
+msgid "自分を含まない累積和。"
+msgstr "Prefix sums excluding itself."
+
+msgid "自然対数。"
+msgstr "Natural logarithm."
+
+msgid "虚部。"
+msgstr "Imaginary part."
+
+msgid "複数の値の組。get<0>(t) で取り出し、auto [a, b, c] = t; で分解。"
+msgstr "A tuple of several values. Take with get<0>(t), unpack with auto [a, b, c] = t;"
+
+msgid "複素数。real() / imag()、abs で絶対値、arg で偏角。幾何に。"
+msgstr "Complex number. real() / imag(), abs for the magnitude, arg for the angle. For geometry."
+
+msgid "要素を入れる。"
+msgstr "Inserts an element."
+
+msgid "要素を追加。O(log N)。戻り値の .second で新規に入ったか分かる。"
+msgstr "Adds an element. O(log N). The .second of the result tells whether it was newly inserted."
+
+msgid "要素数を変える。増えた分は既定値（または第2引数）で埋まる。"
+msgstr "Changes the number of elements. New ones are filled with the default value (or the 2nd argument)."
+
+msgid "要素数（符号なし）。v.size() - 1 は空のとき巨大な数になるので注意。int(v.size()) が安全。"
+msgstr "Number of elements (unsigned). v.size() - 1 becomes huge when empty, so int(v.size()) is safer."
+
+msgid "辞書順で前の順列に。"
+msgstr "Previous permutation in lexicographic order."
+
+msgid "辞書順で次の順列に並べ替え、最後なら false。ソートしてから do { … } while (next_permutation(a.begin(), a.end())); で全列挙。O(N! × N)。"
+msgstr "Rearranges into the next permutation in lexicographic order, false if it was the last. Sort first, then enumerate all with do { … } while (next_permutation(a.begin(), a.end())); O(N! × N)."
+
+msgid "辞書順比較。"
+msgstr "Lexicographic comparison."
+
+msgid "辞書順比較。負なら小さい、0 なら等しい。"
+msgstr "Lexicographic comparison. Negative if smaller, 0 if equal."
+
+msgid "追加。O(log N)。"
+msgstr "Adds. O(log N)."
+
+msgid "追加。平均 O(1)。"
+msgstr "Adds. Average O(1)."
+
+msgid "逆順の先頭（最後の要素）を指すイテレータ。"
+msgstr "Iterator to the first of the reversed order (the last element)."
+
+msgid "逆順の末尾の次。"
+msgstr "Past the end of the reversed order."
+
+msgid "連番で埋める。iota(a.begin(), a.end(), 0); → 0, 1, 2, …"
+msgstr "Fills with consecutive numbers. iota(a.begin(), a.end(), 0); → 0, 1, 2, …"
+
+msgid "部分文字列が最初に現れる位置。無ければ string::npos。\n例: if (s.find(\"ab\") != string::npos)"
+msgstr "Position where the substring first appears, or string::npos if absent.\nExample: if (s.find(\"ab\") != string::npos)"
+
+msgid "部分文字列を含むか（C++23）。"
+msgstr "Whether it contains the substring (C++23)."
+
+msgid "重複ありのハッシュ集合。"
+msgstr "Hash set that allows duplicates."
+
+msgid "重複ありの順序付き集合。erase(x) は x を全部消すので、1 個だけ消すなら s.erase(s.find(x))。"
+msgstr "Ordered set that allows duplicates. erase(x) erases all x, so to erase just one use s.erase(s.find(x))."
+
+msgid "重複なしの順序付き集合（平衡二分木）。挿入・削除・検索 O(log N)、要素は昇順に並ぶ。\n例: s.insert(x); s.count(x); auto it = s.lower_bound(x);"
+msgstr "Ordered set without duplicates (balanced tree). Insert, erase and search are O(log N), and elements are in ascending order.\nExample: s.insert(x); s.count(x); auto it = s.lower_bound(x);"
+
+msgid "関数オブジェクトの入れ物。再帰ラムダ: function<int(int)> f = [&](int x) { return f(x - 1); };"
+msgstr "A container for function objects. Recursive lambda: function<int(int)> f = [&](int x) { return f(x - 1); };"
+
+msgid "降順の比較関数。sort(a.begin(), a.end(), greater<>()); や最小ヒープに。"
+msgstr "Descending comparison function. For sort(a.begin(), a.end(), greater<>()); and min-heaps."
+
+msgid "隣との差を書き出す。"
+msgstr "Writes differences between neighbors."
+
+msgid "隣り合う重複を詰めて新しい末尾を返す。ソート後に a.erase(unique(a.begin(), a.end()), a.end()); で重複削除。"
+msgstr "Removes adjacent duplicates and returns the new end. After sorting, erase duplicates with a.erase(unique(a.begin(), a.end()), a.end());"
+
+msgid "1 行の整数をまとめて読む"
+msgstr "Read integers on one line"
+
+msgid "Fenwick tree（区間和）"
+msgstr "Fenwick tree (range sum)"
+
+msgid "INF の定数"
+msgstr "INF constant"
+
+msgid "Main クラスと main メソッド"
+msgstr "Main class and main method"
+
+msgid "Main メソッド"
+msgstr "Main method"
+
+msgid "Main メソッド（クラスの中）"
+msgstr "Main method (inside a class)"
+
+msgid "Scanner で標準入力"
+msgstr "Read standard input with Scanner"
+
+msgid "System.err.println（デバッグ出力）"
+msgstr "System.err.println (debug output)"
+
+msgid "bit 全探索"
+msgstr "Bit brute force"
+
+msgid "int 配列"
+msgstr "int array"
+
+msgid "main メソッド"
+msgstr "main method"
+
+msgid "main メソッド（クラスの中）"
+msgstr "main method (inside a class)"
+
+msgid "main 関数"
+msgstr "main function"
+
+msgid "main 関数（bits/stdc++）"
+msgstr "main function (bits/stdc++)"
+
+msgid "mod 998244353 の整数"
+msgstr "Integer mod 998244353"
+
+msgid "package main と main 関数"
+msgstr "package main and main function"
+
+msgid "std オブジェクト"
+msgstr "std object"
+
+msgid "std クラス"
+msgstr "std class"
+
+msgid "std 関数"
+msgstr "std function"
+
+#, c-format
+msgid "…ほか %d 個"
+msgstr "…and %d more"
+
+msgid "アロー関数"
+msgstr "Arrow function"
+
+msgid "エラトステネスの篩"
+msgstr "Sieve of Eratosthenes"
+
+msgid "キーワード"
+msgstr "keyword"
+
+msgid "クラス"
+msgstr "class"
+
+msgid "セグメント木（一点更新・区間取得）"
+msgstr "Segment tree (point update, range query)"
+
+msgid "ダイクストラ法"
+msgstr "Dijkstra"
+
+msgid "デバッグ出力（cerr）"
+msgstr "Debug output (cerr)"
+
+msgid "フィールド"
+msgstr "field"
+
+msgid "メソッド"
+msgstr "method"
+
+msgid "メンバ変数"
+msgstr "member variable"
+
+msgid "メンバ関数"
+msgstr "member function"
+
+msgid "モジュール"
+msgstr "module"
+
+msgid "ループ変数"
+msgstr "loop variable"
+
+msgid "二項係数 nCr（階乗の前計算）"
+msgstr "Binomial coefficient nCr (factorial precomputation)"
+
+#, c-format
+msgid "使用: %d か所"
+msgstr "Used: %d place(s)"
+
+msgid "再帰の深さの上限を上げる"
+msgstr "Raise the recursion depth limit"
+
+msgid "名前空間"
+msgstr "namespace"
+
+msgid "型の別名"
+msgstr "type alias"
+
+msgid "定数"
+msgstr "constant"
+
+#, c-format
+msgid "宣言: %d 行目"
+msgstr "Declared: line %d"
+
+#, c-format
+msgid "宣言: %s（%s）"
+msgstr "Declared: %s (%s)"
+
+msgid "幅優先探索（グラフ）"
+msgstr "Breadth-first search (graph)"
+
+msgid "幅優先探索（グリッド）"
+msgstr "Breadth-first search (grid)"
+
+msgid "座標圧縮"
+msgstr "Coordinate compression"
+
+msgid "引数"
+msgstr "parameter"
+
+msgid "拡張 for 文"
+msgstr "Enhanced for"
+
+msgid "最小共通祖先（ダブリング）"
+msgstr "Lowest common ancestor (doubling)"
+
+msgid "構造体"
+msgstr "struct"
+
+msgid "競プロ用のひな形（bufio で速い入出力）"
+msgstr "Competitive template (fast I/O with bufio)"
+
+msgid "競プロ用のひな形（標準入力をまとめて読む）"
+msgstr "Competitive template (read standard input at once)"
+
+msgid "競プロ用のひな形（速い入出力）"
+msgstr "Competitive template (fast I/O)"
+
+msgid "競プロ用のひな形（速い入力）"
+msgstr "Competitive template (fast input)"
+
+msgid "答えで二分探索"
+msgstr "Binary search on the answer"
+
+msgid "約数の列挙"
+msgstr "Enumerate divisors"
+
+msgid "素因数分解"
+msgstr "Prime factorization"
+
+msgid "累積和"
+msgstr "Prefix sums"
+
+msgid "組み込み"
+msgstr "built-in"
+
+msgid "見出し"
+msgstr "heading"
+
+msgid "関数"
+msgstr "function"
+
+msgid "順列全探索"
+msgstr "Permutation brute force"
+
+msgid "高速な入出力"
+msgstr "Fast I/O"
+
+msgid "（クラスのインスタンス）"
+msgstr " (instance of the class)"
+
+msgid " — 開催中のコンテストは、設定の「AtCoder セッション」を入れると取得できる場合があります"
+msgstr " — a contest that is running may be fetched if you set \"AtCoder session\" in settings"
+
+#, c-format
+msgid "%d 番目に ext（拡張子）がありません"
+msgstr "Entry %d has no ext (extension)"
+
+#, c-format
+msgid "%d 番目の pattern が読めません: %v"
+msgstr "Entry %d has an unreadable pattern: %v"
+
+#, c-format
+msgid "%s ≤ %s → %s まで"
+msgstr "%s ≤ %s → up to %s"
+
+#, c-format
+msgid "%s が応答しません"
+msgstr "%s is not responding"
+
+#, c-format
+msgid "%s が終了しました"
+msgstr "%s exited"
+
+#, c-format
+msgid "%s が見つかりません（%s）"
+msgstr "%s was not found (%s)"
+
+#, c-format
+msgid "%s の起動に失敗: %v"
+msgstr "Failed to start %s: %v"
+
+#, c-format
+msgid "%s は終了しています"
+msgstr "%s has exited"
+
+#, c-format
+msgid "%s を実行できませんでした: %s"
+msgstr "Could not run %s: %s"
+
+#, c-format
+msgid "%s を起動できません: %v"
+msgstr "Cannot start %s: %v"
+
+#, c-format
+msgid "%s: 出力がありません"
+msgstr "%s: no output"
+
+#, c-format
+msgid "%s（%v）"
+msgstr "%s (%v)"
+
+msgid "2 分たっても終わりませんでした"
+msgstr "Did not finish after 2 minutes"
+
+#, c-format
+msgid "PCH生成失敗: %s"
+msgstr "PCH generation failed: %s"
+
+msgid "URL か abc300a のような問題IDを入力してください"
+msgstr "Enter a URL or a problem ID like abc300a"
+
+msgid "clangd が見つかりません（LLVM をインストールするか、設定で clangd のパスを指定してください）"
+msgstr "clangd was not found (install LLVM, or set the path of clangd in settings)"
+
+msgid "jdtls が終了しました（Java 21 以上が必要です。JAVA_HOME を確認してください）"
+msgstr "jdtls exited (Java 21 or later is needed; check JAVA_HOME)"
+
+msgid "この種類のファイルを整形するツールがありません"
+msgstr "There is no tool to format this kind of file"
+
+msgid "コンパイルがタイムアウトしました"
+msgstr "Compilation timed out"
+
+#, c-format
+msgid "サンプルが見つかりませんでした: %s"
+msgstr "No samples were found: %s"
+
+#, c-format
+msgid "ビルド成功 (%d ms)"
+msgstr "Build succeeded (%d ms)"
+
+msgid "ビルド済み（キャッシュ）"
+msgstr "Already built (cache)"
+
+#, c-format
+msgid "プリコンパイル済みヘッダー準備完了 (%s)"
+msgstr "Precompiled header is ready (%s)"
+
+msgid "出力が愚直解と一致しません"
+msgstr "The output does not match the brute force"
+
+#, c-format
+msgid "取得失敗: HTTP %d"
+msgstr "Fetch failed: HTTP %d"
+
+#, c-format
+msgid "問題が見つかりません (404): %s"
+msgstr "Problem not found (404): %s"
+
+msgid "大きすぎて整形できません"
+msgstr "Too large to format"
+
+#, c-format
+msgid "愚直解が失敗: %s"
+msgstr "Brute force failed: %s"
+
+#, c-format
+msgid "生成プログラムが失敗: %s"
+msgstr "Generator failed: %s"
+
+#, c-format
+msgid "空の %s"
+msgstr "empty %s"
+
+#, c-format
+msgid "（%s）"
+msgstr " (%s)"
+
+msgid "［画像］"
+msgstr "[image]"
+
+#, c-format
+msgid "%s が %d 行を超えています"
+msgstr "%s has more than %d rows"
+
+#, c-format
+msgid "%s には id が要ります"
+msgstr "%s needs an id"
+
+msgid "Windows でのみ使えます"
+msgstr "Works only on Windows"
+
+msgid "api（対応する API の版）がありません"
+msgstr "api (the API version it supports) is missing"
+
+msgid "command(id, title, fn) の引数が正しくありません"
+msgstr "The arguments of command(id, title, fn) are wrong"
+
+msgid "description か publisher が長すぎます"
+msgstr "description or publisher is too long"
+
+msgid "extension.json がありません"
+msgstr "extension.json is missing"
+
+msgid "extension.json が大きすぎます"
+msgstr "extension.json is too large"
+
+#, c-format
+msgid "extension.json を読めません: %v"
+msgstr "Cannot read extension.json: %v"
+
+msgid "id は、英小文字・数字・. _ - の 2〜64 文字にしてください"
+msgstr "id must be 2–64 characters of lowercase letters, digits and . _ -"
+
+#, c-format
+msgid "main に指定された %s が、パックの中にありません"
+msgstr "The main %s is not in the pack"
+
+#, c-format
+msgid "main の %s がありません"
+msgstr "main %s is missing"
+
+msgid "main は、フォルダー内の .js ファイルにしてください"
+msgstr "main must be a .js file in the folder"
+
+#, c-format
+msgid "main を読めません: %v"
+msgstr "Cannot read main: %v"
+
+msgid "main.js が大きすぎます"
+msgstr "main.js is too large"
+
+msgid "name がありません（80 文字まで）"
+msgstr "name is missing (up to 80 characters)"
+
+msgid "panel({title, render, onEvent}) の引数がありません"
+msgstr "The arguments of panel({title, render, onEvent}) are missing"
+
+msgid "render がエラーになりました（ログを見てください）"
+msgstr "render raised an error (see the log)"
+
+msgid "render は関数にしてください"
+msgstr "render must be a function"
+
+#, c-format
+msgid "rows が %d 行を超えています"
+msgstr "rows has more than %d rows"
+
+msgid "version がありません"
+msgstr "version is missing"
+
+msgid "zip として読めません（拡張パックではないかもしれません）"
+msgstr "Cannot be read as a zip (it may not be an extension pack)"
+
+#, c-format
+msgid "この Radgin は API %d までです（拡張は %d を要求）。Radgin を更新してください"
+msgstr "This Radgin supports API up to %d (the extension asks for %d). Please update Radgin"
+
+msgid "インターフェース"
+msgstr "interface"
+
+#, c-format
+msgid "エラー: %s"
+msgstr "Error: %s"
+
+msgid "コマンドは 50 個までです"
+msgstr "Up to 50 commands are allowed"
+
+msgid "パックの一番上に extension.json がありません"
+msgstr "extension.json is not at the top of the pack"
+
+#, c-format
+msgid "ファイルが %d 個を超えています"
+msgstr "There are more than %d files"
+
+msgid "ファイルが多すぎるか、大きすぎます"
+msgstr "Too many files, or too large"
+
+msgid "ファイルを開けません"
+msgstr "Cannot open the file"
+
+msgid "フォルダーからの相対パスにしてください"
+msgstr "Use a path relative to the folder"
+
+msgid "フォルダーが開かれていません"
+msgstr "No folder is open"
+
+msgid "フォルダー名と id が違います"
+msgstr "The folder name and the id differ"
+
+msgid "プロパティ"
+msgstr "property"
+
+#, c-format
+msgid "リンクは使えません: %q"
+msgstr "Links cannot be used: %q"
+
+msgid "入力されたチェックサムと、ファイルのチェックサムが一致しません"
+msgstr "The checksum you entered does not match the checksum of the file"
+
+msgid "列挙値"
+msgstr "enum value"
+
+msgid "列挙型"
+msgstr "enum"
+
+#, c-format
+msgid "安全でないパスが含まれています: %q"
+msgstr "Contains an unsafe path: %q"
+
+#, c-format
+msgid "実行時間の制限を %d 回超えたので止めました"
+msgstr "Stopped because the time limit was exceeded %d times"
+
+msgid "実行時間の制限を超えました"
+msgstr "The time limit was exceeded"
+
+msgid "展開したサイズが、記録と合いません"
+msgstr "The extracted size does not match the record"
+
+#, c-format
+msgid "展開すると %d MB を超えます"
+msgstr "It exceeds %d MB when extracted"
+
+#, c-format
+msgid "拡張パックは %d MB までのファイルです"
+msgstr "An extension pack can be a file of up to %d MB"
+
+#, c-format
+msgid "権限「%s」が要ります（extension.json の permissions に書いてください）"
+msgstr "Permission \"%s\" is required (write it in permissions of extension.json)"
+
+#, c-format
+msgid "権限「%s」が重複しています"
+msgstr "Permission \"%s\" is listed twice"
+
+#, c-format
+msgid "権限「%s」には、この版の Radgix は対応していません"
+msgstr "This version of Radgix does not support permission \"%s\""
+
+#, c-format
+msgid "権限「%s」は、許可されていません"
+msgstr "Permission \"%s\" has not been allowed"
+
+#, c-format
+msgid "知らないイベント: %q（start / open / save）"
+msgstr "Unknown event: %q (start / open / save)"
+
+#, c-format
+msgid "知らない部品の種類: %q"
+msgstr "Unknown component type: %q"
+
+msgid "読み込みに時間がかかりすぎました"
+msgstr "Loading took too long"
+
+msgid "読めないファイルです（フォルダー、または 2 MB を超えています）"
+msgstr "This file cannot be read (a folder, or over 2 MB)"
+
+#, c-format
+msgid "部品が %d 個を超えています"
+msgstr "There are more than %d components"
+
+#, c-format
+msgid "部品の入れ子が %d 段を超えています"
+msgstr "Components are nested deeper than %d levels"
+
+msgid "部品は {type: …} の形のオブジェクトにしてください"
+msgstr "A component must be an object of the form {type: …}"
+
+msgid "開いているフォルダーの外は読めません"
+msgstr "Files outside the open folder cannot be read"
+

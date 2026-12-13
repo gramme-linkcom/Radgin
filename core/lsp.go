@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"runtime"
 	"strconv"
 	"strings"
@@ -130,7 +131,7 @@ func startLSP(s lspStart) (*LSPClient, error) {
 	errs := &tailBuf{max: 2048}
 	cmd.Stderr = errs
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("%s を起動できません: %v", s.name, err)
+		return nil, i18n.Errorf("%s を起動できません: %v", s.name, err)
 	}
 	c := &LSPClient{Name: s.name, cmd: cmd, in: in, errs: errs, srv: s.srv, root: s.root, onDiag: s.onDiag,
 		docs: map[string]*lspDoc{}, pending: map[int]chan rpcMsg{}}
@@ -162,9 +163,9 @@ func startLSP(s lspStart) (*LSPClient, error) {
 	}
 	if _, err := c.call("initialize", params, 30*time.Second); err != nil {
 		c.Close()
-		msg := s.name + " の起動に失敗: " + err.Error()
+		msg := i18n.Tf("%s の起動に失敗: %v", s.name, err)
 		if t := errs.last(); t != "" {
-			msg += "（" + t + "）"
+			msg += i18n.Tf("（%s）", t)
 		}
 		return nil, errors.New(msg)
 	}
@@ -195,7 +196,7 @@ func (c *LSPClient) call(method string, params any, timeout time.Duration) (json
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
-		return nil, fmt.Errorf("%s は終了しています", c.Name)
+		return nil, i18n.Errorf("%s は終了しています", c.Name)
 	}
 	c.nextID++
 	id := c.nextID
@@ -214,9 +215,9 @@ func (c *LSPClient) call(method string, params any, timeout time.Duration) (json
 	case m, ok := <-ch:
 		if !ok {
 			if c.Name == "jdtls" {
-				return nil, fmt.Errorf("jdtls が終了しました（Java 21 以上が必要です。JAVA_HOME を確認してください）")
+				return nil, i18n.Errorf("jdtls が終了しました（Java 21 以上が必要です。JAVA_HOME を確認してください）")
 			}
-			return nil, fmt.Errorf("%s が終了しました", c.Name)
+			return nil, i18n.Errorf("%s が終了しました", c.Name)
 		}
 		if m.Error != nil {
 			return nil, errors.New(m.Error.Message)
@@ -224,7 +225,7 @@ func (c *LSPClient) call(method string, params any, timeout time.Duration) (json
 		return m.Result, nil
 	case <-time.After(timeout):
 		c.notify("$/cancelRequest", map[string]any{"id": id})
-		return nil, fmt.Errorf("%s が応答しません", c.Name)
+		return nil, i18n.Errorf("%s が応答しません", c.Name)
 	}
 }
 

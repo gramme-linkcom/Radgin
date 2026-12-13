@@ -32,3 +32,6 @@ func PathStats() (total, hit, added, skipped uint64) { return gpu.PathStats() }
 
 // DrawEveryFrame turns the leaving out of equal frames off (true) or on.
 func DrawEveryFrame(on bool) { keepAllFrames.Store(on) }
+
+// DamageStats is what gpu.DamageStats says.
+func DamageStats() (full, part, area, comp uint64) { return gpu.DamageStats() }

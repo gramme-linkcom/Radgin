@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"sync"
 )
@@ -51,27 +52,27 @@ func ExtInfo(typeName, member string) (li LibInfo, ok bool) {
 	case member == "":
 		switch {
 		case strings.Contains(decl, " interface "):
-			li.Kind = "インターフェース"
+			li.Kind = i18n.N("インターフェース")
 		case strings.Contains(decl, " enum "):
-			li.Kind = "列挙型"
+			li.Kind = i18n.N("列挙型")
 		case strings.Contains(decl, " struct "):
-			li.Kind = "構造体"
+			li.Kind = i18n.N("構造体")
 		default:
-			li.Kind = "クラス"
+			li.Kind = i18n.N("クラス")
 		}
 	case strings.Contains(decl, "{ get") || strings.Contains(decl, "{ set"):
-		li.Kind, id = "プロパティ", "P:"+clr+"."+member
+		li.Kind, id = i18n.N("プロパティ"), "P:"+clr+"."+member
 	case strings.Contains(decl, "("):
-		li.Kind, id = "メソッド", "M:"+clr+"."+member
+		li.Kind, id = i18n.N("メソッド"), "M:"+clr+"."+member
 		if member == t.name {
 			id = "M:" + clr + ".#ctor"
 		}
 	case strings.Contains(decl, " const "):
-		li.Kind, id = "定数", "F:"+clr+"."+member
+		li.Kind, id = i18n.N("定数"), "F:"+clr+"."+member
 	case !strings.Contains(decl, " "):
-		li.Kind, id = "列挙値", "F:"+clr+"."+member
+		li.Kind, id = i18n.N("列挙値"), "F:"+clr+"."+member
 	default:
-		li.Kind, id = "フィールド", "F:"+clr+"."+member
+		li.Kind, id = i18n.N("フィールド"), "F:"+clr+"."+member
 	}
 	li.Doc = docSummary(strings.TrimSuffix(t.path, filepath.Ext(t.path))+".xml", id)
 	return li, true

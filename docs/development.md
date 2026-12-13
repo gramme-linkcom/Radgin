@@ -68,3 +68,11 @@ Gio v0.10.3 からの変更は 3 ファイルだけです。Gio を新しい版�
 ## ファイルアイコン
 
 フォルダ一覧のファイルアイコンは、VS Code 標準の Seti アイコン（MIT ライセンス、(c) 2014 Jesse Weed）を使っています。ライセンス全文は `app/assets/seti-LICENSE.txt` にあります。
+
+## 描画の差分更新（GPU 使用率の軽減）
+
+`third_party/gio/gpu/damage.go`：前のフレームと描画命令を比べ、変わった範囲だけを描き直す。ウィンドウ全体は
+フレーム間で残る別テクスチャに描き、変わった範囲だけを画面へ写す（スワップチェーンは FLIP_SEQUENTIAL・2 枚で、
+直近 2 フレームの変更範囲を写す）。タブのドラッグ中の GPU 使用率が約 8% → 約 3%（約 56fps）。
+`RADGIN_FULLDRAW=1` で従来どおり毎回全体を描く。`RADGIN_MEMLOG` のログに `dmgFull`/`dmgPart` が出る。
+確認テスト：`RADGIN_GPU_TEST=1 go test ./app -run TestPartialRedraw`

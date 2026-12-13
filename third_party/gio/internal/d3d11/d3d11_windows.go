@@ -1646,7 +1646,10 @@ func CreateSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) 
 	// Flip model first (Windows 10+): no window-sized copy for the DWM
 	// redirection surface. Its buffers cannot be sRGB; the view is.
 	FlipModel = false
-	for _, fx := range []uint32{4, 3} { // FLIP_DISCARD, FLIP_SEQUENTIAL
+	FlipSequential = false
+	// FLIP_SEQUENTIAL first: its buffers keep what was drawn in them, so a frame
+	// only has to draw what changed over the last two.
+	for _, fx := range []uint32{3, 4} { // FLIP_SEQUENTIAL, FLIP_DISCARD
 		sc, err := (*IDXGIFactory)(unsafe.Pointer(dxgiFactory)).CreateSwapChain((*IUnknown)(unsafe.Pointer(dev)), &DXGI_SWAP_CHAIN_DESC{
 			BufferDesc:   DXGI_MODE_DESC{Format: DXGI_FORMAT_R8G8B8A8_UNORM},
 			SampleDesc:   DXGI_SAMPLE_DESC{Count: 1},
@@ -1659,6 +1662,7 @@ func CreateSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) 
 		if err == nil {
 			IUnknownRelease(unsafe.Pointer(dxgiFactory), dxgiFactory.Vtbl.Release)
 			FlipModel = true
+			FlipSequential = fx == 3
 			return sc, nil
 		}
 	}
@@ -1715,6 +1719,9 @@ func CreateDepthView(d *Device, width, height, depthBits int) (*DepthStencilView
 // FlipModel: the swap chain uses a flip-model effect, so its buffers are
 // UNORM and render target views onto them must say sRGB.
 var FlipModel bool
+
+// FlipSequential: the flip model effect is FLIP_SEQUENTIAL, with two buffers.
+var FlipSequential bool
 
 type renderTargetViewDesc struct {
 	Format, ViewDimension uint32

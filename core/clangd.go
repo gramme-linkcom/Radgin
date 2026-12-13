@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"runtime"
 	"strings"
 )
@@ -73,7 +74,7 @@ func (a *Engine) StartClangd() (*Clangd, error) {
 	cfg := a.cfg()
 	bin := FindClangd(cfg.Clangd)
 	if bin == "" {
-		return nil, errors.New("clangd が見つかりません（LLVM をインストールするか、設定で clangd のパスを指定してください）")
+		return nil, errors.New(i18n.T("clangd が見つかりません（LLVM をインストールするか、設定で clangd のパスを指定してください）"))
 	}
 	dir := filepath.Join(workDir(), "clangd")
 	os.MkdirAll(dir, 0o755)

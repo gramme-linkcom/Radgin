@@ -1,6 +1,7 @@
 package cxx
 
 import (
+	"radgin/i18n"
 	"strings"
 )
 
@@ -58,9 +59,9 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 			if m.name != name {
 				continue
 			}
-			h := Hover{Kind: "メンバ変数", Title: typeStr(m.ret) + " " + t.String() + "::" + name}
+			h := Hover{Kind: i18n.N("メンバ変数"), Title: typeStr(m.ret) + " " + t.String() + "::" + name}
 			if m.method {
-				h.Kind, h.Title = "メンバ関数", t.String()+"::"+name
+				h.Kind, h.Title = i18n.N("メンバ関数"), t.String()+"::"+name
 				h.Lines = signatures(name, m)
 			}
 			h.Doc = memberDoc(t.Name, name)
@@ -72,7 +73,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 	// names declared in this file
 	if d := u.lookup(name, start); d != nil && !(idx > 0 && ts[idx-1].s == "::") {
 		if d.fn {
-			h := Hover{Kind: "関数", Title: name}
+			h := Hover{Kind: i18n.N("関数"), Title: name}
 			for i := range u.decls {
 				dc := &u.decls[i]
 				if dc.name == name && dc.fn && len(h.Lines) < maxHoverLines {
@@ -82,7 +83,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 			return h, true
 		}
 		t := u.typeOf(d, 0)
-		h := Hover{Kind: "変数", Title: typeStr(d.typ) + " " + name}
+		h := Hover{Kind: i18n.N("変数"), Title: typeStr(d.typ) + " " + name}
 		if d.typ == nil || d.typ.Name == "auto" || len(d.init) > 0 && d.typ.Name == "auto" {
 			h.Title = "auto " + name
 		}
@@ -99,7 +100,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 		return h, true
 	}
 	if sd := u.structs[name]; sd != nil {
-		h := Hover{Kind: "構造体", Title: "struct " + name}
+		h := Hover{Kind: i18n.N("構造体"), Title: "struct " + name}
 		if len(sd.bases) > 0 {
 			h.Title += " : " + strings.Join(sd.bases, ", ")
 		}
@@ -107,7 +108,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 		return h, true
 	}
 	if a := u.aliases[name]; a != nil {
-		h := Hover{Kind: "型の別名", Title: "using " + name + " = " + a.String()}
+		h := Hover{Kind: i18n.N("型の別名"), Title: "using " + name + " = " + a.String()}
 		h.Lines = u.memberLines(a)
 		h.Doc = typeDoc(u.norm(a).Name)
 		return h, true
@@ -118,7 +119,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 	if es := stdFuncs[name]; len(es) > 0 {
 		switch es[0].K {
 		case 7, 22:
-			h := Hover{Kind: "std クラス", Title: "std::" + name, Doc: typeDoc(name)}
+			h := Hover{Kind: i18n.N("std クラス"), Title: "std::" + name, Doc: typeDoc(name)}
 			if ms := stdMembers(name); ms != nil {
 				var names []string
 				seen := map[string]bool{}
@@ -132,12 +133,12 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 			}
 			return h, true
 		case 6, 21:
-			return Hover{Kind: "std オブジェクト", Title: es[0].R + " std::" + name, Doc: globalDoc(name)}, true
+			return Hover{Kind: i18n.N("std オブジェクト"), Title: es[0].R + " std::" + name, Doc: globalDoc(name)}, true
 		}
-		h := Hover{Kind: "std 関数", Title: "std::" + name, Doc: globalDoc(name)}
+		h := Hover{Kind: i18n.N("std 関数"), Title: "std::" + name, Doc: globalDoc(name)}
 		for _, e := range es {
 			if len(h.Lines) == maxHoverLines {
-				h.Lines = append(h.Lines, "…ほか "+itoa(len(es)-maxHoverLines)+" 個")
+				h.Lines = append(h.Lines, i18n.Tf("…ほか %d 個", len(es)-maxHoverLines))
 				break
 			}
 			h.Lines = append(h.Lines, fnLine(name, e.P, e.R))
@@ -145,7 +146,7 @@ func HoverAt(src []rune, pos int) (Hover, bool) {
 		return h, true
 	}
 	if doc := globalDoc(name); doc != "" { // macros and builtins: INT_MAX, __builtin_popcount ...
-		return Hover{Kind: "組み込み", Title: name, Doc: doc}, true
+		return Hover{Kind: i18n.N("組み込み"), Title: name, Doc: doc}, true
 	}
 	return Hover{}, false
 }
@@ -172,7 +173,7 @@ func signatures(name string, m member) []string {
 	var out []string
 	for _, o := range m.overloads {
 		if len(out) == maxHoverLines {
-			out = append(out, "…ほか "+itoa(len(m.overloads)-maxHoverLines)+" 個")
+			out = append(out, i18n.Tf("…ほか %d 個", len(m.overloads)-maxHoverLines))
 			break
 		}
 		out = append(out, fnLine(name, o.params, o.ret))
@@ -205,7 +206,7 @@ func (u *unit) memberLines(t *Type) []string {
 	var out []string
 	for _, m := range ms {
 		if len(out) == maxHoverLines {
-			out = append(out, "…ほか "+itoa(len(ms)-maxHoverLines)+" 個")
+			out = append(out, i18n.Tf("…ほか %d 個", len(ms)-maxHoverLines))
 			break
 		}
 		if m.method {

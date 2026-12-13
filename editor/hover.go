@@ -351,7 +351,7 @@ func (e *CodeEditor) drawHover(gtx layout.Context) {
 	}
 	if hv != nil {
 		put(theme.At(lg, pad, y, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, e.f.Shaper, e.f.UI, e.FontSize*0.72, theme.Fg4, hv.Kind)
+			return theme.Label(gtx, e.f.Shaper, e.f.UI, e.FontSize*0.72, theme.Fg4, i18n.T(hv.Kind))
 		}), gtx.Dp(2))
 		put(theme.At(lg, pad, y, func(gtx layout.Context) layout.Dimensions {
 			return theme.WrapLabel(gtx, e.f.Shaper, e.f.Mono, e.FontSize*0.93, theme.Fg, hv.Title)
