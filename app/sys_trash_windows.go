@@ -44,3 +44,10 @@ func revealInExplorer(path string) {
 	c.SysProcAttr = &syscall.SysProcAttr{CmdLine: `explorer.exe /select,"` + path + `"`}
 	c.Start()
 }
+
+// openFolder opens dir in Explorer.
+func openFolder(dir string) {
+	c := exec.Command("explorer.exe")
+	c.SysProcAttr = &syscall.SysProcAttr{CmdLine: `explorer.exe "` + dir + `"`}
+	c.Start()
+}

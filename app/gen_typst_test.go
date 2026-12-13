@@ -256,3 +256,82 @@ func TestTypstPartOfProject(t *testing.T) {
 	}
 	u.typstRelease(tab)
 }
+
+// TestTypstFontsOnlyForTypst: a font added from the editor is used by the
+// preview (which compiles again by itself) and is not installed anywhere else.
+func TestTypstFontsOnlyForTypst(t *testing.T) {
+	typstForTest(t)
+	font := filepath.Join("assets", "seti.ttf") // a font no PC has installed
+	root := t.TempDir()
+	p := filepath.Join(root, "doc.typ")
+	os.WriteFile(p, []byte("#set text(font: \"seti\")\nabc\n"), 0o644)
+
+	u := memUI()
+	u.setRoot(root)
+	u.openPath(p)
+	tab := u.curTab()
+	u.toggleTypstPreview()
+	ty := tab.typ
+	warned := func() bool { typstFrame(u); return strings.Contains(ty.state, "警告 1 件") }
+	if !pump(u, warned) {
+		t.Skipf("no warning for the missing font (the PC has it?): %q", ty.state)
+	}
+
+	u.typstAddFonts(func() ([]string, error) { return core.TypstAddFonts([]string{font}) })
+	clean := func() bool {
+		typstFrame(u)
+		return strings.HasPrefix(ty.state, "コンパイル済み") && !strings.Contains(ty.state, "警告")
+	}
+	if !pump(u, clean) {
+		t.Fatalf("the preview did not use the added font: %q (status %q)", ty.state, u.msg)
+	}
+	if !strings.Contains(u.msg, "フォントを 1 個追加しました") || !strings.Contains(u.msg, "PC には入れていません") {
+		t.Errorf("status = %q", u.msg)
+	}
+	if _, err := os.Stat(filepath.Join(core.TypstFontDir(), "seti.ttf")); err != nil {
+		t.Error("the font is not in Radgin's folder:", err)
+	}
+	// a "fonts" folder next to the document works with no command
+	os.RemoveAll(core.TypstFontDir())
+	tab.typ.done = -1
+	if !pump(u, warned) {
+		t.Fatalf("without the font the warning should be back: %q", ty.state)
+	}
+	os.MkdirAll(filepath.Join(root, "fonts"), 0o755)
+	b, _ := os.ReadFile(font)
+	os.WriteFile(filepath.Join(root, "fonts", "seti.ttf"), b, 0o644)
+	ty.done = -1
+	if !pump(u, clean) {
+		t.Fatalf("the fonts folder of the opened folder was not used: %q", ty.state)
+	}
+	u.typstRelease(tab)
+}
+
+// TestTypstFontList: the list command opens a tab that names the fonts typst
+// can use, including the added one, and where to put more.
+func TestTypstFontList(t *testing.T) {
+	typstForTest(t)
+	if _, err := core.TypstAddFonts([]string{filepath.Join("assets", "seti.ttf")}); err != nil {
+		t.Fatal(err)
+	}
+	u := memUI()
+	u.setRoot(t.TempDir())
+	before := len(u.gen.tabs)
+	u.typstListFonts()
+	var text string
+	ok := pump(u, func() bool {
+		if c := u.curTab(); c != nil && len(u.gen.tabs) >= before && strings.HasPrefix(c.ed.Text(), "Typst で使えるフォント") {
+			text = c.ed.Text()
+			return true
+		}
+		return false
+	})
+	if !ok {
+		t.Fatal("no list tab; status:", u.msg)
+	}
+	for _, want := range []string{"seti\n", core.TypstFontDir(), "#set text(font:"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the list lacks %q", want)
+		}
+	}
+}

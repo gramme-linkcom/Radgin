@@ -22,22 +22,8 @@ func pyChoice(e jupyter.PyEnv) kernelChoice {
 
 // pickPythonPath asks for a python.exe, checks it, keeps it and hands it on.
 func (u *UI) pickPythonPath(then func(jupyter.PyEnv)) {
-	hwnd := u.hwnd
-	go func() {
-		p, err := pickFile(hwnd, "Python のインタープリター（python.exe）を選ぶ", "Python (python*.exe)", "python*.exe;*.exe")
-		if err == errCancelled {
-			return
-		}
-		if err != nil { // no dialog on this OS: type the path
-			u.post(func() {
-				u.askText("Python のインタープリターのパス", "", func(s string) {
-					u.usePythonPath(strings.Trim(strings.TrimSpace(s), `"`), then)
-				})
-			})
-			return
-		}
-		u.usePythonPath(p, then)
-	}()
+	u.pickOrType(false, "Python のインタープリター（python.exe）を選ぶ", "Python (python*.exe)", "python*.exe;*.exe",
+		"Python のインタープリターのパス", func(p string) { u.usePythonPath(p, then) })
 }
 
 // usePythonPath probes p (off the UI thread) and keeps it when it works.
