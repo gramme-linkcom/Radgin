@@ -19,7 +19,7 @@ import (
 func trStrings(t *testing.T) map[string]string {
 	t.Helper()
 	var files []string
-	for _, d := range []string{".", "../core", "../dap", "../jupyter", "../editor", "../sense", "../winassoc", "../radgix", "../cxx"} {
+	for _, d := range []string{".", "../core", "../dap", "../jupyter", "../editor", "../sense", "../winassoc", "../radgix", "../installer", "../cxx"} {
 		g, _ := filepath.Glob(d + "/*.go")
 		files = append(files, g...)
 	}

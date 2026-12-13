@@ -11,6 +11,7 @@ import (
 	"image/png"
 	"os"
 	"os/exec"
+	"radgin/i18n"
 	"strings"
 	"sync"
 
@@ -92,9 +93,9 @@ func runGUI(uninstall bool) error {
 			g.maint = true
 		}
 	}
-	title := appName + " セットアップ"
+	title := i18n.Tf("%s セットアップ", appName)
 	if uninstall {
-		title = appName + " のアンインストール"
+		title = i18n.Tf("%s のアンインストール", appName)
 	}
 	return g.run(title, image.Pt(560, 470))
 }
@@ -106,7 +107,7 @@ func runUpdateGUI(u *updState) error {
 	if u.tag == "" {
 		g.page, g.err = pgDone, u.err
 	}
-	return g.run(appName+" の更新", image.Pt(520, 330))
+	return g.run(i18n.Tf("%s の更新", appName), image.Pt(520, 330))
 }
 
 func (g *wizard) run(title string, sz image.Point) error {
@@ -151,7 +152,7 @@ func (g *wizard) set(f func()) {
 
 func (g *wizard) start() {
 	g.didAssoc = g.assoc.Value && !g.uninstall && g.upd == nil
-	g.set(func() { g.page, g.step, g.frac = pgWork, "準備しています", 0 })
+	g.set(func() { g.page, g.step, g.frac = pgWork, i18n.T("準備しています"), 0 })
 	step := func(s string, frac float32) { g.set(func() { g.step, g.frac = s, frac }) }
 	if u := g.upd; u != nil {
 		go func() {
@@ -236,19 +237,19 @@ func (g *wizard) layout(gtx layout.Context) {
 		af.Pop()
 		st.Pop()
 	}
-	title := appName + " のセットアップ"
-	sub := "バージョン " + version + "  ·  AtCoder 向けの軽いコードエディター"
+	title := i18n.Tf("%s のセットアップ", appName)
+	sub := i18n.Tf("バージョン %s  ·  AtCoder 向けの軽いコードエディター", version)
 	if g.uninstall {
-		title = appName + " のアンインストール"
-		sub = "このパソコンから " + appName + " を取り除きます"
+		title = i18n.Tf("%s のアンインストール", appName)
+		sub = i18n.Tf("このパソコンから %s を取り除きます", appName)
 	}
 	if g.upd != nil {
-		title = appName + " の更新"
-		sub = "今の版 " + version
+		title = i18n.Tf("%s の更新", appName)
+		sub = i18n.Tf("今の版 %s", version)
 	}
 	if g.maint || g.repair {
-		title = appName + " のメンテナンス"
-		sub = "入っている版 " + g.instVer + "  ·  このセットアップの版 " + version
+		title = i18n.Tf("%s のメンテナンス", appName)
+		sub = i18n.Tf("入っている版 %s  ·  このセットアップの版 %s", g.instVer, version)
 	}
 	tx := pad + gtx.Dp(58)
 	theme.At(gtx, tx, gtx.Dp(20), func(gtx layout.Context) layout.Dimensions {
@@ -283,38 +284,38 @@ func (g *wizard) layout(gtx layout.Context) {
 	// the footer: the buttons at the right
 	fy := size.Y - gtx.Dp(62)
 	theme.Fill(gtx, image.Rect(0, fy, size.X, fy+1), theme.Line)
-	label := "インストール"
+	label := i18n.T("インストール")
 	switch {
 	case page == pgStart && g.repair && g.instVer != version:
-		label = "この版にする"
+		label = i18n.T("この版にする")
 	case page == pgStart && g.repair:
-		label = "修復"
+		label = i18n.T("修復")
 	case page == pgStart && g.uninstall:
-		label = "アンインストール"
+		label = i18n.T("アンインストール")
 	case page == pgStart && g.upd != nil:
-		label = "更新する"
+		label = i18n.T("更新する")
 	case page == pgDone && g.upd != nil && err == nil:
 		label = "OK"
 	case page == pgWork:
-		label = "お待ちください…"
+		label = i18n.T("お待ちください…")
 	case page == pgDone:
-		label = "完了"
+		label = i18n.T("完了")
 		if err != nil {
-			label = "閉じる"
+			label = i18n.T("閉じる")
 		}
 	}
 	bh := gtx.Dp(34)
 	by := fy + (size.Y-fy-bh)/2
 	x := size.X - pad
 	if page == pgStart && g.maint { // the choices are in the page itself
-		g.button(gtx, &g.bCancel, "閉じる", false, false, x, by)
+		g.button(gtx, &g.bCancel, i18n.T("閉じる"), false, false, x, by)
 		return
 	}
 	x -= g.button(gtx, &g.bMain, label, true, page == pgWork, x, by)
 	if page == pgStart {
-		cancel := "キャンセル"
+		cancel := i18n.T("キャンセル")
 		if g.upd != nil {
-			cancel = "あとで"
+			cancel = i18n.T("あとで")
 		}
 		g.button(gtx, &g.bCancel, cancel, false, false, x-gtx.Dp(10), by)
 	}
@@ -324,24 +325,24 @@ func (g *wizard) updAskPage(gtx layout.Context) {
 	u := g.upd
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 16, theme.Fg, "新しい版 "+u.tag+" があります")
+			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 16, theme.Fg, i18n.Tf("新しい版 %s があります", u.tag))
 		}),
 		layout.Rigid(layout.Spacer{Height: 12}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, fmt.Sprintf("%.1f MB をダウンロードします。%s を閉じると更新が始まり、終わると自動で起動し直します。",
+			return g.text(gtx, fmt.Sprintf(i18n.T("%.1f MB をダウンロードします。%s を閉じると更新が始まり、終わると自動で起動し直します。"),
 				float64(u.size)/1e6, appName), theme.Fg2)
 		}),
 	)
 }
 
 func (g *wizard) updDonePage(gtx layout.Context, err error) {
-	head, col, text := "ダウンロードしました", theme.AC,
-		appName+" を閉じると更新が始まります。終わると自動で起動し直します。"
+	head, col, text := i18n.T("ダウンロードしました"), theme.AC,
+		i18n.Tf("%s を閉じると更新が始まります。終わると自動で起動し直します。", appName)
 	switch {
 	case err != nil:
-		head, col, text = "うまくいきませんでした", theme.WA, err.Error()
+		head, col, text = i18n.T("うまくいきませんでした"), theme.WA, err.Error()
 	case g.upd.note != "":
-		head, col, text = "更新はありません", theme.AC, g.upd.note
+		head, col, text = i18n.T("更新はありません"), theme.AC, g.upd.note
 	}
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -439,52 +440,52 @@ func (g *wizard) startPage(gtx layout.Context) {
 	if g.uninstall {
 		layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return g.text(gtx, "アプリ、ショートカット、右クリックメニュー、「インストールされているアプリ」への登録を削除します。", theme.Fg2)
+				return g.text(gtx, i18n.T("アプリ、ショートカット、右クリックメニュー、「インストールされているアプリ」への登録を削除します。"), theme.Fg2)
 			}),
 			layout.Rigid(layout.Spacer{Height: 22}.Layout),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return g.check(gtx, &g.wipe, "設定やデータも消す（完全アンインストール）",
-					"設定、保存した問題、履歴、キャッシュなどをすべて消します。チェックしなければ残るので、入れ直したときにそのまま使えます。")
+				return g.check(gtx, &g.wipe, i18n.T("設定やデータも消す（完全アンインストール）"),
+					i18n.T("設定、保存した問題、履歴、キャッシュなどをすべて消します。チェックしなければ残るので、入れ直したときにそのまま使えます。"))
 			}),
 		)
 		return
 	}
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, "インストール先: "+installDir(), theme.Fg2)
+			return g.text(gtx, i18n.Tf("インストール先: %s", installDir()), theme.Fg2)
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, "管理者の権限は要りません。", theme.Fg3)
+			return g.text(gtx, i18n.T("管理者の権限は要りません。"), theme.Fg3)
 		}),
 		layout.Rigid(layout.Spacer{Height: 18}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.check(gtx, &g.startMenu, "スタートメニューに追加する", "")
+			return g.check(gtx, &g.startMenu, i18n.T("スタートメニューに追加する"), "")
 		}),
 		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.check(gtx, &g.desktop, "デスクトップにショートカットを作る", "")
+			return g.check(gtx, &g.desktop, i18n.T("デスクトップにショートカットを作る"), "")
 		}),
 		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.check(gtx, &g.menu, "右クリックメニューに「Radgin で開く」を追加する",
+			return g.check(gtx, &g.menu, i18n.T("右クリックメニューに「Radgin で開く」を追加する"),
 				menuNote())
 		}),
 		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.check(gtx, &g.assoc, "コードのファイルを Radgin で開けるようにする",
-				"「このアプリで開く」と「既定のアプリ」に Radgin を出します。Windows の決まりで、既定にするのは最後に設定の画面で選びます（終わったあとに開けます）。")
+			return g.check(gtx, &g.assoc, i18n.T("コードのファイルを Radgin で開けるようにする"),
+				i18n.T("「このアプリで開く」と「既定のアプリ」に Radgin を出します。Windows の決まりで、既定にするのは最後に設定の画面で選びます（終わったあとに開けます）。"))
 		}),
 	)
 }
 
 func (g *wizard) workPage(gtx layout.Context, step string, frac float32) {
 	w := gtx.Constraints.Max.X
-	what := "インストールしています…"
+	what := i18n.T("インストールしています…")
 	if g.uninstall {
-		what = "アンインストールしています…"
+		what = i18n.T("アンインストールしています…")
 	}
 	if g.upd != nil {
-		what = "ダウンロードしています…"
+		what = i18n.T("ダウンロードしています…")
 	}
 	theme.At(gtx, 0, gtx.Dp(10), func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.Fg, what)
@@ -504,7 +505,7 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 	if err != nil {
 		layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.WA, "うまくいきませんでした")
+				return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.WA, i18n.T("うまくいきませんでした"))
 			}),
 			layout.Rigid(layout.Spacer{Height: 12}.Layout),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return g.text(gtx, err.Error(), theme.Fg2) }),
@@ -512,13 +513,13 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 		return
 	}
 	if g.uninstall {
-		msg := appName + " をアンインストールしました。"
+		msg := i18n.Tf("%s をアンインストールしました。", appName)
 		if g.wipe.Value {
-			msg = appName + " と、その設定・データをすべて削除しました。"
+			msg = i18n.Tf("%s と、その設定・データをすべて削除しました。", appName)
 		}
 		ch := []layout.FlexChild{
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.AC, "完了しました")
+				return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.AC, i18n.T("完了しました"))
 			}),
 			layout.Rigid(layout.Spacer{Height: 12}.Layout),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return g.text(gtx, msg, theme.Fg2) }),
@@ -526,7 +527,7 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 		if len(failed) > 0 {
 			ch = append(ch, layout.Rigid(layout.Spacer{Height: 12}.Layout),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return g.text(gtx, "使用中で消せなかったもの（再起動のあとで手で消してください）:\n"+strings.Join(failed, "\n"), theme.TLE)
+					return g.text(gtx, i18n.T("使用中で消せなかったもの（再起動のあとで手で消してください）:\n")+strings.Join(failed, "\n"), theme.TLE)
 				}))
 		}
 		layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
@@ -534,34 +535,34 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 	}
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			head := "インストールしました"
+			head := i18n.T("インストールしました")
 			switch {
 			case g.repair && g.instVer != version:
-				head = "版 " + version + " にしました"
+				head = i18n.Tf("版 %s にしました", version)
 			case g.repair:
-				head = "修復しました"
+				head = i18n.T("修復しました")
 			}
 			return theme.Label(gtx, g.f.Shaper, g.f.UIBold, 15, theme.AC, head)
 		}),
 		layout.Rigid(layout.Spacer{Height: 12}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			msg := "スタートメニューの「" + appName + "」から起動できます。"
+			msg := i18n.Tf("スタートメニューの「%s」から起動できます。", appName)
 			if !g.startMenu.Value {
-				msg = "インストール先の " + exeName + " から起動できます。"
+				msg = i18n.Tf("インストール先の %s から起動できます。", exeName)
 			}
 			return g.text(gtx, msg, theme.Fg2)
 		}),
 		layout.Rigid(layout.Spacer{Height: 22}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.check(gtx, &g.launchNow, appName+" を起動する", "")
+			return g.check(gtx, &g.launchNow, i18n.Tf("%s を起動する", appName), "")
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			if !g.didAssoc {
 				return layout.Dimensions{}
 			}
 			return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return g.check(gtx, &g.openDefaults, "既定のアプリの設定を開く",
-					"Windows の設定が開くので、コードの種類ごとに Radgin を選んでください。")
+				return g.check(gtx, &g.openDefaults, i18n.T("既定のアプリの設定を開く"),
+					i18n.T("Windows の設定が開くので、コードの種類ごとに Radgin を選んでください。"))
 			})
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -578,33 +579,33 @@ func (g *wizard) donePage(gtx layout.Context, err error, failed []string) {
 
 func menuNote() string {
 	if hasModernMenu() {
-		return "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます。Windows 11 の最初のメニューに出すため、初めてのときだけ管理者の確認（Radgin の証明書を信頼する）が出ます。"
+		return i18n.T("エクスプローラーでファイルやフォルダーを右クリックしたときに出ます。Windows 11 の最初のメニューに出すため、初めてのときだけ管理者の確認（Radgin の証明書を信頼する）が出ます。")
 	}
-	return "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます（Windows 11 では「その他のオプションを確認」の中）。"
+	return i18n.T("エクスプローラーでファイルやフォルダーを右クリックしたときに出ます（Windows 11 では「その他のオプションを確認」の中）。")
 }
 
 // maintPage is the first page when Radgin is already installed: what to do.
 func (g *wizard) maintPage(gtx layout.Context) {
-	repairNote := "今の版（" + g.instVer + "）を入れ直します。壊れたとき、ショートカットや右クリックメニューを直したいときに。"
-	repair := "修復"
+	repairNote := i18n.Tf("今の版（%s）を入れ直します。壊れたとき、ショートカットや右クリックメニューを直したいときに。", g.instVer)
+	repair := i18n.T("修復")
 	if g.instVer != version {
-		repair = "この版（" + version + "）にする"
-		repairNote = "このセットアップの版に入れ替えます（入っている版は " + g.instVer + "）。選んだ項目は次の画面で変えられます。"
+		repair = i18n.Tf("この版（%s）にする", version)
+		repairNote = i18n.Tf("このセットアップの版に入れ替えます（入っている版は %s）。選んだ項目は次の画面で変えられます。", g.instVer)
 	}
 	gap := layout.Spacer{Height: 10}
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.text(gtx, appName+" はこのパソコンに入っています。何をしますか。", theme.Fg2)
+			return g.text(gtx, i18n.Tf("%s はこのパソコンに入っています。何をしますか。", appName), theme.Fg2)
 		}),
 		layout.Rigid(layout.Spacer{Height: 16}.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return g.choice(gtx, &g.bRepair, repair, repairNote) }),
 		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.choice(gtx, &g.bUpdate, "更新を確認", "GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。")
+			return g.choice(gtx, &g.bUpdate, i18n.T("更新を確認"), i18n.T("GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。"))
 		}),
 		layout.Rigid(gap.Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return g.choice(gtx, &g.bRemove, "アンインストール", "アプリ、ショートカット、右クリックメニュー、ファイルの種類の登録を取り除きます。設定を残すか消すかは次の画面で選びます。")
+			return g.choice(gtx, &g.bRemove, i18n.T("アンインストール"), i18n.T("アプリ、ショートカット、右クリックメニュー、ファイルの種類の登録を取り除きます。設定を残すか消すかは次の画面で選びます。"))
 		}),
 	)
 }

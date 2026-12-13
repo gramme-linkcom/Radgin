@@ -18,10 +18,12 @@ package main
 
 import (
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strings"
 	"syscall"
 	"time"
@@ -49,6 +51,7 @@ var silent, launch, auto bool
 const setupName = "RadginSetup.exe" // the copy kept in the app folder (uninstall, update)
 
 func main() {
+	initLanguage()
 	uninstall := strings.EqualFold(filepath.Base(os.Args[0]), "uninstall.exe")
 	update := false
 	for _, a := range os.Args[1:] {
@@ -78,7 +81,7 @@ func main() {
 		err = nil
 	}
 	if err != nil {
-		msg(appName, "失敗しました:\n"+err.Error(), mbIconError)
+		msg(appName, i18n.Tf("失敗しました:\n%v", err), mbIconError)
 		os.Exit(1)
 	}
 }
@@ -157,11 +160,11 @@ func doInstall() error {
 // install puts the app in place; step reports each part as it starts.
 func install(o installOpts, step func(what string, frac float32)) error {
 	dir := installDir()
-	step("起動中の Radgin を確認しています", 0.05)
+	step(i18n.T("起動中の Radgin を確認しています"), 0.05)
 	if err := waitClosed(filepath.Join(dir, exeName)); err != nil {
 		return err
 	}
-	step("ファイルをコピーしています", 0.15)
+	step(i18n.T("ファイルをコピーしています"), 0.15)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -177,26 +180,26 @@ func install(o installOpts, step func(what string, frac float32)) error {
 		return err
 	}
 	os.Remove(filepath.Join(dir, "uninstall.exe")) // the name before 0.2.1
-	step("右クリックメニューを設定しています", 0.45)
+	step(i18n.T("右クリックメニューを設定しています"), 0.45)
 	removeContextMenu()
 	if o.menu {
 		if err := contextMenu(exe); err != nil {
-			return fmt.Errorf("右クリックメニュー: %w", err)
+			return i18n.Errorf("右クリックメニュー: %w", err)
 		}
 	}
 	switch {
 	case !o.menu:
 		removeModernMenu()
 	case hasModernMenu() && (!silent || modernMenuInstalled()): // an update asks no UAC
-		step("Windows 11 の右クリックメニューに登録しています", 0.5)
+		step(i18n.T("Windows 11 の右クリックメニューに登録しています"), 0.5)
 		if err := installModernMenu(dir); err != nil {
-			notes = append(notes, "右クリックメニューの最初の一覧には出せませんでした（「その他のオプションを確認」の中には出ます）: "+err.Error())
+			notes = append(notes, i18n.Tf("右クリックメニューの最初の一覧には出せませんでした（「その他のオプションを確認」の中には出ます）: %v", err))
 		}
 	}
-	step("ショートカットを作っています", 0.6)
+	step(i18n.T("ショートカットを作っています"), 0.6)
 	if o.startMenu {
 		if err := shortcut(startMenuLink(), exe); err != nil {
-			return fmt.Errorf("スタートメニューのショートカット: %w", err)
+			return i18n.Errorf("スタートメニューのショートカット: %w", err)
 		}
 	} else {
 		os.Remove(startMenuLink())
@@ -206,24 +209,24 @@ func install(o installOpts, step func(what string, frac float32)) error {
 	}
 	if o.desktop {
 		if err := shortcut(desktopLink(), exe); err != nil {
-			return fmt.Errorf("デスクトップのショートカット: %w", err)
+			return i18n.Errorf("デスクトップのショートカット: %w", err)
 		}
 	} else {
 		os.Remove(desktopLink())
 	}
-	step("ファイルの種類を設定しています", 0.75)
+	step(i18n.T("ファイルの種類を設定しています"), 0.75)
 	if o.assoc {
 		if err := winassoc.Register(winassoc.Software, exe); err != nil {
-			return fmt.Errorf("ファイルの種類: %w", err)
+			return i18n.Errorf("ファイルの種類: %w", err)
 		}
 	} else {
 		winassoc.Remove(winassoc.Software)
 	}
-	step("「インストールされているアプリ」に登録しています", 0.85)
+	step(i18n.T("「インストールされているアプリ」に登録しています"), 0.85)
 	if err := register(dir, len(payload)+len(self)); err != nil {
-		return fmt.Errorf("「インストールされているアプリ」への登録: %w", err)
+		return i18n.Errorf("「インストールされているアプリ」への登録: %w", err)
 	}
-	step("完了しました", 1)
+	step(i18n.T("完了しました"), 1)
 	return nil
 }
 
@@ -314,7 +317,7 @@ func doUninstall() error {
 // in use and could not be removed.
 func uninstall(wipe bool, step func(what string, frac float32)) (failed []string, err error) {
 	dir := installDir()
-	step("起動中の Radgin を確認しています", 0.05)
+	step(i18n.T("起動中の Radgin を確認しています"), 0.05)
 	if err := waitClosed(filepath.Join(dir, exeName)); err != nil {
 		return nil, err
 	}
@@ -323,12 +326,12 @@ func uninstall(wipe bool, step func(what string, frac float32)) (failed []string
 			failed = append(failed, p)
 		}
 	}
-	step("右クリックメニューを外しています", 0.15)
+	step(i18n.T("右クリックメニューを外しています"), 0.15)
 	removeModernMenu()
-	step("アプリを削除しています", 0.25)
+	step(i18n.T("アプリを削除しています"), 0.25)
 	rm(dir)
 	os.Remove(filepath.Dir(dir)) // Programs, only when empty
-	step("ショートカットと右クリックメニューを削除しています", 0.55)
+	step(i18n.T("ショートカットと右クリックメニューを削除しています"), 0.55)
 	rm(startMenuLink())
 	rm(desktopLink())
 	os.Remove(oldDesktopLink())
@@ -336,7 +339,7 @@ func uninstall(wipe bool, step func(what string, frac float32)) (failed []string
 	removeContextMenu()
 	winassoc.Remove(winassoc.Software)
 	if wipe {
-		step("設定とデータを削除しています", 0.75)
+		step(i18n.T("設定とデータを削除しています"), 0.75)
 		if !silent {
 			removeCert()
 		}
@@ -344,7 +347,7 @@ func uninstall(wipe bool, step func(what string, frac float32)) (failed []string
 			rm(p)
 		}
 	}
-	step("完了しました", 1)
+	step(i18n.T("完了しました"), 1)
 	return failed, nil
 }
 
@@ -431,8 +434,8 @@ func waitClosed(exe string) error {
 			time.Sleep(time.Second)
 			continue
 		}
-		if silent || ask(appName+" が起動中です。終了してから「OK」を押してください。", mbOKCancel) != idOK {
-			return fmt.Errorf("%s が起動中です", appName)
+		if silent || ask(i18n.Tf("%s が起動中です。終了してから「OK」を押してください。", appName), mbOKCancel) != idOK {
+			return i18n.Errorf("%s が起動中です", appName)
 		}
 	}
 }
@@ -459,5 +462,17 @@ func msg(title, text string, flags uintptr) int {
 }
 
 func ask(text string, flags uintptr) int {
-	return msg(appName+" セットアップ", text, flags|mbIconQues)
+	return msg(i18n.Tf("%s セットアップ", appName), text, flags|mbIconQues)
+}
+
+// initLanguage picks the screen language like the app does: the "language"
+// in the app's settings.json, else the Windows display language.
+func initLanguage() {
+	var cfg struct {
+		Language string `json:"language"`
+	}
+	if b, err := os.ReadFile(filepath.Join(os.Getenv("APPDATA"), "radgin", "settings.json")); err == nil {
+		_ = json.Unmarshal(b, &cfg)
+	}
+	_, _ = i18n.Set(i18n.Resolve(cfg.Language))
 }

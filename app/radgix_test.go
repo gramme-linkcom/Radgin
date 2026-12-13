@@ -159,7 +159,7 @@ func TestRadgixShots(t *testing.T) {
 	u.rgxDrop([]string{rgxTestPack(t, dir)})
 	d := u.rgxDlg
 	d.agree.Value = true
-	shot(t, "radgix_install", image.Pt(900, 700), func(g layout.Context) { u.rgxDialogView(g) })
+	shot(t, "radgix_install", image.Pt(900, 860), func(g layout.Context) { u.rgxDialogView(g) })
 	d.bOK.Click()
 	rgxFrame(u, func(g layout.Context) { u.rgxDialogView(g) })
 	u.rgx.sel = "hello"

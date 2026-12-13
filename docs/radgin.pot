@@ -67,6 +67,11 @@ msgstr ""
 msgid "${name} が入力欄（同じ名前は連動）、${} が最後のカーソル位置です。\"lang\": \"java\" のように書くとその言語だけで出ます（cpp・c・java・python・go・rust・javascript・typescript など。カンマで複数可）。"
 msgstr ""
 
+#: ..\installer\gui.go:332
+#, c-format
+msgid "%.1f MB をダウンロードします。%s を閉じると更新が始まり、終わると自動で起動し直します。"
+msgstr ""
+
 #: cp_stress.go:276
 #, c-format
 msgid "%d / %d 件 一致"
@@ -177,6 +182,16 @@ msgstr ""
 msgid "%s が何度も終了したので止めました（設定を保存すると再開します）"
 msgstr ""
 
+#: ..\installer\main.go:438
+#, c-format
+msgid "%s が起動中です"
+msgstr ""
+
+#: ..\installer\main.go:437
+#, c-format
+msgid "%s が起動中です。終了してから「OK」を押してください。"
+msgstr ""
+
 #: gen_encoding.go:170
 #, c-format
 msgid "%s で保存しました"
@@ -185,6 +200,11 @@ msgstr ""
 #: gen_encoding.go:147
 #, c-format
 msgid "%s で開き直しました"
+msgstr ""
+
+#: ..\installer\gui.go:518
+#, c-format
+msgid "%s と、その設定・データをすべて削除しました。"
 msgstr ""
 
 #: gen_debug.go:132
@@ -202,9 +222,19 @@ msgstr ""
 msgid "%s の %s の版"
 msgstr ""
 
+#: ..\installer\gui.go:98
+#, c-format
+msgid "%s のアンインストール"
+msgstr ""
+
 #: cp_stress.go:134
 #, c-format
 msgid "%s のコンパイルエラー:\n\n"
+msgstr ""
+
+#: ..\installer\gui.go:240
+#, c-format
+msgid "%s のセットアップ"
 msgstr ""
 
 #: ..\dap\session.go:210
@@ -227,6 +257,11 @@ msgstr ""
 msgid "%s のプロセスへのアタッチには対応していません（C/C++ と Go のみ）"
 msgstr ""
 
+#: ..\installer\gui.go:251
+#, c-format
+msgid "%s のメンテナンス"
+msgstr ""
+
 #: gen_newproject.go:193
 #, c-format
 msgid "%s の名前"
@@ -240,6 +275,11 @@ msgstr ""
 #: cp_actions.go:295
 #, c-format
 msgid "%s の問題一覧を取得中…"
+msgstr ""
+
+#: ..\installer\gui.go:110
+#, c-format
+msgid "%s の更新"
 msgstr ""
 
 #: gen_history.go:172
@@ -265,6 +305,11 @@ msgstr ""
 #: gen_encoding.go:137
 #, c-format
 msgid "%s は UTF-8 として読めません"
+msgstr ""
+
+#: ..\installer\gui.go:598
+#, c-format
+msgid "%s はこのパソコンに入っています。何をしますか。"
 msgstr ""
 
 #: gen_newproject.go:48
@@ -317,6 +362,11 @@ msgstr ""
 msgid "%s を%s"
 msgstr ""
 
+#: ..\installer\gui.go:516
+#, c-format
+msgid "%s をアンインストールしました。"
+msgstr ""
+
 #: gen_hex.go:608
 #, c-format
 msgid "%s をバイナリエディタで開きました（上書きのみ、Ctrl+S で保存）"
@@ -332,9 +382,24 @@ msgstr ""
 msgid "%s を編集中"
 msgstr ""
 
+#: ..\installer\shortcut.go:50
+#, c-format
+msgid "%s を起動します"
+msgstr ""
+
+#: ..\installer\gui.go:557
+#, c-format
+msgid "%s を起動する"
+msgstr ""
+
 #: gen_lsp.go:267
 #, c-format
 msgid "%s を起動できませんでした（設定を保存すると再開します）"
+msgstr ""
+
+#: ..\installer\gui.go:340
+#, c-format
+msgid "%s を閉じると更新が始まります。終わると自動で起動し直します。"
 msgstr ""
 
 #: cp_workspace.go:227
@@ -350,6 +415,11 @@ msgstr ""
 #: gen_cleanup.go:85
 #, c-format
 msgid "%s を開けませんでした"
+msgstr ""
+
+#: ..\installer\gui.go:96
+#, c-format
+msgid "%s セットアップ"
 msgstr ""
 
 #: cp_timer.go:61
@@ -692,6 +762,15 @@ msgstr ""
 msgid "Git のリポジトリではありません（または git が見つかりません）"
 msgstr ""
 
+#: ..\installer\extras.go:102
+#, c-format
+msgid "GitHub から %s が返りました"
+msgstr ""
+
+#: ..\installer\gui.go:604
+msgid "GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。"
+msgstr ""
+
 #: gen_encoding.go:188
 msgid "JDK 8 の javac などはこちら"
 msgstr ""
@@ -1000,12 +1079,20 @@ msgstr ""
 msgid "WebSocket のメッセージが大きすぎます"
 msgstr ""
 
+#: ..\installer\main.go:194
+msgid "Windows 11 の右クリックメニューに登録しています"
+msgstr ""
+
 #: gen_encoding.go:185
 msgid "Windows の日本語（cp932）"
 msgstr ""
 
 #: gen_assoc.go:24
 msgid "Windows の設定が開きました。コードの種類ごとに Radgin を選んでください"
+msgstr ""
+
+#: ..\installer\gui.go:565
+msgid "Windows の設定が開くので、コードの種類ごとに Radgin を選んでください。"
 msgstr ""
 
 #: ui_menubar.go:84
@@ -1361,12 +1448,42 @@ msgstr ""
 msgid "「%s」を自分の中には入れられません"
 msgstr ""
 
+#: ..\installer\gui.go:476
+msgid "「このアプリで開く」と「既定のアプリ」に Radgin を出します。Windows の決まりで、既定にするのは最後に設定の画面で選びます（終わったあとに開けます）。"
+msgstr ""
+
+#: ..\installer\main.go:225
+msgid "「インストールされているアプリ」に登録しています"
+msgstr ""
+
+#: ..\installer\main.go:227
+#, c-format
+msgid "「インストールされているアプリ」への登録: %w"
+msgstr ""
+
 #: cp_actions.go:31
 msgid "「無題」のコードを破棄して新規作成しますか？（問題ごとのコードは残ります）"
 msgstr ""
 
+#: ..\installer\gui.go:318
+msgid "あとで"
+msgstr ""
+
 #: cp_stress.go:345
 msgid "あなたの出力"
+msgstr ""
+
+#: ..\installer\gui.go:343
+msgid "うまくいきませんでした"
+msgstr ""
+
+#: ..\installer\extras.go:197
+#, c-format
+msgid "お使いの %s は最新の版です（%s）。"
+msgstr ""
+
+#: ..\installer\gui.go:300
+msgid "お待ちください…"
 msgstr ""
 
 #: ..\core\lint_yaml.go:170
@@ -1384,6 +1501,16 @@ msgstr ""
 #: sys_pdf_windows.go:183
 #, c-format
 msgid "この Windows では PDF を表示できません: %v"
+msgstr ""
+
+#: ..\installer\gui.go:593
+#, c-format
+msgid "このセットアップの版に入れ替えます（入っている版は %s）。選んだ項目は次の画面で変えられます。"
+msgstr ""
+
+#: ..\installer\gui.go:244
+#, c-format
+msgid "このパソコンから %s を取り除きます"
 msgstr ""
 
 #: gen_history.go:145
@@ -1410,12 +1537,21 @@ msgstr ""
 msgid "この名前空間に公開の型はありません"
 msgstr ""
 
-#: radgix_install.go:185
+#: radgix_install.go:201
 msgid "この拡張機能が求める権限"
+msgstr ""
+
+#: ..\installer\gui.go:290
+msgid "この版にする"
 msgstr ""
 
 #: gen_history.go:170
 msgid "この版に戻す（Ctrl+Z で取り消せます）"
+msgstr ""
+
+#: ..\installer\gui.go:592
+#, c-format
+msgid "この版（%s）にする"
 msgstr ""
 
 #: ..\core\typst.go:105
@@ -1490,7 +1626,7 @@ msgstr ""
 msgid "なし"
 msgstr ""
 
-#: radgix_install.go:188
+#: radgix_install.go:203
 msgid "なし（コマンドの登録とイベントの受け取りだけ）"
 msgstr ""
 
@@ -1531,7 +1667,27 @@ msgstr ""
 msgid "アタッチするプログラムの種類"
 msgstr ""
 
-#: radgix_install.go:227
+#: ..\installer\gui.go:443
+msgid "アプリ、ショートカット、右クリックメニュー、「インストールされているアプリ」への登録を削除します。"
+msgstr ""
+
+#: ..\installer\gui.go:608
+msgid "アプリ、ショートカット、右クリックメニュー、ファイルの種類の登録を取り除きます。設定を残すか消すかは次の画面で選びます。"
+msgstr ""
+
+#: ..\installer\main.go:331
+msgid "アプリを削除しています"
+msgstr ""
+
+#: ..\installer\gui.go:294
+msgid "アンインストール"
+msgstr ""
+
+#: ..\installer\gui.go:485
+msgid "アンインストールしています…"
+msgstr ""
+
+#: radgix_install.go:265
 msgid "インストール"
 msgstr ""
 
@@ -1553,6 +1709,24 @@ msgstr ""
 
 #: radgix_ui.go:89
 msgid "インストールされた拡張機能はありません。.rep ファイルをウィンドウにドロップするか、「インストール…」から入れてください。"
+msgstr ""
+
+#: ..\installer\gui.go:483
+msgid "インストールしています…"
+msgstr ""
+
+#: ..\installer\gui.go:538
+msgid "インストールしました"
+msgstr ""
+
+#: ..\installer\gui.go:455
+#, c-format
+msgid "インストール先: %s"
+msgstr ""
+
+#: ..\installer\gui.go:551
+#, c-format
+msgid "インストール先の %s から起動できます。"
 msgstr ""
 
 #: ui_settings.go:492
@@ -1577,6 +1751,14 @@ msgstr ""
 
 #: gen_activity.go:30
 msgid "エクスプローラー"
+msgstr ""
+
+#: ..\installer\gui.go:582
+msgid "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます。Windows 11 の最初のメニューに出すため、初めてのときだけ管理者の確認（Radgin の証明書を信頼する）が出ます。"
+msgstr ""
+
+#: ..\installer\gui.go:584
+msgid "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます（Windows 11 では「その他のオプションを確認」の中）。"
 msgstr ""
 
 #: gen_tree.go:207
@@ -1690,7 +1872,7 @@ msgstr ""
 msgid "カーネルを選んでください"
 msgstr ""
 
-#: radgix_install.go:223
+#: radgix_install.go:261
 msgid "キャンセル"
 msgstr ""
 
@@ -1853,6 +2035,10 @@ msgstr ""
 msgid "コードが変更されました。デバッグを再起動すると反映されます"
 msgstr ""
 
+#: ..\installer\gui.go:475
+msgid "コードのファイルを Radgin で開けるようにする"
+msgstr ""
+
 #: gen_bpinfo.go:63
 msgid "コードのファイルを開いてください"
 msgstr ""
@@ -1948,6 +2134,14 @@ msgstr ""
 msgid "ショートカット"
 msgstr ""
 
+#: ..\installer\main.go:334
+msgid "ショートカットと右クリックメニューを削除しています"
+msgstr ""
+
+#: ..\installer\main.go:199
+msgid "ショートカットを作っています"
+msgstr ""
+
 #: gen_wssym.go:105
 msgid "シンボルを集めています…"
 msgstr ""
@@ -1962,6 +2156,20 @@ msgstr ""
 
 #: ..\core\run.go:85
 msgid "スタックバッファ破壊/abort (0xC0000409)"
+msgstr ""
+
+#: ..\installer\gui.go:462
+msgid "スタートメニューに追加する"
+msgstr ""
+
+#: ..\installer\gui.go:549
+#, c-format
+msgid "スタートメニューの「%s」から起動できます。"
+msgstr ""
+
+#: ..\installer\main.go:202
+#, c-format
+msgid "スタートメニューのショートカット: %w"
 msgstr ""
 
 #: ui_settings.go:488
@@ -2145,9 +2353,26 @@ msgstr ""
 msgid "ダウンロードが大きすぎます"
 msgstr ""
 
+#: ..\installer\extras.go:158
+msgid "ダウンロードが途中で切れました"
+msgstr ""
+
+#: ..\installer\gui.go:488
+msgid "ダウンロードしています…"
+msgstr ""
+
+#: ..\installer\gui.go:339
+msgid "ダウンロードしました"
+msgstr ""
+
 #: ..\core\typst.go:167
 #, c-format
 msgid "ダウンロードできません: %s"
+msgstr ""
+
+#: ..\installer\extras.go:127
+#, c-format
+msgid "ダウンロードに失敗しました: %s"
 msgstr ""
 
 #: gen_notebook_md.go:127
@@ -2162,7 +2387,7 @@ msgstr ""
 msgid "チェックサムを確認できないため、入れません"
 msgstr ""
 
-#: radgix_install.go:169
+#: radgix_install.go:223
 msgid "チェックサム（SHA-256）"
 msgstr ""
 
@@ -2206,6 +2431,15 @@ msgstr ""
 
 #: cp_stress.go:213
 msgid "テンプレートに戻す"
+msgstr ""
+
+#: ..\installer\gui.go:466
+msgid "デスクトップにショートカットを作る"
+msgstr ""
+
+#: ..\installer\main.go:212
+#, c-format
+msgid "デスクトップのショートカット: %w"
 msgstr ""
 
 #: ui_settings.go:432
@@ -2367,6 +2601,11 @@ msgstr ""
 msgid "バージョン"
 msgstr ""
 
+#: ..\installer\gui.go:241
+#, c-format
+msgid "バージョン %s  ·  AtCoder 向けの軽いコードエディター"
+msgstr ""
+
 #: ui_menubar.go:250
 msgid "バージョン情報"
 msgstr ""
@@ -2389,6 +2628,11 @@ msgstr ""
 
 #: sys_folder_windows.go:65
 msgid "パスを取得できません"
+msgstr ""
+
+#: ..\installer\extras.go:309
+#, c-format
+msgid "パッケージを登録できませんでした: %s"
 msgstr ""
 
 #: ..\core\lint_brackets.go:71
@@ -2475,8 +2719,21 @@ msgstr ""
 msgid "ファイルの大きさが想定外です（%d バイト）"
 msgstr ""
 
+#: ..\installer\main.go:220
+#, c-format
+msgid "ファイルの種類: %w"
+msgstr ""
+
 #: gen_assoc.go:20
 msgid "ファイルの種類を登録できませんでした: "
+msgstr ""
+
+#: ..\installer\main.go:217
+msgid "ファイルの種類を設定しています"
+msgstr ""
+
+#: ..\installer\main.go:167
+msgid "ファイルをコピーしています"
 msgstr ""
 
 #: sys_discord.go:161
@@ -2508,7 +2765,7 @@ msgstr ""
 msgid "ファイルを集めています…"
 msgstr ""
 
-#: radgix_install.go:157
+#: radgix_install.go:173
 msgid "ファイル名"
 msgstr ""
 
@@ -2934,11 +3191,11 @@ msgstr ""
 msgid "一時停止中だけ式を評価できます\n"
 msgstr ""
 
-#: radgix_install.go:180
+#: radgix_install.go:235
 msgid "一致しました"
 msgstr ""
 
-#: radgix_install.go:182
+#: radgix_install.go:237
 msgid "一致しません。別のファイルか、改ざんされた可能性があります"
 msgstr ""
 
@@ -2950,7 +3207,7 @@ msgstr ""
 msgid "上の「問題」欄に abc300a のような問題IDか URL を入れて取得すると、ここに問題文が出ます。"
 msgstr ""
 
-#: radgix_install.go:210
+#: radgix_install.go:246
 msgid "上記を理解し、自分の責任でインストールします"
 msgstr ""
 
@@ -2968,6 +3225,16 @@ msgstr ""
 
 #: cp_vizview.go:148
 msgid "並べ直す"
+msgstr ""
+
+#: ..\installer\gui.go:248
+#, c-format
+msgid "今の版 %s"
+msgstr ""
+
+#: ..\installer\gui.go:589
+#, c-format
+msgid "今の版（%s）を入れ直します。壊れたとき、ショートカットや右クリックメニューを直したいときに。"
 msgstr ""
 
 #: gen_hex.go:576
@@ -2994,6 +3261,10 @@ msgstr ""
 #: ..\core\lint_toml.go:267
 #, c-format
 msgid "使えないエスケープ \\%c です"
+msgstr ""
+
+#: ..\installer\gui.go:530
+msgid "使用中で消せなかったもの（再起動のあとで手で消してください）:\n"
 msgstr ""
 
 #: sys_gpu.go:212
@@ -3053,8 +3324,21 @@ msgstr ""
 msgid "保存しました: "
 msgstr ""
 
+#: ..\installer\shortcut.go:62
+#, c-format
+msgid "保存できません (0x%x): %s"
+msgstr ""
+
 #: ui_settings.go:486
 msgid "保存時に整形"
+msgstr ""
+
+#: ..\installer\gui.go:292
+msgid "修復"
+msgstr ""
+
+#: ..\installer\gui.go:543
+msgid "修復しました"
 msgstr ""
 
 #: ..\core\lint_toml.go:415
@@ -3117,6 +3401,11 @@ msgstr ""
 msgid "先頭 %d 行だけ表示しています"
 msgstr ""
 
+#: ..\installer\gui.go:252
+#, c-format
+msgid "入っている版 %s  ·  このセットアップの版 %s"
+msgstr ""
+
 #: ..\core\typst_fonts.go:70
 msgid "入れられなかったファイル: "
 msgstr ""
@@ -3147,6 +3436,10 @@ msgstr ""
 
 #: gen_search.go:193
 msgid "全置換"
+msgstr ""
+
+#: ..\installer\extras.go:195
+msgid "公開されているリリースがまだありません。"
 msgstr ""
 
 #: gen_dataview.go:268
@@ -3251,6 +3544,28 @@ msgstr ""
 
 #: gen_tabdrop.go:71
 msgid "右に分割"
+msgstr ""
+
+#: ..\installer\main.go:187
+#, c-format
+msgid "右クリックメニュー: %w"
+msgstr ""
+
+#: ..\installer\gui.go:470
+msgid "右クリックメニューに「Radgin で開く」を追加する"
+msgstr ""
+
+#: ..\installer\main.go:196
+#, c-format
+msgid "右クリックメニューの最初の一覧には出せませんでした（「その他のオプションを確認」の中には出ます）: %v"
+msgstr ""
+
+#: ..\installer\main.go:329
+msgid "右クリックメニューを外しています"
+msgstr ""
+
+#: ..\installer\main.go:183
+msgid "右クリックメニューを設定しています"
 msgstr ""
 
 #: gen_dataview.go:264
@@ -3407,6 +3722,11 @@ msgstr ""
 msgid "大きすぎるので描きません"
 msgstr ""
 
+#: ..\installer\main.go:84
+#, c-format
+msgid "失敗しました:\n%v"
+msgstr ""
+
 #: ui_settings.go:492
 msgid "字下げの深さごとに、縦の細い線を引きます。2 スペース・4 スペースの字下げは、ファイルの中身から見分けます。"
 msgstr ""
@@ -3417,6 +3737,14 @@ msgstr ""
 
 #: gen_panel.go:125
 msgid "学習グラフ"
+msgstr ""
+
+#: ..\installer\gui.go:302
+msgid "完了"
+msgstr ""
+
+#: ..\installer\gui.go:522
+msgid "完了しました"
 msgstr ""
 
 #: gen_lsp.go:278
@@ -3631,16 +3959,16 @@ msgstr ""
 msgid "拡張パック (*.rep)"
 msgstr ""
 
-#: radgix_install.go:148
+#: radgix_install.go:146
 msgid "拡張パックのインストール"
 msgstr ""
 
-#: radgix_install.go:150
+#: radgix_install.go:148
 #, c-format
 msgid "拡張パックの更新（%s → %s）"
 msgstr ""
 
-#: radgix_install.go:57
+#: radgix_install.go:58
 msgid "拡張パックを読めません。\n\n"
 msgstr ""
 
@@ -3665,7 +3993,7 @@ msgstr ""
 msgid "拡張機能「%s」が求める権限を許可して、有効にしますか？\n\n"
 msgstr ""
 
-#: radgix_install.go:273
+#: radgix_install.go:311
 #, c-format
 msgid "拡張機能「%s」をインストールしました"
 msgstr ""
@@ -3685,7 +4013,7 @@ msgstr ""
 msgid "拡張機能「%s」を削除しますか？（フォルダーごと消えます）"
 msgstr ""
 
-#: radgix_install.go:26
+#: radgix_install.go:27
 msgid "拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。信頼できる配布元のものだけを入れてください。"
 msgstr ""
 
@@ -3851,6 +4179,11 @@ msgstr ""
 msgid "新しい拡張を作る"
 msgstr ""
 
+#: ..\installer\gui.go:328
+#, c-format
+msgid "新しい版 %s があります"
+msgstr ""
+
 #: sys_update.go:145
 #, c-format
 msgid "新しい版 %s があります。インストーラを起動します…"
@@ -3885,6 +4218,10 @@ msgstr ""
 msgid "既定のアプリに設定…"
 msgstr ""
 
+#: ..\installer\gui.go:564
+msgid "既定のアプリの設定を開く"
+msgstr ""
+
 #: ..\core\run.go:119
 #, c-format
 msgid "時間制限 %d ms 超過"
@@ -3898,12 +4235,20 @@ msgstr ""
 msgid "時間制限（ミリ秒）"
 msgstr ""
 
+#: ..\installer\gui.go:296
+msgid "更新する"
+msgstr ""
+
 #: ui_settings.go:480
 msgid "更新の確認"
 msgstr ""
 
 #: sys_update.go:40
 msgid "更新の確認はインストーラで入れた Radgin だけでできます"
+msgstr ""
+
+#: ..\installer\gui.go:345
+msgid "更新はありません"
 msgstr ""
 
 #: version.go:121
@@ -3920,6 +4265,11 @@ msgstr ""
 
 #: sys_update.go:141
 msgid "更新を確認できませんでした: "
+msgstr ""
+
+#: ..\installer\extras.go:95
+#, c-format
+msgid "更新を確認できません（ネットにつながっていますか？）: %w"
 msgstr ""
 
 #: radgix.go:208
@@ -3986,7 +4336,7 @@ msgstr ""
 msgid "未保存の変更の元になるコピーが見つかりません"
 msgstr ""
 
-#: radgix_install.go:178
+#: radgix_install.go:233
 msgid "未入力（比較しません）"
 msgstr ""
 
@@ -4098,6 +4448,10 @@ msgstr ""
 msgid "注意: このままだと約 %.0f 秒で VRAM が一杯"
 msgstr ""
 
+#: ..\installer\gui.go:155
+msgid "準備しています"
+msgstr ""
+
 #: ui_viewtoggles.go:43
 msgid "滑らかな描画: オフ（1 秒に 60 回まで。GPU の負担が軽くなります）"
 msgstr ""
@@ -4129,6 +4483,11 @@ msgstr ""
 
 #: gen_diffview.go:184
 msgid "無題"
+msgstr ""
+
+#: ..\installer\gui.go:541
+#, c-format
+msgid "版 %s にしました"
 msgstr ""
 
 #: gen_history.go:167
@@ -4168,7 +4527,7 @@ msgstr ""
 msgid "異常終了 (0x%08X)"
 msgstr ""
 
-#: radgix_install.go:162
+#: radgix_install.go:177
 msgid "発行元"
 msgstr ""
 
@@ -4286,6 +4645,10 @@ msgstr ""
 
 #: ui_settings.go:447
 msgid "等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"
+msgstr ""
+
+#: ..\installer\gui.go:458
+msgid "管理者の権限は要りません。"
 msgstr ""
 
 #: ui_settings.go:478
@@ -4599,12 +4962,24 @@ msgstr ""
 msgid "設定"
 msgstr ""
 
-#: radgix_install.go:47
+#: ..\installer\gui.go:448
+msgid "設定、保存した問題、履歴、キャッシュなどをすべて消します。チェックしなければ残るので、入れ直したときにそのまま使えます。"
+msgstr ""
+
+#: ..\installer\main.go:342
+msgid "設定とデータを削除しています"
+msgstr ""
+
+#: radgix_install.go:48
 msgid "設定の「Radgix（拡張機能）を有効にする」にチェックを入れて保存し、Radgin を再起動してください。"
 msgstr ""
 
-#: radgix_install.go:45
+#: radgix_install.go:46
 msgid "設定は有効になっています。Radgin を再起動すると使えるようになります。"
+msgstr ""
+
+#: ..\installer\gui.go:447
+msgid "設定やデータも消す（完全アンインストール）"
 msgstr ""
 
 #: ui_settings.go:193
@@ -4631,8 +5006,8 @@ msgstr ""
 msgid "許可して有効にする"
 msgstr ""
 
-#: radgix_install.go:165
-msgid "説明"
+#: ..\installer\extras.go:304
+msgid "証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）"
 msgstr ""
 
 #: gen_problems.go:90
@@ -4641,6 +5016,10 @@ msgstr ""
 
 #: gen_tree.go:220
 msgid "貼り付け"
+msgstr ""
+
+#: ..\installer\main.go:163
+msgid "起動中の Radgin を確認しています"
 msgstr ""
 
 #: ui_settings.go:480
@@ -4715,7 +5094,7 @@ msgstr ""
 msgid "配列の ',' か ']' が必要です"
 msgstr ""
 
-#: radgix_install.go:173
+#: radgix_install.go:227
 msgid "配布元のチェックサムを貼ると比較します（空でも進められます）"
 msgstr ""
 
@@ -4822,7 +5201,7 @@ msgstr ""
 msgid "順に線で結ぶ"
 msgstr ""
 
-#: radgix_install.go:157
+#: radgix_install.go:173
 #, c-format
 msgid "（%.1f KB、%d ファイル）"
 msgstr ""

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"runtime"
 	"syscall"
 	"unsafe"
@@ -43,10 +44,10 @@ func shortcut(lnk, target string) error {
 		slot uintptr
 		args []uintptr
 	}{
-		{20, []uintptr{str(target)}},              // SetPath
-		{9, []uintptr{str(filepath.Dir(target))}}, // SetWorkingDirectory
-		{17, []uintptr{str(target), 0}},           // SetIconLocation
-		{7, []uintptr{str(appName + " を起動します")}},  // SetDescription
+		{20, []uintptr{str(target)}},                       // SetPath
+		{9, []uintptr{str(filepath.Dir(target))}},          // SetWorkingDirectory
+		{17, []uintptr{str(target), 0}},                    // SetIconLocation
+		{7, []uintptr{str(i18n.Tf("%s を起動します", appName))}}, // SetDescription
 	} {
 		if hr := comCall(link, c.slot, c.args...); hr != 0 {
 			return fmt.Errorf("IShellLink(%d): 0x%x", c.slot, hr)
@@ -58,7 +59,7 @@ func shortcut(lnk, target string) error {
 	}
 	defer comCall(pf, 2)
 	if hr := comCall(pf, 6, str(lnk), 1); hr != 0 { // Save
-		return fmt.Errorf("保存できません (0x%x): %s", hr, lnk)
+		return i18n.Errorf("保存できません (0x%x): %s", hr, lnk)
 	}
 	return nil
 }

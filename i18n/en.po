@@ -3018,9 +3018,6 @@ msgstr "Settings folder"
 msgid "許可して有効にする"
 msgstr "Allow and enable"
 
-msgid "説明"
-msgstr "Description"
-
 msgid "追加しました: "
 msgstr "Added: "
 
@@ -3790,3 +3787,301 @@ msgstr "Read files in the open folder"
 
 msgid "拡張機能は第三者が作ったプログラムで、Radgin の中でそのまま動きます。拡張機能の内容・動作・安全性・それによって生じた損害について、Radgin の開発者は一切の責任を負いません。信頼できる配布元のものだけを入れてください。"
 msgstr "Extensions are programs made by third parties and run as they are inside Radgin. The Radgin developers take no responsibility for the content, behavior or safety of an extension, or for any damage it causes. Install only from sources you trust."
+
+#, c-format
+msgid "%.1f MB をダウンロードします。%s を閉じると更新が始まり、終わると自動で起動し直します。"
+msgstr "Downloads %.1f MB. When you close %s the update starts, and it restarts by itself when done."
+
+#, c-format
+msgid "%s が起動中です"
+msgstr "%s is running"
+
+#, c-format
+msgid "%s が起動中です。終了してから「OK」を押してください。"
+msgstr "%s is running. Quit it, then press \"OK\"."
+
+#, c-format
+msgid "%s と、その設定・データをすべて削除しました。"
+msgstr "Deleted %s together with all its settings and data."
+
+#, c-format
+msgid "%s のアンインストール"
+msgstr "Uninstall %s"
+
+#, c-format
+msgid "%s のセットアップ"
+msgstr "%s Setup"
+
+#, c-format
+msgid "%s のメンテナンス"
+msgstr "%s Maintenance"
+
+#, c-format
+msgid "%s の更新"
+msgstr "Update %s"
+
+#, c-format
+msgid "%s はこのパソコンに入っています。何をしますか。"
+msgstr "%s is installed on this computer. What would you like to do?"
+
+#, c-format
+msgid "%s をアンインストールしました。"
+msgstr "Uninstalled %s."
+
+#, c-format
+msgid "%s を起動します"
+msgstr "Launches %s"
+
+#, c-format
+msgid "%s を起動する"
+msgstr "Launch %s"
+
+#, c-format
+msgid "%s を閉じると更新が始まります。終わると自動で起動し直します。"
+msgstr "When you close %s the update starts, and it restarts by itself when done."
+
+#, c-format
+msgid "%s セットアップ"
+msgstr "%s Setup"
+
+#, c-format
+msgid "GitHub から %s が返りました"
+msgstr "GitHub returned %s"
+
+msgid "GitHub に新しい版があるか調べて、あればダウンロードして入れ替えます。"
+msgstr "Checks GitHub for a new version and, if there is one, downloads and replaces it."
+
+msgid "Windows 11 の右クリックメニューに登録しています"
+msgstr "Registering in the Windows 11 context menu"
+
+msgid "Windows の設定が開くので、コードの種類ごとに Radgin を選んでください。"
+msgstr "Windows settings will open; choose Radgin for each kind of code file."
+
+msgid "「このアプリで開く」と「既定のアプリ」に Radgin を出します。Windows の決まりで、既定にするのは最後に設定の画面で選びます（終わったあとに開けます）。"
+msgstr "Shows Radgin in \"Open with\" and \"Default apps\". By Windows rules, making it the default is done last in Settings (you can open it after this finishes)."
+
+msgid "「インストールされているアプリ」に登録しています"
+msgstr "Registering in \"Installed apps\""
+
+#, c-format
+msgid "「インストールされているアプリ」への登録: %w"
+msgstr "Registration in \"Installed apps\": %w"
+
+msgid "あとで"
+msgstr "Later"
+
+msgid "うまくいきませんでした"
+msgstr "It did not work"
+
+#, c-format
+msgid "お使いの %s は最新の版です（%s）。"
+msgstr "Your %s is up to date (%s)."
+
+msgid "お待ちください…"
+msgstr "Please wait…"
+
+#, c-format
+msgid "このセットアップの版に入れ替えます（入っている版は %s）。選んだ項目は次の画面で変えられます。"
+msgstr "Replaces it with the version of this setup (installed: %s). You can change the chosen items on the next screen."
+
+#, c-format
+msgid "このパソコンから %s を取り除きます"
+msgstr "Removes %s from this computer"
+
+msgid "この版にする"
+msgstr "Use this version"
+
+#, c-format
+msgid "この版（%s）にする"
+msgstr "Use this version (%s)"
+
+msgid "アプリ、ショートカット、右クリックメニュー、「インストールされているアプリ」への登録を削除します。"
+msgstr "Deletes the app, shortcuts, context menu entries and the \"Installed apps\" registration."
+
+msgid "アプリ、ショートカット、右クリックメニュー、ファイルの種類の登録を取り除きます。設定を残すか消すかは次の画面で選びます。"
+msgstr "Removes the app, shortcuts, context menu entries and file type registration. You choose on the next screen whether to keep or delete the settings."
+
+msgid "アプリを削除しています"
+msgstr "Deleting the app"
+
+msgid "アンインストール"
+msgstr "Uninstall"
+
+msgid "アンインストールしています…"
+msgstr "Uninstalling…"
+
+msgid "インストールしています…"
+msgstr "Installing…"
+
+msgid "インストールしました"
+msgstr "Installed"
+
+#, c-format
+msgid "インストール先: %s"
+msgstr "Install location: %s"
+
+#, c-format
+msgid "インストール先の %s から起動できます。"
+msgstr "You can launch it from %s in the install location."
+
+msgid "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます。Windows 11 の最初のメニューに出すため、初めてのときだけ管理者の確認（Radgin の証明書を信頼する）が出ます。"
+msgstr "Appears when you right-click a file or folder in Explorer. To show it in the first menu of Windows 11, an administrator confirmation (trusting the Radgin certificate) appears the first time only."
+
+msgid "エクスプローラーでファイルやフォルダーを右クリックしたときに出ます（Windows 11 では「その他のオプションを確認」の中）。"
+msgstr "Appears when you right-click a file or folder in Explorer (in \"Show more options\" on Windows 11)."
+
+msgid "コードのファイルを Radgin で開けるようにする"
+msgstr "Make code files open in Radgin"
+
+msgid "ショートカットと右クリックメニューを削除しています"
+msgstr "Deleting shortcuts and context menu entries"
+
+msgid "ショートカットを作っています"
+msgstr "Creating shortcuts"
+
+msgid "スタートメニューに追加する"
+msgstr "Add to the Start menu"
+
+#, c-format
+msgid "スタートメニューの「%s」から起動できます。"
+msgstr "You can launch it from \"%s\" in the Start menu."
+
+#, c-format
+msgid "スタートメニューのショートカット: %w"
+msgstr "Start menu shortcut: %w"
+
+msgid "ダウンロードが途中で切れました"
+msgstr "The download was cut off"
+
+msgid "ダウンロードしています…"
+msgstr "Downloading…"
+
+msgid "ダウンロードしました"
+msgstr "Downloaded"
+
+#, c-format
+msgid "ダウンロードに失敗しました: %s"
+msgstr "Download failed: %s"
+
+msgid "デスクトップにショートカットを作る"
+msgstr "Create a desktop shortcut"
+
+#, c-format
+msgid "デスクトップのショートカット: %w"
+msgstr "Desktop shortcut: %w"
+
+#, c-format
+msgid "バージョン %s  ·  AtCoder 向けの軽いコードエディター"
+msgstr "Version %s  ·  A light code editor for AtCoder"
+
+#, c-format
+msgid "パッケージを登録できませんでした: %s"
+msgstr "Could not register the package: %s"
+
+#, c-format
+msgid "ファイルの種類: %w"
+msgstr "File types: %w"
+
+msgid "ファイルの種類を設定しています"
+msgstr "Setting up file types"
+
+msgid "ファイルをコピーしています"
+msgstr "Copying files"
+
+#, c-format
+msgid "今の版 %s"
+msgstr "Current version %s"
+
+#, c-format
+msgid "今の版（%s）を入れ直します。壊れたとき、ショートカットや右クリックメニューを直したいときに。"
+msgstr "Reinstalls the current version (%s). Use it when something is broken, or to fix shortcuts or the context menu."
+
+msgid "使用中で消せなかったもの（再起動のあとで手で消してください）:\n"
+msgstr "Could not delete because in use (delete by hand after a restart):\n"
+
+#, c-format
+msgid "保存できません (0x%x): %s"
+msgstr "Cannot save (0x%x): %s"
+
+msgid "修復"
+msgstr "Repair"
+
+msgid "修復しました"
+msgstr "Repaired"
+
+#, c-format
+msgid "入っている版 %s  ·  このセットアップの版 %s"
+msgstr "Installed version %s  ·  Version of this setup %s"
+
+msgid "公開されているリリースがまだありません。"
+msgstr "There is no published release yet."
+
+#, c-format
+msgid "右クリックメニュー: %w"
+msgstr "Context menu: %w"
+
+msgid "右クリックメニューに「Radgin で開く」を追加する"
+msgstr "Add \"Open with Radgin\" to the context menu"
+
+#, c-format
+msgid "右クリックメニューの最初の一覧には出せませんでした（「その他のオプションを確認」の中には出ます）: %v"
+msgstr "Could not add it to the first context menu (it will appear in \"Show more options\"): %v"
+
+msgid "右クリックメニューを外しています"
+msgstr "Removing context menu entries"
+
+msgid "右クリックメニューを設定しています"
+msgstr "Setting up the context menu"
+
+#, c-format
+msgid "失敗しました:\n%v"
+msgstr "Failed:\n%v"
+
+msgid "完了"
+msgstr "Done"
+
+msgid "完了しました"
+msgstr "Finished"
+
+#, c-format
+msgid "新しい版 %s があります"
+msgstr "A new version %s is available"
+
+msgid "既定のアプリの設定を開く"
+msgstr "Open the default apps settings"
+
+msgid "更新する"
+msgstr "Update"
+
+msgid "更新はありません"
+msgstr "No updates"
+
+#, c-format
+msgid "更新を確認できません（ネットにつながっていますか？）: %w"
+msgstr "Cannot check for updates (are you online?): %w"
+
+msgid "準備しています"
+msgstr "Preparing"
+
+#, c-format
+msgid "版 %s にしました"
+msgstr "Updated to version %s"
+
+msgid "管理者の権限は要りません。"
+msgstr "No administrator rights are needed."
+
+msgid "設定、保存した問題、履歴、キャッシュなどをすべて消します。チェックしなければ残るので、入れ直したときにそのまま使えます。"
+msgstr "Deletes all settings, saved problems, history, caches and so on. If you leave this unticked they stay, so they are there when you reinstall."
+
+msgid "設定とデータを削除しています"
+msgstr "Deleting settings and data"
+
+msgid "設定やデータも消す（完全アンインストール）"
+msgstr "Also delete settings and data (complete uninstall)"
+
+msgid "証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）"
+msgstr "Could not trust the certificate (the administrator confirmation may have been cancelled)"
+
+msgid "起動中の Radgin を確認しています"
+msgstr "Checking for a running Radgin"
+

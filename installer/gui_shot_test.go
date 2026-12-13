@@ -8,6 +8,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"radgin/i18n"
 	"testing"
 	"time"
 
@@ -25,6 +26,10 @@ func TestShotUpdater(t *testing.T) {
 	dir := os.Getenv("RADGIN_SHOT")
 	if dir == "" {
 		t.Skip("RADGIN_SHOT is not set")
+	}
+	if l := os.Getenv("RADGIN_SHOT_LANG"); l != "" {
+		i18n.Set(l)
+		defer i18n.Set("ja")
 	}
 	f := theme.LoadFonts("", "")
 	size := image.Pt(780, 495) // 520×330 dp at 1.5

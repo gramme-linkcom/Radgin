@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image"
 	"image/color"
 	"radgin/i18n"
 	"strings"
@@ -114,12 +115,9 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 			})
 		})
 	}
-	sep := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-		return layout.Inset{Top: 12, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
-	})
 	kv := func(k, v string) layout.FlexChild {
 		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Bottom: 7}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						d := theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg2, k)
@@ -149,48 +147,65 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 			if d.old != "" {
 				title = fmt.Sprintf(tr("拡張パックの更新（%s → %s）"), d.old, m.Version)
 			}
-			rows := []layout.FlexChild{
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 14, theme.Fg, title)
-				}),
-				vspace(8),
+			// a rounded panel; the warning one is tinted
+			card := func(fill, edge color.NRGBA, w layout.Widget) layout.FlexChild {
+				return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					gtx.Constraints.Min.X = gtx.Constraints.Max.X
+					rec := op.Record(gtx.Ops)
+					dims := layout.UniformInset(10).Layout(gtx, w)
+					call := rec.Stop()
+					r := image.Rectangle{Max: dims.Size}
+					theme.FillRound(gtx, r, gtx.Dp(6), fill)
+					theme.StrokeRound(gtx, r, gtx.Dp(6), 1, edge)
+					call.Add(gtx.Ops)
+					return dims
+				})
+			}
+			col := func(ch ...layout.FlexChild) layout.Widget {
+				return func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Vertical}.Layout(gtx, ch...)
+				}
+			}
+			plain := color.NRGBA{R: 0x1d, G: 0x1e, B: 0x23, A: 0xff}
+			warnFill := color.NRGBA{R: 0xdc, G: 0x6b, B: 0x4f, A: 0x1c}
+			warnEdge := color.NRGBA{R: 0xdc, G: 0x6b, B: 0x4f, A: 0x70}
+			details := []layout.FlexChild{
 				kv(tr("ファイル名"), d.info.File+fmt.Sprintf(tr("（%.1f KB、%d ファイル）"), float64(d.info.Size)/1024, d.info.Files)),
-				kv(tr("名前"), m.Name+"  "+m.Version),
 				kv("id", m.ID),
 			}
 			if m.Publisher != "" {
-				rows = append(rows, kv(tr("発行元"), m.Publisher))
+				details = append(details, kv(tr("発行元"), m.Publisher))
+			}
+			rows := []layout.FlexChild{
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, title)
+				}),
+				vspace(8),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 20, theme.Fg, m.Name)
+						}),
+						hspace(10),
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, theme.Fg3, m.Version)
+						}),
+					)
+				}),
 			}
 			if m.Description != "" {
-				rows = append(rows, kv(tr("説明"), m.Description))
+				rows = append(rows, vspace(4), layout.Rigid(label(13, theme.Fg2, m.Description)))
 			}
-			rows = append(rows,
-				sep,
-				sect(tr("チェックサム（SHA-256）")),
-				layout.Rigid(mono(d.info.SHA256)),
-				vspace(6),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: tr("配布元のチェックサムを貼ると比較します（空でも進められます）")})
-				}),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					switch {
-					case typed == "":
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, tr("未入力（比較しません）"))
-					case match:
-						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.AC, tr("一致しました"))
-					}
-					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.WA, tr("一致しません。別のファイルか、改ざんされた可能性があります"))
-				}),
-				sep,
-				sect(tr("この拡張機能が求める権限")),
-			)
+			rows = append(rows, vspace(10), card(plain, theme.Line, col(details...)))
+			// permissions
+			perm := []layout.FlexChild{sect(tr("この拡張機能が求める権限"))}
 			if len(m.Permissions) == 0 {
-				rows = append(rows, layout.Rigid(label(13, theme.Fg, tr("なし（コマンドの登録とイベントの受け取りだけ）"))))
+				perm = append(perm, layout.Rigid(label(13, theme.Fg, tr("なし（コマンドの登録とイベントの受け取りだけ）"))))
 			}
 			for _, p := range m.Permissions {
 				p := p
-				rows = append(rows, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return layout.Inset{Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				perm = append(perm, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 						return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
 							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 								d := theme.Label(gtx, u.f.Shaper, u.f.Mono, 12.5, theme.Amber, p)
@@ -202,20 +217,43 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 					})
 				}))
 			}
-			rows = append(rows,
-				sep,
-				layout.Rigid(label(12.5, theme.WA, tr(rgxDisclaimer))),
-				vspace(12),
+			rows = append(rows, vspace(8), card(plain, theme.Line, col(perm...)))
+			// checksum
+			sum := []layout.FlexChild{
+				sect(tr("チェックサム（SHA-256）")),
+				layout.Rigid(mono(d.info.SHA256)),
+				vspace(8),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: tr("配布元のチェックサムを貼ると比較します（空でも進められます）")})
+				}),
+				vspace(6),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					switch {
+					case typed == "":
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("未入力（比較しません）"))
+					case match:
+						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.AC, tr("一致しました"))
+					}
+					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.WA, tr("一致しません。別のファイルか、改ざんされた可能性があります"))
+				}),
+			}
+			rows = append(rows, vspace(8), card(plain, theme.Line, col(sum...)))
+			// the warning and the tick box together
+			rows = append(rows, vspace(14), card(warnFill, warnEdge, col(
+				layout.Rigid(label(12.5, theme.Fg, tr(rgxDisclaimer))),
+				vspace(10),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return u.checkbox(gtx, &d.agree, tr("上記を理解し、自分の責任でインストールします"))
 				}),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					if d.err == "" {
-						return layout.Dimensions{}
-					}
+			)))
+			rows = append(rows, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				if d.err == "" {
+					return layout.Dimensions{}
+				}
+				return layout.Inset{Top: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.WA, d.err)
-				}),
-			)
+				})
+			}))
 			footer := func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,

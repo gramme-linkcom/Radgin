@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"radgin/i18n"
 	"strconv"
 	"strings"
 	"syscall"
@@ -36,7 +37,7 @@ func contextMenu(exe string) error {
 		if err != nil {
 			return err
 		}
-		k.SetStringValue("", "Radgin で開く")
+		k.SetStringValue("", i18n.T("Radgin で開く"))
 		k.SetStringValue("Icon", `"`+exe+`",0`)
 		k.Close()
 		c, _, err := registry.CreateKey(registry.CURRENT_USER, m.key+`\command`, registry.SET_VALUE)
@@ -91,14 +92,14 @@ func latestRelease() (*relInfo, error) {
 	req.Header.Set("User-Agent", "Radgin-updater")
 	resp, err := cl.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("更新を確認できません（ネットにつながっていますか？）: %w", err)
+		return nil, i18n.Errorf("更新を確認できません（ネットにつながっていますか？）: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == 404 {
 		return nil, nil
 	}
 	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("GitHub から %s が返りました", resp.Status)
+		return nil, i18n.Errorf("GitHub から %s が返りました", resp.Status)
 	}
 	var r release
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
@@ -123,7 +124,7 @@ func download(url string, size int64, progress func(int64)) (string, error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return "", fmt.Errorf("ダウンロードに失敗しました: %s", res.Status)
+		return "", i18n.Errorf("ダウンロードに失敗しました: %s", res.Status)
 	}
 	tmp := filepath.Join(os.TempDir(), fmt.Sprintf("radgin-update-%d.exe", os.Getpid()))
 	f, err := os.Create(tmp)
@@ -154,7 +155,7 @@ func download(url string, size int64, progress func(int64)) (string, error) {
 	}
 	f.Close()
 	if err == nil && size > 0 && n != size {
-		err = fmt.Errorf("ダウンロードが途中で切れました")
+		err = i18n.Errorf("ダウンロードが途中で切れました")
 	}
 	if err != nil {
 		os.Remove(tmp)
@@ -191,9 +192,9 @@ func doUpdate() error {
 	case err != nil:
 		u.err = err
 	case info == nil:
-		u.note = "公開されているリリースがまだありません。"
+		u.note = i18n.T("公開されているリリースがまだありません。")
 	case !has:
-		u.note = "お使いの " + appName + " は最新の版です（" + version + "）。"
+		u.note = i18n.Tf("お使いの %s は最新の版です（%s）。", appName, version)
 	default:
 		u.tag, u.url, u.size = info.tag, info.url, info.size
 	}
@@ -300,12 +301,12 @@ func installModernMenu(dir string) error {
 	if out != "yes" {
 		if _, err := psRun(`$p=Start-Process certutil -ArgumentList '-addstore','TrustedPeople',` + psq(`"`+cer+`"`) +
 			` -Verb RunAs -Wait -WindowStyle Hidden -PassThru; exit $p.ExitCode`); err != nil {
-			return fmt.Errorf("証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）")
+			return i18n.Errorf("証明書を信頼できませんでした（管理者の確認が取り消されたかもしれません）")
 		}
 	}
 	if out, err := psRun(`Add-AppxPackage -Path ` + psq(msix) + ` -ExternalLocation ` + psq(dir) +
 		` -ForceUpdateFromAnyVersion`); err != nil {
-		return fmt.Errorf("パッケージを登録できませんでした: %s", out)
+		return i18n.Errorf("パッケージを登録できませんでした: %s", out)
 	}
 	return nil
 }
