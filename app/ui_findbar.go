@@ -83,6 +83,9 @@ func (u *UI) editorAreaInner(gtx layout.Context) layout.Dimensions {
 		return u.pdfView(gtx, t)
 	}
 	if t := u.curTab(); t != nil && t.diff != nil {
+		if t.rgxTab {
+			return u.rgxTabView(gtx)
+		}
 		return u.diffTabView(gtx, t)
 	}
 	if t := u.curTab(); t != nil && t.nb != nil {

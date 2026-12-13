@@ -34,7 +34,8 @@ type rgxState struct {
 	bNew   widget.Clickable
 	bSafe  widget.Clickable
 	ui     map[string]*rgxWidgets // per extension (and per part of its panel)
-	items  []radgix.Installed     // what is on disk (read again when dirty)
+	tab    *rgxTabUI
+	items  []radgix.Installed // what is on disk (read again when dirty)
 	dirty  bool
 }
 

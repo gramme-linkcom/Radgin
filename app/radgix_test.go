@@ -160,3 +160,36 @@ func TestRadgixShots(t *testing.T) {
 	u.rgx.sel = "hello"
 	shot(t, "radgix_panel", image.Pt(340, 600), func(g layout.Context) { u.rgxPanel(g) })
 }
+
+// The extensions tab opens once, is not kept between runs, and draws.
+func TestRadgixTab(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("RADGIX_DIR", filepath.Join(dir, "ext"))
+	u := memUI()
+	u.cfg = core.Settings{FontSize: 15, Radgix: true}
+	u.initRadgix()
+	u.rgxDrop([]string{rgxTestPack(t, dir)})
+	u.rgxDlg.agree.Value = true
+	u.rgxDlg.bOK.Click()
+	rgxFrame(u, func(g layout.Context) { u.rgxDialogView(g) })
+	u.openRgxTab("hello")
+	u.openRgxTab("hello")
+	n := 0
+	for _, tb := range u.gen.tabs {
+		if tb.rgxTab {
+			n++
+			if tb.dirty() || tb.name() != "拡張機能" {
+				t.Errorf("tab: dirty %v name %q", tb.dirty(), tb.name())
+			}
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d extension tabs", n)
+	}
+	if s, _ := u.genSnapshot(true); len(s.Tabs) != 0 {
+		t.Errorf("the tab was kept: %+v", s.Tabs)
+	}
+	shot(t, "radgix_tab", image.Pt(900, 600), func(g layout.Context) { u.rgxTabView(g) })
+	u.rgx.sel = ""
+	rgxFrame(u, func(g layout.Context) { u.rgxTabView(g) })
+}

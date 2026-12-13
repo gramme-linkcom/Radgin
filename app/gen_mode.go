@@ -57,6 +57,7 @@ type genTab struct {
 	lsp       tabLSP   // its language server (gen_lsp.go)
 	diff      *diffTab // a comparison (gen_diffview.go)
 	diffTitle string
+	rgxTab    bool      // the extensions tab (radgix_tab.go); it is a diff tab underneath, so every "not an editor" check already holds
 	typ       *typstTab // the Typst preview (gen_typst.go)
 }
 

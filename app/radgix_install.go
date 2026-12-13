@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"gioui.org/layout"
+	"gioui.org/op"
 	"gioui.org/unit"
 	"gioui.org/widget"
 
@@ -33,6 +34,7 @@ type rgxDialog struct {
 	agree    widget.Bool
 	bOK, bNo widget.Clickable
 	err      string
+	scroll   widget.List
 }
 
 // rgxOffer starts the install of the pack at path ("" with Radgix off only
@@ -106,16 +108,26 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 			return theme.WrapLabel(gtx, u.f.Shaper, u.f.Mono, 11.5, theme.Fg, s)
 		}
 	}
+	sect := func(t string) layout.FlexChild {
+		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Top: 4, Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12.5, theme.Fg2, t)
+			})
+		})
+	}
+	sep := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+		return layout.Inset{Top: 8, Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
+	})
 	kv := func(k, v string) layout.FlexChild {
 		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Bottom: 3}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Bottom: 5}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{}.Layout(gtx,
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						d := theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, k)
+						d := theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg2, k)
 						d.Size.X = max(d.Size.X+gtx.Dp(8), gtx.Dp(84))
 						return d
 					}),
-					layout.Flexed(1, label(12.5, theme.Fg, v)),
+					layout.Flexed(1, label(13, theme.Fg, v)),
 				)
 			})
 		})
@@ -142,7 +154,7 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 14, theme.Fg, title)
 				}),
-				vspace(12),
+				vspace(8),
 				kv("ファイル名", d.info.File+fmt.Sprintf("（%.1f KB、%d ファイル）", float64(d.info.Size)/1024, d.info.Files)),
 				kv("名前", m.Name+"  "+m.Version),
 				kv("id", m.ID),
@@ -154,36 +166,47 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 				rows = append(rows, kv("説明", m.Description))
 			}
 			rows = append(rows,
-				vspace(8),
-				layout.Rigid(label(12, theme.Fg3, "SHA-256（このファイルのチェックサム）")),
+				sep,
+				sect("チェックサム（SHA-256）"),
 				layout.Rigid(mono(d.info.SHA256)),
-				vspace(8),
-				layout.Rigid(label(12, theme.Fg3, "配布元が公開しているチェックサムを貼り付けると、比較します（空でも進められます）")),
+				vspace(6),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: "sha256:…"})
+					return u.field(gtx, &d.sum, fieldOpt{mono: true, size: 11.5, hint: "配布元のチェックサムを貼ると比較します（空でも進められます）"})
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					switch {
 					case typed == "":
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, "未入力（比較しません）")
+						return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, "未入力（比較しません）")
 					case match:
 						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.AC, "一致しました")
 					}
 					return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.WA, "一致しません。別のファイルか、改ざんされた可能性があります")
 				}),
-				vspace(10),
-				layout.Rigid(label(12, theme.Fg3, "この拡張機能が求める権限")),
+				sep,
+				sect("この拡張機能が求める権限"),
 			)
 			if len(m.Permissions) == 0 {
-				rows = append(rows, layout.Rigid(label(12.5, theme.Fg, "なし（コマンドの登録とイベントの受け取りだけ）")))
+				rows = append(rows, layout.Rigid(label(13, theme.Fg, "なし（コマンドの登録とイベントの受け取りだけ）")))
 			}
 			for _, p := range m.Permissions {
-				rows = append(rows, layout.Rigid(label(12.5, theme.Amber, "・"+p+"　"+radgix.Permissions[p])))
+				p := p
+				rows = append(rows, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+								d := theme.Label(gtx, u.f.Shaper, u.f.Mono, 12.5, theme.Amber, p)
+								d.Size.X = max(d.Size.X+gtx.Dp(12), gtx.Dp(110))
+								return d
+							}),
+							layout.Flexed(1, label(13, theme.Fg, radgix.Permissions[p])),
+						)
+					})
+				}))
 			}
 			rows = append(rows,
-				vspace(10),
-				layout.Rigid(label(12, theme.WA, rgxDisclaimer)),
-				vspace(8),
+				sep,
+				layout.Rigid(label(12.5, theme.WA, rgxDisclaimer)),
+				vspace(12),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return u.checkbox(gtx, &d.agree, "上記を理解し、自分の責任でインストールします")
 				}),
@@ -193,8 +216,9 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 					}
 					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.WA, d.err)
 				}),
-				vspace(14),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			)
+			footer := func(gtx layout.Context) layout.Dimensions {
+				return layout.Inset{Top: 14}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Spacing: layout.SpaceStart}.Layout(gtx,
 						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 							return u.button(gtx, &d.bNo, btnOpt{text: "キャンセル"})
@@ -204,9 +228,29 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 							return u.button(gtx, &d.bOK, btnOpt{kind: bkSolid, text: "インストール", minW: 96, off: !canInstall})
 						}),
 					)
+				})
+			}
+			body := func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...)
+			}
+			// measure: when it does not fit the window, the body scrolls and
+			// the buttons stay at the bottom
+			tall := gtx
+			tall.Constraints.Max.Y = 1 << 20
+			m1 := op.Record(gtx.Ops)
+			bh := body(tall).Size.Y
+			fh := footer(tall).Size.Y
+			m1.Stop()
+			if bh+fh <= gtx.Constraints.Max.Y {
+				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+					layout.Rigid(body), layout.Rigid(footer))
+			}
+			d.scroll.Axis = layout.Vertical
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+					return d.scroll.Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions { return body(gtx) })
 				}),
-			)
-			return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...)
+				layout.Rigid(footer))
 		})
 	})
 }

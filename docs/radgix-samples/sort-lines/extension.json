@@ -1,0 +1,10 @@
+{
+  "id": "sort-lines",
+  "name": "Sort Lines",
+  "version": "1.0.0",
+  "publisher": "Radgin sample",
+  "description": "選択した行を並べ替えます（編集の権限を使うサンプル。元に戻す操作で戻せます）",
+  "api": 1,
+  "main": "main.js",
+  "permissions": ["ui", "editor.read", "editor.write"]
+}

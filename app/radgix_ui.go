@@ -8,6 +8,7 @@ import (
 
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
+	"gioui.org/op"
 	"gioui.org/unit"
 	"gioui.org/widget"
 
@@ -90,17 +91,19 @@ func (u *UI) rgxPanel(gtx layout.Context) {
 	for _, it := range r.items {
 		it := it
 		items = append(items, func(gtx layout.Context) layout.Dimensions { return u.rgxRow(gtx, it) })
-		if r.sel == it.Manifest.ID {
-			items = append(items, func(gtx layout.Context) layout.Dimensions { return u.rgxDetails(gtx, it) })
-		}
 		if e := r.host.Ext(it.Manifest.ID); e != nil && e.PanelTitle() != "" {
 			e := e
-			items = append(items, func(gtx layout.Context) layout.Dimensions { return u.rgxExtPanel(gtx, e, &evs) })
+			items = append(items, func(gtx layout.Context) layout.Dimensions {
+				return layout.Inset{Top: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return u.rgxExtPanel(gtx, e, &evs) })
+			})
 		}
+		items = append(items, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Top: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
+		})
 	}
 	gtx.Constraints.Min = gtx.Constraints.Max
 	r.list.Layout(gtx, len(items), func(gtx layout.Context, i int) layout.Dimensions {
-		return layout.Inset{Left: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Right: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Top: 8}.Layout(gtx, items[i])
+		return layout.Inset{Left: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Right: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Top: 10}.Layout(gtx, items[i])
 	})
 	for _, ev := range evs { // after drawing: a script may change what was drawn
 		ev.ext.PanelEvent(ev.id, ev.value)
@@ -119,86 +122,83 @@ func (u *UI) rgxText(s string, sz float32, c color.NRGBA) layout.Widget {
 	}
 }
 
-// rgxRow is one installed extension: name, state and the buttons.
+// rgxRow is one line of the list in the side bar: name, version, state.
+// A click opens the extensions tab on it.
 func (u *UI) rgxRow(gtx layout.Context, it radgix.Installed) layout.Dimensions {
 	r := u.rgx
 	id := it.Manifest.ID
-	head, toggle, del := u.rgxW(id+"/head"), u.rgxW(id+"/toggle"), u.rgxW(id+"/del")
+	head := u.rgxW(id + "/head")
 	if head.click.Clicked(gtx) {
-		if r.sel == id {
-			r.sel = ""
-		} else {
-			r.sel = id
-		}
+		u.openRgxTab(id)
 	}
-	if toggle.click.Clicked(gtx) {
-		u.rgxToggle(it)
-	}
-	if del.click.Clicked(gtx) {
-		u.askConfirm("拡張機能「"+it.Manifest.Name+"」を削除しますか？（フォルダーごと消えます）", func() {
-			r.store.Remove(id)
-			if r.sel == id {
-				r.sel = ""
-			}
-			r.dirty = true
-			u.rgxReload()
-			u.status("拡張機能「"+it.Manifest.Name+"」を削除しました", msgNormal)
-		})
-	}
-	state, sc := "無効", theme.Fg3
+	state, sc := u.rgxState(it)
+	return head.click.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		pointer.CursorPointer.Add(gtx.Ops)
+		return layout.Stack{}.Layout(gtx,
+			layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+				if head.click.Hovered() || r.sel == id {
+					theme.Fill(gtx, image.Rectangle{Max: gtx.Constraints.Min}, theme.Bg3)
+				}
+				return layout.Dimensions{Size: gtx.Constraints.Min}
+			}),
+			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+				return layout.UniformInset(6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+								layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+									return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 13, theme.Fg, it.Manifest.Name)
+								}),
+								hspace(6),
+								layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+									return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, it.Manifest.Version)
+								}),
+								layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+									return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+										return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, sc, state)
+									})
+								}),
+							)
+						}),
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							if it.Manifest.Description == "" {
+								return layout.Dimensions{}
+							}
+							return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, it.Manifest.Description)
+						}),
+					)
+				})
+			}),
+		)
+	})
+}
+
+// rgxState is the word and colour for an extension's state.
+func (u *UI) rgxState(it radgix.Installed) (string, color.NRGBA) {
 	switch {
 	case it.Err != "":
-		state, sc = "エラー", theme.WA
+		return "エラー", theme.WA
 	case it.State.Enabled:
-		state, sc = "有効", theme.AC
-		if e := r.host.Ext(id); e != nil && e.Err != "" {
-			state, sc = "停止中", theme.WA
+		if e := u.rgx.host.Ext(it.Manifest.ID); e != nil && e.Err != "" {
+			return "停止中", theme.WA
 		}
+		return "有効", theme.AC
 	}
-	toggleText := "有効にする"
-	if it.State.Enabled {
-		toggleText = "無効にする"
-	}
-	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return head.click.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				pointer.CursorPointer.Add(gtx.Ops)
-				return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
-					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 13, theme.Fg, it.Manifest.Name)
-					}),
-					hspace(6),
-					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, it.Manifest.Version)
-					}),
-					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-						return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-							return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, sc, state)
-						})
-					}),
-				)
-			})
-		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			if it.Manifest.Description == "" {
-				return layout.Dimensions{}
-			}
-			return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg3, it.Manifest.Description)
-		}),
-		vspace(4),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{}.Layout(gtx,
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &toggle.click, btnOpt{text: toggleText, h: 24, textSz: 11.5, off: it.Err != ""})
-				}),
-				hspace(6),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return u.button(gtx, &del.click, btnOpt{text: "削除", h: 24, textSz: 11.5})
-				}),
-			)
-		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) }),
-	)
+	return "無効", theme.Fg3
+}
+
+// rgxDelete asks, then removes an extension.
+func (u *UI) rgxDelete(it radgix.Installed) {
+	r, id := u.rgx, it.Manifest.ID
+	u.askConfirm("拡張機能「"+it.Manifest.Name+"」を削除しますか？（フォルダーごと消えます）", func() {
+		r.store.Remove(id)
+		if r.sel == id {
+			r.sel = ""
+		}
+		r.dirty = true
+		u.rgxReload()
+		u.status("拡張機能「"+it.Manifest.Name+"」を削除しました", msgNormal)
+	})
 }
 
 // rgxToggle turns an extension on or off. Turning on asks first when the
@@ -242,7 +242,9 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 	var rows []layout.FlexChild
 	line := func(k, v string) {
 		rows = append(rows, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, k+": "+v)
+			return layout.Inset{Bottom: 2}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, k+": "+v)
+			})
 		}))
 	}
 	line("id", m.ID)
@@ -252,12 +254,12 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 	line("API", strconv.Itoa(m.API))
 	line("場所", it.Dir)
 	if it.State.Sum != "" {
-		line("SHA-256", it.State.Sum)
+		line("SHA-256（先頭）", it.State.Sum[:min(16, len(it.State.Sum))]+"…")
 	}
 	if it.Err != "" {
 		rows = append(rows, layout.Rigid(u.rgxText("エラー: "+it.Err, 12, theme.WA)))
 	}
-	rows = append(rows, vspace(4), layout.Rigid(u.rgxText("権限（外すと、その API は使えなくなります）", 11.5, theme.Fg3)))
+	rows = append(rows, vspace(6), layout.Rigid(u.rgxText("権限（外すと、その API は使えなくなります）", 11.5, theme.Fg3)), vspace(2))
 	if len(m.Permissions) == 0 {
 		rows = append(rows, layout.Rigid(u.rgxText("なし", 12, theme.Fg2)))
 	}
@@ -287,7 +289,14 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 			w.bool.Value = granted
 		}
 		rows = append(rows, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return u.checkbox(gtx, &w.bool, p+"　"+radgix.Permissions[p])
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.checkbox(gtx, &w.bool, p) }),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Left: 26, Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, radgix.Permissions[p])
+					})
+				}),
+			)
 		}))
 	}
 	if e := r.host.Ext(m.ID); e != nil {
@@ -316,6 +325,19 @@ func (u *UI) rgxDetails(gtx layout.Context, it radgix.Installed) layout.Dimensio
 // rgxExtPanel draws the panel an extension asked for.
 func (u *UI) rgxExtPanel(gtx layout.Context, e *radgix.Ext, evs *[]rgxEvt) layout.Dimensions {
 	node, perr := e.PanelNode()
+	rec := op.Record(gtx.Ops)
+	d := layout.UniformInset(10).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return u.rgxExtPanelBody(gtx, e, node, perr, evs)
+	})
+	call := rec.Stop()
+	r := image.Rectangle{Max: d.Size}
+	theme.FillRound(gtx, r, gtx.Dp(6), theme.Bg2)
+	theme.StrokeRound(gtx, r, gtx.Dp(6), 1, theme.Line2)
+	call.Add(gtx.Ops)
+	return d
+}
+
+func (u *UI) rgxExtPanelBody(gtx layout.Context, e *radgix.Ext, node *radgix.Node, perr string, evs *[]rgxEvt) layout.Dimensions {
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.UIBold, 12, theme.Amber, "▸ "+e.PanelTitle())
@@ -330,7 +352,6 @@ func (u *UI) rgxExtPanel(gtx layout.Context, e *radgix.Ext, evs *[]rgxEvt) layou
 			}
 			return u.rgxNode(gtx, e, *node, e.Manifest.ID+"/n", evs)
 		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) }),
 	)
 }
 
