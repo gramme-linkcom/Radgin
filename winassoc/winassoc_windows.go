@@ -37,6 +37,7 @@ var Exts = []string{
 	".md", ".markdown", ".txt", ".log", ".csv", ".tsv", ".ini", ".cfg",
 	".sh", ".bash", ".ps1", ".bat", ".cmd", ".sql", ".lua", ".rb", ".php", ".swift",
 	".gradle", ".csproj", ".sln", ".slnx", ".props", ".targets",
+	".properties", ".jsonl", ".gd", ".xnfd",
 }
 
 // Register makes Radgin a choice for Exts; exe is the program the files

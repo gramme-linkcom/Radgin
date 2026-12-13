@@ -69,3 +69,20 @@ func TestRegisterAndRemove(t *testing.T) {
 		t.Error("the application key stays")
 	}
 }
+
+// TestExtsHaveNoDuplicates keeps the list clean and holds the types that
+// were added on request.
+func TestExtsHaveNoDuplicates(t *testing.T) {
+	seen := map[string]bool{}
+	for _, e := range Exts {
+		if seen[e] {
+			t.Errorf("%s is listed twice", e)
+		}
+		seen[e] = true
+	}
+	for _, e := range []string{".py", ".js", ".ts", ".css", ".yml", ".properties", ".jsonl", ".gd", ".xnfd"} {
+		if !seen[e] {
+			t.Errorf("%s is not offered", e)
+		}
+	}
+}
