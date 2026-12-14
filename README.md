@@ -113,6 +113,10 @@ go test ./...    # テスト（NET=1 を付けると AtCoder からの取得も�
 
 ファイル単位の説明は [docs/development.md](docs/development.md) にあります。
 
+## ライセンス
+
+Radgin は [MIT ライセンス](LICENSE) です。同梱している外部のコード（`third_party/` など）は、それぞれのライセンスに従います。
+
 ## 謝辞
 
 - ファイルアイコンは、VS Code 標準の Seti アイコン（MIT ライセンス、(c) 2014 Jesse Weed）です。ライセンスの全文は `app/assets/seti-LICENSE.txt` にあります。
