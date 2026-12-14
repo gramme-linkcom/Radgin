@@ -7,6 +7,8 @@ import (
 	"radgin/core"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -20,6 +22,8 @@ type PTY struct {
 	proc    windows.Handle
 	pid     uint32
 	once    sync.Once
+	lastUse atomic.Int64 // unix nanos of the last input or output
+	done    chan struct{}
 }
 
 func StartPTY(cmdline, dir string, env []string, cols, rows int) (*PTY, error) {
@@ -77,7 +81,38 @@ func StartPTY(cmdline, dir string, env []string, cols, rows int) (*PTY, error) {
 	}
 	windows.CloseHandle(pi.Thread)
 	p.proc, p.pid = pi.Process, pi.ProcessId
+	p.lastUse.Store(time.Now().UnixNano())
+	p.done = make(chan struct{})
+	go p.trimWhenIdle()
 	return p, nil
+}
+
+// Idle shells are trimmed: an idle PowerShell keeps about 80 MB in its working
+// set (what Task Manager shows as its memory). Once nothing has gone in or
+// come out for a while, its pages go to Windows' standby list; they come back
+// on the next key, quickly. Trimmed once per quiet spell, not again and again.
+var ptyIdleTrim = 10 * time.Second
+
+var procSetWSSize = windows.NewLazySystemDLL("kernel32.dll").NewProc("SetProcessWorkingSetSize")
+
+func (p *PTY) trimWhenIdle() {
+	tick := time.NewTicker(3 * time.Second)
+	defer tick.Stop()
+	trimmed := int64(0)
+	for {
+		select {
+		case <-p.done:
+			return
+		case <-tick.C:
+		}
+		last := p.lastUse.Load()
+		if last == trimmed || time.Since(time.Unix(0, last)) < ptyIdleTrim {
+			continue
+		}
+		trimmed = last
+		neg := ^uintptr(0) // (SIZE_T)-1 twice: remove as many pages as possible
+		procSetWSSize.Call(uintptr(p.proc), neg, neg)
+	}
 }
 
 func makeEnvBlock(env []string) *uint16 {
@@ -93,8 +128,16 @@ func makeEnvBlock(env []string) *uint16 {
 	return &b[0]
 }
 
-func (p *PTY) Read(b []byte) (int, error)  { return p.out.Read(b) }
-func (p *PTY) Write(b []byte) (int, error) { return p.in.Write(b) }
+func (p *PTY) Read(b []byte) (int, error) {
+	n, err := p.out.Read(b)
+	p.lastUse.Store(time.Now().UnixNano())
+	return n, err
+}
+
+func (p *PTY) Write(b []byte) (int, error) {
+	p.lastUse.Store(time.Now().UnixNano())
+	return p.in.Write(b)
+}
 
 func (p *PTY) Resize(cols, rows int) {
 	windows.ResizePseudoConsole(p.hpc, windows.Coord{X: int16(cols), Y: int16(rows)})
@@ -111,6 +154,9 @@ func (p *PTY) Wait() int {
 // Close ends the console; the program (and what it started) goes with it.
 func (p *PTY) Close() {
 	p.once.Do(func() {
+		if p.done != nil {
+			close(p.done)
+		}
 		if p.proc != 0 {
 			core.KillTree(int(p.pid))
 		}

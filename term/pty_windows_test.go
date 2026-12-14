@@ -4,6 +4,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 func TestPTYEcho(t *testing.T) {
@@ -40,5 +43,49 @@ func TestPTYEcho(t *testing.T) {
 	v.Mu.Unlock()
 	if !strings.Contains(s, "hello-pty") || code != 0 {
 		t.Fatalf("code %d, screen %q", code, s)
+	}
+}
+
+// An idle shell is trimmed: its working set drops to a fraction.
+func TestPTYTrimsIdleShell(t *testing.T) {
+	old := ptyIdleTrim
+	ptyIdleTrim = time.Second
+	defer func() { ptyIdleTrim = old }()
+	p, err := StartPTY("powershell.exe -NoLogo", "", nil, 80, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	go func() { // the console waits for its output to be read
+		buf := make([]byte, 4096)
+		for {
+			if _, err := p.Read(buf); err != nil {
+				return
+			}
+		}
+	}()
+	ws := func() uintptr {
+		var c struct {
+			cb                                   uint32
+			faults                               uint32
+			peakWS, ws, a, b, c2, d, pagefile, e uintptr
+		}
+		c.cb = uint32(unsafe.Sizeof(c))
+		windows.NewLazySystemDLL("psapi.dll").NewProc("GetProcessMemoryInfo").Call(uintptr(p.proc), uintptr(unsafe.Pointer(&c)), uintptr(c.cb))
+		return c.ws
+	}
+	// started up (output came), then quiet for longer than the idle time
+	var peak uintptr
+	for i := 0; i < 80; i++ {
+		time.Sleep(250 * time.Millisecond)
+		peak = max(peak, ws())
+		if peak > 20<<20 && time.Since(time.Unix(0, p.lastUse.Load())) > 5*time.Second {
+			break
+		}
+	}
+	now := ws()
+	t.Logf("working set: peak %d MB, now %d MB", peak>>20, now>>20)
+	if peak < 20<<20 || now > peak/4 {
+		t.Fatalf("not trimmed: peak %d MB, now %d MB", peak>>20, now>>20)
 	}
 }

@@ -37,7 +37,7 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 | `core/` | コンパイル・判定・AtCoder・gdb/MI デバッガ・設定・ファイルのメモリマップ・外部チェッカーの表と実行・言語サーバー（LSP）のクライアントとサーバーの表・計算量の目安（`complexity.go`）・難易度と苦手記録（`problems.go`）・スニペット集（`snippetlib.go`）・ドキュメントの整形（`format.go`）・ブレークポイントの条件とログポイントの書式（`bpspec.go`）・コードの整理（`cleanup.go`）・Typst：取得（`typst.go`）、コンパイルと診断とプロジェクトの判定（`typst_compile.go`）、Typst 専用のフォント（`typst_fonts.go`） |
 | `cxx/` | C++ の補完・ホバー・シグネチャ用の解析 |
 | `sense/` | C/C++ 以外の補完・ホバー・Lint（`imports.go` は全言語の import の追加）：字句解析、スコープと定義の解析、型の推定、標準ライブラリの辞書、ホバーの情報（`hover.go`）、配列のメモリ見積もり（`memory*.go`、言語ごとに分けてある）。言語ごとの解析は `brace*.go`（波括弧の言語）など。C# の DLL の中身を補完・ホバー・定義ジャンプに出す部分は `dotnet_*.go`（`meta` が DLL の読み取り、`index` が DLL ごとの索引、`section` が型を辞書の形にする処理、`msbuild`・`refs`・`proj` が .csproj と参照の解決、`native*` が DllImport の関数、`stub`・`doc` が定義の書き出しと XML の説明）、定義へ移動は `definition.go` |
-| `term/` | 統合ターミナル：VT エミュレータと ConPTY |
+| `term/` | 統合ターミナル：VT エミュレータと ConPTY（入出力が 10 秒止まったシェルはワーキングセットを空ける。待機中の PowerShell は約 80 MB → ほぼ 0） |
 | `jupyter/` | Jupyter カーネル（ZeroMQ）、`.ipynb` の読み書き、Python 環境の検出、リモートの Jupyter サーバー（`remote.go`、WebSocket は `ws.go`） |
 | `dap/` | Debug Adapter Protocol：debugpy / Delve / gdb（MI→DAP 変換） / jdb（Java。`jdb.go` でテキスト→DAP 変換。javac -g でコンパイルし、JDWP で起動したプログラムに jdb を接続。条件・ヒット回数・ログポイントはアダプターが再現）、`attach.go` はプロセス一覧とアタッチの開始 |
 | `i18n/` | 多言語対応（[docs/translation.md](translation.md)）：`i18n.go`（言語の一覧・切り替え・`T`/`Tf`/`N`/`TC`/`Errorf`/`Err`、訳が無いときは 英語→原文）、`po.go`（gettext `.po` の読み込み。書式 `%s` が原文と違う訳は使わない）、`en.po`（英語、埋め込み）、`locale_*.go`（OS の言語）。アプリ側は `app/i18n.go`（`tr`・`trf`・言語の選択） |
