@@ -457,6 +457,9 @@ func (u *UI) treeKeys(gtx layout.Context) {
 	m := &g.menu
 	for {
 		ev, ok := gtx.Event(
+			// without this the tree cannot hold the keys: Gio drops the focus
+			// of a tag that has no FocusFilter at the end of the frame
+			key.FocusFilter{Target: &m.keys},
 			key.Filter{Focus: &m.keys, Name: key.NameUpArrow},
 			key.Filter{Focus: &m.keys, Name: key.NameDownArrow},
 			key.Filter{Focus: &m.keys, Name: key.NameLeftArrow},
