@@ -29,18 +29,18 @@ type termSession struct {
 
 	scroll int // lines scrolled back from the bottom
 	// selection, in whole-text coordinates (row, column)
-	selOn          bool
-	selA, selB     image.Point // X column, Y row
-	selecting      bool
-	ime            []rune
-	comp           key.Range
-	focused        bool
-	focusNext      bool // take the keys when next drawn (a path was dropped in)
-	tab, bKill     widget.Clickable
-	cellW          float32 // exact advance of one column (fractional: rounding would drift)
-	lineH          int
-	originX        int
-	lastCols, rows int
+	selOn            bool
+	selA, selB       image.Point // X column, Y row
+	selecting        bool
+	ime              []rune
+	comp             key.Range
+	focused          bool
+	focusNext        bool // take the keys when next drawn (a path was dropped in)
+	tab, bKill       widget.Clickable
+	cellW            float32 // exact advance of one column (fractional: rounding would drift)
+	lineH            int
+	originX, originY int
+	lastCols, rows   int
 }
 
 type termPanel struct {

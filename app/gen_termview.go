@@ -85,8 +85,10 @@ func (u *UI) terminalBody(gtx layout.Context) {
 	}
 	padX := gtx.Dp(10)
 	s.originX = padX
+	padY := gtx.Dp(8) // a little room under the tabs
+	s.originY = padY
 	cols := max(int(float32(area.X-padX-gtx.Dp(14))/s.cellW), 10)
-	rows := max(area.Y/s.lineH, 2)
+	rows := max((area.Y-padY)/s.lineH, 2)
 	if cols != s.lastCols || rows != s.rows {
 		s.lastCols, s.rows = cols, rows
 		s.t.Mu.Lock()
@@ -104,6 +106,7 @@ func (u *UI) terminalBody(gtx layout.Context) {
 	first := total - t.Rows - s.scroll
 	st := clip.Rect{Max: area}.Push(gtx.Ops)
 	defer st.Pop()
+	defer op.Offset(image.Pt(0, padY)).Push(gtx.Ops).Pop()
 	selA, selB := s.selA, s.selB
 	if selB.Y < selA.Y || selB.Y == selA.Y && selB.X < selA.X {
 		selA, selB = selB, selA
@@ -298,7 +301,7 @@ func (s *termSession) cellAt(p f32.Point) image.Point {
 	t := s.t
 	first := t.TotalLines() - t.Rows - s.scroll
 	col := int((p.X - float32(s.originX)) / max(s.cellW, 1))
-	row := first + int(p.Y)/max(s.lineH, 1)
+	row := first + (int(p.Y)-s.originY)/max(s.lineH, 1)
 	return image.Pt(min(max(col, 0), t.Cols), min(max(row, 0), t.TotalLines()-1))
 }
 
@@ -452,7 +455,7 @@ func (u *UI) termInput(gtx layout.Context, s *termSession, area image.Point) {
 	st.Pop()
 	if s.focused {
 		// keep the IME window at the cursor
-		cx, cy := s.originX+s.colX(s.t.CX), (s.t.CY+1)*s.lineH
+		cx, cy := s.originX+s.colX(s.t.CX), s.originY+(s.t.CY+1)*s.lineH
 		gtx.Execute(key.SelectionCmd{Tag: s, Range: key.Range{Start: len(s.ime), End: len(s.ime)},
 			Caret: key.Caret{Pos: f32.Pt(float32(cx), float32(cy)), Ascent: float32(s.lineH), Descent: 0}})
 	}
