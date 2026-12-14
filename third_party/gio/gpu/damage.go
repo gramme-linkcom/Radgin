@@ -21,7 +21,7 @@ import (
 var damageSeed = maphash.MakeSeed()
 
 // noDamage (RADGIN_FULLDRAW=1) draws every frame whole, as before.
-var NoDamage = os.Getenv("RADGIN_FULLDRAW") != ""
+var NoDamage = os.Getenv("RADGIN_DAMAGE") == "" // off by default: unstable on some machines; RADGIN_DAMAGE=1 turns it on
 
 // opSig is what an image op looks like, so two frames can be compared. The
 // keys of paths do not do: a path made again every frame has a new key, so

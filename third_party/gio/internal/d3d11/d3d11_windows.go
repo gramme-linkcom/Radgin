@@ -1649,7 +1649,7 @@ func CreateSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) 
 	FlipSequential = false
 	// FLIP_SEQUENTIAL first: its buffers keep what was drawn in them, so a frame
 	// only has to draw what changed over the last two.
-	for _, fx := range []uint32{3, 4} { // FLIP_SEQUENTIAL, FLIP_DISCARD
+	for _, fx := range []uint32{4, 3} { // FLIP_DISCARD, FLIP_SEQUENTIAL
 		sc, err := (*IDXGIFactory)(unsafe.Pointer(dxgiFactory)).CreateSwapChain((*IUnknown)(unsafe.Pointer(dev)), &DXGI_SWAP_CHAIN_DESC{
 			BufferDesc:   DXGI_MODE_DESC{Format: DXGI_FORMAT_R8G8B8A8_UNORM},
 			SampleDesc:   DXGI_SAMPLE_DESC{Count: 1},
