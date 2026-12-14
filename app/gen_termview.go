@@ -77,17 +77,7 @@ func (u *UI) terminalBody(gtx layout.Context) {
 		theme.Fill(gtx, image.Rect(size.X-listW, 0, size.X-listW+1, size.Y), theme.Line)
 	}
 	area := image.Pt(size.X-listW, size.Y)
-	if ck := (termCellKey{u.f.Mono, gtx.Metric.PxPerSp}); s.cellW == 0 || s.cellFor != ck {
-		s.cellFor = ck
-		d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("M", 100))
-		})
-		s.cellW, s.lineH = max(float32(d.Size.X)/100, 1), max(d.Size.Y, 1)
-		narrow := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("i", 100))
-		})
-		s.prop = narrow.Size.X < d.Size.X-gtx.Dp(2)
-	}
+	u.termMeasure(gtx, s)
 	padX := gtx.Dp(10)
 	s.originX = padX
 	padY := gtx.Dp(8) // a little room under the tabs
@@ -702,4 +692,25 @@ func (u *UI) termWide(gtx layout.Context, f font.Font, fg color.NRGBA, txt strin
 	st := op.Offset(image.Pt(r.Min.X+dx, r.Min.Y+dy)).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	st.Pop()
+}
+
+// termMeasure finds the size of one cell, again when the font or the scale
+// has changed.
+func (u *UI) termMeasure(gtx layout.Context, s *termSession) {
+	if ck := (termCellKey{u.f.Mono, gtx.Metric.PxPerSp}); s.cellW == 0 || s.cellFor != ck {
+		s.cellFor = ck
+		// measured without the panel's width: in a narrow window the line of
+		// 100 letters was cut to the panel, the cell came out too small, and
+		// the text ran past its cells into the Japanese beside it
+		mg := gtx
+		mg.Constraints = layout.Constraints{Max: image.Pt(1<<20, 1<<20)}
+		d := theme.Measure(mg, func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("M", 100))
+		})
+		s.cellW, s.lineH = max(float32(d.Size.X)/100, 1), max(d.Size.Y, 1)
+		narrow := theme.Measure(mg, func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("i", 100))
+		})
+		s.prop = narrow.Size.X < d.Size.X-gtx.Dp(2)
+	}
 }
