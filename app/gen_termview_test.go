@@ -26,3 +26,19 @@ func TestTermCellNotCutByNarrowPanel(t *testing.T) {
 		t.Fatalf("cell: wide %v, narrow %v", wide, narrow)
 	}
 }
+
+// The terminal's text size comes from the settings, and a change is seen
+// at once (the cell is measured again).
+func TestTermFontSizeSetting(t *testing.T) {
+	u := &UI{f: loadFonts("", "")}
+	s := &termSession{}
+	gtx := layout.Context{Ops: new(op.Ops), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1},
+		Constraints: layout.Exact(image.Pt(800, 300))}
+	u.termMeasure(gtx, s)
+	small := s.cellW
+	u.cfg.TermFontSize = 26
+	u.termMeasure(gtx, s)
+	if r := s.cellW / small; r < 1.8 || r > 2.2 {
+		t.Fatalf("cell %v at 13, %v at 26", small, s.cellW)
+	}
+}

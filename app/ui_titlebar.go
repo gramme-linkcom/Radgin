@@ -211,10 +211,7 @@ func (u *UI) titleBar(gtx layout.Context) layout.Dimensions {
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
 			}),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(520))
-				return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, title)
-			}),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.commandCenter(gtx, title) }),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
 			}),
@@ -396,4 +393,47 @@ func (u *UI) dropdown(gtx layout.Context, below layout.Dimensions, away *int, w 
 	}
 	off.Pop()
 	op.Defer(gtx.Ops, m.Stop())
+}
+
+// commandCenter is the box in the middle of the title bar, as in VS Code: it
+// says what is open, and a click opens the command palette (its keys are
+// written at the right, so they can be learnt).
+func (u *UI) commandCenter(gtx layout.Context, title string) layout.Dimensions {
+	if u.bCmdCenter.Clicked(gtx) {
+		u.openPalette(">")
+	}
+	w, h := min(gtx.Constraints.Max.X, gtx.Dp(460)), gtx.Dp(26)
+	if w < gtx.Dp(120) {
+		return layout.Dimensions{}
+	}
+	gtx.Constraints = layout.Exact(image.Pt(w, h))
+	return u.bCmdCenter.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		pointer.CursorPointer.Add(gtx.Ops)
+		r := image.Rect(0, 0, w, h)
+		bg := theme.Bg1
+		if u.bCmdCenter.Hovered() {
+			bg = theme.Bg3
+		}
+		theme.FillRound(gtx, r, gtx.Dp(6), bg)
+		theme.StrokeRound(gtx, r, gtx.Dp(6), 1, theme.Line2)
+		hint := func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 11, theme.Fg3, "Ctrl+Shift+P")
+		}
+		hd := theme.Measure(gtx, hint)
+		ip, gap := gtx.Dp(13), gtx.Dp(6)
+		room := max(w-ip-gap-hd.Size.X-gtx.Dp(32), gtx.Dp(20))
+		name := func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Max.X = room
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, title)
+		}
+		nd := theme.Measure(gtx, name)
+		x := max(gtx.Dp(10), (w-ip-gap-nd.Size.X)/2)
+		func() {
+			defer op.Offset(image.Pt(x, (h-ip)/2)).Push(gtx.Ops).Pop()
+			theme.DrawIcon(gtx, theme.IconSearch, ip, theme.Fg3)
+		}()
+		theme.At(gtx, x+ip+gap, (h-nd.Size.Y)/2, name)
+		theme.At(gtx, w-hd.Size.X-gtx.Dp(10), (h-hd.Size.Y)/2, hint)
+		return layout.Dimensions{Size: r.Max}
+	})
 }

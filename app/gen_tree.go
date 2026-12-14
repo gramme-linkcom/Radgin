@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"gioui.org/f32"
 	"gioui.org/io/clipboard"
@@ -44,9 +45,11 @@ type treeMenu struct {
 	bCut, bCopy, bPaste, bRelPath                                  widget.Clickable
 	bRemoveRoot, bAddRoot                                          widget.Clickable
 
-	// a file or folder copied or cut in the tree, for pasting into another folder
-	clipPath string
-	clipCut  bool
+	// files and folders copied or cut in the tree, for pasting into another folder
+	clipPaths []string
+	clipCut   bool
+
+	lastEmpty time.Time // the last press below the rows (a double click there makes a file)
 }
 
 // treeMenuInput registers the list area for right clicks; called after the
@@ -74,7 +77,21 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 		switch pe.Kind {
 		case pointer.Press:
 			if pe.Buttons == pointer.ButtonPrimary {
+				// any press in the tree gives it the keys back: Delete, F2 and the
+				// arrows act on the row chosen last (it stays chosen)
+				if m.inline == nil {
+					gtx.Execute(key.FocusCmd{Tag: &m.keys})
+				}
 				n, ok := rowAt(pe.Position.Y)
+				if !ok && g.root != "" && m.inline == nil { // below the rows: a double click makes a new file
+					if time.Since(m.lastEmpty) < 450*time.Millisecond {
+						m.lastEmpty = time.Time{}
+						g.selSet = nil
+						u.askNewEntry(g.root, false)
+					} else {
+						m.lastEmpty = time.Now()
+					}
+				}
 				m.drag = dragState{from: n, on: ok && n.path != inlinePath, start: pe.Position}
 				continue
 			}
@@ -85,6 +102,9 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 			m.node, _ = rowAt(pe.Position.Y)
 			if m.node.path == inlinePath {
 				m.node = fnode{}
+			}
+			if !g.selSet[m.node.path] {
+				g.selSet = nil
 			}
 			g.sel = m.node.path
 		case pointer.Drag:
@@ -128,7 +148,13 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 				continue
 			}
 			dir := u.dragDir(rowAt(pe.Position.Y))
-			if dir == "" || strings.EqualFold(filepath.Dir(d.from.path), dir) || inside(dir, d.from.path) {
+			var paths []string
+			for _, c := range u.chosen(d.from) {
+				if dir != "" && !strings.EqualFold(filepath.Dir(c.path), dir) && !inside(dir, c.path) {
+					paths = append(paths, c.path)
+				}
+			}
+			if len(paths) == 0 {
 				continue
 			}
 			copy := pe.Modifiers.Contain(key.ModCtrl)
@@ -136,10 +162,14 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 			if copy {
 				verb = tr("コピー")
 			}
-			from := d.from
-			u.askConfirm(fmt.Sprintf(tr("「%s」を「%s」に%sしますか？"), from.name, filepath.Base(dir), verb), func() {
-				u.copyInto([]string{from.path}, dir, !copy)
+			what := fmt.Sprintf(tr("「%s」"), filepath.Base(paths[0]))
+			if len(paths) > 1 {
+				what = fmt.Sprintf(tr("%d 個の項目"), len(paths))
+			}
+			u.askConfirm(fmt.Sprintf(tr("%sを「%s」に%sしますか？"), what, filepath.Base(dir), verb), func() {
+				u.copyInto(paths, dir, !copy)
 				u.gen.expanded[dir] = true
+				u.gen.selSet = nil
 			})
 		}
 	}
@@ -216,7 +246,7 @@ func (u *UI) treeMenuLayout(gtx layout.Context, size image.Point) {
 			menuItem{c: &m.bCopy, text: tr("コピー"), kbd: "Ctrl+C"},
 		)
 	}
-	if m.clipPath != "" {
+	if len(m.clipPaths) > 0 {
 		items = append(items, menuItem{c: &m.bPaste, text: tr("貼り付け"), kbd: "Ctrl+V", sep: n.path == ""})
 	}
 	items = append(items,
@@ -300,21 +330,110 @@ func (u *UI) askRename(n fnode) {
 	})
 }
 
+// askDelete moves the row (or all the chosen rows, when it is one of them)
+// to the recycle bin, after asking. Their tabs are closed first: a file open
+// in a viewer could not be moved, and an editor would keep showing it.
 func (u *UI) askDelete(n fnode) {
+	ns := u.chosen(n)
+	if len(ns) == 0 || ns[0].path == "" || ns[0].root {
+		return
+	}
 	msg := fmt.Sprintf(tr("「%s」をごみ箱に移しますか？"), n.name)
 	if n.dir {
 		msg = fmt.Sprintf(tr("フォルダ「%s」を中身ごとごみ箱に移しますか？"), n.name)
 	}
+	if len(ns) > 1 {
+		msg = fmt.Sprintf(tr("%d 個の項目をごみ箱に移しますか？"), len(ns))
+	}
+	unsaved := 0
+	for _, t := range u.gen.tabs {
+		for _, x := range ns {
+			if t.path != "" && inside(t.path, x.path) && t.dirty() {
+				unsaved++
+			}
+		}
+	}
+	if unsaved > 0 {
+		msg += tr("（開いているタブの保存していない変更は失われます）")
+	}
 	c := &confirmDlg{msg: msg, yesText: tr("削除")}
 	c.yes = func() {
-		if err := moveToTrash(n.path); err != nil {
-			u.status(tr("削除できませんでした: ")+err.Error(), msgBad)
-			return
+		done := 0
+		var bad error
+		for _, x := range ns {
+			if x.root {
+				continue
+			}
+			u.closeTabsUnder(x.path)
+			if err := moveToTrash(x.path); err != nil {
+				bad = err
+				continue
+			}
+			done++
 		}
 		u.gen.children = map[string][]fnode{}
-		u.status(tr("ごみ箱に移しました: ")+n.name, msgNormal)
+		u.gen.selSet = nil
+		switch {
+		case bad != nil:
+			u.status(tr("削除できませんでした: ")+bad.Error(), msgBad)
+		case done == 1:
+			u.status(tr("ごみ箱に移しました: ")+ns[0].name, msgNormal)
+		default:
+			u.status(fmt.Sprintf(tr("%d 個の項目をごみ箱に移しました"), done), msgNormal)
+		}
 	}
 	u.confirm = c
+}
+
+// chosen is what an action on row n works on: every chosen row (in the
+// tree's order) when n is one of them, else n alone.
+func (u *UI) chosen(n fnode) []fnode {
+	g := &u.gen
+	if len(g.selSet) < 2 || !g.selSet[n.path] {
+		return []fnode{n}
+	}
+	var out []fnode
+	for _, r := range g.shownRows {
+		if g.selSet[r.path] && r.path != inlinePath {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// treePick handles Ctrl+click (add or take away a row) and Shift+click (the
+// rows from the selected one to this one). It reports whether the click was
+// one of those.
+func (u *UI) treePick(n fnode, mods key.Modifiers) bool {
+	g := &u.gen
+	switch {
+	case mods.Contain(key.ModShortcut):
+		if g.selSet == nil {
+			g.selSet = map[string]bool{}
+		}
+		if len(g.selSet) == 0 && g.sel != "" {
+			g.selSet[g.sel] = true
+		}
+		if g.selSet[n.path] {
+			delete(g.selSet, n.path)
+		} else {
+			g.selSet[n.path] = true
+		}
+		g.sel = n.path
+		return true
+	case mods.Contain(key.ModShift) && g.sel != "":
+		a := slices.IndexFunc(g.shownRows, func(r fnode) bool { return r.path == g.sel })
+		b := slices.IndexFunc(g.shownRows, func(r fnode) bool { return r.path == n.path })
+		if a < 0 || b < 0 {
+			return false
+		}
+		g.selSet = map[string]bool{}
+		for i := min(a, b); i <= max(a, b); i++ {
+			g.selSet[g.shownRows[i].path] = true
+		}
+		return true // the anchor (sel) stays, as in VS Code
+	}
+	return false
 }
 
 // treeActivate does what a click on a row does: a folder opens or closes,
@@ -487,7 +606,7 @@ func (u *UI) startInline(in *inlineName, initial string, done func(string)) {
 		}
 		done(name)
 	}
-	if in.dir != u.gen.root {
+	if in.dir != u.gen.root || u.multiRoot() {
 		u.gen.expanded[in.dir] = true
 	}
 	u.gen.menu.inline = in
@@ -500,7 +619,8 @@ func (u *UI) inlineRows(rows []fnode) []fnode {
 		return rows
 	}
 	at, depth := 0, 0
-	if in.dir != u.gen.root {
+	// in a workspace every folder, the first too, is a row: the box goes under it
+	if in.dir != u.gen.root || u.multiRoot() {
 		i := slices.IndexFunc(rows, func(n fnode) bool { return n.path == in.dir })
 		if i < 0 {
 			return rows
@@ -580,28 +700,37 @@ func (u *UI) treeClip(n fnode, cut bool) {
 		return
 	}
 	m := &u.gen.menu
-	m.clipPath, m.clipCut = n.path, cut
+	m.clipPaths, m.clipCut = nil, cut
+	for _, x := range u.chosen(n) {
+		m.clipPaths = append(m.clipPaths, x.path)
+	}
 	verb := tr("コピー")
 	if cut {
 		verb = tr("切り取り")
 	}
-	u.status(trf("%sしました: %s（貼り付けたいフォルダで Ctrl+V）", verb, n.name), msgNormal)
+	name := n.name
+	if len(m.clipPaths) > 1 {
+		name = fmt.Sprintf(tr("%d 個の項目"), len(m.clipPaths))
+	}
+	u.status(trf("%sしました: %s（貼り付けたいフォルダで Ctrl+V）", verb, name), msgNormal)
 }
 
 // treePaste copies (or moves, after a cut) the remembered entry into dir.
 func (u *UI) treePaste(dir string) {
 	m := &u.gen.menu
-	if m.clipPath == "" || dir == "" {
+	if len(m.clipPaths) == 0 || dir == "" {
 		return
 	}
-	if inside(dir, m.clipPath) && m.clipCut {
-		u.status(tr("フォルダを自分の中には移動できません"), msgBad)
-		return
+	for _, p := range m.clipPaths {
+		if inside(dir, p) && m.clipCut {
+			u.status(tr("フォルダを自分の中には移動できません"), msgBad)
+			return
+		}
 	}
-	u.copyInto([]string{m.clipPath}, dir, m.clipCut)
+	u.copyInto(m.clipPaths, dir, m.clipCut)
 	u.gen.expanded[dir] = true
 	if m.clipCut {
-		m.clipPath = "" // a moved file is not there to paste again
+		m.clipPaths = nil // moved files are not there to paste again
 	}
 }
 

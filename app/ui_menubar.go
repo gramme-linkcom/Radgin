@@ -147,7 +147,8 @@ func (u *UI) barMenus() []barMenu {
 			item("s", tr("選択範囲を縮小"), "Shift+Alt+←", false, func() { u.cur().ShrinkSelection() }),
 		}},
 		{tr("表示"), []menuItem{
-			item("v", tr("検索"), "Ctrl+F", false, func() { u.openFind(false) }),
+			item("v", tr("コマンド パレット…"), "Ctrl+Shift+P", false, func() { u.openPalette(">") }),
+			item("v", tr("検索"), "Ctrl+F", true, func() { u.openFind(false) }),
 			item("v", tr("折りたたむ"), "Ctrl+Shift+[", true, func() { u.foldCmd(true) }),
 			item("v", tr("展開する"), "Ctrl+Shift+]", false, func() { u.foldCmd(false) }),
 			item("v", tr("すべて折りたたむ"), "", false, func() { u.foldAll(true) }),

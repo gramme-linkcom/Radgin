@@ -18,6 +18,9 @@ func (u *UI) modal(gtx layout.Context, width unit.Dp, content layout.Widget) {
 	size := gtx.Constraints.Max
 	u.block.layout(gtx, image.Rectangle{Max: size})
 	theme.Fill(gtx, image.Rectangle{Max: size}, color.NRGBA{R: 8, G: 8, B: 10, A: 0xa0})
+	if !u.zen { // the title bar under the dimming still moves the window
+		dragArea(gtx, image.Pt(size.X, gtx.Dp(40)))
+	}
 	w := min(gtx.Dp(width), size.X-gtx.Dp(60))
 	g := gtx
 	g.Constraints = layout.Constraints{Min: image.Pt(w, 0), Max: image.Pt(w, size.Y-gtx.Dp(80))}

@@ -86,7 +86,12 @@ func (u *UI) saveSettings() {
 		u.sErr = tr("フォントサイズは 8〜40 で指定してください")
 		return
 	}
-	s.TimeLimitMs, s.FontSize = tl, fs
+	tfs, err := strconv.Atoi(strings.TrimSpace(u.sEd["termFont"].Text()))
+	if err != nil || tfs < 8 || tfs > 40 {
+		u.sErr = tr("ターミナルの文字の大きさは 8〜40 で指定してください")
+		return
+	}
+	s.TimeLimitMs, s.FontSize, s.TermFontSize = tl, fs, tfs
 	s.CodeFont = strings.TrimSpace(u.sEd["codeFont"].Text())
 	s.UIFont = strings.TrimSpace(u.sEd["uiFont"].Text())
 	for _, n := range []string{s.CodeFont, s.UIFont} {
@@ -214,6 +219,7 @@ func (u *UI) openSettings() {
 	set("dotnetConfig", u.cfg.DotnetConfig, true)
 	set("tl", fmt.Sprint(u.cfg.TimeLimitMs), true)
 	set("font", fmt.Sprint(u.cfg.FontSize), true)
+	set("termFont", fmt.Sprint(u.termSize()), true)
 	set("codeFont", u.cfg.CodeFont, true)
 	set("uiFont", u.cfg.UIFont, true)
 	set("session", u.cfg.AtCoderSession, true)
@@ -442,6 +448,8 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 
 		{cat: 2, common: true, title: tr("フォントサイズ"), desc: tr("コードの文字の大きさです（8〜40）。"),
 			ctl: fld("font", 120, ""), changed: strings.TrimSpace(txt("font")) != fmt.Sprint(d.FontSize)},
+		{cat: 2, title: tr("ターミナルの文字の大きさ"), desc: tr("下のパネルのターミナルの文字の大きさです（8〜40）。"),
+			ctl: fld("termFont", 120, ""), changed: strings.TrimSpace(txt("termFont")) != fmt.Sprint(d.TermFontSize)},
 		{cat: 2, common: true, title: tr("言語 / Language"), desc: tr("画面の言語です。「システムの言語」は Windows の表示言語に合わせます。翻訳ファイル（.po）を言語のフォルダーに入れると、ここに増えます。"),
 			ctl: u.languageButton(), changed: u.sLang != d.Language},
 		{cat: 2, title: tr("コードのフォント"), desc: tr("等幅フォントの名前。入力すると候補が出ます。空なら自動で選びます。"),
@@ -798,6 +806,7 @@ func (u *UI) loadDefaults() {
 	u.sEd["dotnetConfig"].SetText(d.DotnetConfig)
 	u.sEd["tl"].SetText(fmt.Sprint(d.TimeLimitMs))
 	u.sEd["font"].SetText(fmt.Sprint(d.FontSize))
+	u.sEd["termFont"].SetText(fmt.Sprint(d.TermFontSize))
 	u.sEd["codeFont"].SetText(d.CodeFont)
 	u.sEd["uiFont"].SetText(d.UIFont)
 	u.sEd["template"].SetText(d.Template)

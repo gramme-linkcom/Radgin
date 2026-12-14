@@ -51,8 +51,9 @@ type termSession struct {
 // screen of another scale) the cell is measured again; with the old size the
 // text drifted off its cells and ran into wide characters.
 type termCellKey struct {
-	f  font.Font
-	sp float32
+	f    font.Font
+	sp   float32
+	size unit.Sp
 }
 
 type termPanel struct {
@@ -73,7 +74,13 @@ type termPanel struct {
 	win       image.Rectangle // where the panel is in the window, when last drawn
 }
 
-const termFontSize = unit.Sp(13)
+// termSize is the terminal's text size (設定 > ターミナルの文字の大きさ).
+func (u *UI) termSize() unit.Sp {
+	if n := u.cfg.TermFontSize; n > 0 {
+		return unit.Sp(n)
+	}
+	return 13
+}
 
 // newTerminal starts a shell (the default when shell is "") and shows it.
 func (u *UI) newTerminal(shell string) *termSession {

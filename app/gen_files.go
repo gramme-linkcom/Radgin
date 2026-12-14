@@ -405,8 +405,19 @@ func (u *UI) closeTab(i int) {
 	if i < 0 || i >= len(g.tabs) {
 		return
 	}
-	do := func() {
-		if i >= len(g.tabs) {
+	do := func() { u.closeTabNow(i) }
+	if g.tabs[i].dirty() {
+		u.askConfirm(trf("%s は保存されていません。変更を破棄して閉じますか？", g.tabs[i].name()), do)
+		return
+	}
+	do()
+}
+
+// closeTabNow closes tab i without asking (unsaved changes are lost).
+func (u *UI) closeTabNow(i int) {
+	g := &u.gen
+	{
+		if i < 0 || i >= len(g.tabs) {
 			return
 		}
 		if u.find.open && g.cur == i {
@@ -437,11 +448,38 @@ func (u *UI) closeTab(i int) {
 		}
 		u.stateDirty = true
 	}
-	if g.tabs[i].dirty() {
-		u.askConfirm(trf("%s は保存されていません。変更を破棄して閉じますか？", g.tabs[i].name()), do)
+}
+
+// closeTabsUnder closes, without asking, the tabs of path and of anything in
+// it (it is being deleted: a viewer holding the file open would stop that).
+func (u *UI) closeTabsUnder(path string) {
+	for i := len(u.gen.tabs) - 1; i >= 0; i-- {
+		if p := u.gen.tabs[i].path; p != "" && inside(p, path) {
+			u.closeTabNow(i)
+		}
+	}
+}
+
+// keepTreeFocus: a file was opened by a click in the tree; the keys stay
+// with the tree (Delete, F2, arrows), as in VS Code. A double click gives
+// them to the file.
+func (u *UI) keepTreeFocus() {
+	t := u.curTab()
+	if t == nil {
 		return
 	}
-	do()
+	if t.ed != nil {
+		t.ed.CancelFocus()
+	}
+	if t.pdf != nil {
+		t.pdf.focus = false
+	}
+	if t.hex != nil {
+		t.hex.focusNext = false
+	}
+	if t.data != nil {
+		t.data.focus = false
+	}
 }
 
 // ---------------------------------------------------------------- folder tree

@@ -20,7 +20,9 @@ type shFileOp struct {
 }
 
 // moveToTrash moves a file or folder to the recycle bin.
-func moveToTrash(path string) error {
+var moveToTrash = trashPath // tests swap it, so nothing of theirs goes to the real recycle bin
+
+func trashPath(path string) error {
 	p, err := syscall.UTF16FromString(path)
 	if err != nil {
 		return err

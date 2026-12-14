@@ -118,7 +118,8 @@ type genState struct {
 	listTop, rowH         int
 	listFirst, listOffset int
 	shownRows             []fnode
-	sel                   string // the selected row's path
+	sel                   string          // the selected row's path
+	selSet                map[string]bool // more rows chosen with Ctrl+click or Shift+click (sel among them)
 	listH                 int
 	menu                  treeMenu
 

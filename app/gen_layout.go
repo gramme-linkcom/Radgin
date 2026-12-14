@@ -189,12 +189,25 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 					b = new(widget.Clickable)
 					g.rowBtns[n.path] = b
 				}
-				if b.Clicked(gtx) && n.path != inlinePath {
-					g.sel = n.path
-					gtx.Execute(key.FocusCmd{Tag: &g.menu.keys})
-					u.treeActivate(n)
+				for {
+					c, ok := b.Update(gtx)
+					if !ok {
+						break
+					}
+					if n.path == inlinePath {
+						continue
+					}
 					// this row and the ones above were drawn before the click was seen
 					gtx.Execute(op.InvalidateCmd{})
+					gtx.Execute(key.FocusCmd{Tag: &g.menu.keys})
+					if u.treePick(n, c.Modifiers) {
+						continue
+					}
+					g.selSet, g.sel = nil, n.path
+					u.treeActivate(n)
+					if !n.dir && c.NumClicks < 2 {
+						u.keepTreeFocus()
+					}
 				}
 				w := gtx.Constraints.Max.X
 				sz := image.Pt(w, rowH)
@@ -203,9 +216,13 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 					switch {
 					case g.menu.drag.moving && n.dir && n.path == g.menu.drag.over:
 						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x3d3524))
+					case g.selSet[n.path] && n.path != g.sel:
+						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x3a3830))
 					case n.path == g.sel && gtx.Focused(&g.menu.keys):
 						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x3a3830))
 						theme.StrokeRound(gtx, image.Rectangle{Max: sz}, 0, 1, theme.Amber)
+					case n.path == g.sel && n.dir: // chosen last; the keys are elsewhere now
+						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x2f2e2a))
 					case !n.dir && strings.EqualFold(n.path, cur):
 						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x34322c))
 					case b.Hovered():

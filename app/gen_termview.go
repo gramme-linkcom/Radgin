@@ -126,7 +126,7 @@ func (u *UI) terminalBody(gtx layout.Context) {
 	refH := 0
 	{
 		m := op.Record(gtx.Ops)
-		d := theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, "Mg")
+		d := theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Fg, "Mg")
 		m.Stop()
 		refH = d.Size.Y
 	}
@@ -208,12 +208,12 @@ func (u *UI) terminalBody(gtx layout.Context) {
 						}
 						cs := string(ch)
 						theme.At(gtx, padX+s.colX(x+i), py, func(gtx layout.Context) layout.Dimensions {
-							return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, cs)
+							return theme.Label(gtx, u.f.Shaper, f, u.termSize(), fg, cs)
 						})
 					}
 				} else {
 					theme.At(gtx, r.Min.X, py, func(gtx layout.Context) layout.Dimensions {
-						return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, txt)
+						return theme.Label(gtx, u.f.Shaper, f, u.termSize(), fg, txt)
 					})
 				}
 			}
@@ -229,11 +229,11 @@ func (u *UI) terminalBody(gtx layout.Context) {
 		if len(s.ime) > 0 {
 			txt := string(s.ime)
 			d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, txt)
+				return theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Fg, txt)
 			})
 			theme.Fill(gtx, image.Rect(cx, cy, cx+d.Size.X, cy+s.lineH), theme.Bg3)
 			theme.At(gtx, cx, cy, func(gtx layout.Context) layout.Dimensions {
-				return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, txt)
+				return theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Fg, txt)
 			})
 			theme.Fill(gtx, image.Rect(cx, cy+s.lineH-gtx.Dp(1), cx+d.Size.X, cy+s.lineH), theme.Fg)
 		} else {
@@ -243,7 +243,7 @@ func (u *UI) terminalBody(gtx layout.Context) {
 				if l := t.LineAt(first + t.CY); l != nil && t.CX < len(l) && l[t.CX].R > ' ' {
 					ch := string(l[t.CX].R)
 					theme.At(gtx, cx, cy, func(gtx layout.Context) layout.Dimensions {
-						return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Bg1, ch)
+						return theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Bg1, ch)
 					})
 				}
 			} else {
@@ -685,7 +685,7 @@ func (u *UI) termWide(gtx layout.Context, f font.Font, fg color.NRGBA, txt strin
 	g.Constraints = layout.Exact(image.Pt(1<<20, 1<<20))
 	g.Constraints.Min = image.Point{}
 	m := op.Record(g.Ops)
-	d := theme.Label(g, u.f.Shaper, f, termFontSize, fg, txt)
+	d := theme.Label(g, u.f.Shaper, f, u.termSize(), fg, txt)
 	call := m.Stop()
 	dy := (refH - d.Size.Y) / 2
 	dx := max(0, (r.Dx()-d.Size.X)/2)
@@ -697,7 +697,7 @@ func (u *UI) termWide(gtx layout.Context, f font.Font, fg color.NRGBA, txt strin
 // termMeasure finds the size of one cell, again when the font or the scale
 // has changed.
 func (u *UI) termMeasure(gtx layout.Context, s *termSession) {
-	if ck := (termCellKey{u.f.Mono, gtx.Metric.PxPerSp}); s.cellW == 0 || s.cellFor != ck {
+	if ck := (termCellKey{u.f.Mono, gtx.Metric.PxPerSp, u.termSize()}); s.cellW == 0 || s.cellFor != ck {
 		s.cellFor = ck
 		// measured without the panel's width: in a narrow window the line of
 		// 100 letters was cut to the panel, the cell came out too small, and
@@ -705,11 +705,11 @@ func (u *UI) termMeasure(gtx layout.Context, s *termSession) {
 		mg := gtx
 		mg.Constraints = layout.Constraints{Max: image.Pt(1<<20, 1<<20)}
 		d := theme.Measure(mg, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("M", 100))
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Fg, strings.Repeat("M", 100))
 		})
 		s.cellW, s.lineH = max(float32(d.Size.X)/100, 1), max(d.Size.Y, 1)
 		narrow := theme.Measure(mg, func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("i", 100))
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, u.termSize(), theme.Fg, strings.Repeat("i", 100))
 		})
 		s.prop = narrow.Size.X < d.Size.X-gtx.Dp(2)
 	}

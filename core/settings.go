@@ -23,17 +23,18 @@ type Snippet struct {
 }
 
 type Settings struct {
-	Compiler    string    `json:"compiler"`
-	Flags       string    `json:"flags"`
-	DebugFlags  string    `json:"debugFlags"`
-	GDB         string    `json:"gdb"`
-	TimeLimitMs int       `json:"timeLimitMs"`
-	FontSize    int       `json:"fontSize"`
-	CodeFont    string    `json:"codeFont"` // family name; empty = built-in default list
-	UIFont      string    `json:"uiFont"`
-	UsePCH      bool      `json:"usePCH"`
-	Template    string    `json:"template"`
-	Snippets    []Snippet `json:"snippets"`
+	Compiler     string    `json:"compiler"`
+	Flags        string    `json:"flags"`
+	DebugFlags   string    `json:"debugFlags"`
+	GDB          string    `json:"gdb"`
+	TimeLimitMs  int       `json:"timeLimitMs"`
+	FontSize     int       `json:"fontSize"`
+	TermFontSize int       `json:"termFontSize"` // the terminal's text; 0 = 13
+	CodeFont     string    `json:"codeFont"`     // family name; empty = built-in default list
+	UIFont       string    `json:"uiFont"`
+	UsePCH       bool      `json:"usePCH"`
+	Template     string    `json:"template"`
+	Snippets     []Snippet `json:"snippets"`
 	// AtCoderSession is the REVEL_SESSION cookie copied from a logged-in
 	// browser; it lets running contests be fetched.
 	AtCoderSession string `json:"atcoderSession,omitempty"`
@@ -115,14 +116,15 @@ int main() {
 
 func defaultSettings() Settings {
 	return Settings{
-		Compiler:    "g++",
-		Flags:       "-std=gnu++23 -O2 -Wall -Wextra -static -Wl,--stack,268435456",
-		DebugFlags:  "-std=gnu++23 -g -O0 -Wall -static -Wl,--stack,268435456",
-		GDB:         "gdb",
-		TimeLimitMs: 2000,
-		FontSize:    15,
-		UsePCH:      true,
-		Template:    defaultTemplate,
+		Compiler:     "g++",
+		Flags:        "-std=gnu++23 -O2 -Wall -Wextra -static -Wl,--stack,268435456",
+		DebugFlags:   "-std=gnu++23 -g -O0 -Wall -static -Wl,--stack,268435456",
+		GDB:          "gdb",
+		TimeLimitMs:  2000,
+		FontSize:     15,
+		TermFontSize: 13,
+		UsePCH:       true,
+		Template:     defaultTemplate,
 		Snippets: []Snippet{
 			{"rep", "for i in [0, n)", "for (int ${i} = 0; ${i} < ${n}; ${i}++) {\n\t${}\n}", "cpp", ""},
 			{"rrep", "for i in (n, 0]", "for (int ${i} = ${n} - 1; ${i} >= 0; ${i}--) {\n\t${}\n}", "cpp", ""},
@@ -202,6 +204,9 @@ func loadSettings() Settings {
 	}
 	if s.FontSize <= 0 {
 		s.FontSize = 15
+	}
+	if s.TermFontSize <= 0 {
+		s.TermFontSize = 13
 	}
 	return s
 }

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-func moveToTrash(path string) error { return os.RemoveAll(path) }
+var moveToTrash = func(path string) error { return os.RemoveAll(path) }
 
 func revealInExplorer(path string) { exec.Command("xdg-open", filepath.Dir(path)).Start() }
 

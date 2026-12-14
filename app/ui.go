@@ -87,6 +87,7 @@ type UI struct {
 	// toolbar
 	bNew, bOpen, bSave, bTest, bRun, bBuild, bDebug           widget.Clickable
 	bCont, bNext, bStep, bFinish, bPause, bStop, bFetch, bCog widget.Clickable
+	bCmdCenter                                                widget.Clickable // the box in the middle of the title bar: opens the command palette
 	bProblem, bProbWeb, bSubmit                               widget.Clickable
 	fetchEd                                                   widget.Editor
 
@@ -507,6 +508,7 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: "T", Required: key.ModShortcut},
 		key.Filter{Name: key.NameF2},
 		key.Filter{Name: key.NameF12, Required: key.ModShift},
+		key.Filter{Name: key.NameF1}, // the command palette, as in VS Code
 		key.Filter{Name: "B", Required: key.ModShortcut | key.ModShift},
 		key.Filter{Name: "F", Required: key.ModShift | key.ModAlt},
 		key.Filter{Name: ".", Required: key.ModShortcut},
@@ -619,6 +621,10 @@ func (u *UI) globalKeys(gtx layout.Context) {
 			} else {
 				u.openPalette("")
 			}
+			continue
+		}
+		if k.Name == key.NameF1 {
+			u.openPalette(">")
 			continue
 		}
 		if k.Name == key.NameF2 {

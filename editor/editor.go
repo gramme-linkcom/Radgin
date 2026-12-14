@@ -321,6 +321,9 @@ func (e *CodeEditor) resetDoc() {
 
 func (e *CodeEditor) Focus() { e.wantFocus = true }
 
+// CancelFocus takes back a Focus not yet carried out.
+func (e *CodeEditor) CancelFocus() { e.wantFocus = false }
+
 func (e *CodeEditor) Breakpoints() []int {
 	out := []int{}
 	for l := range e.bps {

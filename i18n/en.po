@@ -1116,8 +1116,8 @@ msgid "「%s」→「%s」の置換"
 msgstr "Replace \"%s\" → \"%s\""
 
 #, c-format
-msgid "「%s」を「%s」に%sしますか？"
-msgstr "%[3]s \"%[1]s\" to \"%[2]s\"?"
+msgid "%sを「%s」に%sしますか？"
+msgstr "%[3]s %[1]s to \"%[2]s\"?"
 
 #, c-format
 msgid "「%s」を「%s」に入れます。"
@@ -5287,3 +5287,30 @@ msgstr "Pin"
 
 msgid "固定中"
 msgstr "Pinned"
+
+msgid "「%s」"
+msgstr "\"%s\""
+
+msgid "%d 個の項目"
+msgstr "%d items"
+
+msgid "%d 個の項目をごみ箱に移しますか？"
+msgstr "Move %d items to the Recycle Bin?"
+
+msgid "（開いているタブの保存していない変更は失われます）"
+msgstr " (Unsaved changes in open tabs will be lost.)"
+
+msgid "%d 個の項目をごみ箱に移しました"
+msgstr "Moved %d items to the Recycle Bin"
+
+msgid "コマンド パレット…"
+msgstr "Command Palette…"
+
+msgid "ターミナルの文字の大きさは 8〜40 で指定してください"
+msgstr "Set the terminal text size between 8 and 40"
+
+msgid "ターミナルの文字の大きさ"
+msgstr "Terminal text size"
+
+msgid "下のパネルのターミナルの文字の大きさです（8〜40）。"
+msgstr "The text size of the terminal in the bottom panel (8–40)."
