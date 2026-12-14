@@ -77,11 +77,16 @@ func (u *UI) terminalBody(gtx layout.Context) {
 		theme.Fill(gtx, image.Rect(size.X-listW, 0, size.X-listW+1, size.Y), theme.Line)
 	}
 	area := image.Pt(size.X-listW, size.Y)
-	if s.cellW == 0 {
+	if ck := (termCellKey{u.f.Mono, gtx.Metric.PxPerSp}); s.cellW == 0 || s.cellFor != ck {
+		s.cellFor = ck
 		d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("M", 100))
 		})
 		s.cellW, s.lineH = max(float32(d.Size.X)/100, 1), max(d.Size.Y, 1)
+		narrow := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.Mono, termFontSize, theme.Fg, strings.Repeat("i", 100))
+		})
+		s.prop = narrow.Size.X < d.Size.X-gtx.Dp(2)
 	}
 	padX := gtx.Dp(10)
 	s.originX = padX
@@ -206,6 +211,16 @@ func (u *UI) terminalBody(gtx layout.Context) {
 				txt := strings.TrimRight(sb.String(), " ")
 				if term.RuneWidth(c.R) == 2 {
 					u.termWide(gtx, f, fg, txt, r, refH)
+				} else if s.prop { // a font of uneven widths: each character on its cell
+					for i, ch := range []rune(txt) {
+						if ch == 0x20 {
+							continue
+						}
+						cs := string(ch)
+						theme.At(gtx, padX+s.colX(x+i), py, func(gtx layout.Context) layout.Dimensions {
+							return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, cs)
+						})
+					}
 				} else {
 					theme.At(gtx, r.Min.X, py, func(gtx layout.Context) layout.Dimensions {
 						return theme.Label(gtx, u.f.Shaper, f, termFontSize, fg, txt)

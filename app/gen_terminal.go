@@ -1,6 +1,7 @@
 package main
 
 import (
+	"gioui.org/font"
 	"image"
 	"os"
 	"path/filepath"
@@ -39,8 +40,19 @@ type termSession struct {
 	tab, bKill       widget.Clickable
 	cellW            float32 // exact advance of one column (fractional: rounding would drift)
 	lineH            int
+	cellFor          termCellKey // what cellW and lineH were measured for
+	prop             bool        // the font is not monospaced: each character is put on its own cell
 	originX, originY int
 	lastCols, rows   int
+}
+
+// termCellKey: the font and scale a cell was measured with. When either
+// changes (the font is changed in the settings, or the window moves to a
+// screen of another scale) the cell is measured again; with the old size the
+// text drifted off its cells and ran into wide characters.
+type termCellKey struct {
+	f  font.Font
+	sp float32
 }
 
 type termPanel struct {
