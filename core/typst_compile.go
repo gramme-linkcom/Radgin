@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -25,6 +26,7 @@ type TypstResult struct {
 	OK    bool
 	Diags []Diagnostic // in the document itself (columns are 1-based, as the editor takes them)
 	Other string       // the first problem found in another file the document uses
+	Deps  []string     // the files the document read (includes, images, data), for noticing when one changes
 }
 
 // TypstJob is one compile.
@@ -93,7 +95,8 @@ func TypstCompile(ctx context.Context, j TypstJob) (TypstResult, error) {
 	if j.Entry != "" {
 		in = j.Entry
 	}
-	args := []string{"compile", in, j.Out, "--diagnostic-format", "short"}
+	depsFile := j.Out + ".deps.json"
+	args := []string{"compile", in, j.Out, "--diagnostic-format", "short", "--deps", depsFile, "--deps-format", "json"}
 	if j.Root != "" {
 		args = append(args, "--root", j.Root)
 	}
@@ -110,6 +113,8 @@ func TypstCompile(ctx context.Context, j TypstJob) (TypstResult, error) {
 	HideWindow(cmd)
 	err := cmd.Run()
 	r.Diags, r.Other = ParseTypstDiags(stderr.String(), self)
+	r.Deps = readTypstDeps(depsFile)
+	os.Remove(depsFile)
 	if err == nil {
 		r.OK = true
 		return r, nil
@@ -244,4 +249,30 @@ func typstReaches(from, root, target string) bool {
 		}
 	}
 	return false
+}
+
+// readTypstDeps reads the list typst writes with --deps (JSON: {"inputs": [...]}).
+// Temporary files of ours, and files that are gone, are left out.
+func readTypstDeps(file string) []string {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return nil
+	}
+	var d struct {
+		Inputs []string `json:"inputs"`
+	}
+	if json.Unmarshal(b, &d) != nil {
+		return nil
+	}
+	var out []string
+	for _, p := range d.Inputs {
+		p = strings.TrimPrefix(p, `\\?\`)
+		if strings.HasPrefix(filepath.Base(p), ".radgin-typst-") {
+			continue
+		}
+		if fi, err := os.Stat(p); err == nil && !fi.IsDir() {
+			out = append(out, p)
+		}
+	}
+	return out
 }

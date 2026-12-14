@@ -64,6 +64,18 @@ func TestTypstCompile(t *testing.T) {
 		t.Errorf("diagnostic = %+v", d)
 	}
 
+	// the files the document read are listed (also when it failed)
+	r, err = TypstCompile(ctx, TypstJob{Exe: exe, Root: dir, Src: []byte("#include \"inc.typ\"\n#nope\n"), Out: filepath.Join(dir, "d.pdf")})
+	found := false
+	for _, d := range r.Deps {
+		if strings.HasSuffix(d, "inc.typ") {
+			found = true
+		}
+	}
+	if err != nil || !found {
+		t.Errorf("deps = %v, %v", r.Deps, err)
+	}
+
 	// an error inside an included file is reported as "other"
 	os.WriteFile(filepath.Join(dir, "bad.typ"), []byte("#nope(1)\n"), 0o644)
 	r, err = TypstCompile(ctx, TypstJob{Exe: exe, Root: dir, Src: []byte("#include \"bad.typ\"\n"), Out: filepath.Join(dir, "c.pdf")})

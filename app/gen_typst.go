@@ -42,9 +42,20 @@ type typstTab struct {
 	entry     string // the project's main.typ when the tab is a part of one (compiled in its place)
 	changedAt time.Time
 	cancel    context.CancelFunc
-	state     string // the line under the preview
-	bad       bool   // the last compile failed
+	state     string              // the line under the preview
+	bad       bool                // the last compile failed
+	deps      map[string]depStamp // the files the last compile read, as they were
+	nextPoll  time.Time
 }
+
+// depStamp is a file as it was when the document was compiled.
+type depStamp struct {
+	mod  time.Time
+	size int64
+}
+
+// typstPoll is how often the files a document reads are looked at.
+const typstPoll = time.Second
 
 var (
 	typstTabSeq int
@@ -177,6 +188,7 @@ func (u *UI) syncTypst(gtx layout.Context) {
 		v = u.typstSig()
 	}
 	if v == ty.done {
+		u.typstWatchDeps(gtx, ty)
 		return
 	}
 	if ty.done >= 0 { // the first compile comes at once
@@ -215,6 +227,26 @@ func (u *UI) syncTypst(gtx layout.Context) {
 	}()
 }
 
+// typstWatchDeps: a file the document reads (an include, an image, data) was
+// changed on disk (by another program, say): compile again.
+func (u *UI) typstWatchDeps(gtx layout.Context, ty *typstTab) {
+	if len(ty.deps) == 0 || ty.cancel == nil {
+		return
+	}
+	if gtx.Now.Before(ty.nextPoll) {
+		gtx.Execute(op.InvalidateCmd{At: ty.nextPoll})
+		return
+	}
+	ty.nextPoll = gtx.Now.Add(typstPoll)
+	gtx.Execute(op.InvalidateCmd{At: ty.nextPoll})
+	for p, st := range ty.deps {
+		if fi, err := os.Stat(p); err != nil || !fi.ModTime().Equal(st.mod) || fi.Size() != st.size {
+			ty.done = -1 // at once
+			return
+		}
+	}
+}
+
 // typstSig changes whenever any Typst tab is saved or loaded.
 func (u *UI) typstSig() int {
 	n := 0
@@ -247,6 +279,13 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core
 			ty.done = -1
 		}
 		return
+	}
+	// also after an error: fixing the included file should bring the PDF back
+	ty.deps = map[string]depStamp{}
+	for _, p := range r.Deps {
+		if fi, err := os.Stat(p); err == nil {
+			ty.deps[p] = depStamp{fi.ModTime(), fi.Size()}
+		}
 	}
 	if entry != "" || t.ed.Buf.Version == v {
 		t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
