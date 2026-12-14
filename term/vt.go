@@ -109,7 +109,11 @@ func (t *VT) Resize(cols, rows int) {
 	}
 	fit := func(l []Cell) []Cell {
 		if len(l) >= cols {
-			return l[:cols]
+			l = l[:cols]
+			if last := l[cols-1]; last.At&AtWideCont == 0 && RuneWidth(last.R) == 2 {
+				l[cols-1] = Cell{R: ' '} // its other half was cut off
+			}
+			return l
 		}
 		for len(l) < cols {
 			l = append(l, Cell{R: ' '})
@@ -331,6 +335,10 @@ func (t *VT) put(r rune) {
 		t.lineFeed()
 	}
 	l := t.Lines[t.CY]
+	t.unsplit(l, t.CX)
+	if w == 2 {
+		t.unsplit(l, t.CX+1)
+	}
 	c := t.pen
 	c.R = r
 	l[t.CX] = c
@@ -341,6 +349,24 @@ func (t *VT) put(r rune) {
 	t.CX += w
 	if t.CX >= t.Cols {
 		t.CX, t.wrapNext = t.Cols-1, true
+	}
+}
+
+// unsplit: cell x is about to be written over. When it is half of a wide
+// character, the other half is blanked; a half left behind was drawn over the
+// new character beside it (after the screen was resized and the shell drew
+// the lines again, text ran into Japanese).
+func (t *VT) unsplit(l []Cell, x int) {
+	if x < 0 || x >= len(l) {
+		return
+	}
+	if l[x].At&AtWideCont != 0 {
+		if x > 0 {
+			l[x-1] = t.blank()
+		}
+		l[x] = t.blank()
+	} else if x+1 < len(l) && l[x+1].At&AtWideCont != 0 {
+		l[x+1] = t.blank()
 	}
 }
 
