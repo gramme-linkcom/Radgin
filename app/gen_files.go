@@ -193,6 +193,11 @@ func (u *UI) selectTab(i int) {
 	}
 	if i != g.cur && g.cur < len(g.tabs) {
 		u.splitEd.prev = g.tabs[g.cur]
+		// the tab is the one in the other pane: the focus goes over there and
+		// both tabs stay where they are (it used to move into this pane)
+		if s := &u.splitEd; s.on && s.other == g.tabs[i] {
+			s.other, s.right = g.tabs[g.cur], !s.right
+		}
 	}
 	old := u.cur()
 	g.cur = i

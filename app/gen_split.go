@@ -21,7 +21,8 @@ import (
 // divider can be dragged, and its place and direction are kept in state.json.
 // The current tab stays where it is and the
 // tab used before it shows in the other pane. A press in the other pane
-// makes its tab the current one (the panes keep their places). Each tab has
+// makes its tab the current one (the panes keep their places), and so does
+// choosing that tab in the tab bar. A PDF is shown in either pane. Each tab has
 // its own editor, so the two panes never share a cursor; one file in both
 // panes is not supported (the other pane then shows the previous tab).
 
@@ -164,6 +165,8 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 				t.ed.Wrap = u.cfg.WordWrap
 				t.ed.LiveMD = !u.cfg.NoLiveMarkdown
 				t.ed.Layout(gtx)
+			} else if t.pdf != nil { // shown (and scrolled, zoomed, dragged) in place
+				u.pdfPane(gtx, t.pdf)
 			} else {
 				theme.At(gtx, gtx.Dp(14), gtx.Dp(14), func(gtx layout.Context) layout.Dimensions {
 					return theme.Label(gtx, u.f.Shaper, u.f.UI, 12.5, theme.Fg3, tr("押すとこちらで開きます"))
