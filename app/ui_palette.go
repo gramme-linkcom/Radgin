@@ -224,6 +224,7 @@ func (u *UI) extraCommands() []palItem {
 	add(tr("Python: 手動で追加したパスを消す"), "", u.clearPyPaths)
 	add(tr("Markdown: プレビューを横に表示"), "Ctrl+Shift+V", u.toggleMDPreview)
 	add(tr("Typst: PDF のライブ プレビューを横に表示"), "Ctrl+Shift+V", u.toggleTypstPreview)
+	add(tr("Typst: ライブ プレビューを固定（他のファイルに移っても残す）"), "", u.toggleTypstPin)
 	add(tr("Typst: PDF に書き出す"), "", u.typstExport)
 	add(tr("Typst: Typst を入れる・最新版にする"), "", func() { u.askTypstInstall(nil) })
 	add(tr("Typst: フォントを追加（ファイルを選ぶ）"), "", u.typstAddFontFile)

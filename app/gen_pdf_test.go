@@ -173,3 +173,53 @@ func TestShotPDF(t *testing.T) {
 	pdfFrame(t, u, tab, r, size)
 	shot(t, "pdf_zoomed_out", size, func(gtx layout.Context) { u.pdfView(gtx, tab) })
 }
+
+// Grabbing the page moves it; the bars can be dragged too.
+func TestPDFDragAndBars(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "doc.pdf")
+	writePDF(t, p, 6)
+	u := &UI{f: loadFonts("", ""), cfg: core.Settings{FontSize: 15}}
+	tab, err := u.loadTab(p)
+	if err != nil || tab.pdf == nil {
+		t.Fatal("not opened as a PDF", err)
+	}
+	defer tab.pdf.close()
+	waitPDF(t, tab.pdf)
+	v := tab.pdf
+	r := new(input.Router)
+	size := image.Pt(800, 600)
+	pdfFrame(t, u, tab, r, size)
+	v.setZoom(2, 100) // wider than the view: both bars
+	pdfFrame(t, u, tab, r, size)
+	pdfFrame(t, u, tab, r, size)
+	ev := func(k pointer.Kind, x, y float32) {
+		r.Queue(pointer.Event{Kind: k, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: f32.Pt(x, y)})
+		pdfFrame(t, u, tab, r, size)
+	}
+	// grab the page and pull it up-left: the view moves down-right
+	y0, x0 := v.y, v.hx
+	ev(pointer.Press, 400, 300)
+	ev(pointer.Move, 340, 220)
+	ev(pointer.Release, 340, 220)
+	if v.y != y0+80 || v.hx != x0+60 {
+		t.Fatalf("grab: y %d→%d (want +80), hx %d→%d (want +60)", y0, v.y, x0, v.hx)
+	}
+	// the vertical bar: drag its thumb to the bottom
+	_, _, hasV, hasH := v.bars(layout.Context{Metric: unit.Metric{PxPerDp: 1.5, PxPerSp: 1.5}}, size, 45, 555)
+	if !hasV || !hasH {
+		t.Fatalf("bars: vertical %v, horizontal %v", hasV, hasH)
+	}
+	ev(pointer.Press, 795, 60)
+	ev(pointer.Move, 795, 590)
+	ev(pointer.Release, 795, 590)
+	if v.y < v.totalH-v.viewH-5 {
+		t.Fatalf("vertical bar: y=%d of %d", v.y, v.totalH-v.viewH)
+	}
+	// the horizontal bar: drag its thumb to the left end
+	ev(pointer.Press, 400, 595)
+	ev(pointer.Move, 0, 595)
+	ev(pointer.Release, 0, 595)
+	if v.hx != 0 {
+		t.Fatalf("horizontal bar: hx=%d", v.hx)
+	}
+}

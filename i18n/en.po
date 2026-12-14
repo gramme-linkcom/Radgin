@@ -5269,3 +5269,21 @@ msgstr "A component must be an object of the form {type: …}"
 msgid "開いているフォルダーの外は読めません"
 msgstr "Files outside the open folder cannot be read"
 
+
+msgid "先に Typst のライブ プレビューを出してください"
+msgstr "Turn on the Typst live preview first"
+
+msgid "Typst のプレビューの固定を外しました"
+msgstr "Unpinned the Typst preview"
+
+msgid "Typst のプレビューを固定しました（他のファイルを開いても残ります）"
+msgstr "Pinned the Typst preview (it stays when you open other files)"
+
+msgid "Typst: ライブ プレビューを固定（他のファイルに移っても残す）"
+msgstr "Typst: Pin the live preview (keep it when switching files)"
+
+msgid "固定"
+msgstr "Pin"
+
+msgid "固定中"
+msgstr "Pinned"

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
@@ -33,6 +34,7 @@ const typstDelay = 400 * time.Millisecond // after typing stops
 // typstTab is a tab's preview.
 type typstTab struct {
 	on        bool
+	pinned    bool // keeps showing beside other files (see typstTarget)
 	exe       string
 	view      *pdfView
 	file      string // the PDF on screen
@@ -90,6 +92,43 @@ func (u *UI) toggleTypstPreview() {
 	u.typstStart(t)
 }
 
+// typstTarget is the tab whose preview is on screen: the current tab when its
+// preview is on, else the pinned one (it stays beside whatever file is open).
+func (u *UI) typstTarget() *genTab {
+	if t := u.curTab(); isTypstTab(t) && t.typ != nil && t.typ.on {
+		return t
+	}
+	if p := u.typstPin; p != nil {
+		if u.tabIndex(p) >= 0 && isTypstTab(p) && p.typ != nil && p.typ.on && p.typ.pinned {
+			return p
+		}
+		u.typstPin = nil
+	}
+	return nil
+}
+
+// toggleTypstPin pins the preview of the current tab (or lets go of it).
+func (u *UI) toggleTypstPin() {
+	t := u.typstTarget()
+	if t == nil {
+		u.status(tr("先に Typst のライブ プレビューを出してください"), msgNormal)
+		return
+	}
+	if t.typ.pinned {
+		t.typ.pinned = false
+		if u.typstPin == t {
+			u.typstPin = nil
+		}
+		u.status(tr("Typst のプレビューの固定を外しました"), msgNormal)
+		return
+	}
+	if u.typstPin != nil && u.typstPin != t && u.typstPin.typ != nil {
+		u.typstPin.typ.pinned = false // one pinned preview
+	}
+	t.typ.pinned, u.typstPin = true, t
+	u.status(tr("Typst のプレビューを固定しました（他のファイルを開いても残ります）"), msgNormal)
+}
+
 func (u *UI) typstStart(t *genTab) {
 	exe := core.TypstExe()
 	if exe == "" {
@@ -117,7 +156,10 @@ func (u *UI) typstStop(t *genTab) {
 	if ty == nil {
 		return
 	}
-	ty.on = false
+	ty.on, ty.pinned = false, false
+	if u.typstPin == t {
+		u.typstPin = nil
+	}
 	u.typstRelease(t)
 	t.ed.SetToolDiagnostics("typst", "", nil)
 }
@@ -175,8 +217,8 @@ func sweepTypstPreviews() {
 // syncTypst runs every frame: compile the current tab when its text has
 // stopped changing.
 func (u *UI) syncTypst(gtx layout.Context) {
-	t := u.curTab()
-	if !isTypstTab(t) || t.typ == nil || !t.typ.on {
+	t := u.typstTarget()
+	if t == nil {
 		return
 	}
 	ty := t.typ
@@ -343,7 +385,7 @@ func (u *UI) typstDone(t *genTab, ty *typstTab, v int, entry, out string, r core
 
 // typstArea is the editor area with the preview beside it.
 func (u *UI) typstArea(gtx layout.Context) layout.Dimensions {
-	t := u.curTab()
+	t := u.typstTarget()
 	ty := t.typ
 	size := gtx.Constraints.Max
 	half := size.X / 2
@@ -385,7 +427,41 @@ func (u *UI) typstArea(gtx layout.Context) layout.Dimensions {
 		c = theme.WA
 	}
 	theme.At(gtx, gtx.Dp(12), paneH+(barH-gtx.Dp(16))/2, func(gtx layout.Context) layout.Dimensions {
-		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, c, "Typst　"+ty.state)
+		name := ""
+		if t != u.curTab() { // pinned, beside another file
+			name = " [" + filepath.Base(t.path) + "]"
+		}
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, c, "Typst"+name+"　"+ty.state)
 	})
+	// the pin button, at the right end of the line
+	if u.bTypstPin.Clicked(gtx) {
+		u.toggleTypstPin()
+	}
+	pinLabel := tr("固定")
+	if ty.pinned {
+		pinLabel = tr("固定中")
+	}
+	pw := func(gtx layout.Context) layout.Dimensions {
+		fg := theme.Fg2
+		if ty.pinned {
+			fg = theme.Amber
+		}
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, fg, pinLabel)
+	}
+	pd := theme.Measure(gtx, pw)
+	bw := pd.Size.X + gtx.Dp(20)
+	func() {
+		defer op.Offset(image.Pt(r.Dx()-bw, paneH+1)).Push(gtx.Ops).Pop()
+		gtx := gtx
+		gtx.Constraints = layout.Exact(image.Pt(bw, barH-1))
+		u.bTypstPin.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			pointer.CursorPointer.Add(gtx.Ops)
+			if u.bTypstPin.Hovered() {
+				theme.Fill(gtx, image.Rect(0, 0, bw, barH-1), theme.Bg3)
+			}
+			theme.At(gtx, gtx.Dp(10), (barH-1-pd.Size.Y)/2, pw)
+			return layout.Dimensions{Size: image.Pt(bw, barH-1)}
+		})
+	}()
 	return layout.Dimensions{Size: size}
 }

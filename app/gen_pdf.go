@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"math"
 	"os"
 	"path/filepath"
@@ -65,6 +66,11 @@ type pdfView struct {
 	totalH int
 	cur    int // the page in view, for "3 / 12"
 	focus  bool
+
+	fullW    int       // the widest the document is, px (for the horizontal bar)
+	dragMode int       // 0 none, 1 grabbing the page, 2 the vertical bar, 3 the horizontal bar
+	dragLast f32.Point // where the pointer was
+	dragOff  int       // where in the bar the pointer took hold
 }
 
 func openPDFView(path string, inv func()) *pdfView {
@@ -287,11 +293,12 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 	errMsg := v.err
 	v.mu.Unlock()
 
-	// the wheel: scroll; with Ctrl, zoom
+	vt, ht, hasV, hasH := v.bars(gtx, size, headH, bodyH)
+	// the wheel: scroll; with Ctrl, zoom. A drag moves the page (or a bar).
 	body := clip.Rect{Min: image.Pt(0, headH), Max: size}.Push(gtx.Ops)
 	event.Op(gtx.Ops, v)
 	for {
-		ev, ok := gtx.Event(pointer.Filter{Target: v, Kinds: pointer.Press | pointer.Scroll,
+		ev, ok := gtx.Event(pointer.Filter{Target: v, Kinds: pointer.Press | pointer.Drag | pointer.Release | pointer.Cancel | pointer.Scroll,
 			ScrollX: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20},
 			ScrollY: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20}})
 		if !ok {
@@ -304,6 +311,39 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 		switch {
 		case e.Kind == pointer.Press:
 			gtx.Execute(key.FocusCmd{Tag: v})
+			if !e.Buttons.Contain(pointer.ButtonPrimary) {
+				break
+			}
+			pt := image.Pt(int(e.Position.X), int(e.Position.Y))
+			zone := gtx.Dp(16)
+			v.dragLast = e.Position
+			switch {
+			case hasV && pt.X >= size.X-zone:
+				v.dragMode, v.dragOff = 2, vt.Dy()/2
+				if pt.Y >= vt.Min.Y && pt.Y < vt.Max.Y {
+					v.dragOff = pt.Y - vt.Min.Y
+				}
+				v.dragBar(size, headH, bodyH, vt, ht, e.Position)
+			case hasH && pt.Y >= size.Y-zone:
+				v.dragMode, v.dragOff = 3, ht.Dx()/2
+				if pt.X >= ht.Min.X && pt.X < ht.Max.X {
+					v.dragOff = pt.X - ht.Min.X
+				}
+				v.dragBar(size, headH, bodyH, vt, ht, e.Position)
+			default:
+				v.dragMode = 1
+			}
+		case e.Kind == pointer.Drag:
+			switch v.dragMode {
+			case 1:
+				v.scrollBy(-int(e.Position.Y - v.dragLast.Y))
+				v.hx = max(v.hx-int(e.Position.X-v.dragLast.X), 0)
+			case 2, 3:
+				v.dragBar(size, headH, bodyH, vt, ht, e.Position)
+			}
+			v.dragLast = e.Position
+		case e.Kind == pointer.Release || e.Kind == pointer.Cancel:
+			v.dragMode = 0
 		case e.Modifiers.Contain(key.ModShortcut):
 			if e.Scroll.Y < 0 {
 				v.setZoom(v.zoom*1.1, int(e.Position.Y)-headH)
@@ -317,10 +357,15 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 			v.hx = max(v.hx+int(e.Scroll.X), 0)
 		}
 	}
+	if v.dragMode == 1 {
+		pointer.CursorGrabbing.Add(gtx.Ops)
+	} else {
+		pointer.CursorGrab.Add(gtx.Ops)
+	}
 	body.Pop()
 
 	rs, total, fullW := v.layoutPages(sizes, size.X, gap, pad)
-	v.totalH = total
+	v.totalH, v.fullW = total, fullW
 	v.scrollBy(0)
 	v.hx = min(v.hx, max(fullW-size.X, 0))
 
@@ -419,12 +464,19 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 			return theme.Label(gtx, u.f.Shaper, u.f.UI, 13, c, msg)
 		})
 	}
-	// where in the document the view is
-	if total > bodyH {
-		tw := gtx.Dp(6)
-		th := max(bodyH*bodyH/total, gtx.Dp(24))
-		ty := headH + (bodyH-th)*v.y/max(total-bodyH, 1)
-		theme.Fill(gtx, image.Rect(size.X-tw-gtx.Dp(2), ty, size.X-gtx.Dp(2), ty+th), theme.Line2)
+	// where in the document the view is: the bars (drag them, or click the track)
+	vt, ht, hasV, hasH = v.bars(gtx, size, headH, bodyH)
+	barC := func(on bool) color.NRGBA {
+		if on {
+			return theme.Fg3
+		}
+		return theme.Line2
+	}
+	if hasV {
+		theme.Fill(gtx, vt, barC(v.dragMode == 2))
+	}
+	if hasH {
+		theme.Fill(gtx, ht, barC(v.dragMode == 3))
 	}
 	cl.Pop()
 
@@ -475,4 +527,37 @@ func (u *UI) openPDFTab(path string) *genTab {
 		}
 	})
 	return t
+}
+
+// bars gives the two scroll bars' thumbs, px in the pane: the vertical one at
+// the right, the horizontal one at the bottom (each only when it is needed).
+func (v *pdfView) bars(gtx layout.Context, size image.Point, headH, bodyH int) (vt, ht image.Rectangle, hasV, hasH bool) {
+	w, edge, minLen := gtx.Dp(7), gtx.Dp(2), gtx.Dp(24)
+	if v.totalH > bodyH {
+		th := max(bodyH*bodyH/v.totalH, minLen)
+		ty := headH + (bodyH-th)*v.y/max(v.totalH-bodyH, 1)
+		vt, hasV = image.Rect(size.X-w-edge, ty, size.X-edge, ty+th), true
+	}
+	if v.fullW > size.X {
+		tw := max(size.X*size.X/v.fullW, minLen)
+		tx := (size.X - tw) * v.hx / max(v.fullW-size.X, 1)
+		ht, hasH = image.Rect(tx, size.Y-w-edge, tx+tw, size.Y-edge), true
+	}
+	return
+}
+
+// dragBar moves the page so that the bar's thumb follows the pointer.
+func (v *pdfView) dragBar(size image.Point, headH, bodyH int, vt, ht image.Rectangle, p f32.Point) {
+	if v.dragMode == 2 {
+		room := bodyH - vt.Dy()
+		if room > 0 {
+			v.y = 0
+			v.scrollBy((int(p.Y) - headH - v.dragOff) * max(v.totalH-bodyH, 0) / room)
+		}
+		return
+	}
+	room := size.X - ht.Dx()
+	if room > 0 {
+		v.hx = max((int(p.X)-v.dragOff)*max(v.fullW-size.X, 0)/room, 0)
+	}
 }
