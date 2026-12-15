@@ -195,9 +195,10 @@ type UI struct {
 	pal                                palette
 	bGPU                               widget.Clickable
 	bProblems                          widget.Clickable
-	bTypstPin                          widget.Clickable // the pin button under the Typst preview
-	typstPin                           *genTab          // the tab whose Typst preview stays beside other files
-	bLivePrev                          widget.Clickable // status bar: the live preview (Typst, Markdown)
+	bTypstPin                          widget.Clickable    // the pin button under the Typst preview
+	bTypstExp                          [3]widget.Clickable // PDF, PNG, HTML: the export buttons under it
+	typstPin                           *genTab             // the tab whose Typst preview stays beside other files
+	bLivePrev                          widget.Clickable    // status bar: the live preview (Typst, Markdown)
 	logc                               logChartUI
 	splitEd                            splitUI
 	mdPrev                             mdPreviewUI

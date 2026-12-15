@@ -335,3 +335,43 @@ func TestTypstFontList(t *testing.T) {
 		}
 	}
 }
+
+// PNG pictures (one a page, in "<name>-png", old pages gone) and HTML.
+func TestTypstExportPNGAndHTML(t *testing.T) {
+	typstForTest(t)
+	var shown []string
+	sf, su := showFolder, showURL
+	showFolder = func(p string) { shown = append(shown, p) }
+	showURL = func(p string) { shown = append(shown, p) }
+	defer func() { showFolder, showURL = sf, su }()
+	root := t.TempDir()
+	p := filepath.Join(root, "memo.typ")
+	os.WriteFile(p, []byte("= memo\n#pagebreak()\n二ページ目\n"), 0o644)
+	dir := filepath.Join(root, "memo-png")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, "memo-3.png"), []byte("old"), 0o644) // from a longer version
+	u := memUI()
+	u.setRoot(root)
+	u.openPath(p)
+	u.typstExportAs(u.curTab(), "png")
+	if !pump(u, func() bool { return strings.Contains(u.msg, "PNG を書き出しました") }) {
+		t.Fatalf("png: message = %q", u.msg)
+	}
+	got, _ := filepath.Glob(filepath.Join(dir, "*.png"))
+	if len(got) != 2 {
+		t.Fatalf("pictures %v", got)
+	}
+	if b, _ := os.ReadFile(got[0]); !strings.HasPrefix(string(b), "\x89PNG") {
+		t.Error("not a PNG")
+	}
+	u.typstExportAs(u.curTab(), "html")
+	if !pump(u, func() bool { return strings.Contains(u.msg, "HTML を書き出しました") }) {
+		t.Fatalf("html: message = %q", u.msg)
+	}
+	if b, _ := os.ReadFile(filepath.Join(root, "memo.html")); !strings.Contains(string(b), "<html") {
+		t.Error("no HTML written")
+	}
+	if len(shown) != 2 || shown[0] != dir || !strings.HasSuffix(shown[1], "memo.html") {
+		t.Errorf("shown %v", shown)
+	}
+}

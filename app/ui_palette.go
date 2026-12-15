@@ -226,6 +226,8 @@ func (u *UI) extraCommands() []palItem {
 	add(tr("Typst: PDF のライブ プレビューを横に表示"), "Ctrl+Shift+V", u.toggleTypstPreview)
 	add(tr("Typst: ライブ プレビューを固定（他のファイルに移っても残す）"), "", u.toggleTypstPin)
 	add(tr("Typst: PDF に書き出す"), "", u.typstExport)
+	add(tr("Typst: PNG に書き出す（1 ページ 1 枚）"), "", func() { u.typstExportAs(u.curTab(), "png") })
+	add(tr("Typst: HTML に書き出す（試験中）"), "", func() { u.typstExportAs(u.curTab(), "html") })
 	add(tr("Typst: Typst を入れる・最新版にする"), "", func() { u.askTypstInstall(nil) })
 	add(tr("Typst: フォントを追加（ファイルを選ぶ）"), "", u.typstAddFontFile)
 	add(tr("Typst: フォントを追加（フォルダーから）"), "", u.typstAddFontFolder)

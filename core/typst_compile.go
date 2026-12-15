@@ -31,13 +31,15 @@ type TypstResult struct {
 
 // TypstJob is one compile.
 type TypstJob struct {
-	Exe   string   // the typst program
-	Root  string   // what a path starting with "/" is relative to; includes and images are looked for under it
-	Entry string   // "": compile Src (standard input); else this file, compiled from disk: the main file of a project that the file on screen is a part of
-	Src   []byte   // the text of the document on screen (used when Entry is "")
-	Out   string   // the PDF to write
-	Self  string   // the file on screen: problems in it come back as marks, those in other files as Other
-	Fonts []string // folders of extra fonts (see TypstFontPaths)
+	Exe    string   // the typst program
+	Root   string   // what a path starting with "/" is relative to; includes and images are looked for under it
+	Entry  string   // "": compile Src (standard input); else this file, compiled from disk: the main file of a project that the file on screen is a part of
+	Src    []byte   // the text of the document on screen (used when Entry is "")
+	Out    string   // the file to write (for "png", with {p} where the page number goes)
+	Format string   // "" or "pdf", "png" (one picture a page) or "html" (typst still calls it experimental)
+	PPI    int      // the pictures' resolution for "png" (0: typst's 144)
+	Self   string   // the file on screen: problems in it come back as marks, those in other files as Other
+	Fonts  []string // folders of extra fonts (see TypstFontPaths)
 }
 
 // typstSeq numbers the temporary files.
@@ -97,6 +99,15 @@ func TypstCompile(ctx context.Context, j TypstJob) (TypstResult, error) {
 	}
 	depsFile := j.Out + ".deps.json"
 	args := []string{"compile", in, j.Out, "--diagnostic-format", "short", "--deps", depsFile, "--deps-format", "json"}
+	switch j.Format {
+	case "png":
+		args = append(args, "--format", "png")
+		if j.PPI > 0 {
+			args = append(args, "--ppi", strconv.Itoa(j.PPI))
+		}
+	case "html":
+		args = append(args, "--features", "html", "--format", "html")
+	}
 	if j.Root != "" {
 		args = append(args, "--root", j.Root)
 	}

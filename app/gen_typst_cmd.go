@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -55,53 +56,77 @@ func (u *UI) installTypst(after func()) {
 // ---------------------------------------------------------------- PDF export
 
 // typstExport writes the document's PDF next to it and opens it.
-func (u *UI) typstExport() {
-	t := u.curTab()
+func (u *UI) typstExport() { u.typstExportAs(u.curTab(), "pdf") }
+
+// typstExportAs writes the document t as a PDF, PNG pictures (one a page, in
+// a folder "<name>-png") or HTML, next to it, and shows the result: the PDF in
+// a tab, the pictures' folder in Explorer, the HTML in the browser.
+func (u *UI) typstExportAs(t *genTab, format string) {
 	if !isTypstTab(t) {
 		u.status(tr("Typst のファイル (.typ) を開いてから使ってください"), msgNormal)
 		return
 	}
 	if t.path == "" {
-		u.status(tr("先にファイルを保存してください（PDF は同じフォルダーに作ります）"), msgNormal)
+		u.status(tr("先にファイルを保存してください（書き出したファイルは同じフォルダーに作ります）"), msgNormal)
 		return
 	}
 	exe := core.TypstExe()
 	if exe == "" {
-		u.askTypstInstall(u.typstExport)
+		u.askTypstInstall(func() { u.typstExportAs(t, format) })
 		return
 	}
+	kind := strings.ToUpper(format)
 	path := t.path
-	out := strings.TrimSuffix(path, filepath.Ext(path)) + ".pdf"
 	src, v, ws := []byte(t.ed.Text()), t.ed.Buf.Version, u.gen.root
-	u.status(tr("PDF を書き出しています…"), msgNormal)
+	u.status(fmt.Sprintf(tr("%s を書き出しています…"), kind), msgNormal)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		entry, root := core.TypstProject(path, ws)
-		if entry != "" { // a part of a project: the PDF is the whole project's, named after the main file
-			out = strings.TrimSuffix(entry, filepath.Ext(entry)) + ".pdf"
+		base := strings.TrimSuffix(path, filepath.Ext(path))
+		if entry != "" { // a part of a project: the whole project is written, named after the main file
+			base = strings.TrimSuffix(entry, filepath.Ext(entry))
 		}
-		r, err := core.TypstCompile(ctx, core.TypstJob{Exe: exe, Root: root, Entry: entry, Src: src, Out: out, Self: path, Fonts: core.TypstFontPaths(ws)})
+		out, shown := base+"."+format, ""
+		if format == "png" {
+			dir := base + "-png"
+			os.MkdirAll(dir, 0o755)
+			// the pages of an earlier export go, so a shorter document leaves no old pages
+			old, _ := filepath.Glob(filepath.Join(dir, filepath.Base(base)+"-*.png"))
+			for _, f := range old {
+				os.Remove(f)
+			}
+			out, shown = filepath.Join(dir, filepath.Base(base)+"-{p}.png"), dir
+		}
+		r, err := core.TypstCompile(ctx, core.TypstJob{Exe: exe, Root: root, Entry: entry, Src: src, Out: out, Self: path,
+			Fonts: core.TypstFontPaths(ws), Format: format, PPI: 144})
 		u.post(func() {
+			if err == nil && t.ed.Buf.Version == v {
+				t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
+			}
 			switch {
 			case err != nil:
 				u.status(tr("typst を実行できません: ")+err.Error(), msgBad)
 			case !r.OK:
-				if t.ed.Buf.Version == v {
-					t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
-				}
 				msg := r.Other
 				if len(r.Diags) > 0 {
 					msg = fmt.Sprintf(tr("行 %d: %s"), r.Diags[0].Line, r.Diags[0].Message)
 				}
-				u.status(tr("PDF を書き出せません  ")+msg, msgBad)
+				u.status(fmt.Sprintf(tr("%s を書き出せません  "), kind)+msg, msgBad)
+			case format == "png":
+				u.status(fmt.Sprintf(tr("PNG を書き出しました: %s（1 ページ 1 枚）"), filepath.Base(shown)), msgGood)
+				showFolder(shown)
+			case format == "html":
+				u.status(fmt.Sprintf(tr("HTML を書き出しました: %s（Typst の HTML 出力は試験中で、PDF と同じ見た目にはなりません）"), filepath.Base(out)), msgGood)
+				showURL(out)
 			default:
-				if t.ed.Buf.Version == v {
-					t.ed.SetToolDiagnostics("typst", "typst", r.Diags)
-				}
-				u.status(tr("PDF を書き出しました: ")+filepath.Base(out), msgGood)
+				u.status(fmt.Sprintf(tr("%s を書き出しました: "), kind)+filepath.Base(out), msgGood)
 				u.dropOpen([]string{out})
 			}
 		})
 	}()
 }
+
+// showFolder and showURL show an export's result outside Radgin (tests
+// swap them, so no window opens).
+var showFolder, showURL = openFolder, openURL

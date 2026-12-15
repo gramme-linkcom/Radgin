@@ -433,7 +433,13 @@ func (u *UI) typstArea(gtx layout.Context) layout.Dimensions {
 		}
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, c, "Typst"+name+"　"+ty.state)
 	})
-	// the pin button, at the right end of the line
+	// the export buttons and the pin button, at the right end of the line
+	exps := []string{"pdf", "png", "html"}
+	for i, f := range exps {
+		if u.bTypstExp[i].Clicked(gtx) {
+			u.typstExportAs(t, f)
+		}
+	}
 	if u.bTypstPin.Clicked(gtx) {
 		u.toggleTypstPin()
 	}
@@ -463,5 +469,34 @@ func (u *UI) typstArea(gtx layout.Context) layout.Dimensions {
 			return layout.Dimensions{Size: image.Pt(bw, barH-1)}
 		})
 	}()
+	// right to left: HTML, PNG, PDF, then "書き出し"
+	x := r.Dx() - bw - gtx.Dp(8)
+	for i := len(exps) - 1; i >= 0; i-- {
+		c := &u.bTypstExp[i]
+		lw := func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg2, strings.ToUpper(exps[i]))
+		}
+		ld := theme.Measure(gtx, lw)
+		ew := ld.Size.X + gtx.Dp(14)
+		x -= ew
+		func() {
+			defer op.Offset(image.Pt(x, paneH+1)).Push(gtx.Ops).Pop()
+			gtx := gtx
+			gtx.Constraints = layout.Exact(image.Pt(ew, barH-1))
+			c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				pointer.CursorPointer.Add(gtx.Ops)
+				if c.Hovered() {
+					theme.Fill(gtx, image.Rect(0, 0, ew, barH-1), theme.Bg3)
+				}
+				theme.At(gtx, gtx.Dp(7), (barH-1-ld.Size.Y)/2, lw)
+				return layout.Dimensions{Size: image.Pt(ew, barH-1)}
+			})
+		}()
+	}
+	head := func(gtx layout.Context) layout.Dimensions {
+		return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, tr("書き出し:"))
+	}
+	hd := theme.Measure(gtx, head)
+	theme.At(gtx, x-hd.Size.X-gtx.Dp(2), paneH+(barH-hd.Size.Y)/2, head)
 	return layout.Dimensions{Size: size}
 }

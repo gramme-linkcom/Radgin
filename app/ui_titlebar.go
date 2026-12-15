@@ -207,20 +207,43 @@ func (u *UI) titleBar(gtx layout.Context) layout.Dimensions {
 		if u.gen.root != "" {
 			title += " — " + filepath.Base(u.gen.root)
 		}
-		children = append(children,
-			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
-			}),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.commandCenter(gtx, title) }),
-			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
-			}),
+		// the command box is centred in the window, as in VS Code (not in
+		// the gap between the menus and the buttons, which is off to the
+		// right); it moves aside only when the menus would be under it
+		left, right := children, []layout.FlexChild{
 			hspace(4),
 			b(&u.bCog, btnOpt{kind: bkIcon, icon: theme.IconGear}),
 			hspace(4),
 			layout.Rigid(u.windowButtons),
+		}
+		var leftW, rightW int
+		layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				d := layout.Flex{Alignment: layout.Middle}.Layout(gtx, left...)
+				leftW = d.Size.X
+				return d
+			}),
+			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+				return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, 0)}
+			}),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				d := layout.Flex{Alignment: layout.Middle}.Layout(gtx, right...)
+				rightW = d.Size.X
+				return d
+			}),
 		)
-		return layout.Flex{Alignment: layout.Middle}.Layout(gtx, children...)
+		gap := gtx.Dp(8)
+		room := size.X - leftW - rightW - 2*gap
+		w := min(room, gtx.Dp(460))
+		if w >= gtx.Dp(120) {
+			x := min(max((size.X-w)/2, leftW+gap), size.X-rightW-gap-w)
+			cg := gtx
+			cg.Constraints = layout.Exact(image.Pt(w, h))
+			cg.Constraints.Min = image.Point{}
+			defer op.Offset(image.Pt(x, (h-gtx.Dp(26))/2)).Push(gtx.Ops).Pop()
+			u.commandCenter(cg, title)
+		}
+		return layout.Dimensions{Size: size}
 	}
 	children = append(children,
 		layout.Rigid(u.sep),

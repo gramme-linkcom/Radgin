@@ -1939,14 +1939,14 @@ msgstr "PDF viewing is available only on Windows"
 msgid "PDF は閉じられています"
 msgstr "The PDF is closed"
 
-msgid "PDF を書き出しています…"
-msgstr "Exporting PDF…"
+msgid "%s を書き出しています…"
+msgstr "Exporting %s…"
 
-msgid "PDF を書き出しました: "
-msgstr "PDF exported: "
+msgid "%s を書き出しました: "
+msgstr "%s exported: "
 
-msgid "PDF を書き出せません  "
-msgstr "Cannot export PDF  "
+msgid "%s を書き出せません  "
+msgstr "Cannot export %s  "
 
 msgid "PDF を読み込んでいます…"
 msgstr "Loading PDF…"
@@ -2605,8 +2605,8 @@ msgstr "Stopped"
 msgid "停止（%d 件 一致）"
 msgstr "Stopped (%d matched)"
 
-msgid "先にファイルを保存してください（PDF は同じフォルダーに作ります）"
-msgstr "Save the file first (the PDF is made in the same folder)"
+msgid "先にファイルを保存してください（書き出したファイルは同じフォルダーに作ります）"
+msgstr "Save the file first (the exported file is made in the same folder)"
 
 #, c-format
 msgid "先頭 %d 行だけ表示しています"
@@ -5314,3 +5314,18 @@ msgstr "Terminal text size"
 
 msgid "下のパネルのターミナルの文字の大きさです（8〜40）。"
 msgstr "The text size of the terminal in the bottom panel (8–40)."
+
+msgid "PNG を書き出しました: %s（1 ページ 1 枚）"
+msgstr "PNG exported: %s (one picture a page)"
+
+msgid "HTML を書き出しました: %s（Typst の HTML 出力は試験中で、PDF と同じ見た目にはなりません）"
+msgstr "HTML exported: %s (Typst's HTML output is experimental and does not look the same as the PDF)"
+
+msgid "Typst: PNG に書き出す（1 ページ 1 枚）"
+msgstr "Typst: Export as PNG (one picture a page)"
+
+msgid "Typst: HTML に書き出す（試験中）"
+msgstr "Typst: Export as HTML (experimental)"
+
+msgid "書き出し:"
+msgstr "Export:"
