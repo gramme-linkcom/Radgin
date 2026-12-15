@@ -15,6 +15,7 @@ import (
 	"gioui.org/unit"
 
 	"radgin/core"
+	"radgin/i18n"
 )
 
 // A click on a file in the explorer opens it and leaves the keys with the
@@ -30,6 +31,9 @@ func TestTreeDeleteKey(t *testing.T) {
 	eng := core.New()
 	defer eng.Close()
 	u := newUI(nil, eng, loadFonts("", ""), nil)
+	// newUI follows the system language; on an English machine that would
+	// leave the later tests in English
+	t.Cleanup(func() { i18n.Set("ja") })
 	u.mode = modeGen
 	u.setRoot(a)
 	var r input.Router
