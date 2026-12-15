@@ -194,15 +194,22 @@ func TestDebugJavaPause(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.sess.Stop()
-	time.Sleep(500 * time.Millisecond)
-	s.sess.Request("pause", map[string]any{"threadId": 1}, nil)
-	select {
-	case th := <-s.stops:
-		fr := wait1(t, func(fn func([]Frame)) { s.sess.Stack(th, fn) })
-		if len(fr) == 0 || !strings.Contains(fr[len(fr)-1].Name, "Main.main") {
-			t.Fatalf("frames %+v", fr)
+	// on a slow machine the first pause can land while the JVM is still
+	// starting (inside its own classes): go on and pause again
+	var fr []Frame
+	for try := 0; try < 10; try++ {
+		time.Sleep(500 * time.Millisecond)
+		s.sess.Request("pause", map[string]any{"threadId": 1}, nil)
+		select {
+		case th := <-s.stops:
+			fr = wait1(t, func(fn func([]Frame)) { s.sess.Stack(th, fn) })
+			if len(fr) > 0 && strings.Contains(fr[len(fr)-1].Name, "Main.main") {
+				return
+			}
+			s.sess.Step("continue", th)
+		case <-time.After(30 * time.Second):
+			t.Fatal("did not pause")
 		}
-	case <-time.After(30 * time.Second):
-		t.Fatal("did not pause")
 	}
+	t.Fatalf("never paused in Main.main; last frames %+v", fr)
 }
