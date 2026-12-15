@@ -2,6 +2,7 @@ package main
 
 import (
 	"image"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -25,7 +26,10 @@ import (
 // Delete did nothing.)
 func TestTreeDeleteKey(t *testing.T) {
 	a, _, _ := wsDirs(t)
-	dir := t.TempDir()
+	// not t.TempDir: the engine may still be building the C++ header in
+	// here when the test ends, and a failed clean-up would fail the test
+	dir, _ := os.MkdirTemp("", "radgin-treekeys")
+	t.Cleanup(func() { os.RemoveAll(dir) })
 	t.Setenv("APPDATA", dir)
 	t.Setenv("LOCALAPPDATA", dir)
 	eng := core.New()
