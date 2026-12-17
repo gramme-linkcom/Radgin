@@ -79,6 +79,7 @@ type Settings struct {
 	OsuUnlocked bool   `json:"osuUnlocked,omitempty"`
 	OsuMode     bool   `json:"osuMode,omitempty"`
 	OsuSound    string `json:"osuSound,omitempty"`
+	OsuSoundDel string `json:"osuSoundDel,omitempty"` // for Backspace / Delete; empty: OsuSound
 	// NoMinimap hides the minimap at the editor's right.
 	NoMinimap bool `json:"noMinimap,omitempty"`
 	// NoAutoImport stops a confirmed completion from adding its import (#include, import, using, use ...).

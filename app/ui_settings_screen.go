@@ -156,8 +156,10 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 		items = append(items,
 			setItem{cat: 2, title: tr("osu!モード"), desc: tr("打った文字がふわっと現れ、消した文字は行から落ちていきます。マウスの通り道に軌跡が残ります。"),
 				ctl: check(&u.sOsu, tr("osu!モードにする")), changed: u.sOsu.Value},
-			setItem{cat: 2, title: tr("osu!モードの音"), desc: tr("キーを打つたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら鳴らしません。"),
-				ctl: fld("osuSound", 420, "hit.wav"), changed: strings.TrimSpace(txt("osuSound")) != ""})
+			setItem{cat: 2, title: tr("osu!モードの音（入力）"), desc: tr("文字を打つたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら鳴らしません。"),
+				ctl: fld("osuSound", 420, "hit.wav"), changed: strings.TrimSpace(txt("osuSound")) != ""},
+			setItem{cat: 2, title: tr("osu!モードの音（Backspace）"), desc: tr("Backspace・Delete で消すたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら入力の音を鳴らします。"),
+				ctl: fld("osuSoundDel", 420, "back.wav"), changed: strings.TrimSpace(txt("osuSoundDel")) != ""})
 	}
 	return items
 }

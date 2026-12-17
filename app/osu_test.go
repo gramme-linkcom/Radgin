@@ -2,7 +2,9 @@ package main
 
 import (
 	"image"
+	"math"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -12,6 +14,7 @@ import (
 
 	"radgin/core"
 	"radgin/i18n"
+	"radgin/theme"
 )
 
 // The secret word in the palette turns osu! mode on, keeps it, and makes its
@@ -87,4 +90,63 @@ func TestShotOsu(t *testing.T) {
 		g.Now = time.Now().Add(180 * time.Millisecond)
 		ed.Layout(g)
 	})
+}
+
+// Typing and Backspace play their own WAVs; with no Backspace WAV, typing's.
+func TestOsuSounds(t *testing.T) {
+	dir := t.TempDir()
+	wav := func(name string, tag byte) string {
+		p := filepath.Join(dir, name)
+		os.WriteFile(p, append([]byte("RIFF\x00\x00\x00\x00WAVEfmt "), tag), 0o644)
+		return p
+	}
+	hit, back := wav("hit.wav", 1), wav("back.wav", 2)
+	var played []byte
+	old := osuPlay
+	osuPlay = func(b []byte) { played = append(played, b[len(b)-1]) }
+	defer func() { osuPlay = old }()
+	u := memUI()
+	u.cfg.OsuSound = hit
+	u.osuHit("type")
+	u.osuHit("delete") // no Backspace sound yet: typing's
+	u.cfg.OsuSoundDel = `"` + back + `"`
+	u.osuHit("delete")
+	u.osuHit("type")
+	if string(played) != "\x01\x01\x02\x01" {
+		t.Fatalf("played %v", played)
+	}
+}
+
+// The trail: a line along the recent path, gone after a moment; RADGIN_SHOT
+// shows it.
+func TestOsuTrail(t *testing.T) {
+	u := memUI()
+	u.cfg.OsuMode = true
+	now := time.Now()
+	for i := 0; i <= 30; i++ {
+		x := 40 + i*14
+		y := 150 + int(80*math.Sin(float64(i)/5))
+		u.osuTrack(image.Pt(x, y), now.Add(time.Duration(i-30)*8*time.Millisecond))
+	}
+	u.osuTrack(image.Pt(460, 150), now) // the same point again is not kept twice
+	n := len(u.osuTrail)
+	shot(t, "osu-trail", image.Pt(520, 300), func(g layout.Context) {
+		g.Now = now
+		paintBg(g)
+		u.osuTrailLayout(g)
+	})
+	var ops op.Ops
+	u.osuTrailLayout(layout.Context{Ops: &ops, Now: now.Add(time.Second)})
+	if n < 20 || len(u.osuTrail) != 0 {
+		t.Fatalf("points %d, left after a second %d", n, len(u.osuTrail))
+	}
+	u.cfg.OsuMode = false
+	u.osuTrack(image.Pt(1, 1), now)
+	if len(u.osuTrail) != 0 {
+		t.Error("kept a point with osu! mode off")
+	}
+}
+
+func paintBg(g layout.Context) {
+	theme.Fill(g, image.Rectangle{Max: g.Constraints.Max}, theme.Bg1)
 }

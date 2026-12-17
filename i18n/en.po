@@ -5456,14 +5456,22 @@ msgstr "osu! mode: on — switch it in Settings > Editor"
 msgid "osu!モードにする"
 msgstr "Turn on osu! mode"
 
-msgid "osu!モードの音"
-msgstr "osu! mode sound"
 
 msgid "osu!モードの音を読めません（2 MB までの WAV を指定してください）"
 msgstr "Cannot read the osu! mode sound (use a WAV of up to 2 MB)"
 
-msgid "キーを打つたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら鳴らしません。"
-msgstr "The WAV file played on each key (up to 2 MB). Empty: no sound."
 
 msgid "打った文字がふわっと現れ、消した文字は行から落ちていきます。マウスの通り道に軌跡が残ります。"
 msgstr "Typed characters fade in, deleted ones fall off the line, and the pointer leaves a trail."
+
+msgid "osu!モードの音（入力）"
+msgstr "osu! mode sound (typing)"
+
+msgid "文字を打つたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら鳴らしません。"
+msgstr "The WAV file played on each typed key (up to 2 MB). Empty: no sound."
+
+msgid "osu!モードの音（Backspace）"
+msgstr "osu! mode sound (Backspace)"
+
+msgid "Backspace・Delete で消すたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら入力の音を鳴らします。"
+msgstr "The WAV file played on Backspace and Delete (up to 2 MB). Empty: the typing sound."

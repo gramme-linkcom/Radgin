@@ -63,8 +63,7 @@ type confirmDlg struct {
 }
 
 type UI struct {
-	osuSound     []byte // osu! mode's WAV (osu.go)
-	osuSoundPath string
+	osuWavs      map[string][]byte // osu! mode's WAVs, by path (osu.go)
 	osuTrail     []osuPt
 	ptrWin       image.Point // where the pointer moved in the window this frame (ptrAt)
 	ptrAt        time.Time

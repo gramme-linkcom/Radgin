@@ -2,14 +2,15 @@ package main
 
 import (
 	"image"
-	"math"
 	"os"
 	"strings"
 	"time"
 
+	"gioui.org/f32"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
+	"gioui.org/op/paint"
 
 	"radgin/editor"
 	"radgin/theme"
@@ -56,28 +57,35 @@ func (u *UI) osuApply(ed *editor.CodeEditor) {
 	}
 }
 
-// osuHit plays the chosen WAV (read once, kept while it is the same file).
+// osuHit plays the WAV for the key: one for typing, one for Backspace and
+// Delete (the typing one when that is empty). Each file is read once.
 func (u *UI) osuHit(kind string) {
-	p := strings.Trim(strings.TrimSpace(u.cfg.OsuSound), `"`)
+	p := u.cfg.OsuSound
+	if kind == "delete" && strings.TrimSpace(u.cfg.OsuSoundDel) != "" {
+		p = u.cfg.OsuSoundDel
+	}
+	p = strings.Trim(strings.TrimSpace(p), `"`)
 	if p == "" {
 		return
 	}
-	if u.osuSound == nil || u.osuSoundPath != p {
-		if len(u.osuSound) > 0 {
-			stopWAV() // it may still be playing from the old buffer
+	b, ok := u.osuWavs[p]
+	if !ok {
+		if u.osuWavs == nil || len(u.osuWavs) >= 4 { // a few files at most
+			stopWAV() // one may be playing from a buffer let go here
+			u.osuWavs = map[string][]byte{}
 		}
-		u.osuSoundPath, u.osuSound = p, []byte{}
 		if fi, err := os.Stat(p); err == nil && fi.Size() <= 2<<20 {
-			if b, err := os.ReadFile(p); err == nil && len(b) > 12 && string(b[:4]) == "RIFF" && string(b[8:12]) == "WAVE" {
-				u.osuSound = b
+			if d, err := os.ReadFile(p); err == nil && len(d) > 12 && string(d[:4]) == "RIFF" && string(d[8:12]) == "WAVE" {
+				b = d
 			}
 		}
-		if len(u.osuSound) == 0 {
+		u.osuWavs[p] = b
+		if len(b) == 0 {
 			u.status(tr("osu!モードの音を読めません（2 MB までの WAV を指定してください）"), msgBad)
 		}
 	}
-	if len(u.osuSound) > 0 {
-		playWAV(u.osuSound)
+	if len(b) > 0 {
+		osuPlay(b)
 	}
 }
 
@@ -87,7 +95,7 @@ type osuPt struct {
 	t time.Time
 }
 
-const osuTrailDur = 220 * time.Millisecond
+const osuTrailDur = 260 * time.Millisecond
 
 // osuTrack notes a pointer position for the trail.
 func (u *UI) osuTrack(p image.Point, now time.Time) {
@@ -95,14 +103,18 @@ func (u *UI) osuTrack(p image.Point, now time.Time) {
 		u.osuTrail = u.osuTrail[:0]
 		return
 	}
-	if len(u.osuTrail) >= 48 {
+	if n := len(u.osuTrail); n > 0 && u.osuTrail[n-1].p == p {
+		return
+	}
+	if len(u.osuTrail) >= 64 {
 		u.osuTrail = u.osuTrail[1:]
 	}
 	u.osuTrail = append(u.osuTrail, osuPt{p, now})
 }
 
-// osuTrailLayout draws the trail: dots along the path, smaller and fainter
-// the older they are, gone after a moment.
+// osuTrailLayout draws the trail as in osu!: a thin white line along the
+// path the pointer took, fading and thinning toward its tail, gone after a
+// moment.
 func (u *UI) osuTrailLayout(gtx layout.Context) {
 	if !u.cfg.OsuMode || len(u.osuTrail) == 0 {
 		return
@@ -114,32 +126,26 @@ func (u *UI) osuTrailLayout(gtx layout.Context) {
 		}
 	}
 	u.osuTrail = keep
-	for i, q := range keep {
-		p := float32(gtx.Now.Sub(q.t)) / float32(osuTrailDur)
-		// fill the gaps of a fast move
-		var prev image.Point
-		if i > 0 {
-			prev = keep[i-1].p
-		} else {
-			prev = q.p
+	w := float32(gtx.Dp(2))
+	for i := 1; i < len(keep); i++ {
+		a, b := keep[i-1], keep[i]
+		age := float32(gtx.Now.Sub(b.t)) / float32(osuTrailDur) // 0 new .. 1 gone
+		if age >= 1 {
+			continue
 		}
-		steps := max(1, int(dist(prev, q.p)/float32(gtx.Dp(4))))
-		for s := 1; s <= steps; s++ {
-			pt := prev.Add(q.p.Sub(prev).Mul(s).Div(steps))
-			r := int(float32(gtx.Dp(5)) * (1 - 0.7*p))
-			a := uint8(170 * (1 - p))
-			c := theme.Alpha(theme.RGB(0xffd6ec), a)
-			st := clip.Ellipse(image.Rect(pt.X-r, pt.Y-r, pt.X+r, pt.Y+r)).Push(gtx.Ops)
-			theme.Fill(gtx, image.Rect(pt.X-r, pt.Y-r, pt.X+r, pt.Y+r), c)
-			st.Pop()
-		}
+		var path clip.Path
+		path.Begin(gtx.Ops)
+		path.MoveTo(f32.Pt(float32(a.p.X), float32(a.p.Y)))
+		path.LineTo(f32.Pt(float32(b.p.X), float32(b.p.Y)))
+		st := clip.Stroke{Path: path.End(), Width: w * (1 - 0.6*age)}.Op().Push(gtx.Ops)
+		paint.ColorOp{Color: theme.Alpha(theme.RGB(0xffffff), uint8(235*(1-age)*(1-age)))}.Add(gtx.Ops)
+		paint.PaintOp{}.Add(gtx.Ops)
+		st.Pop()
 	}
 	if len(keep) > 0 {
 		gtx.Execute(op.InvalidateCmd{})
 	}
 }
 
-func dist(a, b image.Point) float32 {
-	d := a.Sub(b)
-	return float32(math.Hypot(float64(d.X), float64(d.Y)))
-}
+// osuPlay plays a sound (a test swaps it).
+var osuPlay = playWAV

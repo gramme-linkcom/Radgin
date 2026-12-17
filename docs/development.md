@@ -79,4 +79,4 @@ Gio v0.10.3 からの変更は 3 ファイルだけです。Gio を新しい版�
 
 ## 隠し機能（osu!モード）
 
-コマンドパレットで `welcome_to_osu!` と打って Enter を押すと、osu!モードがオンになり、設定の「エディター」に「osu!モード」と「osu!モードの音」が出ます（`core.Settings` の `OsuUnlocked`・`OsuMode`・`OsuSound`）。オンの間、打った文字は現れるときにふわっと出て、消した文字は行から落ちて消え（`editor/osu.go`）、マウスの通り道に軌跡が残り、キーごとに指定した WAV を鳴らします（`app/osu.go`、`app/sys_sound_windows.go`）。osu! の効果音や画像は同梱しません。オフの間は何も動きません。
+コマンドパレットで `welcome_to_osu!` と打って Enter を押すと、osu!モードがオンになり、設定の「エディター」に「osu!モード」と「osu!モードの音」が出ます（`core.Settings` の `OsuUnlocked`・`OsuMode`・`OsuSound`）。オンの間、打った文字は現れるときにふわっと出て、消した文字は行から落ちて消え（`editor/osu.go`）、マウスの通り道に osu! のような細い白い線の軌跡が残り、文字を打ったときと Backspace・Delete で消したときに、それぞれ指定した WAV を鳴らします（`app/osu.go`、`app/sys_sound_windows.go`）。osu! の効果音や画像は同梱しません。オフの間は何も動きません。

@@ -148,6 +148,7 @@ func (u *UI) saveSettings() {
 	s.WordWrap = u.sWrap.Value
 	s.OsuMode = u.sOsu.Value
 	s.OsuSound = strings.Trim(strings.TrimSpace(u.sEd["osuSound"].Text()), `"`)
+	s.OsuSoundDel = strings.Trim(strings.TrimSpace(u.sEd["osuSoundDel"].Text()), `"`)
 	s.NoLiveMarkdown = !u.sLiveMD.Value
 	s.NoUpdateCheck = !u.sUpdate.Value
 	s.AutoSave = u.sAutoSave.Value
@@ -216,6 +217,7 @@ func (u *UI) openSettings() {
 	set("codeFont", u.cfg.CodeFont, true)
 	set("uiFont", u.cfg.UIFont, true)
 	set("osuSound", u.cfg.OsuSound, true)
+	set("osuSoundDel", u.cfg.OsuSoundDel, true)
 	u.sOsu.Value = u.cfg.OsuMode
 	set("session", u.cfg.AtCoderSession, true)
 	u.sEd["session"].Mask = '•'
