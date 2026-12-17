@@ -6,8 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"gioui.org/f32"
 	"gioui.org/io/input"
 	"gioui.org/io/key"
+	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/unit"
@@ -122,5 +124,79 @@ func TestSplitCodeAndPDFStayInPlace(t *testing.T) {
 	pdf.pdf.mu.Unlock()
 	if s.other != pdf || wanted == 0 {
 		t.Fatalf("PDF in the other pane not drawn (other=%s, pages wanted %d)", s.other.name(), wanted)
+	}
+}
+
+// Code and a PDF side by side, the focus in the code: Page Down with the
+// pointer over the PDF scrolls the PDF (the code stays); over the code, it
+// is the code's again.
+func TestPageDownOverPDF(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "doc.pdf")
+	writePDF(t, p, 6)
+	u := &UI{mode: modeGen, f: loadFonts("", ""), cfg: core.Settings{FontSize: 15}, S: &State{}}
+	code := u.newTab(filepath.Join(dir, "a.cpp"))
+	src := ""
+	for i := 0; i < 200; i++ {
+		src += "int x;\n"
+	}
+	code.ed.SetFileBytes([]byte(src))
+	pdf := u.openPDFTab(p)
+	defer pdf.pdf.close()
+	u.gen.tabs = []*genTab{code, pdf}
+	u.selectTab(0)
+	u.selectTab(1)
+	u.toggleSplit()
+	waitPDF(t, pdf.pdf)
+	u.selectTab(0) // the focus to the code
+	var r input.Router
+	now := time.Now()
+	frame := func() {
+		var ops op.Ops
+		now = now.Add(16 * time.Millisecond)
+		gtx := layout.Context{Ops: &ops, Source: r.Source(), Now: now, Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1},
+			Constraints: layout.Exact(image.Pt(1000, 600))}
+		u.globalKeys(gtx)
+		u.splitPanes(gtx)
+		r.Frame(gtx.Ops)
+	}
+	for i := 0; i < 4; i++ {
+		frame()
+	}
+	pdfX, codeX := float32(750), float32(250)
+	if !u.splitEd.right { // the current tab (the code) is on the right
+		pdfX, codeX = 250, 750
+	}
+	// a click in the code gives it the focus
+	r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: f32.Pt(codeX, 100)},
+		pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: f32.Pt(codeX, 100)})
+	frame()
+	frame()
+	if !code.ed.Focused() || u.curTab() != code {
+		t.Fatal("the code does not have the focus")
+	}
+	pageDown := func(x float32) {
+		r.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: f32.Pt(x, 300)})
+		frame()
+		frame()
+		r.Queue(key.Event{Name: key.NamePageDown, State: key.Press}, key.Event{Name: key.NamePageDown, State: key.Release})
+		frame()
+		frame()
+	}
+	caret := code.ed.Caret()
+	pageDown(pdfX)
+	if pdf.pdf.y == 0 {
+		t.Fatal("Page Down over the PDF did not scroll it")
+	}
+	if code.ed.Caret() != caret || !code.ed.Focused() {
+		t.Errorf("the code moved (caret %d, was %d) or lost the focus", code.ed.Caret(), caret)
+	}
+	y := pdf.pdf.y
+	pageDown(codeX)
+	if pdf.pdf.y != y {
+		t.Errorf("Page Down over the code scrolled the PDF")
+	}
+	if code.ed.Caret() == caret {
+		t.Errorf("Page Down over the code did not reach the code")
 	}
 }

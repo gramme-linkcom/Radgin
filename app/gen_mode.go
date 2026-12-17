@@ -101,6 +101,8 @@ type genState struct {
 	extra     []string // the other folders of the workspace (gen_workspace.go)
 	expanded  map[string]bool
 	children  map[string][]fnode // directory listings, read when first shown
+	watchKey  string             // the folders being watched for changes (rootsKey)
+	watchStop func()
 	rowBtns   map[string]*widget.Clickable
 	treeList  layout.List
 	tabDrag   tabDrag // a tab being dragged to a new place (gen_tabstrip.go)
@@ -125,10 +127,12 @@ type genState struct {
 
 	sideView                                  int                         // sideExplorer or sideDebug
 	sideHidden                                bool                        // the activity bar's current view was clicked again
+	sideExtID                                 string                      // the extension whose tab is shown (sideExtTab)
 	bSideTabs                                 [sideViews]widget.Clickable // the activity bar's views
 	bActSettings                              widget.Clickable
 	actHover                                  int // activity bar item under the pointer + 1
 	actHoverAt                                time.Time
+	actScroll                                 int // px the activity bar's upper icons are scrolled (when they do not fit)
 	treeLeft                                  int // window x where the side panel starts
 	bOpenFolder, bSaveAs, bCloseTab, bRefresh widget.Clickable
 	bHNewFile, bHNewDir, bCollapse            widget.Clickable

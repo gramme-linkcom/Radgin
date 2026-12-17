@@ -23,6 +23,7 @@ type rgxWidgets struct {
 	ed    widget.Editor
 	last  string
 	bool  widget.Bool
+	list  *widget.List // an extension's own tab
 }
 
 func (u *UI) rgxW(key string) *rgxWidgets {
@@ -93,6 +94,13 @@ func (u *UI) rgxPanel(gtx layout.Context) {
 		items = append(items, func(gtx layout.Context) layout.Dimensions { return u.rgxRow(gtx, it) })
 		if e := r.host.Ext(it.Manifest.ID); e != nil && e.PanelTitle() != "" {
 			e := e
+			if tab, _ := e.PanelTab(); tab { // drawn in its own tab instead
+				items = append(items, u.rgxText(trf("パネルは、左端のタブ「%s」に出ています", e.PanelTitle()), 12, theme.Fg3))
+				items = append(items, func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Top: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return hline(gtx, theme.Line) })
+				})
+				continue
+			}
 			items = append(items, func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Top: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return u.rgxExtPanel(gtx, e, &evs) })
 			})
@@ -460,4 +468,87 @@ func (u *UI) rgxNode(gtx layout.Context, e *radgix.Ext, n radgix.Node, path stri
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...)
 	}
 	return layout.Dimensions{}
+}
+
+// ---------------------------------------------------------------- an extension's own tab
+
+// rgxTabItems are the activity bar tabs of the extensions whose panel asked
+// for one (ui.panel({tab: true})).
+func (u *UI) rgxTabItems() []activityItem {
+	r := u.rgx
+	if r == nil || r.host == nil || r.safe {
+		return nil
+	}
+	var out []activityItem
+	for _, e := range r.host.Exts() {
+		tab, icon := e.PanelTab()
+		if !tab || e.PanelTitle() == "" {
+			continue
+		}
+		out = append(out, activityItem{c: &u.rgxW(e.Manifest.ID + "/tab").click, icon: u.rgxIcon(icon, e.PanelTitle()),
+			label: e.PanelTitle(), view: sideExtTab, ext: e.Manifest.ID})
+	}
+	return out
+}
+
+// rgxTabExt is the extension whose tab is shown, if it still has one.
+func (u *UI) rgxTabExt() *radgix.Ext {
+	if u.rgx == nil || u.rgx.host == nil {
+		return nil
+	}
+	if e := u.rgx.host.Ext(u.gen.sideExtID); e != nil {
+		if tab, _ := e.PanelTab(); tab {
+			return e
+		}
+	}
+	return nil
+}
+
+// rgxIcons are the icons an extension may name for its tab.
+var rgxIcons = map[string]theme.Icon{"cloud": theme.IconCloud, "play": theme.IconPlay, "bug": theme.IconBug,
+	"search": theme.IconSearch, "files": theme.IconFiles, "git": theme.IconGit, "outline": theme.IconOutline,
+	"gear": theme.IconGear, "terminal": theme.IconTerminal}
+
+// rgxIcon is the named icon, or the title's first letter in a box.
+func (u *UI) rgxIcon(name, title string) theme.Icon {
+	if ic, ok := rgxIcons[name]; ok {
+		return ic
+	}
+	letter := strings.ToUpper(string([]rune(title + "?")[0]))
+	return func(gtx layout.Context, s float32, c color.NRGBA) {
+		box := image.Rect(int(1.5*s), int(1.5*s), int(14.5*s), int(14.5*s))
+		theme.StrokeRound(gtx, box, int(3*s), 1.2*s, c)
+		lw := func(gtx layout.Context) layout.Dimensions {
+			return theme.Label(gtx, u.f.Shaper, u.f.UIBold, unit.Sp(9*s/gtx.Metric.PxPerSp), c, letter)
+		}
+		d := theme.Measure(gtx, lw)
+		theme.At(gtx, box.Min.X+(box.Dx()-d.Size.X)/2, box.Min.Y+(box.Dy()-d.Size.Y)/2, lw)
+	}
+}
+
+// rgxTabPanel fills the side panel with the extension's panel.
+func (u *UI) rgxTabPanel(gtx layout.Context, e *radgix.Ext) {
+	var evs []rgxEvt
+	node, perr := e.PanelNode()
+	pad := gtx.Dp(12)
+	gtx.Constraints.Min = gtx.Constraints.Max
+	w := u.rgxW(e.Manifest.ID + "/tablist")
+	if w.list == nil {
+		w.list = &widget.List{List: layout.List{Axis: layout.Vertical}}
+	}
+	w.list.Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
+		return layout.Inset{Left: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Right: unit.Dp(float32(pad) / gtx.Metric.PxPerDp), Top: 10, Bottom: 10}.Layout(gtx,
+			func(gtx layout.Context) layout.Dimensions {
+				switch {
+				case perr != "":
+					return theme.WrapLabel(gtx, u.f.Shaper, u.f.UI, 12, theme.WA, perr)
+				case node == nil:
+					return layout.Dimensions{}
+				}
+				return u.rgxNode(gtx, e, *node, e.Manifest.ID+"/n", &evs)
+			})
+	})
+	for _, ev := range evs {
+		ev.ext.PanelEvent(ev.id, ev.value)
+	}
 }

@@ -176,7 +176,11 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 		// dim the pane without the focus a little; registered last so a
 		// press reaches it as well as the editor below
 		theme.Fill(gtx, image.Rectangle{Max: sz}, color.NRGBA{A: 0x30})
+		// let the pointer through, so the pane below still gets it (a PDF
+		// there scrolls under the wheel and knows the pointer is over it)
+		pass := pointer.PassOp{}.Push(gtx.Ops)
 		event.Op(gtx.Ops, &s.tag)
+		pass.Pop()
 		return layout.Dimensions{Size: sz}
 	})
 	c := theme.Line

@@ -9,6 +9,7 @@ import (
 
 	"gioui.org/app"
 	"gioui.org/io/event"
+	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/unit"
 	"gioui.org/widget"
@@ -62,6 +63,9 @@ type confirmDlg struct {
 }
 
 type UI struct {
+	ptrWin       image.Point // where the pointer moved in the window this frame (ptrAt)
+	ptrAt        time.Time
+	pdfHover     *pdfView // the PDF under the pointer, when it does not have the focus (last frame)
 	discord      *discordRPC
 	lastPresence presence
 	w            *app.Window
@@ -438,6 +442,15 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 
 	size := gtx.Constraints.Max
 	theme.Fill(gtx, image.Rectangle{Max: size}, theme.Bg0)
+	for {
+		ev, ok := gtx.Event(pointer.Filter{Target: u, Kinds: pointer.Move | pointer.Enter})
+		if !ok {
+			break
+		}
+		if e, ok := ev.(pointer.Event); ok {
+			u.ptrWin, u.ptrAt = image.Pt(int(e.Position.X), int(e.Position.Y)), gtx.Now
+		}
+	}
 	event.Op(gtx.Ops, u)
 
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
@@ -490,7 +503,25 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	if u.rgxDlg != nil {
 		u.rgxDialogView(gtx)
 	}
+	if u.ptrAt.Equal(gtx.Now) { // the editors learn where they are (a path dropped from the tree)
+		for _, ed := range u.shownEditors() {
+			ed.NoteWindowPointer(u.ptrWin, gtx.Now)
+		}
+	}
 	return layout.Dimensions{Size: size}
+}
+
+// shownEditors are the code editors on screen: the current one and the
+// split pane's.
+func (u *UI) shownEditors() []*editor.CodeEditor {
+	var out []*editor.CodeEditor
+	if ed := u.cur(); ed != nil {
+		out = append(out, ed)
+	}
+	if s := &u.splitEd; s.on && s.other != nil && s.other.ed != nil {
+		out = append(out, s.other.ed)
+	}
+	return out
 }
 
 func (u *UI) handleClicks(gtx layout.Context) {

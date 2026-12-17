@@ -24,7 +24,7 @@ var API = []APIEntry{
 	{"on", `(event: "start" | "open" | "save", handler: (e: { path?: string }) => void): void`, "", "イベントを受け取る。start: 読み込み後、open: ファイルを開いたとき、save: 保存したとき"},
 	{"ui.status", "(text: string, tooltip?: string): void", "ui", "ステータスバーに文字を出す（60 文字まで）"},
 	{"ui.notify", "(text: string): void", "ui", "下の行にメッセージを出す"},
-	{"ui.panel", "(options: PanelOptions): void", "ui", "サイドバーの「拡張機能」に、パネルを出す"},
+	{"ui.panel", "(options: PanelOptions): void", "ui", "サイドバーの「拡張機能」に、パネルを出す（tab: true なら、左端に専用のタブを持つ）"},
 	{"ui.refresh", "(): void", "ui", "パネルの render を、もう一度呼ぶ"},
 	{"editor.path", "(): string", "editor.read", "開いているファイルのパス（無題なら空）"},
 	{"editor.getText", "(): string", "editor.read", "開いているファイルの内容"},
@@ -137,6 +137,10 @@ interface KernelOptions {
 
 interface PanelOptions {
   title?: string;
+  /** true: 左端のアクティビティバーに、この拡張機能専用のタブを出す（パネルはそこに出る） */
+  tab?: boolean;
+  /** タブのアイコン: "cloud" | "play" | "bug" | "search" | "files" | "git" | "outline" | "gear" | "terminal"。ないときは title の最初の 1 文字 */
+  icon?: string;
   /** 見た目を返す。変化があったとき（イベントのあと、ui.refresh()）だけ呼ばれる */
   render: () => PanelNode;
   /** button を押した: (id, "")、list の行を選んだ: (id, "行の番号")、input で Enter: (id, 入力した文字) */

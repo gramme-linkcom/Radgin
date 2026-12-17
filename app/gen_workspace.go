@@ -236,3 +236,29 @@ func (u *UI) shortPath(p string) string {
 	}
 	return p
 }
+
+// watchTree keeps a watch on the open folders: a file or folder made,
+// removed or renamed outside Radgin (a terminal's mkdir, another program)
+// shows in the explorer without the refresh button.
+func (u *UI) watchTree() {
+	g := &u.gen
+	key := u.rootsKey()
+	if key == g.watchKey {
+		return
+	}
+	if g.watchStop != nil {
+		g.watchStop()
+		g.watchStop = nil
+	}
+	g.watchKey = key
+	if key == "" {
+		return
+	}
+	g.watchStop = watchDirs(u.roots(), func() {
+		u.post(func() {
+			if u.rootsKey() == key { // not a folder closed meanwhile
+				g.children = map[string][]fnode{}
+			}
+		})
+	})
+}

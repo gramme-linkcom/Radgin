@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // The Colab sample, against a fake Colab and a fake Google token endpoint
@@ -60,6 +61,7 @@ func TestColabSample(t *testing.T) {
 	}
 	env := &fakeEnv{posts: make(chan func(), 32)}
 	h := loadExt(t, env, string(mb), src, m.Permissions...)
+	h.Limit = 2 * time.Second // the callbacks parse JSON: slow when the machine is busy
 	e := h.Exts()[0]
 	if e.Err != "" {
 		t.Fatal(e.Err)

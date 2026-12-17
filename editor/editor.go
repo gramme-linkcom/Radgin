@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"image"
 	"sort"
 	"strings"
 	"time"
@@ -173,6 +174,8 @@ type CodeEditor struct {
 	sigHidden bool // Esc hides it until the caret moves
 
 	hov       hoverState
+	winOrigin image.Point // where the editor is in the window (winpoint.go)
+	winKnown  bool
 	snip      *snipSession
 	mirroring bool
 

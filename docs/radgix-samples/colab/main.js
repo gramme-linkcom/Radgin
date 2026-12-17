@@ -206,6 +206,8 @@ radgix.command("release", "ランタイムを解放", release);
 
 radgix.ui.panel({
   title: "Colab",
+  tab: true,
+  icon: "cloud",
   render: function () {
     const c = cfg();
     const kids = [{ type: "heading", text: "Google Colab" }];

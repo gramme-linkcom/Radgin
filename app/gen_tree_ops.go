@@ -2,9 +2,11 @@ package main
 
 import (
 	"fmt"
+	"image"
 	"io"
 	"os"
 	"path/filepath"
+	"radgin/editor"
 	"slices"
 	"strings"
 
@@ -230,4 +232,57 @@ func (u *UI) treePaste(dir string) {
 	if m.clipCut {
 		m.clipPaths = nil // moved files are not there to paste again
 	}
+}
+
+// dropPathsInEditor types the paths of the dragged rows into the code
+// editor under window point p (Shift+drop from the tree): relative to the
+// edited file's folder when they share a drive, with forward slashes
+// (#include "…", Typst's image("…")), several separated by spaces.
+func (u *UI) dropPathsInEditor(rows []fnode, p image.Point) {
+	var target *editor.CodeEditor
+	var targetPath string
+	for _, ed := range u.shownEditors() {
+		if ed.AtWindow(p) {
+			target = ed
+		}
+	}
+	if target == nil {
+		target = u.cur()
+	}
+	if target == nil {
+		u.status(tr("パスを入れるエディターがありません"), msgBad)
+		return
+	}
+	for _, t := range u.gen.tabs {
+		if t.ed == target {
+			targetPath = t.path
+		}
+	}
+	var parts []string
+	for _, r := range rows {
+		parts = append(parts, pathFrom(targetPath, r.path))
+	}
+	if len(parts) == 0 {
+		return
+	}
+	target.InsertAtWindow(p, strings.Join(parts, " "))
+	if t := u.curTab(); t == nil || t.ed != target {
+		for i, t := range u.gen.tabs {
+			if t.ed == target {
+				u.selectTab(i)
+			}
+		}
+	}
+	u.status(tr("パスを入力しました"), msgNormal)
+}
+
+// pathFrom is path as written in the file at from: relative to its folder
+// (forward slashes), or absolute when there is no file or no relative way.
+func pathFrom(from, path string) string {
+	if from != "" {
+		if rel, err := filepath.Rel(filepath.Dir(from), path); err == nil {
+			return filepath.ToSlash(rel)
+		}
+	}
+	return filepath.ToSlash(path)
 }

@@ -6,6 +6,7 @@ import (
 	"gioui.org/io/event"
 	"gioui.org/io/key"
 	"gioui.org/layout"
+	"gioui.org/op"
 )
 
 // The keys that work everywhere in the window (save, open, the palette, zoom,
@@ -80,6 +81,13 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		key.Filter{Name: key.NameF8, Required: key.ModAlt, Optional: key.ModShift},
 		key.Filter{Name: "P", Required: key.ModShortcut | key.ModAlt},
 		key.Filter{Name: "M", Required: key.ModShortcut | key.ModShift})
+	// Page Up/Down scroll the PDF under the pointer, even while the focus is
+	// in the code beside it
+	hovered := u.pdfHover
+	u.pdfHover = nil // the PDF sets it again as it is drawn
+	if hovered != nil {
+		filters = append(filters, key.Filter{Name: key.NamePageUp}, key.Filter{Name: key.NamePageDown})
+	}
 	for {
 		ev, ok := gtx.Event(filters...)
 		if !ok {
@@ -87,6 +95,15 @@ func (u *UI) globalKeys(gtx layout.Context) {
 		}
 		k, ok := ev.(key.Event)
 		if !ok || k.State != key.Press {
+			continue
+		}
+		if hovered != nil && (k.Name == key.NamePageUp || k.Name == key.NamePageDown) && k.Modifiers == 0 {
+			page := max(hovered.viewH*9/10, 1)
+			if k.Name == key.NamePageUp {
+				page = -page
+			}
+			hovered.scrollBy(page)
+			gtx.Execute(op.InvalidateCmd{})
 			continue
 		}
 		if time.Since(u.chordAt) < 2*time.Second && (k.Name == "Z" || k.Name == "Q") {

@@ -475,6 +475,36 @@ var (
 			box(9.5, 1.5, 4.5)
 		})
 	}
+	// a cloud, for extension tabs
+	IconCloud Icon = func(gtx layout.Context, s float32, c color.NRGBA) {
+		StrokePath(gtx, c, 1.2*s, func(p *clip.Path) {
+			arc := func(cx, cy, r float32, a0, a1 float64, move bool) {
+				for i := 0; i <= 12; i++ {
+					a := a0 + (a1-a0)*float64(i)/12
+					pt := Pt(s, cx+r*float32(math.Cos(a)), cy+r*float32(math.Sin(a)))
+					if i == 0 && move {
+						p.MoveTo(pt)
+					} else {
+						p.LineTo(pt)
+					}
+				}
+			}
+			arc(4.5, 10, 3, math.Pi/2, 3*math.Pi/2, true)
+			arc(8, 6.5, 4, math.Pi, 2*math.Pi, false)
+			arc(12, 10, 3, -math.Pi/2, math.Pi/2, false)
+			p.LineTo(Pt(s, 4.5, 13))
+		})
+	}
+	// a prompt: > and _
+	IconTerminal Icon = func(gtx layout.Context, s float32, c color.NRGBA) {
+		StrokePath(gtx, c, 1.2*s, func(p *clip.Path) {
+			p.MoveTo(Pt(s, 2.5, 4))
+			p.LineTo(Pt(s, 6.5, 8))
+			p.LineTo(Pt(s, 2.5, 12))
+			p.MoveTo(Pt(s, 8, 12.5))
+			p.LineTo(Pt(s, 13.5, 12.5))
+		})
+	}
 	IconGit Icon = func(gtx layout.Context, s float32, c color.NRGBA) {
 		StrokePath(gtx, c, 1.2*s, func(p *clip.Path) {
 			circle := func(cx, cy float32) {

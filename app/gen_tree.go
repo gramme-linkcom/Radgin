@@ -138,6 +138,11 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 			if u.dropOnTerminal([]string{d.from.path}, int(pe.Position.X)+g.treeLeft, int(pe.Position.Y)+g.listTop) {
 				continue
 			}
+			if pe.Position.X >= float32(size.X) && pe.Modifiers.Contain(key.ModShift) {
+				// with Shift: the path goes into the code where it is dropped
+				u.dropPathsInEditor(u.chosen(d.from), image.Pt(int(pe.Position.X)+g.treeLeft, int(pe.Position.Y)+g.listTop))
+				continue
+			}
 			if pe.Position.X >= float32(size.X) {
 				// dropped on the editor side: open it there
 				if !d.from.dir {

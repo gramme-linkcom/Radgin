@@ -87,6 +87,7 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 	if g.bRefresh.Clicked(gtx) {
 		g.children = map[string][]fnode{}
 	}
+	u.watchTree()
 	// new entries go where the selection is, as in VS Code
 	selDir := func() string {
 		if g.sel == "" {

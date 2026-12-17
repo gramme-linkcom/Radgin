@@ -77,7 +77,7 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 | `radgix.on(event, handler)` | | `start`（読み込み後）、`open`、`save`。`handler({path})` |
 | `radgix.ui.status(text, tooltip?)` | `ui` | ステータスバーの文字（60 文字まで） |
 | `radgix.ui.notify(text)` | `ui` | 下の行にメッセージ |
-| `radgix.ui.panel({title, render, onEvent})` | `ui` | サイドバー「拡張機能」にパネル |
+| `radgix.ui.panel({title, render, onEvent, tab, icon})` | `ui` | サイドバー「拡張機能」にパネル。`tab: true` なら、左端のアクティビティバーに専用のタブを持ち、パネルはそこに出る（`icon` は `cloud`・`play`・`bug`・`search`・`files`・`git`・`outline`・`gear`・`terminal` のどれか。ないときは `title` の最初の 1 文字） |
 | `radgix.ui.refresh()` | `ui` | パネルを描き直す |
 | `radgix.editor.path()` | `editor.read` | 開いているファイルのパス |
 | `radgix.editor.getText()` / `getSelection()` | `editor.read` | 内容 / 選択範囲 |

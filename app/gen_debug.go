@@ -65,6 +65,7 @@ const (
 	sideOutline
 	sideGit
 	sideExt
+	sideExtTab // the own tab of an extension (gen.sideExtID)
 	sideViews
 )
 
@@ -657,6 +658,12 @@ func (u *UI) sidePanel(gtx layout.Context) layout.Dimensions {
 		title = tr("ソース管理")
 	case sideExt:
 		title = tr("拡張機能")
+	case sideExtTab:
+		if e := u.rgxTabExt(); e != nil {
+			title = e.PanelTitle()
+		} else { // the extension stopped or went away
+			g.sideView, g.sideExtID = sideExplorer, ""
+		}
 	}
 	d := theme.Measure(gtx, func(gtx layout.Context) layout.Dimensions {
 		return theme.Label(gtx, u.f.Shaper, u.f.UI, 11.5, theme.Fg2, title)
@@ -684,6 +691,11 @@ func (u *UI) sidePanel(gtx layout.Context) layout.Dimensions {
 	case sideExt:
 		if u.rgx != nil {
 			u.rgxPanel(gtx)
+			return layout.Dimensions{Size: size}
+		}
+	case sideExtTab:
+		if e := u.rgxTabExt(); e != nil {
+			u.rgxTabPanel(gtx, e)
 			return layout.Dimensions{Size: size}
 		}
 	}

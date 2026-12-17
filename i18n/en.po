@@ -5437,3 +5437,12 @@ msgstr "Cannot read the token response"
 
 msgid "鍵をもらえませんでした（%d）: %v"
 msgstr "Could not get the tokens (%d): %v"
+
+msgid "パネルは、左端のタブ「%s」に出ています"
+msgstr "Its panel is in the \"%s\" tab at the far left"
+
+msgid "パスを入れるエディターがありません"
+msgstr "No editor to type the path into"
+
+msgid "パスを入力しました"
+msgstr "Typed the path"

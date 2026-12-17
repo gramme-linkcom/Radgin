@@ -83,6 +83,8 @@ type panelState struct {
 	node    *Node
 	dirty   bool
 	err     string
+	tab     bool   // its own tab in the activity bar (else under 拡張機能)
+	icon    string // the tab's icon: a name of Radgin's icons, or "" for the title's first letter
 }
 
 // Load starts the enabled, loadable extensions of items (the previous ones
@@ -325,7 +327,10 @@ func (e *Ext) installAPI() {
 		if !ok {
 			return errors.New(i18n.T("render は関数にしてください"))
 		}
-		p := &panelState{title: clip(propString(opt, "title"), 60), render: render, dirty: true}
+		p := &panelState{title: clip(propString(opt, "title"), 60), render: render, dirty: true, icon: clip(propString(opt, "icon"), 20)}
+		if v := opt.Get("tab"); v != nil {
+			p.tab = v.ToBoolean()
+		}
 		if v := opt.Get("onEvent"); v != nil {
 			if on, ok := goja.AssertFunction(v); ok {
 				p.onEvent = on
@@ -447,6 +452,15 @@ func (e *Ext) PanelTitle() string {
 		return ""
 	}
 	return e.panel.title
+}
+
+// PanelTab says whether the panel wants its own tab in the activity bar,
+// and with which icon.
+func (e *Ext) PanelTab() (bool, string) {
+	if e.panel == nil || e.dead || e.Err != "" {
+		return false, ""
+	}
+	return e.panel.tab, e.panel.icon
 }
 
 // PanelNode returns what the panel shows now. The script's render() runs

@@ -66,6 +66,7 @@ type pdfView struct {
 	totalH int
 	cur    int // the page in view, for "3 / 12"
 	focus  bool
+	hover  bool // the pointer is over the pages
 
 	fullW    int       // the widest the document is, px (for the horizontal bar)
 	dragMode int       // 0 none, 1 grabbing the page, 2 the vertical bar, 3 the horizontal bar
@@ -280,6 +281,9 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 		v.focus = false
 	}
 	u.pdfKeys(gtx, v)
+	if v.hover && !gtx.Focused(v) { // Page Up/Down reach it from wherever the focus is (globalKeys)
+		u.pdfHover = v
+	}
 	pad, gap := gtx.Dp(16), gtx.Dp(12)
 	headH := gtx.Dp(30)
 	bodyH := max(size.Y-headH, 1)
@@ -298,7 +302,7 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 	body := clip.Rect{Min: image.Pt(0, headH), Max: size}.Push(gtx.Ops)
 	event.Op(gtx.Ops, v)
 	for {
-		ev, ok := gtx.Event(pointer.Filter{Target: v, Kinds: pointer.Press | pointer.Drag | pointer.Release | pointer.Cancel | pointer.Scroll,
+		ev, ok := gtx.Event(pointer.Filter{Target: v, Kinds: pointer.Press | pointer.Drag | pointer.Release | pointer.Cancel | pointer.Scroll | pointer.Enter | pointer.Leave,
 			ScrollX: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20},
 			ScrollY: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20}})
 		if !ok {
@@ -309,6 +313,10 @@ func (u *UI) pdfPane(gtx layout.Context, v *pdfView) layout.Dimensions {
 			continue
 		}
 		switch {
+		case e.Kind == pointer.Enter:
+			v.hover = true
+		case e.Kind == pointer.Leave:
+			v.hover = false
 		case e.Kind == pointer.Press:
 			gtx.Execute(key.FocusCmd{Tag: v})
 			if !e.Buttons.Contain(pointer.ButtonPrimary) {

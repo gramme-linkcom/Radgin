@@ -4,9 +4,11 @@ import (
 	"image"
 	"time"
 
+	"gioui.org/io/event"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 	"gioui.org/widget"
 	"radgin/theme"
 )
@@ -22,22 +24,24 @@ type activityItem struct {
 	label string
 	view  int // sideExplorer, sideDebug, or -1 for a command
 	do    func()
+	ext   string // sideExtTab: the extension
 }
 
 func (u *UI) activityItems() (top, bottom []activityItem) {
 	g := &u.gen
 	top = []activityItem{
-		{&g.bSideTabs[sideExplorer], theme.IconFiles, tr("エクスプローラー"), sideExplorer, nil},
-		{&g.bSideTabs[sideSearch], theme.IconSearch, tr("検索（Ctrl+Shift+F）"), sideSearch, nil},
-		{&g.bSideTabs[sideGit], theme.IconGit, tr("ソース管理"), sideGit, nil},
-		{&g.bSideTabs[sideDebug], theme.IconRunDebug, tr("実行とデバッグ"), sideDebug, nil},
-		{&g.bSideTabs[sideOutline], theme.IconOutline, tr("アウトライン"), sideOutline, nil},
+		{&g.bSideTabs[sideExplorer], theme.IconFiles, tr("エクスプローラー"), sideExplorer, nil, ""},
+		{&g.bSideTabs[sideSearch], theme.IconSearch, tr("検索（Ctrl+Shift+F）"), sideSearch, nil, ""},
+		{&g.bSideTabs[sideGit], theme.IconGit, tr("ソース管理"), sideGit, nil, ""},
+		{&g.bSideTabs[sideDebug], theme.IconRunDebug, tr("実行とデバッグ"), sideDebug, nil, ""},
+		{&g.bSideTabs[sideOutline], theme.IconOutline, tr("アウトライン"), sideOutline, nil, ""},
 	}
 	if u.rgx != nil {
-		top = append(top, activityItem{&g.bSideTabs[sideExt], theme.IconExtensions, tr("拡張機能（Radgix）"), sideExt, nil})
+		top = append(top, activityItem{&g.bSideTabs[sideExt], theme.IconExtensions, tr("拡張機能（Radgix）"), sideExt, nil, ""})
+		top = append(top, u.rgxTabItems()...)
 	}
 	bottom = []activityItem{
-		{&g.bActSettings, theme.IconGear, tr("設定"), -1, u.openSettings},
+		{&g.bActSettings, theme.IconGear, tr("設定"), -1, u.openSettings, ""},
 	}
 	return top, bottom
 }
@@ -45,7 +49,7 @@ func (u *UI) activityItems() (top, bottom []activityItem) {
 // showSide brings a view into the side panel.
 func (u *UI) showSide(view int) {
 	g := &u.gen
-	g.sideView, g.sideHidden = view, false
+	g.sideView, g.sideExtID, g.sideHidden = view, "", false
 	u.stateDirty = true
 }
 
@@ -62,10 +66,10 @@ func (u *UI) activityBar(gtx layout.Context) layout.Dimensions {
 			it.do()
 			continue
 		}
-		if g.sideView == it.view && !g.sideHidden {
+		if g.sideView == it.view && g.sideExtID == it.ext && !g.sideHidden {
 			g.sideHidden = true
 		} else {
-			g.sideView, g.sideHidden = it.view, false
+			g.sideView, g.sideExtID, g.sideHidden = it.view, it.ext, false
 		}
 		u.stateDirty = true
 	}
@@ -82,7 +86,7 @@ func (u *UI) activityBar(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints = layout.Exact(cs)
 		it.c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			pointer.CursorPointer.Add(gtx.Ops)
-			on := it.view >= 0 && it.view == g.sideView && !g.sideHidden
+			on := it.view >= 0 && it.view == g.sideView && it.ext == g.sideExtID && !g.sideHidden
 			col := theme.Fg3
 			switch {
 			case on:
@@ -108,8 +112,35 @@ func (u *UI) activityBar(gtx layout.Context) layout.Dimensions {
 			hovered, tipY, tip = i+1, y, it.label
 		}
 	}
-	for i, it := range top {
-		item(i, i*w, it)
+	// the upper icons scroll when they do not fit above the settings
+	areaH := max(h-len(bottom)*w-gtx.Dp(4), 0)
+	maxScroll := max(len(top)*w-areaH, 0)
+	for {
+		ev, ok := gtx.Event(pointer.Filter{Target: &g.actScroll, Kinds: pointer.Scroll,
+			ScrollY: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20}})
+		if !ok {
+			break
+		}
+		if e, ok := ev.(pointer.Event); ok {
+			g.actScroll += int(e.Scroll.Y)
+		}
+	}
+	g.actScroll = min(max(g.actScroll, 0), maxScroll)
+	{
+		area := clip.Rect{Max: image.Pt(w, areaH)}.Push(gtx.Ops)
+		event.Op(gtx.Ops, &g.actScroll)
+		for i, it := range top {
+			if y := i*w - g.actScroll; y+w > 0 && y < areaH {
+				item(i, y, it)
+			}
+		}
+		area.Pop()
+	}
+	if maxScroll > 0 { // a thin bar shows that there is more
+		barH := max(areaH*areaH/(len(top)*w), gtx.Dp(12))
+		y := (areaH - barH) * g.actScroll / maxScroll
+		theme.Fill(gtx, image.Rect(w-gtx.Dp(3), y, w-1, y+barH), theme.Line2)
+		theme.Fill(gtx, image.Rect(0, areaH, w-1, areaH+1), theme.Line)
 	}
 	for i, it := range bottom {
 		item(len(top)+i, h-(len(bottom)-i)*w-gtx.Dp(4), it)
