@@ -74,6 +74,11 @@ type Settings struct {
 	ExpandACL bool `json:"expandACL,omitempty"`
 	// NoUpdateCheck: do not look for a new version at start (installed copies).
 	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
+	// osu! mode (a hidden easter egg): unlocked from the command palette;
+	// OsuSound is a WAV played on each key.
+	OsuUnlocked bool   `json:"osuUnlocked,omitempty"`
+	OsuMode     bool   `json:"osuMode,omitempty"`
+	OsuSound    string `json:"osuSound,omitempty"`
 	// NoMinimap hides the minimap at the editor's right.
 	NoMinimap bool `json:"noMinimap,omitempty"`
 	// NoAutoImport stops a confirmed completion from adding its import (#include, import, using, use ...).

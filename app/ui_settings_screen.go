@@ -72,7 +72,7 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 			lspOn++
 		}
 	}
-	return []setItem{
+	items := []setItem{
 		{cat: 1, title: tr("コンパイラ"), desc: tr("C++ のコンパイラ（g++）の場所。空なら PATH から探します。"),
 			ctl: fld("compiler", 520, "g++"), changed: txt("compiler") != d.Compiler},
 		{cat: 1, common: true, title: tr("コンパイルのフラグ"), desc: tr("テストの実行と提出前のビルドで g++ に渡すフラグです。"),
@@ -152,6 +152,14 @@ func (u *UI) setItems(gtx layout.Context) []setItem {
 		{cat: 4, title: tr("ACL の展開"), desc: tr("提出用にコピーするとき、#include <atcoder/...> を AtCoder Library の中身に置き換えます。ACL のない他のジャッジ向けです（AtCoder には ACL があるので不要です）。ライブラリの場所はビルドオプションの -I から探します。"),
 			ctl: check(&u.sACL, tr("提出用コピーで ACL を展開する")), changed: u.sACL.Value != d.ExpandACL},
 	}
+	if u.cfg.OsuUnlocked { // found with the palette's secret word (osu.go)
+		items = append(items,
+			setItem{cat: 2, title: tr("osu!モード"), desc: tr("打った文字がふわっと現れ、消した文字は行から落ちていきます。マウスの通り道に軌跡が残ります。"),
+				ctl: check(&u.sOsu, tr("osu!モードにする")), changed: u.sOsu.Value},
+			setItem{cat: 2, title: tr("osu!モードの音"), desc: tr("キーを打つたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら鳴らしません。"),
+				ctl: fld("osuSound", 420, "hit.wav"), changed: strings.TrimSpace(txt("osuSound")) != ""})
+	}
+	return items
 }
 
 func (u *UI) settingsDialog(gtx layout.Context) {

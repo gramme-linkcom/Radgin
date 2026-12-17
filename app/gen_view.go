@@ -110,4 +110,5 @@ func (u *UI) applyLook(ed *editor.CodeEditor) {
 	ed.RefLens = !u.cfg.NoRefLens
 	ed.OnZoom = u.zoom
 	ed.OnRefs = u.findRefs
+	u.osuApply(ed)
 }

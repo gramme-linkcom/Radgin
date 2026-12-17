@@ -63,6 +63,9 @@ type confirmDlg struct {
 }
 
 type UI struct {
+	osuSound     []byte // osu! mode's WAV (osu.go)
+	osuSoundPath string
+	osuTrail     []osuPt
 	ptrWin       image.Point // where the pointer moved in the window this frame (ptrAt)
 	ptrAt        time.Time
 	pdfHover     *pdfView // the PDF under the pointer, when it does not have the focus (last frame)
@@ -224,6 +227,7 @@ type UI struct {
 	chordAt                            time.Time // Ctrl+K was pressed: the next key finishes the chord
 	zoomAt                             time.Time // the font size changed and is not saved yet
 	sWrap                              widget.Bool
+	sOsu                               widget.Bool
 	sLiveMD                            widget.Bool
 	sUpdate                            widget.Bool
 	sAutoSave                          widget.Bool
@@ -449,6 +453,7 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		if e, ok := ev.(pointer.Event); ok {
 			u.ptrWin, u.ptrAt = image.Pt(int(e.Position.X), int(e.Position.Y)), gtx.Now
+			u.osuTrack(u.ptrWin, gtx.Now)
 		}
 	}
 	event.Op(gtx.Ops, u)
@@ -503,6 +508,7 @@ func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
 	if u.rgxDlg != nil {
 		u.rgxDialogView(gtx)
 	}
+	u.osuTrailLayout(gtx)
 	if u.ptrAt.Equal(gtx.Now) { // the editors learn where they are (a path dropped from the tree)
 		for _, ed := range u.shownEditors() {
 			ed.NoteWindowPointer(u.ptrWin, gtx.Now)

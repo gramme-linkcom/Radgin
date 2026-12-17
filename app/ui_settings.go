@@ -146,6 +146,8 @@ func (u *UI) saveSettings() {
 	s.NoSticky = !u.sSticky.Value
 	s.NoBracketColors, s.NoIndentGuides, s.NoRefLens = !u.sBracket.Value, !u.sGuides.Value, !u.sLens.Value
 	s.WordWrap = u.sWrap.Value
+	s.OsuMode = u.sOsu.Value
+	s.OsuSound = strings.Trim(strings.TrimSpace(u.sEd["osuSound"].Text()), `"`)
 	s.NoLiveMarkdown = !u.sLiveMD.Value
 	s.NoUpdateCheck = !u.sUpdate.Value
 	s.AutoSave = u.sAutoSave.Value
@@ -213,6 +215,8 @@ func (u *UI) openSettings() {
 	set("termFont", fmt.Sprint(u.termSize()), true)
 	set("codeFont", u.cfg.CodeFont, true)
 	set("uiFont", u.cfg.UIFont, true)
+	set("osuSound", u.cfg.OsuSound, true)
+	u.sOsu.Value = u.cfg.OsuMode
 	set("session", u.cfg.AtCoderSession, true)
 	u.sEd["session"].Mask = '•'
 	u.sWho = ""

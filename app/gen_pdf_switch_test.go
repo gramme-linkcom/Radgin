@@ -191,6 +191,15 @@ func TestPageDownOverPDF(t *testing.T) {
 	if code.ed.Caret() != caret || !code.ed.Focused() {
 		t.Errorf("the code moved (caret %d, was %d) or lost the focus", code.ed.Caret(), caret)
 	}
+	// the wheel over the PDF scrolls it too, the focus staying in the code
+	// (the dimmed pane let no pointer through before 0.10.18)
+	y0 := pdf.pdf.y
+	r.Queue(pointer.Event{Kind: pointer.Scroll, Source: pointer.Mouse, Position: f32.Pt(pdfX, 300), Scroll: f32.Pt(0, 120)})
+	frame()
+	frame()
+	if pdf.pdf.y <= y0 || !code.ed.Focused() || u.curTab() != code {
+		t.Errorf("wheel over the PDF: y %d (was %d), code focused %v", pdf.pdf.y, y0, code.ed.Focused())
+	}
 	y := pdf.pdf.y
 	pageDown(codeX)
 	if pdf.pdf.y != y {

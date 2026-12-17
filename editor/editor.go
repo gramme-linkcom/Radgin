@@ -175,6 +175,12 @@ type CodeEditor struct {
 
 	hov       hoverState
 	winOrigin image.Point // where the editor is in the window (winpoint.go)
+	// Osu turns on osu! mode's effects (osu.go); OnOsuHit is called on each
+	// typed or deleted key while it is on.
+	Osu       bool
+	OnOsuHit  func(kind string)
+	osuIns    []osuIn
+	osuDrops  []osuDrop
 	winKnown  bool
 	snip      *snipSession
 	mirroring bool

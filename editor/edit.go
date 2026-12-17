@@ -62,6 +62,7 @@ func (e *CodeEditor) edit(start, end int, s string, kind string) {
 	if start > end {
 		start, end = end, start
 	}
+	e.osuEdit(start, end, s, kind)
 	e.pushUndo(kind, start)
 	rs := []rune(s)
 	e.apply(start, end, rs)

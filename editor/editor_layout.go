@@ -680,6 +680,7 @@ func (e *CodeEditor) Layout(gtx layout.Context) layout.Dimensions {
 	if e.comp != nil && e.focused {
 		e.layoutCompletion(gtx, caretPos)
 	}
+	e.layoutOsu(gtx)
 	e.layoutHover(gtx)
 	area.Pop()
 	e.layoutMinimap(gtx, size)

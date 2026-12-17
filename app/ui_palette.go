@@ -440,6 +440,10 @@ func (u *UI) paletteView(gtx layout.Context) {
 		}
 	}
 	if _, submitted := editorChanged(gtx, &p.ed); submitted {
+		if u.osuPalette(p.ed.Text()) {
+			p.open = false
+			return
+		}
 		u.refreshPalette()
 		u.runPalette(gtx, p.sel)
 		return
