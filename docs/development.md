@@ -25,7 +25,7 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 
 ## ソースの構成
 
-ルートには Go のコードを置かず、役割ごとのフォルダに分けています。画面（Gio）は `app/`、それ以外は UI に依存しないパッケージです。
+ルートには Go のコードもビルド用のスクリプトも置かず（ビルドは上の `go build` 1 行）、役割ごとのフォルダに分けています。画面（Gio）は `app/`、それ以外は UI に依存しないパッケージです。
 
 | 場所 | 中身 |
 |---|---|
@@ -50,10 +50,10 @@ Windows 11 の右クリックメニューの最初の一覧に「Radgin で開�
 
 | ファイル | 中身 |
 |---|---|
-| `main.go`, `ui.go`, `state.go`, `version.go` | 起動とメモリの解放（`RADGIN_MEMLOG=ファイル` で Go のメモリを記録）、ウィンドウ全体の描画とキー操作（ツールバー、本体、ステータスバーは `ui_toolbar.go`・`ui_body.go`・`ui_statusbar.go`）、保存される状態 |
-| `ui_*.go` | 共通 UI：タイトルバー、メニューバー、ダイアログ、設定画面（`ui_settings.go`）、コマンドパレット（`ui_palette.go`）、検索バー、clangd・構文チェックの連携 |
+| `main.go`, `ui.go`, `state.go`, `version.go` | 起動とメモリの解放（`RADGIN_MEMLOG=ファイル` で Go のメモリを記録）、ウィンドウ全体の描画、どこでも効くキー（`ui_keys.go`）（ツールバー、本体、ステータスバーは `ui_toolbar.go`・`ui_body.go`・`ui_statusbar.go`）、保存される状態 |
+| `ui_*.go` | 共通 UI：タイトルバー、メニューバー、ダイアログ、設定（保存と既定値は `ui_settings.go`、画面は `ui_settings_screen.go`）、コマンドパレット（`ui_palette.go`）、検索バー、clangd・構文チェックの連携 |
 | `cp_*.go` | 競プロモード：テスト・実行・デバッグパネル、問題取得、ストレステスト、提出、タイマー、可視化、難易度・解説・苦手記録・ACL 展開（`cp_extras.go`） |
-| `gen_*.go` | 汎用モード：プロジェクトの検出と実行・ビルドのコマンド（`gen_project.go`）、プロジェクトのない C# の実行（`gen_dotnet_run.go`）、新規プロジェクトの雛形（`gen_newproject.go`）、タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、PDF ビューア（`gen_pdf.go`、描画は Windows 標準の `Windows.Data.Pdf` を呼ぶ `sys_pdf_windows.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー、ターミナル（`gen_terminal.go`、下のパネルは `gen_panel.go`、ターミナル本体は `gen_termview.go`）、Jupyter Notebook（`gen_notebook.go`、カーネルは `gen_kernel.go`、キー操作は `gen_notebook_keys.go`）、実行とデバッグ、外部チェッカーと言語サーバーの連携、Markdown の表示（`gen_notebook_md.go`、.md の横プレビューは `gen_mdpreview.go`）、折りたたみ・参照の検索・整形の操作（`gen_fold.go`・`gen_refs.go`・`gen_format.go`）、tasks.json と launch.json（`gen_tasks.go`・`gen_launch.go`、変数は `gen_vars.go`）、複数フォルダーのワークスペース（`gen_workspace.go`）、ブレークポイントの条件・関数ブレークポイント・例外で停止（`gen_bpinfo.go`）、プロセスにアタッチ（`gen_attach.go`）、問題パネル・進む・最後の編集位置（`gen_problems.go`）、フォルダー内のシンボルとタスク一覧（`gen_wssym.go`）、ズーム・Zen・中央寄せ（`gen_view.go`）、ローカル履歴・一括置換の取り消し（`gen_history.go`）、コードの整理・C# の型ブラウザー（`gen_cleanup.go`）、Typst：PDF のライブ プレビュー（`gen_typst.go`。PDF ビューアの差し替えは `gen_pdf.go` の `reload`）、入手と書き出しのコマンド（`gen_typst_cmd.go`）、専用フォントの追加と一覧（`gen_typst_fonts.go`）、選択ダイアログまたは手入力（`ui_pick.go`） |
+| `gen_*.go` | 汎用モード：プロジェクトの検出と実行・ビルドのコマンド（`gen_project.go`）、プロジェクトのない C# の実行（`gen_dotnet_run.go`）、新規プロジェクトの雛形（`gen_newproject.go`）、タブとファイル、タブの列とドラッグ（`gen_tabstrip.go`）、バイナリエディタ（`gen_hex.go`）、PDF ビューア（`gen_pdf.go`、描画は Windows 標準の `Windows.Data.Pdf` を呼ぶ `sys_pdf_windows.go`）、jsonl・csv・safetensors・PyTorch・ONNX のビューア（`gen_dataview.go`、統計とグラフは `gen_datastats.go`、モデルは `ml_models.go`、構造の図は `ml_graph.go` と `ml_graphview.go`、学習ログのグラフは `ml_logchart.go`）、全体検索（`gen_search.go`、正規表現と置換は `gen_search_replace.go`）、アウトラインとパンくず（`gen_outline.go`）、Git（`gen_git.go`、ツリーは `gen_gitgraph.go`、ステージとコミットは `gen_gitcommit.go`）、差分ビューア（`gen_diffview.go`）、エディターの分割（`gen_split.go`）、Notebook の変数（`gen_notebook_vars.go`）、エクスプローラー（右クリックメニューとキーは `gen_tree.go`、新規・名前の変更・削除・コピーと複数選択は `gen_tree_ops.go`）、ターミナル（`gen_terminal.go`、下のパネルは `gen_panel.go`、ターミナル本体は `gen_termview.go`）、Jupyter Notebook（`gen_notebook.go`、カーネルは `gen_kernel.go`、キー操作は `gen_notebook_keys.go`）、実行とデバッグ、外部チェッカーと言語サーバーの連携、Markdown の表示（`gen_notebook_md.go`、.md の横プレビューは `gen_mdpreview.go`）、折りたたみ・参照の検索・整形の操作（`gen_fold.go`・`gen_refs.go`・`gen_format.go`）、tasks.json と launch.json（`gen_tasks.go`・`gen_launch.go`、変数は `gen_vars.go`）、複数フォルダーのワークスペース（`gen_workspace.go`）、ブレークポイントの条件・関数ブレークポイント・例外で停止（`gen_bpinfo.go`）、プロセスにアタッチ（`gen_attach.go`）、問題パネル・進む・最後の編集位置（`gen_problems.go`）、フォルダー内のシンボルとタスク一覧（`gen_wssym.go`）、ズーム・Zen・中央寄せ（`gen_view.go`）、ローカル履歴・一括置換の取り消し（`gen_history.go`）、コードの整理・C# の型ブラウザー（`gen_cleanup.go`）、Typst：PDF のライブ プレビュー（`gen_typst.go`。PDF ビューアの差し替えは `gen_pdf.go` の `reload`）、入手と書き出しのコマンド（`gen_typst_cmd.go`）、専用フォントの追加と一覧（`gen_typst_fonts.go`）、選択ダイアログまたは手入力（`ui_pick.go`） |
 | `sys_*.go` | OS 依存の処理（`_windows` / `_other`）：ドラッグ＆ドロップ、ゴミ箱、二重起動防止、Discord、GPU の表示と履歴グラフ（`sys_gpu.go`）、PDF の描画（`sys_pdf_windows.go`）、SSH（`sys_ssh.go`）など |
 | `assets/` | 埋め込むファイル（Seti アイコンフォント） |
 

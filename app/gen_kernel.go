@@ -32,6 +32,11 @@ func (u *UI) kernelChoices() ([]kernelChoice, bool) {
 	for _, s := range u.S.Remotes {
 		out = append(out, remoteChoice(s))
 	}
+	if u.rgx != nil && u.rgx.host != nil { // kernels from extensions (Colab, …)
+		for _, k := range u.rgx.host.Kernels() {
+			out = append(out, kernelChoice{key: "ext:" + k.Ext + ":" + k.ID, label: k.Label, detail: k.Detail + "（" + u.rgxName(k.Ext) + "）", lang: "python"})
+		}
+	}
 	out = append(out, kernelChoice{key: "remote-new", label: tr("リモートの Jupyter サーバーに接続…"), detail: tr("http://ホスト:8888/?token=… の URL で"), lang: "python"})
 	out = append(out, kernelChoice{key: "py-manual", label: tr("Python のパスを指定…"), detail: tr("python.exe を選んで環境に加えます"), lang: "python"})
 	return out, done
@@ -146,14 +151,40 @@ func (u *UI) startNbKernel(nb *notebook, c *kernelChoice) {
 	argv, env, im, dir := c.argv, c.env, c.intMode, filepath.Dir(nb.path)
 	label := c.label
 	server, isRemote := strings.CutPrefix(c.key, "remote:")
-	go func() {
-		var k *jupyter.Kernel
-		var err error
+	start := func() (*jupyter.Kernel, error) {
 		if isRemote {
-			k, err = jupyter.StartRemote(server, "")
-		} else {
-			k, err = jupyter.StartKernel(argv, env, im, dir)
+			return jupyter.StartRemote(server, "")
 		}
+		return jupyter.StartKernel(argv, env, im, dir)
+	}
+	if ext, ok := strings.CutPrefix(c.key, "ext:"); ok { // an extension finds the server first
+		isRemote = true
+		extID, id, _ := strings.Cut(ext, ":")
+		if u.rgx == nil || u.rgx.host == nil {
+			nb.starting = false
+			u.status(tr("このカーネルには Radgix（拡張機能）が要ります"), msgBad)
+			return
+		}
+		u.rgx.host.ConnectKernel(extID, id, func(url string, hdr map[string]string, err error) {
+			server = url
+			if err != nil {
+				u.launchNbKernel(nb, label, argv, isRemote, server, func() (*jupyter.Kernel, error) { return nil, err })
+				return
+			}
+			u.launchNbKernel(nb, label, argv, isRemote, server, func() (*jupyter.Kernel, error) {
+				return jupyter.StartRemoteWith(url, "", hdr, "")
+			})
+		})
+		return
+	}
+	u.launchNbKernel(nb, label, argv, isRemote, server, start)
+}
+
+// launchNbKernel starts the kernel (start runs in a goroutine) and, when it is
+// up, runs the cells that were waiting for it.
+func (u *UI) launchNbKernel(nb *notebook, label string, argv []string, isRemote bool, server string, start func() (*jupyter.Kernel, error)) {
+	go func() {
+		k, err := start()
 		u.post(func() {
 			nb.starting = false
 			if err != nil {

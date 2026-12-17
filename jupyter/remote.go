@@ -21,6 +21,7 @@ import (
 
 type remote struct {
 	base, token, id string
+	hdr             map[string]string // sent with every request (a proxy's key, …)
 	ws              *wsConn
 }
 
@@ -57,6 +58,9 @@ func (r *remote) do(method, path string, body any) ([]byte, error) {
 	if r.token != "" {
 		req.Header.Set("Authorization", "token "+r.token)
 	}
+	for k, v := range r.hdr {
+		req.Header.Set(k, v)
+	}
 	req.Header.Set("Content-Type", "application/json")
 	c := &http.Client{Timeout: 30 * time.Second}
 	res, err := c.Do(req)
@@ -81,7 +85,16 @@ func StartRemote(server, kernelName string) (*Kernel, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &remote{base: base, token: token}
+	return StartRemoteWith(base, token, nil, kernelName)
+}
+
+// StartRemoteWith is StartRemote on a server reached at base (no path after
+// it), with a token (or "") and headers sent with every request: a server
+// behind a proxy that wants its own key (Colab's runtimes).
+func StartRemoteWith(base, token string, headers map[string]string, kernelName string) (*Kernel, error) {
+	base = strings.TrimRight(base, "/")
+	r := &remote{base: base, token: token, hdr: headers}
+	var err error
 	body := map[string]any{}
 	if kernelName != "" {
 		body["name"] = kernelName
@@ -106,6 +119,9 @@ func StartRemote(server, kernelName string) (*Kernel, error) {
 	hdr := http.Header{}
 	if token != "" {
 		hdr.Set("Authorization", "token "+token)
+	}
+	for k, v := range headers {
+		hdr.Set(k, v)
 	}
 	if r.ws, err = wsDial(wsURL, hdr); err != nil {
 		r.do("DELETE", "/api/kernels/"+r.id, nil)

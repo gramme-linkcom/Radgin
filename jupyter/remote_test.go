@@ -30,7 +30,7 @@ func serverFrame(w io.Writer, p []byte) {
 // execute requests (printing the code back on iopub).
 func fakeServer(t *testing.T) *httptest.Server {
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "token secret" {
+		if r.Header.Get("Authorization") != "token secret" && r.Header.Get("X-Proxy-Token") != "P" { // a token, or a proxy key header (Colab)
 			w.WriteHeader(403)
 			return
 		}
@@ -106,5 +106,27 @@ func TestRemoteKernel(t *testing.T) {
 		case <-time.After(5 * time.Second):
 			t.Fatal("no answer")
 		}
+	}
+}
+
+// A server behind a proxy that wants its own header on every request (REST
+// and WebSocket), as the Colab runtimes do.
+func TestRemoteKernelWithHeaders(t *testing.T) {
+	srv := fakeServer(t)
+	defer srv.Close()
+	if _, err := StartRemoteWith(srv.URL+"/", "", map[string]string{"X-Proxy-Token": "wrong"}, ""); err == nil {
+		t.Fatal("a wrong key should fail")
+	}
+	k, err := StartRemoteWith(srv.URL+"/", "", map[string]string{"X-Proxy-Token": "P"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer k.Kill()
+	done := make(chan bool, 1)
+	k.Execute("1", func(*Msg) {}, func() { done <- true })
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no answer")
 	}
 }

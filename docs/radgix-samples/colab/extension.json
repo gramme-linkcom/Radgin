@@ -1,0 +1,11 @@
+{
+  "id": "colab",
+  "name": "Colab",
+  "version": "0.1.0",
+  "publisher": "Radgin sample",
+  "description": "Google Colab のランタイム（CPU / GPU）を、ノートブックのカーネルとして使います。Google の OAuth クライアントは、自分で用意してください（docs/radgix-colab.md）",
+  "api": 2,
+  "main": "main.js",
+  "permissions": ["ui", "net", "auth", "secrets", "kernel"],
+  "hosts": ["colaboratory.googleapis.com", "oauth2.googleapis.com"]
+}

@@ -163,6 +163,8 @@ type fakeEnv struct {
 	path, text, sel string
 	ws              string
 	redraws         int
+	posts           chan func()
+	opened          []string
 }
 
 func (f *fakeEnv) Notify(ext, m string)      { f.notes = append(f.notes, ext+":"+m) }
@@ -174,6 +176,13 @@ func (f *fakeEnv) ReplaceSelection(s string) { f.text = strings.Replace(f.text, 
 func (f *fakeEnv) SetText(s string)          { f.text = s }
 func (f *fakeEnv) WorkspaceDir() string      { return f.ws }
 func (f *fakeEnv) Redraw()                   { f.redraws++ }
+func (f *fakeEnv) OpenURL(u string)          { f.opened = append(f.opened, u) }
+func (f *fakeEnv) Post(fn func()) {
+	if f.posts == nil {
+		panic("Post without posts")
+	}
+	f.posts <- fn
+}
 
 // loadExt installs a one-file extension and loads it with the permissions given.
 func loadExt(t *testing.T, env *fakeEnv, manifest, js string, approved ...string) *Host {

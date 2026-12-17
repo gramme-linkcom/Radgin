@@ -16,7 +16,7 @@ type APIEntry struct {
 	Doc  string
 }
 
-// API is the radgix.* API of APIVersion 1.
+// API is the radgix.* API of APIVersion 2 (net, auth, secrets and kernel came with 2).
 var API = []APIEntry{
 	{"api", ": number", "", "この Radgin の API の版"},
 	{"log", "(...args: any[]): void", "", "拡張機能のログに書く（console.log も同じ）"},
@@ -32,6 +32,12 @@ var API = []APIEntry{
 	{"editor.replaceSelection", "(text: string): void", "editor.write", "選択範囲を置き換える（元に戻す操作 1 回分）"},
 	{"editor.setText", "(text: string): void", "editor.write", "内容をまるごと置き換える（元に戻す操作 1 回分）"},
 	{"fs.read", "(relativePath: string): string", "fs.read", "開いているフォルダーの中のファイルを文字列で読む（2 MB まで。外は読めない）"},
+	{"net.fetch", "(options: FetchOptions, callback: (error: string | null, response: FetchResponse | null) => void): void", "net", "HTTP で送る（https で extension.json の hosts の相手だけ。http は 127.0.0.1 だけ）。応答は 4 MB まで、同時に 8 件まで"},
+	{"auth.oauth", "(options: OAuthOptions, callback: (error: string | null, tokens: any) => void): void", "auth", "ブラウザーでサインインして（OAuth 2.0、PKCE、127.0.0.1 で受け取る）、tokenUrl でもらった鍵を返す。5 分で打ち切り"},
+	{"secrets.get", "(key: string): string | null", "secrets", "保存した値（なければ null）。この Windows ユーザーだけが読める形（DPAPI）で保存してある"},
+	{"secrets.set", "(key: string, value: string): void", "secrets", "値を暗号化して保存する（64 KB まで）"},
+	{"secrets.delete", "(key: string): void", "secrets", "保存した値を消す"},
+	{"kernel.provide", "(options: KernelOptions): void", "kernel", "ノートブックのカーネルの候補に足す。選ばれると connect が呼ばれ、Jupyter サーバーの URL と送るヘッダーを返す"},
 }
 
 // DTS makes radgix.d.ts: the types of the API for editors that understand
@@ -96,6 +102,37 @@ interface PanelNode {
   header?: string[];      // table
   rows?: (string | number | boolean)[][]; // table
   children?: PanelNode[]; // row, column
+}
+
+interface FetchOptions {
+  url: string;
+  method?: string;                  // 既定は GET
+  headers?: Record<string, string>;
+  body?: string;
+  timeoutMs?: number;               // 既定 30 秒（1〜120 秒）
+}
+
+interface FetchResponse {
+  status: number;
+  headers: Record<string, string>;  // 名前は小文字
+  body: string;
+}
+
+interface OAuthOptions {
+  authUrl: string;                  // 例: https://accounts.google.com/o/oauth2/v2/auth
+  tokenUrl: string;                 // 例: https://oauth2.googleapis.com/token（hosts に入れる）
+  clientId: string;
+  clientSecret?: string;
+  scopes: string[];
+  params?: Record<string, string>;  // 例: { access_type: "offline", prompt: "consent" }
+}
+
+interface KernelOptions {
+  id: string;
+  label: string;                    // カーネルの一覧に出る名前
+  detail?: string;
+  /** サーバーを用意して done(null, {url, headers}) を呼ぶ（失敗なら done("理由")）。待たせてよい */
+  connect: (done: (error: string | null, server?: { url: string; headers?: Record<string, string> }) => void) => void;
 }
 
 interface PanelOptions {

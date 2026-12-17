@@ -17,7 +17,7 @@ import (
 
 // APIVersion is the version of the radgix.* API this build offers. An
 // extension that asks for a newer one is refused.
-const APIVersion = 1
+const APIVersion = 2
 
 // Permissions are what an extension may ask for (extension.json
 // "permissions"), with the line shown in the install prompt. An API call that
@@ -27,6 +27,10 @@ var Permissions = map[string]string{
 	"editor.read":  i18n.N("開いているファイルの内容と選択範囲を読む"),
 	"editor.write": i18n.N("開いているファイルの内容を書き換える"),
 	"fs.read":      i18n.N("開いているフォルダーの中のファイルを読む"),
+	"net":          i18n.N("インターネットに接続する（hosts に書かれた相手だけ）"),
+	"auth":         i18n.N("ブラウザーでサインインして、その鍵を受け取る"),
+	"secrets":      i18n.N("鍵などを暗号化して、この PC に保存する"),
+	"kernel":       i18n.N("ノートブックのカーネルを足す（セルの中身は、拡張機能が決めたサーバーに送られます）"),
 }
 
 // PermissionNames lists them in a fixed order.
@@ -49,6 +53,7 @@ type Manifest struct {
 	API         int      `json:"api"`
 	Main        string   `json:"main,omitempty"`
 	Permissions []string `json:"permissions,omitempty"`
+	Hosts       []string `json:"hosts,omitempty"` // where net and auth may go ("api.example.com", "*.example.com")
 }
 
 var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{1,63}$`)
@@ -93,6 +98,9 @@ func ParseManifest(b []byte) (Manifest, error) {
 			return m, i18n.Errorf("権限「%s」が重複しています", p)
 		}
 		seen[p] = true
+	}
+	if err := validHosts(m); err != nil {
+		return m, err
 	}
 	return m, nil
 }

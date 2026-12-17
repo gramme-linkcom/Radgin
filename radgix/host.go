@@ -25,6 +25,10 @@ type Env interface {
 	SetText(s string)
 	WorkspaceDir() string
 	Redraw()
+	// Post runs fn on the UI thread soon (from any goroutine).
+	Post(fn func())
+	// OpenURL opens a page in the user's browser.
+	OpenURL(u string)
 }
 
 // Command is a palette command an extension registered.
@@ -66,6 +70,10 @@ type Ext struct {
 	logs     []string
 	timeouts int
 	dead     bool
+
+	inflight int  // net.fetch calls not answered yet
+	authBusy bool // a sign-in is waiting for the browser
+	kernels  []KernelProvider
 }
 
 type panelState struct {
@@ -80,6 +88,9 @@ type panelState struct {
 // Load starts the enabled, loadable extensions of items (the previous ones
 // are dropped).
 func (h *Host) Load(items []Installed) {
+	for _, e := range h.exts { // their late callbacks are dropped
+		e.dead = true
+	}
 	h.exts = nil
 	for _, it := range items {
 		if !it.State.Enabled || it.Err != "" {
@@ -378,6 +389,7 @@ func (e *Ext) installAPI() {
 		return readInside(env.WorkspaceDir(), rel)
 	})
 	api.Set("fs", fs)
+	e.installNet(api)
 	vm.Set("radgix", api)
 }
 

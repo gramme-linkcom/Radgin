@@ -70,6 +70,8 @@ func (e rgxEnv) ReplaceSelection(s string) {
 }
 func (e rgxEnv) SetText(s string)     { e.u.cur().ReplaceText(s) }
 func (e rgxEnv) WorkspaceDir() string { return e.u.gen.root }
+func (e rgxEnv) Post(fn func())       { e.u.post(fn) }
+func (e rgxEnv) OpenURL(u string)     { openURL(u) }
 func (e rgxEnv) Redraw() {
 	if e.u.w != nil {
 		e.u.w.Invalidate()

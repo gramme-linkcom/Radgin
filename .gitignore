@@ -1,4 +1,4 @@
-# ビルドの出力（build.bat / go build -o bin/...）
+# ビルドの出力（go build -o bin/...）
 /bin/
 *.exe
 *.exe~

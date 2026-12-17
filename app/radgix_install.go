@@ -217,6 +217,9 @@ func (u *UI) rgxDialogView(gtx layout.Context) {
 					})
 				}))
 			}
+			if len(m.Hosts) > 0 {
+				perm = append(perm, vspace(4), layout.Rigid(label(13, theme.Fg2, tr("つなぐ相手: ")+strings.Join(m.Hosts, "、"))))
+			}
 			rows = append(rows, vspace(8), card(plain, theme.Line, col(perm...)))
 			// checksum
 			sum := []layout.FlexChild{

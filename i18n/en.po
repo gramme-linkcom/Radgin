@@ -5329,3 +5329,111 @@ msgstr "Typst: Export as HTML (experimental)"
 
 msgid "書き出し:"
 msgstr "Export:"
+
+msgid "URL が正しくありません: %s"
+msgstr "Invalid URL: %s"
+
+msgid "authUrl は https の URL にしてください"
+msgstr "authUrl must be an https URL"
+
+msgid "clientId がありません"
+msgstr "clientId is missing"
+
+msgid "connect がエラーになりました（拡張機能のログを見てください）"
+msgstr "connect failed (see the extension's log)"
+
+msgid "connect が接続先を返しませんでした"
+msgstr "connect did not return a server"
+
+msgid "fetch({url, …}, callback) の引数が正しくありません"
+msgstr "Invalid arguments to fetch({url, …}, callback)"
+
+msgid "hosts の「%s」は、example.com か *.example.com の形にしてください"
+msgstr "\"%s\" in hosts must look like example.com or *.example.com"
+
+msgid "hosts は 20 個までです"
+msgstr "At most 20 hosts"
+
+msgid "https の URL にしてください"
+msgstr "Use an https URL"
+
+msgid "oauth({authUrl, tokenUrl, clientId, …}, callback) の引数が正しくありません"
+msgstr "Invalid arguments to oauth({authUrl, tokenUrl, clientId, …}, callback)"
+
+msgid "provide には id・label・connect（関数）が要ります"
+msgstr "provide needs id, label and connect (a function)"
+
+msgid "provide({id, label, connect}) の引数がありません"
+msgstr "provide({id, label, connect}) has no argument"
+
+msgid "「%s」は、この拡張機能の hosts にありません"
+msgstr "\"%s\" is not in this extension's hosts"
+
+msgid "このカーネルには Radgix（拡張機能）が要ります"
+msgstr "This kernel needs Radgix (extensions)"
+
+msgid "このカーネルを出していた拡張機能が動いていません"
+msgstr "The extension that offered this kernel is not running"
+
+msgid "つなぐ相手: "
+msgstr "Connects to: "
+
+msgid "インターネットに接続する（hosts に書かれた相手だけ）"
+msgstr "Connect to the internet (only the hosts listed)"
+
+msgid "カーネルの URL が正しくありません: %s"
+msgstr "Invalid kernel URL: %s"
+
+msgid "カーネルは %d 個までです"
+msgstr "At most %d kernels"
+
+msgid "キーは英数字と . _ - の 64 文字までです"
+msgstr "A key is up to 64 letters, digits and . _ -"
+
+msgid "サインインが 5 分以内に終わりませんでした"
+msgstr "The sign-in did not finish within 5 minutes"
+
+msgid "サインインしました。Radgin に戻ってください。このタブは閉じてかまいません。"
+msgstr "Signed in. Go back to Radgin; you can close this tab."
+
+msgid "サインインできませんでした: %s"
+msgstr "Could not sign in: %s"
+
+msgid "サインインできませんでした。Radgin に戻ってください。"
+msgstr "Could not sign in. Go back to Radgin."
+
+msgid "サインインの途中です（ブラウザーを見てください）"
+msgstr "A sign-in is in progress (look at the browser)"
+
+msgid "ノートブックのカーネルを足す（セルの中身は、拡張機能が決めたサーバーに送られます）"
+msgstr "Add notebook kernels (cell contents are sent to a server the extension chooses)"
+
+msgid "ブラウザーでサインインして、その鍵を受け取る"
+msgstr "Sign in in the browser and receive the keys"
+
+msgid "リダイレクトが多すぎます"
+msgstr "Too many redirects"
+
+msgid "保存した値を読めません（別のユーザーか PC で保存されたものです）"
+msgstr "Cannot read the stored value (it was stored by another user or PC)"
+
+msgid "値が大きすぎます（64 KB まで）"
+msgstr "The value is too large (64 KB at most)"
+
+msgid "同時に送れるのは %d 件までです"
+msgstr "At most %d requests at a time"
+
+msgid "応答が大きすぎます（4 MB まで）"
+msgstr "The response is too large (4 MB at most)"
+
+msgid "権限 net と auth には、つなぐ相手（hosts）が要ります"
+msgstr "The net and auth permissions need hosts"
+
+msgid "鍵などを暗号化して、この PC に保存する"
+msgstr "Store keys encrypted on this PC"
+
+msgid "鍵の応答を読めません"
+msgstr "Cannot read the token response"
+
+msgid "鍵をもらえませんでした（%d）: %v"
+msgstr "Could not get the tokens (%d): %v"

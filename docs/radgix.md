@@ -19,7 +19,11 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 ## 安全のしくみ
 
 - 拡張が使える API は、`extension.json` の `permissions` に書き、**インストール時にあなたが許可したもの**だけです。許可のない操作は失敗し、拡張のログに理由が残ります。
-- ネットワーク（`net`）とプロセスの起動（`process`）は、この版にはありません。求める拡張は入れられません。
+- ネットワーク（`net`）は、`extension.json` の `hosts` に書かれた相手に https でだけつなげます（http はこの PC の 127.0.0.1 だけ）。リダイレクト先も同じ制限です。インストールの画面に、つなぐ相手が出ます。
+- ブラウザーでのサインイン（`auth`）は、OAuth 2.0（PKCE）で、答えを 127.0.0.1 で受け取ります。鍵を受け取る `tokenUrl` も `hosts` の中だけです。
+- 保存した秘密（`secrets`）は、この Windows ユーザーだけが読める形（DPAPI）で暗号化します。
+- ノートブックのカーネル（`kernel`）を出す拡張には、セルの中身が渡ります（拡張が決めたサーバーで動くため）。
+- プロセスの起動（`process`）は、この版にはありません。
 - ファイルは、開いているフォルダーの中の読み取り（`fs.read`）だけです。外へは出られません。
 - スクリプトは、1 回の呼び出しごとに 0.5 秒（読み込みは 2 秒）で止められます。3 回止められた拡張は停止します。
 - `.rep` は、展開前に検査します（`..` や絶対パス、リンクは拒否。20 MB / 展開後 60 MB / 500 ファイルまで）。
@@ -29,7 +33,7 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 
 コマンドパレットの「Radgix: 新しい拡張を作る」で、ひな形（`extension.json`、`main.js`、`radgix.d.ts`、`jsconfig.json`）ができます。`radgix.d.ts` を VS Code などの TypeScript 対応エディタで読み込むと、補完と型の確認ができます（`checkJs` で JavaScript にも効きます）。ビルドは要りません。
 
-配るときは、「Radgix: 拡張を .rep に書き出す」で `.rep`（中身は zip）にします。サンプルは [`docs/radgix-samples/`](radgix-samples/)（`word-count`、`todo-list`）です。
+配るときは、「Radgix: 拡張を .rep に書き出す」で `.rep`（中身は zip）にします。サンプルは [`docs/radgix-samples/`](radgix-samples/)（`word-count`、`todo-list`、Google Colab につなぐ `colab`：使い方は [radgix-colab.md](radgix-colab.md)）です。
 
 ### extension.json
 
@@ -46,7 +50,7 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 }
 ```
 
-`id` は英小文字・数字・`.` `_` `-` の 2〜64 文字（フォルダー名にもなります）。`api` は、必要な Radgix API の版です。この Radgin より新しい版を求める拡張は入れられません。
+`id` は英小文字・数字・`.` `_` `-` の 2〜64 文字（フォルダー名にもなります）。`net` か `auth` を使う拡張は、つなぐ相手を `"hosts": ["api.example.com", "*.example.org"]` のように書きます（20 個まで）。`api` は、必要な Radgix API の版です。この Radgin より新しい版を求める拡張は入れられません。
 
 ### 権限
 
@@ -56,8 +60,12 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 | `editor.read` | 開いているファイルの内容・選択範囲・パスを読む |
 | `editor.write` | 選択範囲や内容を置き換える（元に戻す 1 回分） |
 | `fs.read` | 開いているフォルダーの中のファイルを読む（2 MB まで） |
+| `net` | `hosts` の相手に HTTP で送る（API 2） |
+| `auth` | ブラウザーでサインインして、鍵を受け取る（API 2） |
+| `secrets` | 値を暗号化して保存する（API 2） |
+| `kernel` | ノートブックのカーネルを足す（API 2） |
 
-### API（`radgix.*`、API 版 1）
+### API（`radgix.*`、API 版 2）
 
 型は、ひな形に入る `radgix.d.ts` にあります（Radgin の API 表から作られ、テストで実物と照らし合わせています）。
 
@@ -75,6 +83,12 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 | `radgix.editor.getText()` / `getSelection()` | `editor.read` | 内容 / 選択範囲 |
 | `radgix.editor.replaceSelection(s)` / `setText(s)` | `editor.write` | 置き換え |
 | `radgix.fs.read(rel)` | `fs.read` | 開いているフォルダーからの相対パスで読む |
+| `radgix.net.fetch({url, method, headers, body, timeoutMs}, cb)` | `net` | 送って、`cb(err, {status, headers, body})`（応答 4 MB まで、同時に 8 件まで） |
+| `radgix.auth.oauth({authUrl, tokenUrl, clientId, clientSecret, scopes, params}, cb)` | `auth` | ブラウザーでサインインして、`cb(err, 鍵の JSON)`（5 分で打ち切り） |
+| `radgix.secrets.get(key)` / `set(key, value)` / `delete(key)` | `secrets` | 暗号化した値の保存（64 KB まで） |
+| `radgix.kernel.provide({id, label, detail, connect})` | `kernel` | カーネルの候補に足す。選ばれると `connect(done)`、`done(null, {url, headers})` で Jupyter サーバーを返す |
+
+`net`・`auth`・`kernel` の `cb` と `done` は、あとで（応答が来たとき）呼ばれます。待っている間も Radgin は止まりません。
 
 ### パネル（宣言型の部品）
 
@@ -95,10 +109,10 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 ## この版でできないこと
 
 - 下のパネル、ダイアログ、パレットの選択肢を拡張から出すこと（サイドバーのパネル、ステータスバー、通知、コマンドだけです）
-- ネットワーク、プロセスの起動
+- プロセスの起動
 - 拡張の自動更新、配布サイト
 - `.rep` ファイルの関連付け（ドロップとコマンドから入れます）
 
 ## 実装の場所
 
-`radgix/`（`manifest.go` 検証、`pack.go` 検査・展開・作成、`store.go` 保存、`host.go` 実行、`node.go` 部品、`sdk.go` API 表と `radgix.d.ts`）と、アプリ側の `app/radgix*.go`。
+`radgix/`（`manifest.go` 検証、`pack.go` 検査・展開・作成、`store.go` 保存、`host.go` 実行、`node.go` 部品、`sdk.go` API 表と `radgix.d.ts`、`net.go` 通信・サインイン・秘密・カーネル）と、アプリ側の `app/radgix*.go`。
