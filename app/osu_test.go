@@ -30,7 +30,7 @@ func TestOsuUnlock(t *testing.T) {
 		var ops op.Ops
 		gtx := layout.Context{Ops: &ops, Now: time.Now(), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Exact(image.Pt(900, 700))}
 		for _, it := range u.setItems(gtx) {
-			if it.title == "osu!モード" {
+			if it.title == tr("osu!モード") { // in the language newUI chose
 				return true
 			}
 		}

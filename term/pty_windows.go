@@ -90,8 +90,10 @@ func StartPTY(cmdline, dir string, env []string, cols, rows int) (*PTY, error) {
 // Idle shells are trimmed: an idle PowerShell keeps about 80 MB in its working
 // set (what Task Manager shows as its memory). Once nothing has gone in or
 // come out for a while, its pages go to Windows' standby list; they come back
-// on the next key, quickly. Trimmed once per quiet spell, not again and again.
-var ptyIdleTrim = 10 * time.Second
+// on the next key, quickly. Trimmed once per quiet spell, and again after a
+// minute if it is still quiet (a shell may grow by itself: PowerShell loads
+// modules in the background after its prompt).
+var ptyIdleTrim, ptyRetrim = 10 * time.Second, time.Minute
 
 var procSetWSSize = windows.NewLazySystemDLL("kernel32.dll").NewProc("SetProcessWorkingSetSize")
 
@@ -99,6 +101,7 @@ func (p *PTY) trimWhenIdle() {
 	tick := time.NewTicker(3 * time.Second)
 	defer tick.Stop()
 	trimmed := int64(0)
+	var trimmedAt time.Time
 	for {
 		select {
 		case <-p.done:
@@ -106,10 +109,10 @@ func (p *PTY) trimWhenIdle() {
 		case <-tick.C:
 		}
 		last := p.lastUse.Load()
-		if last == trimmed || time.Since(time.Unix(0, last)) < ptyIdleTrim {
+		if time.Since(time.Unix(0, last)) < ptyIdleTrim || last == trimmed && time.Since(trimmedAt) < ptyRetrim {
 			continue
 		}
-		trimmed = last
+		trimmed, trimmedAt = last, time.Now()
 		neg := ^uintptr(0) // (SIZE_T)-1 twice: remove as many pages as possible
 		procSetWSSize.Call(uintptr(p.proc), neg, neg)
 	}

@@ -48,9 +48,9 @@ func TestPTYEcho(t *testing.T) {
 
 // An idle shell is trimmed: its working set drops to a fraction.
 func TestPTYTrimsIdleShell(t *testing.T) {
-	old := ptyIdleTrim
-	ptyIdleTrim = time.Second
-	defer func() { ptyIdleTrim = old }()
+	oldIdle, oldRe := ptyIdleTrim, ptyRetrim
+	ptyIdleTrim, ptyRetrim = time.Second, 2*time.Second
+	defer func() { ptyIdleTrim, ptyRetrim = oldIdle, oldRe }()
 	p, err := StartPTY("powershell.exe -NoLogo", "", nil, 80, 24)
 	if err != nil {
 		t.Fatal(err)
@@ -83,7 +83,12 @@ func TestPTYTrimsIdleShell(t *testing.T) {
 			break
 		}
 	}
+	// the trim comes on the watcher's next tick (a slow machine: a while)
 	now := ws()
+	for i := 0; i < 40 && now > peak/4; i++ {
+		time.Sleep(250 * time.Millisecond)
+		now = ws()
+	}
 	t.Logf("working set: peak %d MB, now %d MB", peak>>20, now>>20)
 	if peak < 20<<20 || now > peak/4 {
 		t.Fatalf("not trimmed: peak %d MB, now %d MB", peak>>20, now>>20)
