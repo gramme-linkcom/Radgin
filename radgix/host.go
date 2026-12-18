@@ -72,6 +72,7 @@ type Ext struct {
 	dead     bool
 
 	inflight int  // net.fetch calls not answered yet
+	timers   int  // radgix.after calls not fired yet
 	authBusy bool // a sign-in is waiting for the browser
 	kernels  []KernelProvider
 }
@@ -273,6 +274,21 @@ func (e *Ext) installAPI() {
 	con.Set("warn", logf)
 	vm.Set("console", con)
 
+	api.Set("after", func(ms int64, fn goja.Callable) error {
+		if fn == nil {
+			return errors.New(i18n.T("after(ms, callback) の引数が正しくありません"))
+		}
+		if e.timers >= maxTimers {
+			return i18n.Errorf("待っているタイマーは %d 個までです", maxTimers)
+		}
+		e.timers++
+		d := min(max(time.Duration(ms)*time.Millisecond, time.Second), time.Hour)
+		time.AfterFunc(d, func() {
+			e.h.Env.Post(func() { e.timers-- })
+			e.later(func() { e.call(fn) })
+		})
+		return nil
+	})
 	api.Set("command", func(id, title string, fn goja.Callable) error {
 		if id == "" || fn == nil || len(id) > 80 || len(title) > 120 {
 			return errors.New(i18n.T("command(id, title, fn) の引数が正しくありません"))

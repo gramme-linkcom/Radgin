@@ -24,8 +24,9 @@ var (
 	javacIgnore = regexp.MustCompile(`is public, should be declared in a file named`)
 )
 
-// javacPlan: javac on the file, the classes beside it found as sources, the
-// class files going to a folder of ours (nothing is left next to the code).
+// javacPlan: javac on the file, the other classes found as sources from where
+// its package starts (JavaSourceRoot), the class files going to a folder of
+// ours (nothing is left next to the code).
 func javacPlan(a *Engine, t *LintTool, path string) (*LintRun, bool) {
 	exe := lookTool("javac")
 	if exe == "" {
@@ -34,7 +35,7 @@ func javacPlan(a *Engine, t *LintTool, path string) (*LintRun, bool) {
 	out := filepath.Join(workDir(), "lint-java")
 	os.MkdirAll(out, 0o755)
 	args := []string{"-J-Duser.language=en", "-J-Duser.country=US", "-J-Dfile.encoding=UTF-8", "-encoding", "UTF-8",
-		"-proc:none", "-implicit:none", "-Xlint:-options", "-Xmaxerrs", "200", "-d", out, path}
+		"-proc:none", "-implicit:none", "-Xlint:-options", "-Xmaxerrs", "200", "-sourcepath", JavaSourceRoot(path), "-d", out, path}
 	return t.newRun(exe, args, filepath.Dir(path), false, path), true
 }
 

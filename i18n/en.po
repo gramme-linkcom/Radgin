@@ -5475,3 +5475,9 @@ msgstr "osu! mode sound (Backspace)"
 
 msgid "Backspace・Delete で消すたびに鳴らす WAV ファイルのパス（2 MB まで）。空なら入力の音を鳴らします。"
 msgstr "The WAV file played on Backspace and Delete (up to 2 MB). Empty: the typing sound."
+
+msgid "after(ms, callback) の引数が正しくありません"
+msgstr "after(ms, callback): wrong arguments"
+
+msgid "待っているタイマーは %d 個までです"
+msgstr "At most %d timers can wait"

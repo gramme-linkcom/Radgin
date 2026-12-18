@@ -73,6 +73,7 @@ Radgix が無効のときに `.rep` を渡すと、「この機能は無効化�
 |---|---|---|
 | `radgix.api` | | API の版（数値） |
 | `radgix.log(...)` / `console.log` | | 拡張のログに書く |
+| `radgix.after(ms, callback)` | | ms ミリ秒後に callback を 1 回呼ぶ（1 秒〜1 時間。待っているのは 20 個まで。繰り返すときは callback の中でもう一度呼ぶ） |
 | `radgix.command(id, title, run)` | | コマンドパレットに「拡張名: title」を出す（50 個まで） |
 | `radgix.on(event, handler)` | | `start`（読み込み後）、`open`、`save`。`handler({path})` |
 | `radgix.ui.status(text, tooltip?)` | `ui` | ステータスバーの文字（60 文字まで） |

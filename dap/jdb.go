@@ -644,7 +644,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 		return errors.New(i18n.T("java が見つかりません"))
 	}
 	j.file = file
-	j.dir = filepath.Dir(file)
+	j.dir = core.JavaSourceRoot(file) // where the packages start: the other classes are found from here
 	tmp, err := os.MkdirTemp("", "radgin-jdb")
 	if err != nil {
 		return err
@@ -664,7 +664,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	}
 
 	if cwd == "" {
-		cwd = j.dir
+		cwd = filepath.Dir(file)
 	}
 	j.java = exec.Command(java, append([]string{"-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
 		"-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:0",

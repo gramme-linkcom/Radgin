@@ -20,6 +20,7 @@ type APIEntry struct {
 var API = []APIEntry{
 	{"api", ": number", "", "この Radgin の API の版"},
 	{"log", "(...args: any[]): void", "", "拡張機能のログに書く（console.log も同じ）"},
+	{"after", "(ms: number, callback: () => void): void", "", "ms ミリ秒後に callback を 1 回呼ぶ（1 秒〜1 時間。待っているのは 20 個まで）"},
 	{"command", "(id: string, title: string, run: () => void): void", "", "コマンドパレットに「拡張機能名: title」を出す"},
 	{"on", `(event: "start" | "open" | "save", handler: (e: { path?: string }) => void): void`, "", "イベントを受け取る。start: 読み込み後、open: ファイルを開いたとき、save: 保存したとき"},
 	{"ui.status", "(text: string, tooltip?: string): void", "ui", "ステータスバーに文字を出す（60 文字まで）"},

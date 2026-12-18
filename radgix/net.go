@@ -36,6 +36,7 @@ const (
 	maxBody      = 4 << 20
 	maxSecret    = 64 << 10
 	maxKernels   = 10
+	maxTimers    = 20
 	authWait     = 5 * time.Minute
 	fetchDefault = 30 * time.Second
 )
