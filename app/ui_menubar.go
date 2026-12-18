@@ -204,6 +204,8 @@ func (u *UI) barMenus() []barMenu {
 			item("r", tr("関数ブレークポイント…"), "", false, u.pickFuncBreakpoints),
 			exc,
 			item("r", tr("プロジェクトをビルド"), "", true, u.buildProject),
+			item("r", tr("ソリューションをビルド"), "", false, u.buildSolution),
+			item("r", tr("スタートアップ プロジェクトを選ぶ…"), "", false, u.pickStartup),
 			item("r", tr("ビルドタスクを実行（tasks.json）"), "Ctrl+Shift+B", false, u.runBuildTask),
 			item("r", tr("タスクを実行…"), "", false, u.pickTaskToRun),
 			item("r", tr("起動構成を選ぶ（launch.json）"), "", true, u.pickLaunch),

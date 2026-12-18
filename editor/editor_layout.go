@@ -704,25 +704,6 @@ func (e *CodeEditor) PlaceCaret(off int) {
 	e.anchor, e.scrollCaret = e.caret, true
 }
 
-// JumpTo puts the caret at a 0-based line and rune column, bringing the
-// line to the middle of the view when it is off screen.
-func (e *CodeEditor) JumpTo(line, col int) {
-	line = min(max(line, 0), e.Buf.lineCount()-1)
-	st := e.Buf.lineStart(line)
-	e.PlaceCaret(st + min(max(col, 0), e.Buf.lineEnd(line)-st))
-	e.centerLine = line
-}
-
-// goDefinition asks for the definition of the name at the caret.
-func (e *CodeEditor) goDefinition() {
-	if e.Definition == nil {
-		e.senseDefinition()
-		return
-	}
-	l := e.Buf.lineOf(e.caret)
-	e.Definition(e.Buf.String(), l, e.caret-e.Buf.lineStart(l))
-}
-
 // Focused reports whether the editor has the keyboard focus.
 func (e *CodeEditor) Focused() bool { return e.focused }
 
@@ -741,23 +722,3 @@ func (e *CodeEditor) Relex() { e.lexVer, e.lexInc = -1, false }
 
 // ResetMetrics makes the editor measure its font again (after it changed).
 func (e *CodeEditor) ResetMetrics() { e.metricPx = 0 }
-
-// hasDefinition: F12 has somewhere to go, from a language server or from the
-// built-in analysis.
-func (e *CodeEditor) hasDefinition() bool {
-	return e.Definition != nil || e.OpenDef != nil && e.senseSpec() != nil
-}
-
-// senseDefinition goes to the definition the built-in analysis finds.
-func (e *CodeEditor) senseDefinition() {
-	if e.OpenDef == nil {
-		return
-	}
-	r := e.senseResult()
-	if r == nil {
-		return
-	}
-	if d, ok := r.Definition(e.Buf.runes(), e.caret); ok {
-		e.OpenDef(d.Path, d.Line, d.Col)
-	}
-}

@@ -60,6 +60,7 @@ func (u *UI) newTab(path string) *genTab {
 	e.OnChange = func() { u.stateDirty = true }
 	t := &genTab{path: path, ed: e}
 	e.FilePath = func() string { return t.path }
+	e.Post = u.post
 	e.OpenDef = func(path string, line, col int) { // F12 without a language server
 		switch {
 		case path != "":
@@ -126,6 +127,9 @@ func (u *UI) openPath(path string) {
 			u.selectTab(i)
 			return
 		}
+	}
+	if isSolution(path) {
+		u.openSolution(path) // and its text in a tab, below
 	}
 	if isPDF(path) {
 		u.addTab(u.openPDFTab(path))

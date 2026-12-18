@@ -246,6 +246,9 @@ type CodeEditor struct {
 	// FilePath gives the path of the file in the editor ("" when it has none):
 	// a C# file takes the types of its project's DLLs from it.
 	FilePath func() string
+	// Post runs fn on the UI thread (and redraws): the hover and F12 look
+	// into the project's other files off it (sense.FindInProject).
+	Post func(fn func())
 	// NoLint, when it returns true, turns the lint off (the setting).
 	NoLint func() bool
 	// LintSyntaxOnly keeps only the errors in the text itself (brackets,

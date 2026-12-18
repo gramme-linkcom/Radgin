@@ -248,6 +248,8 @@ func (u *UI) extraCommands() []palItem {
 	add(tr("ファイル: ワークスペースにフォルダーを追加"), "", u.genAddFolder)
 	add(tr("ファイル: ワークスペースを保存"), "", u.saveWorkspace)
 	add(tr("タスク: ビルドタスクを実行"), "Ctrl+Shift+B", u.runBuildTask)
+	add(tr("ソリューション: ビルド"), "", u.buildSolution)
+	add(tr("ソリューション: スタートアップ プロジェクトを選ぶ"), "", u.pickStartup)
 	add(tr("タスク: タスクを実行…"), "", u.pickTaskToRun)
 	add(tr("タスク: tasks.json を開く（なければ作る）"), "", u.openTasksFile)
 	add(tr("デバッグ: 起動構成を選ぶ（launch.json）"), "", u.pickLaunch)

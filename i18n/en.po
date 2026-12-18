@@ -5481,3 +5481,39 @@ msgstr "after(ms, callback): wrong arguments"
 
 msgid "待っているタイマーは %d 個までです"
 msgstr "At most %d timers can wait"
+
+msgid "%s にプロジェクトがありません"
+msgstr "%s has no projects"
+
+msgid "%s を読めませんでした: %v"
+msgstr "Could not read %s: %v"
+
+msgid "Ctrl+F5 で実行するプロジェクトを選んでください"
+msgstr "Choose the project Ctrl+F5 runs"
+
+msgid "スタートアップ プロジェクト: %s"
+msgstr "Startup project: %s"
+
+msgid "スタートアップ プロジェクトを選ぶ…"
+msgstr "Choose Startup Project…"
+
+msgid "スタートアップ: %s"
+msgstr "startup: %s"
+
+msgid "ソリューション %s: %d 個のプロジェクト"
+msgstr "Solution %s: %d projects"
+
+msgid "ソリューション: スタートアップ プロジェクトを選ぶ"
+msgstr "Solution: Choose Startup Project"
+
+msgid "ソリューション: ビルド"
+msgstr "Solution: Build"
+
+msgid "ソリューションをビルド"
+msgstr "Build Solution"
+
+msgid "ソリューション（.sln・.slnx）が見つかりません"
+msgstr "No solution (.sln, .slnx) found"
+
+msgid "宣言: %s（%d 行目）"
+msgstr "Declared in %s (line %d)"

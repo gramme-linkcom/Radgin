@@ -125,6 +125,9 @@ func (u *UI) runActiveFile() {
 // project (dotnet, Maven or Gradle), or a .cs file alone; "" when the file
 // is neither and runCommandFor should have it.
 func (u *UI) projectRunCommand(path string, sh shell) (string, error) {
+	if c, err := u.solutionRunCommand(path, sh); err != nil || c != "" {
+		return c, err
+	}
 	if p, ok := findProject(path); ok && p.takesPart(path) {
 		return p.runCommand(path, sh)
 	}

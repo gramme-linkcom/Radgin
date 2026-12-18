@@ -49,6 +49,8 @@ type State struct {
 	SplitRatio      float32               `json:"splitRatio,omitempty"`      // where its divider is (0: the middle)
 	SSHHosts        []string              `json:"sshHosts,omitempty"`        // hosts connected to by SSH, newest first
 	Folders         map[string]*FolderMem `json:"folders,omitempty"`         // the files open in each folder worked in (gen_folder_mem.go)
+	Solution        string                `json:"solution,omitempty"`        // the .sln/.slnx opened last (gen_solution.go)
+	Startup         map[string]string     `json:"startup,omitempty"`         // solution (lower case) -> the project Ctrl+F5 runs
 }
 
 func statePath() string { return filepath.Join(core.ConfigDir(), "state.json") }

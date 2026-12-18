@@ -25,6 +25,7 @@ const (
 	projDotnet projKind = iota + 1
 	projMaven
 	projGradle
+	projVcx // a Visual Studio C++ project (MSBuild)
 )
 
 type project struct {
@@ -41,6 +42,8 @@ func (k projKind) String() string {
 		return "Maven"
 	case projGradle:
 		return "Gradle"
+	case projVcx:
+		return "MSBuild"
 	}
 	return ""
 }
@@ -77,7 +80,7 @@ func projectIn(dir string) (project, bool) {
 	if err != nil {
 		return project{}, false
 	}
-	var csproj string
+	var csproj, vcx string
 	has := map[string]bool{}
 	for _, e := range es {
 		if e.IsDir() {
@@ -88,10 +91,15 @@ func projectIn(dir string) (project, bool) {
 		if csproj == "" && strings.HasSuffix(strings.ToLower(n), ".csproj") {
 			csproj = n
 		}
+		if vcx == "" && strings.HasSuffix(strings.ToLower(n), ".vcxproj") {
+			vcx = n
+		}
 	}
 	switch {
 	case csproj != "":
 		return project{projDotnet, dir, filepath.Join(dir, csproj)}, true
+	case vcx != "":
+		return project{projVcx, dir, filepath.Join(dir, vcx)}, true
 	case has["pom.xml"]:
 		return project{projMaven, dir, filepath.Join(dir, "pom.xml")}, true
 	case has["build.gradle"]:
@@ -113,6 +121,8 @@ func (p project) takesPart(path string) bool {
 		return p.kind == projDotnet
 	case ".java":
 		return p.kind == projMaven || p.kind == projGradle
+	case ".c", ".cpp", ".cc", ".cxx", ".h", ".hpp", ".hh", ".vcxproj":
+		return p.kind == projVcx
 	}
 	switch base {
 	case "pom.xml":
@@ -151,6 +161,8 @@ func (p project) runCommand(file string, sh shell) (string, error) {
 		return sh.tool(p.dir, "mvnw.cmd", "mvn") + " -q -f " + sh.q(p.file) + " compile exec:java " + sh.q("-Dexec.mainClass="+cls), nil
 	case projGradle:
 		return sh.tool(p.dir, "gradlew.bat", "gradle") + " -p " + sh.q(p.dir) + " --console=plain -q run", nil
+	case projVcx:
+		return vcxRunCommand(p.file, "x64", sh), nil
 	}
 	return "", errors.New(tr("プロジェクトの種類がわかりません"))
 }
@@ -164,6 +176,8 @@ func (p project) buildCommand(sh shell) string {
 		return sh.tool(p.dir, "mvnw.cmd", "mvn") + " -f " + sh.q(p.file) + " package"
 	case projGradle:
 		return sh.tool(p.dir, "gradlew.bat", "gradle") + " -p " + sh.q(p.dir) + " build"
+	case projVcx:
+		return sh.msbuild(p.file, "-v:m", "-p:Configuration=Debug", "-p:Platform=x64")
 	}
 	return ""
 }

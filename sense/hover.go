@@ -68,6 +68,11 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 		}
 		return HoverInfo{}, false
 	}
+	return r.symInfo(src, y), true
+}
+
+// symInfo is the hover of a symbol of the file whose text is src.
+func (r *Result) symInfo(src []rune, y *Sym) HoverInfo {
 	h := HoverInfo{Kind: kindNames[y.Kind], Title: y.Name}
 	switch {
 	case y.Detail != "" && (y.Kind == KFunc || y.Kind == KMethod):
@@ -96,7 +101,7 @@ func (r *Result) Hover(src []rune, pos int) (HoverInfo, bool) {
 	if y.uses > 0 {
 		h.Lines = append(h.Lines, i18n.Tf("使用: %d か所", y.uses))
 	}
-	return h, true
+	return h
 }
 
 // libHover is what the hover shows of a name that a DLL of the project declares.

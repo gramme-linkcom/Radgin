@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"io"
 	"radgin/i18n"
+	"radgin/sense"
 	"sort"
 	"strings"
 	"time"
@@ -258,6 +259,13 @@ func (e *CodeEditor) layoutHover(gtx layout.Context) {
 			e.askHover(off, start)
 		default:
 			h.info = e.localHover(off)
+			if e.analyze() {
+				if h.info == nil {
+					e.cxxProjectHover(off, start)
+				}
+			} else {
+				e.projectHover(off, start)
+			}
 		}
 	}
 	if h.shown() {
@@ -428,4 +436,36 @@ func (e *CodeEditor) askHover(off, start int) {
 		}
 		h.info = hv
 	})
+}
+
+// projectHover looks for the word at off in the project's other files when
+// the file only imports it (or does not define it): found, its declaration
+// there takes the box.
+func (e *CodeEditor) projectHover(off, start int) {
+	if e.Post == nil || e.FilePath == nil || e.FilePath() == "" {
+		return
+	}
+	r := e.senseResult()
+	if r == nil {
+		return
+	}
+	ref, ok := r.Unresolved(e.Buf.runes(), off)
+	if !ok {
+		return
+	}
+	h := &e.hov
+	h.seq++
+	seq, ver, sp, path := h.seq, e.Buf.Version, e.senseSpec(), e.FilePath()
+	go func() {
+		d, ok := sense.FindInProject(sp, path, ref)
+		if !ok {
+			return
+		}
+		e.Post(func() {
+			if h.seq != seq || h.start != start || e.Buf.Version != ver {
+				return
+			}
+			h.info = &cxx.Hover{Kind: d.Info.Kind, Title: d.Info.Title, Lines: d.Info.Lines, Doc: d.Info.Doc}
+		})
+	}()
 }
