@@ -60,7 +60,7 @@ func (u *UI) runCommandFor(path string, cmd bool) string {
 		// javac + java rather than "java File.java", which needs Java 11
 		out := filepath.Join(os.TempDir(), "radgin-run", "java-"+base)
 		os.MkdirAll(out, 0o755) // the JDK 8 javac does not make it
-		return "javac -encoding " + javaSrcEncoding(path) + " -d " + q(out) + " -sourcepath " + q(core.JavaSourceRoot(path)) + " " + q(path) +
+		return "javac -encoding " + javaSrcEncoding(path) + " -Xprefer:source -d " + q(out) + " -sourcepath " + q(core.JavaSourceRoot(path)) + " " + q(path) +
 			join + "java -cp " + q(out) + " " + dap.JavaClass(path) + end
 	case ".js", ".mjs", ".cjs":
 		return "node " + q(path)

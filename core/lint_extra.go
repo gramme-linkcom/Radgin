@@ -34,9 +34,15 @@ func javacPlan(a *Engine, t *LintTool, path string) (*LintRun, bool) {
 	}
 	out := filepath.Join(workDir(), "lint-java")
 	os.MkdirAll(out, 0o755)
-	args := []string{"-J-Duser.language=en", "-J-Duser.country=US", "-J-Dfile.encoding=UTF-8", "-encoding", "UTF-8",
-		"-proc:none", "-implicit:none", "-Xlint:-options", "-Xmaxerrs", "200", "-sourcepath", JavaSourceRoot(path), "-d", out, path}
-	return t.newRun(exe, args, filepath.Dir(path), false, path), true
+	// where the package starts is looked up at each check: the "package" line
+	// is often written (or changed) after the file was opened. A source is
+	// taken over a .class next to it, which may be stale or of another JDK.
+	r := t.newRun(exe, nil, filepath.Dir(path), false, path)
+	r.argsFor = func(string) []string {
+		return []string{"-J-Duser.language=en", "-J-Duser.country=US", "-J-Dfile.encoding=UTF-8", "-encoding", "UTF-8",
+			"-proc:none", "-implicit:none", "-Xlint:-options", "-Xmaxerrs", "200", "-Xprefer:source", "-sourcepath", JavaSourceRoot(path), "-d", out, path}
+	}
+	return r, true
 }
 
 // ---------------------------------------------------------------- JSON

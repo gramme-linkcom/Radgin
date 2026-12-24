@@ -102,6 +102,9 @@ type UI struct {
 	tb   titleBar
 	// bumped when the checkers must be chosen again (gen_lint.go)
 	lintGen int
+	// saves of each kind of file (".java"): the checkers that read the files
+	// look again, since a class another file uses may have changed
+	lintSaves map[string]int
 	// the language servers (gen_lsp.go), lspGen bumped when they must be
 	// chosen again, jumps the places Alt+← goes back to
 	lsps   map[string]*lspInst

@@ -36,6 +36,8 @@ type lintState struct {
 	run       *core.LintRun
 	doneVer   int // the buffer version last checked (or being checked); -1 none
 	seenVer   int
+	doneSave  int // u.lintSaves when it was last checked, for those that read the files
+	seenSave  int
 	changedAt time.Time
 	cancel    context.CancelFunc
 	failed    bool // its failure was reported
@@ -70,8 +72,11 @@ func (u *UI) syncGenLint(gtx layout.Context) {
 }
 
 func (u *UI) stepLint(gtx layout.Context, t *genTab, s *lintState) {
-	v := t.ed.Buf.Version
-	if v == s.doneVer || !s.run.Stdin && t.dirty() {
+	v, saves := t.ed.Buf.Version, 0
+	if !s.run.Stdin {
+		saves = u.lintSaves[strings.ToLower(filepath.Ext(t.path))]
+	}
+	if v == s.doneVer && saves == s.doneSave || !s.run.Stdin && t.dirty() {
 		return // checked already; or it reads the file, which is checked once saved
 	}
 	if s.doneVer >= 0 { // a file's first check comes at once
@@ -81,15 +86,15 @@ func (u *UI) stepLint(gtx layout.Context, t *genTab, s *lintState) {
 		if !s.run.Stdin {
 			delay = genLintFileDelay
 		}
-		if v != s.seenVer {
-			s.seenVer, s.changedAt = v, gtx.Now
+		if v != s.seenVer || saves != s.seenSave {
+			s.seenVer, s.seenSave, s.changedAt = v, saves, gtx.Now
 		}
 		if due := s.changedAt.Add(delay); gtx.Now.Before(due) {
 			gtx.Execute(op.InvalidateCmd{At: due})
 			return
 		}
 	}
-	s.doneVer = v
+	s.doneVer, s.doneSave = v, saves
 	if s.cancel != nil {
 		s.cancel()
 	}
@@ -104,6 +109,15 @@ func (u *UI) stepLint(gtx layout.Context, t *genTab, s *lintState) {
 			}
 		})
 	}()
+}
+
+// noteLintSave: a file was saved, so the others of its kind are checked
+// again when they are next shown.
+func (u *UI) noteLintSave(path string) {
+	if u.lintSaves == nil {
+		u.lintSaves = map[string]int{}
+	}
+	u.lintSaves[strings.ToLower(filepath.Ext(path))]++
 }
 
 func (u *UI) lintDone(t *genTab, s *lintState, v int, ds []core.Diagnostic, err error) {

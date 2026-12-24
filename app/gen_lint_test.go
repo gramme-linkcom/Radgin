@@ -141,3 +141,55 @@ func TestCheckersOfTheCurrentTab(t *testing.T) {
 		t.Fatalf("turned off, yet %q", m)
 	}
 }
+
+// Saving another file of the same kind has the tab checked again, though its
+// own text did not change (a Java class made public elsewhere); a file of
+// another kind does not.
+func TestCheckedAgainAfterAnotherFileIsSaved(t *testing.T) {
+	t.Setenv("RADGIN_LINT_HELPER", "1")
+	self, _ := os.Executable()
+	path := filepath.Join(t.TempDir(), "a.lua")
+	os.WriteFile(path, []byte("print(1)\n"), 0o644)
+	eng := core.New()
+	s := eng.GetSettings()
+	s.LintTools = []core.LintTool{{Name: "saved", Ext: []string{"lua"}, Cmd: self, Args: []string{"file"}}}
+	eng.UseSettings(s)
+	u := &UI{mode: modeGen, w: new(app.Window), eng: eng, cfg: s}
+	tab := &genTab{path: path, ed: editor.NewCodeEditor(nil)}
+	tab.ed.SetFileText("print(1)\n")
+	tab.saved = tab.ed.Buf.Version
+	u.gen.tabs = []*genTab{tab}
+	now := time.Unix(1000, 0)
+	// ran: whether a check answers after two seconds without typing
+	ran := func(wait time.Duration) bool {
+		for i := 0; i < 2; i++ {
+			var ops op.Ops
+			u.syncGenLint(layout.Context{Ops: &ops, Now: now})
+			now = now.Add(2 * time.Second)
+		}
+		for end := time.Now().Add(wait); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+			u.qmu.Lock()
+			n := len(u.queue)
+			u.qmu.Unlock()
+			if n > 0 {
+				u.drain()
+				return true
+			}
+		}
+		return false
+	}
+	if !ran(20 * time.Second) {
+		t.Fatal("the opened file was not checked")
+	}
+	u.noteLintSave(filepath.Join(filepath.Dir(path), "notes.txt"))
+	if ran(300 * time.Millisecond) {
+		t.Error("checked again for a file of another kind")
+	}
+	u.noteLintSave(filepath.Join(filepath.Dir(path), "b.LUA"))
+	if !ran(20 * time.Second) {
+		t.Error("not checked again after another file was saved")
+	}
+	if ran(300 * time.Millisecond) {
+		t.Error("checked over and over")
+	}
+}

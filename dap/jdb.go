@@ -652,7 +652,7 @@ func (j *jdbAdapter) launch(file, cwd string, progArgs, env []string) error {
 	j.tmp = tmp
 
 	c := exec.Command(javac, "-J-Dfile.encoding=UTF-8", "-J-Duser.language=en", "-g", "-encoding", "UTF-8",
-		"-d", tmp, "-sourcepath", j.dir, file)
+		"-Xprefer:source", "-d", tmp, "-sourcepath", j.dir, file)
 	c.Dir = j.dir
 	core.HideWindow(c)
 	if out, err := c.CombinedOutput(); err != nil {

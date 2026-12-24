@@ -345,6 +345,7 @@ func (u *UI) saveTab(t *genTab, quiet bool) {
 				return
 			}
 			t.saved = ver
+			u.noteLintSave(path)
 			u.refreshDirOf(path)
 			u.rgxEmit("save", path)
 			u.stateDirty = true
