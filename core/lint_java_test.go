@@ -17,7 +17,7 @@ func TestJavacFollowsTheProject(t *testing.T) {
 	if lookTool("javac") == "" {
 		t.Skip("no JDK")
 	}
-	root := filepath.Join(t.TempDir(), "高専", "project")
+	root := filepath.Join(t.TempDir(), "project") // ASCII: on an English Windows javac takes no Japanese path
 	write := func(rel, s string) string {
 		p := filepath.Join(root, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(p), 0o755)
