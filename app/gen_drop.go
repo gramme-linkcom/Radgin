@@ -22,7 +22,8 @@ func (u *UI) onDrop(paths []string, x, y int) {
 }
 
 func (u *UI) handleDrop(paths []string, x, y int) {
-	if u.rgxDrop(paths) { // an extension pack: the install prompt (or "disabled")
+	defer u.markDragOver(nil, 0, 0) // the marks go once the target is known
+	if u.rgxDrop(paths) {           // an extension pack: the install prompt (or "disabled")
 		return
 	}
 	if u.mode == modeCP {
@@ -69,15 +70,7 @@ func (u *UI) dropTarget(x, y int) (string, bool) {
 	if g.root == "" || g.sideHidden || g.sideView != sideExplorer || x < 0 || x >= g.treeShown || y < g.listTop || g.rowH <= 0 {
 		return "", false
 	}
-	i := g.listFirst + (y-g.listTop+g.listOffset)/g.rowH
-	if i < 0 || i >= len(g.shownRows) {
-		return g.root, true
-	}
-	n := g.shownRows[i]
-	if n.dir {
-		return n.path, true
-	}
-	return filepath.Dir(n.path), true
+	return u.dragDir(u.treeRowAt(y - g.listTop)), true
 }
 
 func (u *UI) askDropCopy(paths []string, dir string) {

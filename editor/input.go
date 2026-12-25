@@ -290,6 +290,8 @@ func (e *CodeEditor) onEdit(ev key.EditEvent) {
 		e.refreshCompletion(false)
 	case rs[len(rs)-1] == '.' || rs[len(rs)-1] == '>' && e.at(e.caret-2) == '-' || rs[len(rs)-1] == ':' && e.at(e.caret-2) == ':':
 		e.refreshCompletion(false) // member access
+	case rs[len(rs)-1] == '@' && e.Language().Name == "Java":
+		e.refreshCompletion(false) // annotations
 	default:
 		e.closeComp()
 	}

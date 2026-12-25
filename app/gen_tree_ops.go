@@ -136,7 +136,7 @@ func (u *UI) chosen(n fnode) []fnode {
 	}
 	var out []fnode
 	for _, r := range g.shownRows {
-		if g.selSet[r.path] && r.path != inlinePath {
+		if g.selSet[r.path] && !r.unreal() {
 			out = append(out, r)
 		}
 	}
@@ -196,7 +196,7 @@ func (u *UI) copyPathOf(gtx layout.Context, n fnode, rel bool) {
 
 // treeClip remembers a file or folder to paste into another folder.
 func (u *UI) treeClip(n fnode, cut bool) {
-	if n.path == "" || n.path == inlinePath {
+	if n.path == "" || n.unreal() {
 		return
 	}
 	m := &u.gen.menu

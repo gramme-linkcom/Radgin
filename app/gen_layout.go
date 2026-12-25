@@ -157,7 +157,7 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 			}),
 		)
 	}
-	rows := u.inlineRows(u.treeRows())
+	rows := u.dropRows(u.inlineRows(u.treeRows()))
 	cur := ""
 	if t := u.curTab(); t != nil {
 		cur = t.path
@@ -183,6 +183,10 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 				}
 			}()
 			defer u.stickyRows(gtx, rows, rowH, size.X)
+			if u.dropWhole() { // the opened folder itself: the whole list
+				theme.Fill(gtx, image.Rectangle{Max: size}, amberTint(0x08))
+				defer theme.StrokeRound(gtx, image.Rectangle{Max: size}.Inset(gtx.Dp(1)), 0, float32(gtx.Dp(1)), amberTint(0x90))
+			}
 			return g.treeList.Layout(gtx, len(rows), func(gtx layout.Context, i int) layout.Dimensions {
 				n := rows[i]
 				b := g.rowBtns[n.path]
@@ -195,7 +199,7 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 					if !ok {
 						break
 					}
-					if n.path == inlinePath {
+					if n.unreal() {
 						continue
 					}
 					// this row and the ones above were drawn before the click was seen
@@ -215,8 +219,6 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints = layout.Exact(sz)
 				return b.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					switch {
-					case g.menu.drag.moving && n.dir && n.path == g.menu.drag.over:
-						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x3d3524))
 					case g.selSet[n.path] && n.path != g.sel:
 						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x3a3830))
 					case n.path == g.sel && gtx.Focused(&g.menu.keys):
@@ -229,14 +231,19 @@ func (u *UI) treePanel(gtx layout.Context) layout.Dimensions {
 					case b.Hovered():
 						theme.Fill(gtx, image.Rectangle{Max: sz}, theme.RGB(0x2a2a2e))
 					}
-					if b.Hovered() && n.path != inlinePath {
+					if b.Hovered() && !n.unreal() {
 						hovAny = true
 						u.pathTip(gtx, n.path, rowH)
 					}
+					u.dropRowMark(gtx, n, sz)
 					x, nameX := treeX(gtx, n)
 					for d := 0; d < n.depth; d++ { // indent guides
 						gx := gtx.Dp(15) + d*gtx.Dp(12)
 						theme.Fill(gtx, image.Rect(gx, 0, gx+1, rowH), theme.RGB(0x33333a))
+					}
+					if strings.HasPrefix(n.path, dropPath) {
+						u.dropGhostRow(gtx, n, sz)
+						return layout.Dimensions{Size: sz}
 					}
 					if n.dir {
 						drawChevron(gtx, x, rowH, g.expanded[n.path])

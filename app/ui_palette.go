@@ -214,6 +214,9 @@ func (u *UI) extraCommands() []palItem {
 	add(tr("Radgin: 更新を確認"), "", u.checkUpdateNow)
 	add(tr("表示: エディターを左右に分割"), "Ctrl+\\", func() { u.splitAs(false) })
 	add(tr("表示: エディターを上下に分割"), "", func() { u.splitAs(true) })
+	if u.splitEd.on {
+		add(tr("表示: エディターの分割を閉じる"), "Ctrl+\\", u.closeSplit)
+	}
 	add(tr("表示: ログを表示"), "", u.showLog)
 	add(tr("Python: インタープリターのパスを指定…"), "", func() {
 		u.pickPythonPath(func(e jupyter.PyEnv) {

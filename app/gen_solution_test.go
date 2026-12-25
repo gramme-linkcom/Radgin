@@ -123,7 +123,7 @@ func blockedRun(out string, err error) bool {
 	if !strings.Contains(out, "Calc.exe") || strings.Contains(out, "calc 42") {
 		return false
 	}
-	for _, s := range []string{"アクセスが拒否", "Access is denied", "access is denied"} {
+	for _, s := range []string{"アクセスが拒否", "\x83\x41\x83\x4e\x83\x5a\x83\x58\x82\xaa\x8b\x91\x94\xdb" /* the same in Shift_JIS */, "Access is denied", "access is denied"} {
 		if strings.Contains(out, s) {
 			return true
 		}

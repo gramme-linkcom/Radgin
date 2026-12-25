@@ -209,6 +209,7 @@ type UI struct {
 	bLivePrev                          widget.Clickable    // status bar: the live preview (Typst, Markdown)
 	logc                               logChartUI
 	splitEd                            splitUI
+	tabMenu                            tabMenu
 	mdPrev                             mdPreviewUI
 	typInstalling                      bool // Typst is being downloaded (gen_typst.go)
 	logs                               appLogPanel

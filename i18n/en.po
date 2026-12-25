@@ -476,6 +476,12 @@ msgstr "Center the editor"
 msgid "エディターを左右に分割"
 msgstr "Split editor right"
 
+msgid "分割を閉じる"
+msgstr "Close split"
+
+msgid "ファイルを閉じる"
+msgstr "Close file"
+
 msgid "エディターを閉じる"
 msgstr "Close editor"
 
@@ -821,6 +827,9 @@ msgstr "View: Outline"
 
 msgid "表示: エディターを上下に分割"
 msgstr "View: Split editor down"
+
+msgid "表示: エディターの分割を閉じる"
+msgstr "View: Close editor split"
 
 msgid "表示: エディターを中央に寄せる"
 msgstr "View: Center the editor"

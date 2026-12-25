@@ -91,6 +91,7 @@ func (u *UI) tabStrip(gtx layout.Context) layout.Dimensions {
 		off.Pop()
 	}
 	u.tabGhost(gtx, h)
+	u.layoutTabMenu(gtx, true, sz.X)
 	return layout.Dimensions{Size: sz}
 }
 
@@ -233,10 +234,18 @@ func (u *UI) tabStripInput(gtx layout.Context, width, total int) {
 			g.tabScroll = min(max(g.tabScroll+int(e.Scroll.X+e.Scroll.Y), 0), most)
 		case pointer.Press:
 			*d = tabDrag{}
+			x := e.Position.X + float32(g.tabScroll)
+			if e.Buttons == pointer.ButtonSecondary {
+				for _, t := range g.tabs {
+					if x >= float32(t.tabX) && x < float32(t.tabX+t.tabW) {
+						u.tabMenu.t, u.tabMenu.strip, u.tabMenu.at = t, true, e.Position.Round()
+						gtx.Execute(op.InvalidateCmd{})
+					}
+				}
+			}
 			if !e.Buttons.Contain(pointer.ButtonPrimary) {
 				break
 			}
-			x := e.Position.X + float32(g.tabScroll)
 			for _, t := range g.tabs {
 				if x >= float32(t.tabX) && x < float32(t.tabX+t.tabW) {
 					*d = tabDrag{t: t, grab: f32.Pt(x-float32(t.tabX), e.Position.Y), at: e.Position}

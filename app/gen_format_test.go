@@ -12,7 +12,7 @@ import (
 
 // pump runs what the background work posted, as the frame loop does.
 func pump(u *UI, until func() bool) bool {
-	for i := 0; i < 400; i++ {
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); { // long: the PC may be busy
 		u.qmu.Lock()
 		q := u.queue
 		u.queue = nil

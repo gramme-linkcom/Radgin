@@ -41,18 +41,23 @@ func main() {
 		if err := run(w); err != nil {
 			log.Println(err)
 		}
-		os.Exit(0)
+		exitNow(0)
 	}()
 	app.Main()
 }
+
+// closeLimit is how long closing the terminals, notebooks and debuggers may
+// take after the window is gone.
+const closeLimit = 5 * time.Second
 
 func run(w *app.Window) error {
 	// A GUI build has no console, so keep panics in a file.
 	defer func() {
 		if r := recover(); r != nil {
-			msg := fmt.Sprintf("%s\npanic: %v\n\n%s\n", time.Now().Format(time.RFC3339), r, debug.Stack())
-			os.WriteFile(filepath.Join(core.ConfigDir(), "crash.log"), []byte(msg), 0o644)
-			panic(r)
+			msg := fmt.Appendf(nil, "%s\npanic: %v\n\n%s\n", time.Now().Format(time.RFC3339), r, debug.Stack())
+			os.WriteFile(filepath.Join(core.ConfigDir(), "crash.log"), msg, 0o644)
+			os.Stderr.Write(msg)
+			exitNow(2)
 		}
 	}()
 	// Crashes in other goroutines (and fatal errors) go to the same file.
@@ -161,7 +166,7 @@ func run(w *app.Window) error {
 		u.expl.ListenEvents(ev)
 		if h, ok := nativeWindow(ev); ok {
 			if h != 0 && u.hwnd != h {
-				w.Run(func() { acceptDrops(h, u.onDrop) })
+				w.Run(func() { acceptDrops(h, u.onDrop, u.onDragOver) })
 			}
 			u.hwnd = h
 		}
@@ -169,6 +174,10 @@ func run(w *app.Window) error {
 		case app.DestroyEvent:
 			u.closing = true
 			u.persist()
+			// Everything is saved: the next launch need not wait for the rest,
+			// and whatever is slow to close must not keep the process alive.
+			releaseInstance()
+			time.AfterFunc(closeLimit, func() { exitNow(0) })
 			u.closeAllTerminals()
 			for _, t := range u.gen.tabs {
 				if t.nb != nil {

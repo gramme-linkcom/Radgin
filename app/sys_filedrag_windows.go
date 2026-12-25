@@ -22,6 +22,7 @@ var (
 	procGetAncestor     = user32.NewProc("GetAncestor")
 
 	dropSrc *comObj
+	comKeep any // keeps what a COM call points to
 )
 
 type guid struct {
@@ -85,6 +86,32 @@ func newDropSource() *comObj {
 	return &comObj{vt}
 }
 
+// fileDataObject is the shell's IDataObject for path (release it), 0 when
+// there is none.
+func fileDataObject(hwnd uintptr, path string) uintptr {
+	p, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		return 0
+	}
+	// on the heap: comCallU takes the addresses as plain numbers, which a
+	// stack that grows (and moves) would leave behind
+	v := &struct{ pidl, folder, child, data uintptr }{}
+	comKeep = v
+	if r, _, _ := procSHParseName.Call(uintptr(unsafe.Pointer(p)), 0, uintptr(unsafe.Pointer(&v.pidl)), 0, 0); r != 0 || v.pidl == 0 {
+		return 0
+	}
+	defer procCoTaskMemFree.Call(v.pidl)
+	if r, _, _ := procSHBindToParent.Call(v.pidl, uintptr(unsafe.Pointer(&iidShellFolder)), uintptr(unsafe.Pointer(&v.folder)), uintptr(unsafe.Pointer(&v.child))); r != 0 || v.folder == 0 {
+		return 0
+	}
+	defer comCallU(v.folder, 2)
+	// IShellFolder::GetUIObjectOf
+	if r := comCallU(v.folder, 10, hwnd, 1, uintptr(unsafe.Pointer(&v.child)), uintptr(unsafe.Pointer(&iidDataObject)), 0, uintptr(unsafe.Pointer(&v.data))); r != 0 {
+		return 0
+	}
+	return v.data
+}
+
 // dragFilesOut runs the drag of paths (all in one folder) out of the window.
 // It must run on the window's thread and returns when the drop is done.
 func dragFilesOut(hwnd uintptr, paths []string) {
@@ -97,23 +124,8 @@ func dragFilesOut(hwnd uintptr, paths []string) {
 	if dropSrc == nil {
 		dropSrc = newDropSource()
 	}
-	p, err := syscall.UTF16PtrFromString(paths[0])
-	if err != nil {
-		return
-	}
-	var pidl uintptr
-	if r, _, _ := procSHParseName.Call(uintptr(unsafe.Pointer(p)), 0, uintptr(unsafe.Pointer(&pidl)), 0, 0); r != 0 || pidl == 0 {
-		return
-	}
-	defer procCoTaskMemFree.Call(pidl)
-	var folder, child uintptr
-	if r, _, _ := procSHBindToParent.Call(pidl, uintptr(unsafe.Pointer(&iidShellFolder)), uintptr(unsafe.Pointer(&folder)), uintptr(unsafe.Pointer(&child))); r != 0 || folder == 0 {
-		return
-	}
-	defer comCallU(folder, 2)
-	var data uintptr
-	// IShellFolder::GetUIObjectOf
-	if r := comCallU(folder, 10, hwnd, 1, uintptr(unsafe.Pointer(&child)), uintptr(unsafe.Pointer(&iidDataObject)), 0, uintptr(unsafe.Pointer(&data))); r != 0 || data == 0 {
+	data := fileDataObject(hwnd, paths[0])
+	if data == 0 {
 		return
 	}
 	defer comCallU(data, 2)

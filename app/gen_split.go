@@ -25,6 +25,9 @@ import (
 // choosing that tab in the tab bar. A PDF is shown in either pane. Each tab has
 // its own editor, so the two panes never share a cursor; one file in both
 // panes is not supported (the other pane then shows the previous tab).
+//
+// The × or the menu on the other pane's name closes the split (gen_tabmenu.go),
+// and so does closing the file shown there.
 
 type splitUI struct {
 	on       bool
@@ -41,7 +44,7 @@ type splitUI struct {
 func (u *UI) toggleSplit() {
 	s := &u.splitEd
 	if s.on {
-		s.on, s.other = false, nil
+		u.closeSplit()
 		return
 	}
 	g := &u.gen
@@ -76,8 +79,14 @@ func (u *UI) splitArea(gtx layout.Context) layout.Dimensions {
 
 func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 	s := &u.splitEd
-	if s.on && (s.other == nil || u.tabIndex(s.other) < 0 || s.other == u.curTab()) {
-		// the other tab was closed, or became the current one elsewhere
+	if s.on && u.tabMenu.bUnsplit.Clicked(gtx) {
+		u.closeSplit()
+	}
+	if s.on && (s.other == nil || u.tabIndex(s.other) < 0) {
+		u.closeSplit() // its file was closed: the pane goes with it, as in VS Code
+	}
+	if s.on && s.other == u.curTab() {
+		// the current tab was closed and this one took its place
 		s.other = nil
 		if g := &u.gen; len(g.tabs) >= 2 {
 			s.other = g.tabs[(g.cur+1)%len(g.tabs)]
@@ -153,10 +162,7 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 		defer clip.Rect{Max: sz}.Push(gtx.Ops).Pop()
 		t := s.other
 		head := gtx.Dp(24)
-		theme.Fill(gtx, image.Rect(0, 0, sz.X, head), theme.Bg2)
-		theme.At(gtx, gtx.Dp(10), gtx.Dp(4), func(gtx layout.Context) layout.Dimensions {
-			return theme.Label(gtx, u.f.Shaper, u.f.UI, 12, theme.Fg3, t.name())
-		})
+		u.splitHead(gtx, t, image.Pt(sz.X, head))
 		func() {
 			defer op.Offset(image.Pt(0, head)).Push(gtx.Ops).Pop()
 			gtx := gtx
@@ -178,9 +184,14 @@ func (u *UI) splitPanes(gtx layout.Context) layout.Dimensions {
 		theme.Fill(gtx, image.Rectangle{Max: sz}, color.NRGBA{A: 0x30})
 		// let the pointer through, so the pane below still gets it (a PDF
 		// there scrolls under the wheel and knows the pointer is over it)
+		// (below the name, which has its own menu)
+		body := clip.Rect(image.Rect(0, head, sz.X, sz.Y)).Push(gtx.Ops)
 		pass := pointer.PassOp{}.Push(gtx.Ops)
 		event.Op(gtx.Ops, &s.tag)
 		pass.Pop()
+		body.Pop()
+		u.splitCloseButton(gtx, image.Pt(sz.X, head))
+		u.layoutTabMenu(gtx, false, sz.X)
 		return layout.Dimensions{Size: sz}
 	})
 	c := theme.Line

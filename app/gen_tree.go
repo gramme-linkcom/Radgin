@@ -28,13 +28,18 @@ import (
 // root folder, below the rows).
 
 type treeMenu struct {
-	open  bool
-	at    image.Point // where it was opened, in the list area
-	node  fnode       // the row; path "" means the root folder
-	away  int
-	click int // tag for right clicks on the list
-	keys  int // focus tag of the tree (arrow keys, F2, Delete)
-	drag  dragState
+	open    bool
+	at      image.Point // where it was opened, in the list area
+	node    fnode       // the row; path "" means the root folder
+	away    int
+	click   int // tag for right clicks on the list
+	keys    int // focus tag of the tree (arrow keys, F2, Delete)
+	drag    dragState
+	drop    dropMark // where dragged files would go (gen_dropmark.go)
+	dropDir string   // the folder the faint rows last drawn belong to
+
+	extPaths []string // the files being dragged from another program
+	extItems []fnode
 
 	// the name box drawn in the tree for a new file or folder, or a rename
 	inline *inlineName
@@ -55,12 +60,7 @@ type treeMenu struct {
 func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 	g := &u.gen
 	m := &g.menu
-	rowAt := func(y float32) (fnode, bool) {
-		if i := g.listFirst + (int(y)+g.listOffset)/max(g.rowH, 1); i >= 0 && i < len(g.shownRows) {
-			return g.shownRows[i], true
-		}
-		return fnode{}, false
-	}
+	rowAt := func(y float32) (fnode, bool) { return u.treeRowAt(int(y)) }
 	for {
 		ev, ok := gtx.Event(pointer.Filter{Target: &m.click, Kinds: pointer.Press | pointer.Drag | pointer.Release | pointer.Cancel})
 		if !ok {
@@ -90,7 +90,7 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 						m.lastEmpty = time.Now()
 					}
 				}
-				m.drag = dragState{from: n, on: ok && n.path != inlinePath, start: pe.Position}
+				m.drag = dragState{from: n, on: ok && !n.unreal(), start: pe.Position}
 				continue
 			}
 			if pe.Buttons != pointer.ButtonSecondary {
@@ -98,7 +98,7 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 			}
 			m.open, m.at = true, image.Pt(int(pe.Position.X), int(pe.Position.Y))
 			m.node, _ = rowAt(pe.Position.Y)
-			if m.node.path == inlinePath {
+			if m.node.unreal() {
 				m.node = fnode{}
 			}
 			if !g.selSet[m.node.path] {
@@ -118,20 +118,27 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 			d.pos = pe.Position
 			if d.moving && !d.out && u.hwnd != 0 && cursorOutside(u.hwnd) {
 				// left the window: hand the file to the system drag, as Explorer does
-				d.out = true
+				d.out, m.drop = true, dropMark{}
 				hwnd, path := u.hwnd, d.from.path
 				go u.w.Run(func() { dragFilesOut(hwnd, []string{path}) })
 				continue
 			}
 			if d.moving {
-				d.over = u.dragDir(rowAt(pe.Position.Y))
-				if pe.Position.X >= float32(size.X) {
-					d.over = ""
+				n, ok := rowAt(pe.Position.Y)
+				dir := u.dragDir(n, ok)
+				items := u.movable(d.from, dir)
+				m.drop = dropMark{dir: dir, items: items, below: !ok}
+				if pe.Position.X < 0 || pe.Position.X >= float32(size.X) || pe.Position.Y < 0 || len(items) == 0 {
+					m.drop = dropMark{} // outside, or it would stay where it is
 				}
 			}
 		case pointer.Release, pointer.Cancel:
 			d := m.drag
 			m.drag = dragState{}
+			dir := u.dragDir(rowAt(pe.Position.Y))
+			if d.moving && !d.out {
+				m.drop = dropMark{}
+			}
 			if pe.Kind == pointer.Cancel || !d.moving || d.out {
 				continue
 			}
@@ -150,12 +157,9 @@ func (u *UI) treeMenuInput(gtx layout.Context, size image.Point) {
 				}
 				continue
 			}
-			dir := u.dragDir(rowAt(pe.Position.Y))
 			var paths []string
-			for _, c := range u.chosen(d.from) {
-				if dir != "" && !strings.EqualFold(filepath.Dir(c.path), dir) && !inside(dir, c.path) {
-					paths = append(paths, c.path)
-				}
+			for _, c := range u.movable(d.from, dir) {
+				paths = append(paths, c.path)
 			}
 			if len(paths) == 0 {
 				continue
@@ -407,12 +411,13 @@ type dragState struct {
 	out    bool      // handed to the system drag (left the window)
 	pos    f32.Point // where the pointer is now
 	start  f32.Point
-	over   string // the folder it would go into
 }
 
 // dragDir is the folder a row stands for when something is dropped on it.
 func (u *UI) dragDir(n fnode, ok bool) string {
 	switch {
+	case strings.HasPrefix(n.path, dropPath): // where the drop goes already
+		return u.gen.menu.dropDir
 	case !ok || n.path == inlinePath:
 		return u.gen.root
 	case n.dir:
@@ -538,8 +543,8 @@ func (u *UI) dragGhost(gtx layout.Context, d *dragState) {
 	big.Pop()
 	hint := ""
 	switch {
-	case d.over != "":
-		hint = "  → " + filepath.Base(d.over)
+	case u.gen.menu.drop.dir != "":
+		hint = "  → " + filepath.Base(u.gen.menu.drop.dir)
 	case int(d.pos.X) >= gtx.Constraints.Max.X && !d.from.dir:
 		hint = tr("  → エディターで開く")
 	}

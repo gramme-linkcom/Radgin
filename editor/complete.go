@@ -87,6 +87,10 @@ func (e *CodeEditor) refreshCompletion(explicit bool) {
 	if e.analyze() {
 		_, member = cxx.MemberContext(e.Buf.runes(), start)
 	} else if sr = e.senseResult(); sr != nil {
+		if its, ok := sr.Annotations(e.Buf.runes(), start, prefix); ok && (explicit || e.snip == nil) {
+			e.showComp(annotationItems(its), start, prefix) // Java: after the @
+			return
+		}
 		member = e.senseMember(start)
 	}
 	// Inside a snippet field Tab means "next field", so only Ctrl+Space
@@ -110,6 +114,12 @@ func (e *CodeEditor) refreshCompletion(explicit bool) {
 	if !member || len(items) == 0 && (prefix != "" || explicit) {
 		items = e.wordItems(prefix)
 	}
+	e.showComp(items, start, prefix)
+}
+
+// showComp opens the list with items for the name starting at start, or
+// closes it when there are none, and asks the language server for its own.
+func (e *CodeEditor) showComp(items []CompItem, start int, prefix string) {
 	if len(items) > 60 {
 		items = items[:60]
 	}

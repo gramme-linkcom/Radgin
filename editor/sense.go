@@ -119,6 +119,17 @@ func compItems(items []sense.Item) []CompItem {
 	return out
 }
 
+// annotationItems: SuppressWarnings brings its argument along.
+func annotationItems(items []sense.Item) []CompItem {
+	out := compItems(items)
+	for i := range out {
+		if out[i].Label == "SuppressWarnings" {
+			out[i].Body = `SuppressWarnings("${unchecked}")`
+		}
+	}
+	return out
+}
+
 // senseMember: the caret follows "something." in a language sense knows.
 func (e *CodeEditor) senseMember(start int) bool {
 	return start > 0 && e.at(start-1) == '.' && !unicode.IsDigit(e.at(start-2)) ||
