@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"testing"
 	"time"
 	"unsafe"
@@ -30,7 +29,7 @@ func TestOLEDropTarget(t *testing.T) {
 	got := make(chan string, 10)
 	say := func(what string) func([]string, int, int) {
 		return func(p []string, x, y int) {
-			if len(p) == 1 && strings.EqualFold(p[0], file) && x == 30 && y == -40 {
+			if len(p) == 1 && sameFileOnDisk(p[0], file) && x == 30 && y == -40 {
 				got <- what + " file"
 			} else if p == nil {
 				got <- what + " nil"
@@ -85,4 +84,12 @@ func TestOLEDropTarget(t *testing.T) {
 	want("drop file")
 	runtime.KeepAlive(tg)
 	runtime.KeepAlive(effect)
+}
+
+// sameFileOnDisk: the temp folder may be given by its short name (RUNNER~1),
+// and the shell answers with the long one.
+func sameFileOnDisk(a, b string) bool {
+	x, err1 := os.Stat(a)
+	y, err2 := os.Stat(b)
+	return err1 == nil && err2 == nil && os.SameFile(x, y)
 }
